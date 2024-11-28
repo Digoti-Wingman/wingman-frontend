@@ -14,7 +14,7 @@
   z-index: 10;
   min-height: 100vh;
   box-shadow: 2px 0 6px rgba(0,21,41,.35);
-  background-color: #3E9E77;
+  background-color: #387c5c;
 }
 
 .header-trigger {
@@ -31,22 +31,22 @@
 
 .sidebar-logo {
   position: relative;
-  height: 64px;
+  //height: 64px;
   padding-left: 24px;
   overflow: hidden;
-  line-height: 64px;
-  background: #3E9E77;
+  //line-height: 64px;
+  background: #387c5c;
   transition: all .3s;
+  margin: 24px 0;
 }
 
 .ant-menu-dark .ant-menu-sub, .ant-menu.ant-menu-dark, .ant-menu.ant-menu-dark .ant-menu-sub {
   color: rgba(255, 255, 255, .65);
-  background: #3E9E77;
+  background: #387c5c;
 }
 
 .ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected, .ant-menu-submenu-popup.ant-menu-dark .ant-menu-item-selected, .ant-menu.ant-menu-dark .ant-menu-item-selected {
   background-color: rgba(255, 255, 255, 0.2); // 50% opacity
-
 }
 
 .sidebar-logo img {
@@ -66,6 +66,12 @@
   vertical-align: middle;
 }
 
+.nav-links .nav-link{
+  margin: 0.5rem 1rem;
+  width: auto;
+  border-radius: 10px;
+  transition: all 0.4s;
+}
 
 nz-header {
   padding: 0;

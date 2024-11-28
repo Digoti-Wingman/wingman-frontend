@@ -8,5 +8,4 @@ export class RoutePaths {
     industry = 'industry'
     product = 'product'
     focus_geography = 'focus-geography'
-
 }

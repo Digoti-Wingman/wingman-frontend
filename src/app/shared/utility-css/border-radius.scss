@@ -1,0 +1,142 @@
+// border-radius.scss
+$sizes: 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 48;
+
+@mixin generate-border-radius-classes($values) {
+  @each $value in $values {
+    .br-#{$value}, .br-tl-#{$value},  .br-t-#{$value},  .br-l-#{$value}{
+      border-top-left-radius: #{$value}px !important;
+    }
+
+    .br-#{$value}, .br-tr-#{$value},  .br-t-#{$value},  .br-r-#{$value}{
+      border-top-right-radius: #{$value}px !important;
+    }
+
+    .br-#{$value}, .br-bl-#{$value},  .br-b-#{$value},  .br-l-#{$value}{
+      border-bottom-left-radius: #{$value}px !important;
+    }
+
+    .br-#{$value}, .br-br-#{$value},  .br-b-#{$value},  .br-r-#{$value}{
+      border-bottom-right-radius: #{$value}px !important;
+    }
+  }
+}
+
+@mixin generate-xs-border-radius-classes($values) {
+  @each $value in $values {
+    .br-xs-#{$value}, .br-xs-tl-#{$value},  .br-xs-t-#{$value},  .br-xs-l-#{$value}{
+      border-top-left-radius: #{$value}px !important;
+    }
+
+    .br-xs-#{$value}, .br-xs-tr-#{$value},  .br-xs-t-#{$value},  .br-xs-r-#{$value}{
+      border-top-right-radius: #{$value}px !important;
+    }
+
+    .br-xs-#{$value}, .br-xs-bl-#{$value},  .br-xs-b-#{$value},  .br-xs-l-#{$value}{
+      border-bottom-left-radius: #{$value}px !important;
+    }
+
+    .br-xs-#{$value}, .br-xs-br-#{$value},  .br-xs-b-#{$value},  .br-xs-r-#{$value}{
+      border-bottom-right-radius: #{$value}px !important;
+    }
+  }
+}
+
+@mixin generate-sm-border-radius-classes($values) {
+  @each $value in $values {
+    .br-sm-#{$value}, .br-sm-tl-#{$value},  .br-sm-t-#{$value},  .br-sm-l-#{$value}{
+      border-top-left-radius: #{$value}px !important;
+    }
+
+    .br-sm-#{$value}, .br-sm-tr-#{$value},  .br-sm-t-#{$value},  .br-sm-r-#{$value}{
+      border-top-right-radius: #{$value}px !important;
+    }
+
+    .br-sm-#{$value}, .br-sm-bl-#{$value},  .br-sm-b-#{$value},  .br-sm-l-#{$value}{
+      border-bottom-left-radius: #{$value}px !important;
+    }
+
+    .br-sm-#{$value}, .br-sm-br-#{$value},  .br-sm-b-#{$value},  .br-sm-r-#{$value}{
+      border-bottom-right-radius: #{$value}px !important;
+    }
+  }
+}
+
+@mixin generate-md-border-radius-classes($values) {
+  @each $value in $values {
+    .br-md-#{$value}, .br-md-tl-#{$value},  .br-md-t-#{$value},  .br-md-l-#{$value}{
+      border-top-left-radius: #{$value}px !important;
+    }
+
+    .br-md-#{$value}, .br-md-tr-#{$value},  .br-md-t-#{$value},  .br-md-r-#{$value}{
+      border-top-right-radius: #{$value}px !important;
+    }
+
+    .br-md-#{$value}, .br-md-bl-#{$value},  .br-md-b-#{$value},  .br-md-l-#{$value}{
+      border-bottom-left-radius: #{$value}px !important;
+    }
+
+    .br-md-#{$value}, .br-md-br-#{$value},  .br-md-b-#{$value},  .br-md-r-#{$value}{
+      border-bottom-right-radius: #{$value}px !important;
+    }
+  }
+}
+
+@mixin generate-lg-border-radius-classes($values) {
+  @each $value in $values {
+    .br-lg-#{$value}, .br-lg-tl-#{$value},  .br-lg-t-#{$value},  .br-lg-l-#{$value}{
+      border-top-left-radius: #{$value}px !important;
+    }
+
+    .br-lg-#{$value}, .br-lg-tr-#{$value},  .br-lg-t-#{$value},  .br-lg-r-#{$value}{
+      border-top-right-radius: #{$value}px !important;
+    }
+
+    .br-lg-#{$value}, .br-lg-bl-#{$value},  .br-lg-b-#{$value},  .br-lg-l-#{$value}{
+      border-bottom-left-radius: #{$value}px !important;
+    }
+
+    .br-lg-#{$value}, .br-lg-br-#{$value},  .br-lg-b-#{$value},  .br-lg-r-#{$value}{
+      border-bottom-right-radius: #{$value}px !important;
+    }
+  }
+}
+
+@mixin generate-xl-border-radius-classes($values) {
+  @each $value in $values {
+    .br-xl-#{$value}, .br-xl-tl-#{$value},  .br-xl-t-#{$value},  .br-xl-l-#{$value}{
+      border-top-left-radius: #{$value}px !important;
+    }
+
+    .br-xl-#{$value}, .br-xl-tr-#{$value},  .br-xl-t-#{$value},  .br-xl-r-#{$value}{
+      border-top-right-radius: #{$value}px !important;
+    }
+
+    .br-xl-#{$value}, .br-xl-bl-#{$value},  .br-xl-b-#{$value},  .br-xl-l-#{$value}{
+      border-bottom-left-radius: #{$value}px !important;
+    }
+
+    .br-xl-#{$value}, .br-xl-br-#{$value},  .br-xl-b-#{$value},  .br-xl-r-#{$value}{
+      border-bottom-right-radius: #{$value}px !important;
+    }
+  }
+}
+
+// Call the function with your desired values
+@include generate-border-radius-classes($sizes);
+
+@media (min-width: 320px){
+  @include generate-xs-border-radius-classes($sizes);
+}
+@media (min-width: 425px){
+  @include generate-sm-border-radius-classes($sizes);
+}
+@media (min-width: 768px){
+  @include generate-md-border-radius-classes($sizes);
+}
+@media (min-width: 992px){
+  @include generate-lg-border-radius-classes($sizes);
+}
+@media (min-width: 1200px){
+  @include generate-xl-border-radius-classes($sizes);
+}
+
