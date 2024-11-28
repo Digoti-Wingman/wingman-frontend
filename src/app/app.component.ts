@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RoutePaths } from './shared/RoutePaths';
+import { Router, NavigationEnd } from '@angular/router';
+
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent {
+export class AppComponent implements OnInit{
   isCollapsed = false;
 
   route_path = new RoutePaths()
@@ -38,4 +40,23 @@ export class AppComponent {
       routerLink: this.route_path?.focus_geography
     }, 
   ]
+
+  is_auth: boolean = true
+
+  constructor(
+    private router: Router
+  ) { }
+
+  ngOnInit() {
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        let url = event.url.split('/')
+        if(url[2] === 'login' || url[2] === 'register') {
+          this.is_auth = true
+        }else {
+          this.is_auth = false
+        }
+      }
+    });
+  }
 }

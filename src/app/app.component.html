@@ -1,4 +1,6 @@
-<nz-layout class="app-layout">
+<router-outlet *ngIf="is_auth"></router-outlet>
+
+<nz-layout *ngIf="!is_auth" class="app-layout">
   <nz-sider class="menu-sidebar"
     nzCollapsible
     nzWidth="256px"
