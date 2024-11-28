@@ -1,1 +1,59 @@
 /* You can add global styles to this file, and also import other style files */
+// font size
+@mixin font-sizes($start, $end) {
+    @for $i from $start through $end {
+        .font-size-#{$i}#px {
+            font-size: #{$i}px;
+        }
+    }
+}
+
+@include font-sizes(9, 40);
+
+// font-weight
+@mixin font-weights($start, $end) {
+    @for $i from $start through $end {
+        .font-weight-#{$i} {
+            font-weight: #{$i};
+        }
+    }
+}
+
+@include font-weights(100, 900);
+
+// colors
+$colors: (
+    "primary": #2B6D9C,
+    "secondary": #327E5F,
+    "danger": #e74c3c,
+    "warning": #f39c12,
+    "info": #1abc9c,
+    "light": #f1f1f1,
+    "dark": #2c3e50,
+    "grey": #767474
+);
+
+@mixin generate-text-colors {
+    @each $name, $value in $colors {
+      .text-#{$name} {
+        color: #{$value};
+      }
+    }
+
+    @each $name, $value in $colors {
+        .bg-#{$name} {
+            background-color: #{$value}
+        }
+    }
+}
+
+@include generate-text-colors;
+
+// text decoration 
+.text-decoration {
+    text-decoration: none;
+}
+
+.line-height-normal {
+    line-height: normal;
+}

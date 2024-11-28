@@ -1,7 +1,12 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes, RouterModule } from '@angular/router';
+import { RoutePaths } from './shared/RoutePaths';
 
-const routes: Routes = [];
+const route_path = new RoutePaths()
+const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: route_path.dashboard },
+  { path: route_path.dashboard, loadChildren: () => import('./dashboard/dashboard.module').then(m => m.DashboardModule) }
+];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
