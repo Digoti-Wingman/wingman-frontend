@@ -16,7 +16,37 @@ const routes: Routes = [
         },
       },
       {
-        path: 'register',
+        path: 'first-time-login',
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      },
+      {
+        path: 'forgot-password',
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      },
+      {
+        path: 'reset-password',
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      },
+      {
+        path: 'reset-password-success',
         component: AuthenticationComponent,
         // canActivate: [CustomPermissionsGuard],
         data: {

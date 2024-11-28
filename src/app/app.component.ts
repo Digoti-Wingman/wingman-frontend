@@ -15,29 +15,59 @@ export class AppComponent implements OnInit{
 
   side_nav = [
     {
-      icon: 'appstore-add',
+      icon: 'dashboard.svg',
       title: 'Dashboard',
-      routerLink: this.route_path?.dashboard
+      routerLink: this.route_path?.dashboard,
+      submenu: []
     }, 
     {
-      icon: 'file-text',
-      title: 'Documents',
-      routerLink: this.route_path?.documents
+      icon: 'masters.svg',
+      title: 'Master',
+      routerLink: this.route_path?.masters,
+      submenu: [
+        {
+          icon: '',
+          title: 'Product',
+          routerLink: this.route_path?.masters + '/' + this.route_path?.product,
+          submenu: []
+        }, 
+        {
+          icon: '',
+          title: 'Industry',
+          routerLink: this.route_path?.masters + '/' + this.route_path?.industry,
+          submenu: []
+        }, 
+        {
+          icon: '',
+          title: 'Focus Geography',
+          routerLink: this.route_path?.masters + '/' + this.route_path?.focus_geography,
+          submenu: []
+        }, 
+        {
+          icon: '',
+          title: 'Input Assumptions',
+          routerLink: this.route_path?.masters + '/' + this.route_path?.input_assumptions,
+          submenu: []
+        }, 
+        {
+          icon: '',
+          title: 'Value Driver Category',
+          routerLink: this.route_path?.masters + '/' + this.route_path?.value_driver_category,
+          submenu: []
+        }, 
+      ]
     }, 
     {
-      icon: 'product',
-      title: 'Industry',
-      routerLink: this.route_path?.industry
+      icon: 'team.svg',
+      title: 'Teams',
+      routerLink: this.route_path?.teams,
+      submenu: []
     }, 
     {
-      icon: 'product',
-      title: 'Product',
-      routerLink: this.route_path?.product
-    }, 
-    {
-      icon: 'product',
-      title: 'Focus Geography',
-      routerLink: this.route_path?.focus_geography
+      icon: 'globe.svg',
+      title: 'Change Language',
+      routerLink: this.route_path?.change_language,
+      submenu: []
     }, 
   ]
 
@@ -50,8 +80,8 @@ export class AppComponent implements OnInit{
   ngOnInit() {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
-        let url = event.url.split('/')
-        if(url[2] === 'login' || url[2] === 'register') {
+        let url = event.url
+        if(url.includes('login') || url.includes('first-time-login') || url.includes('forgot-password') || url.includes('reset-password') || url.includes('reset-password-success')) {
           this.is_auth = true
         }else {
           this.is_auth = false
