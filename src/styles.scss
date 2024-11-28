@@ -1,25 +1,15 @@
 /* You can add global styles to this file, and also import other style files */
-// font size
-@mixin font-sizes($start, $end) {
-    @for $i from $start through $end {
-        .font-size-#{$i}#px {
-            font-size: #{$i}px;
-        }
-    }
+@import "../src/app/shared/utility-css/font-face.scss";
+@import "../src/app/shared/utility-css/font-variables.scss";
+@import "../src/app/shared/utility-css/border-radius.scss";
+@import "../src/app/shared/utility-css/styles.3acdac78d36b61f755ed.css";
+
+*{
+  font-family: 'Poppins', sans-serif;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-
-@include font-sizes(9, 40);
-
-// font-weight
-@mixin font-weights($start, $end) {
-    @for $i from $start through $end {
-        .font-weight-#{$i} {
-            font-weight: #{$i};
-        }
-    }
-}
-
-@include font-weights(100, 900);
 
 // colors
 $colors: (
@@ -49,7 +39,7 @@ $colors: (
 
 @include generate-text-colors;
 
-// text decoration 
+// text decoration
 .text-decoration {
     text-decoration: none;
 }
