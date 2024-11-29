@@ -96,3 +96,20 @@ nz-content {
   // background: #fff;
   // height: 100%;
 }
+
+ul, ul::after, ul::before, li, li::after, li::before {
+  background-color: #387c5c;
+}
+
+::ng-deep.ant-menu-dark .ant-menu-inline.ant-menu-sub {
+  background: #387c5c !important;
+}
+
+::ng-deep.ant-menu-dark .ant-menu-sub, .ant-menu.ant-menu-dark, .ant-menu.ant-menu-dark .ant-menu-sub {
+  color: rgba(255, 255, 255, .65);
+  background: #387c5c !important;
+}
+
+::ng-deep.submenu {
+  padding: 0;
+}

@@ -14,10 +14,24 @@
       </a>
     </div>
     <ul nz-menu nzTheme="dark" nzMode="inline" [nzInlineCollapsed]="isCollapsed" class="nav-links">
-      <li *ngFor="let item of side_nav" nz-menu-item nzMatchRouter [routerLink]="['/'+item?.routerLink]" routerLinkActive="router-link-active" class="nav-link">
-        <span nz-icon [nzType]="item.icon"></span>
-        <span>{{item.title}}</span>
-      </li>
+      <ng-container *ngFor="let item of side_nav">
+        <li *ngIf="item?.submenu?.length === 0" nz-menu-item nzMatchRouter [routerLink]="['/'+item?.routerLink]" routerLinkActive="router-link-active" class="nav-link">
+          <img [src]="'assets/sidenav/'+item.icon" alt="icon" class="mr-2"> 
+          <span>{{item.title}}</span>
+        </li>
+        <li *ngIf="item?.submenu?.length !== 0" nz-submenu [nzTitle]="title" class="nav-link submenu">
+          <ng-template #title>
+            <img [src]="'assets/sidenav/'+item.icon" alt="icon" class="mr-2"> 
+            <span>{{item.title}}</span>
+          </ng-template>
+          <!-- submenu -->
+          <ul>
+            <li *ngFor="let option of item?.submenu" nzMatchRouter [routerLink]="['/'+option?.routerLink]" routerLinkActive="router-link-active" nz-menu-item>
+              {{option?.title}}
+            </li>
+          </ul>
+        </li>
+      </ng-container>
     </ul>
   </nz-sider>
   <nz-layout>
