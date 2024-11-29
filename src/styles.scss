@@ -1,5 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 // font size
+@import "../src/app/shared/utility-css/font-face.scss";
+@import "../src/app/shared/utility-css/font-variables.scss";
+@import "../src/app/shared/utility-css/border-radius.scss";
+@import "../src/app/shared/utility-css/styles.3acdac78d36b61f755ed.css";
+
 @mixin font-sizes($start, $end) {
     @for $i from $start through $end {
         .font-size-#{$i}#px {
@@ -20,6 +25,13 @@
 }
 
 @include font-weights(100, 900);
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
 
 // colors
 $colors: (

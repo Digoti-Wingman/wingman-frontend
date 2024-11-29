@@ -73,6 +73,11 @@
   transition: all 0.4s;
 }
 
+.nav-links .nav-link .nav-icon {
+  height: 24px;
+  aspect-ratio: 1 !important;
+}
+
 nz-header {
   padding: 0;
   width: 100%;

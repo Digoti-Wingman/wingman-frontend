@@ -1,64 +1,114 @@
-<router-outlet *ngIf="is_auth"></router-outlet>
-
-<nz-layout *ngIf="!is_auth" class="app-layout">
-  <nz-sider class="menu-sidebar"
-    nzCollapsible
-    nzWidth="256px"
-    nzBreakpoint="md"
-    [(nzCollapsed)]="isCollapsed"
-    [nzTrigger]="null">
-    <div class="sidebar-logo">
-      <a>
-        <img src="assets/logos/wingman_logo.svg" alt="logo">
-        <h1>Wingman</h1>
-      </a>
-    </div>
-    <ul nz-menu nzTheme="dark" nzMode="inline" [nzInlineCollapsed]="isCollapsed" class="nav-links">
-      <ng-container *ngFor="let item of side_nav">
-        <li *ngIf="item?.submenu?.length === 0" nz-menu-item nzMatchRouter [routerLink]="['/'+item?.routerLink]" routerLinkActive="router-link-active" class="nav-link">
-          <img [src]="'assets/sidenav/'+item.icon" alt="icon" class="mr-2"> 
-          <span>{{item.title}}</span>
-        </li>
-        <li *ngIf="item?.submenu?.length !== 0" nz-submenu [nzTitle]="title" class="nav-link submenu">
-          <ng-template #title>
-            <img [src]="'assets/sidenav/'+item.icon" alt="icon" class="mr-2"> 
-            <span>{{item.title}}</span>
-          </ng-template>
-          <!-- submenu -->
-          <ul>
-            <li *ngFor="let option of item?.submenu" nzMatchRouter [routerLink]="['/'+option?.routerLink]" routerLinkActive="router-link-active" nz-menu-item>
-              {{option?.title}}
-            </li>
-          </ul>
-        </li>
-      </ng-container>
-    </ul>
-  </nz-sider>
-  <nz-layout>
-    <nz-header class="d-flex justify-content-between align-items-center bg-white">
-      <div class="app-header">
-        <span class="header-trigger" (click)="isCollapsed = !isCollapsed">
-            <span class="trigger"
-               nz-icon
-               [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
-            ></span>
-        </span>
+@if(is_auth){
+  <router-outlet></router-outlet>
+} @else {
+  <nz-layout class="app-layout">
+    <nz-sider
+      class="menu-sidebar"
+      nzCollapsible
+      nzWidth="256px"
+      nzBreakpoint="md"
+      [(nzCollapsed)]="isCollapsed"
+      [nzTrigger]="null"
+    >
+      <div class="sidebar-logo">
+        <a>
+          <img src="assets/logos/wingman_logo.svg" alt="logo" />
+          <h1>Wingman</h1>
+        </a>
       </div>
-      <div class="d-flex align-items-center mr-3">
-        <img src="assets/icons/bell.svg" alt="bell" class="mr-2">
-        <nz-avatar nzIcon="user" nzSrc="//zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png" class="text-primary mr-2"></nz-avatar>
-        <div class="font-size-16px font-weight-500 text-primary line-height-normal">
-          Allen Walker
-          <div class="font-size-12px font-weight-300 text-grey">
-            allenwalker&#64;gmail.com
+      <ul
+        nz-menu
+        nzTheme="dark"
+        nzMode="inline"
+        [nzInlineCollapsed]="isCollapsed"
+        class="nav-links"
+      >
+        @for(item of side_nav; track item){
+          @if(item?.submenu?.length === 0){
+            <li
+              nz-menu-item
+              nzMatchRouter
+              [routerLink]="['/' + item?.routerLink]"
+              routerLinkActive="router-link-active"
+              class="nav-link"
+            >
+              <img [src]="'assets/sidenav/' + item.icon" alt="icon" class="nav-icon mr-2" />
+              <span>{{ item.title }}</span>
+            </li>
+          } @else {
+            <li
+              nz-submenu
+              [nzTitle]="title"
+              class="nav-link submenu"
+            >
+              <ng-template #title>
+                <img
+                  [src]="'assets/sidenav/' + item.icon"
+                  alt="icon"
+                  class="nav-icon mr-2"
+                />
+                <span>{{ item.title }}</span>
+              </ng-template>
+              <!-- submenu -->
+              <ul>
+                @for(option of item?.submenu; track option){
+                  <li
+                    nz-menu-item
+                    nzMatchRouter
+                    [routerLink]="['/' + option?.routerLink]"
+                    routerLinkActive="router-link-active"
+                  >
+                    {{ option?.title }}
+                  </li>
+                }
+              </ul>
+            </li>
+          }
+        }
+        <li
+          nz-menu-item
+          class="nav-link"
+        >
+          <img [src]="'assets/sidenav/logout.svg'" alt="icon" class="nav-icon mr-2" />
+          <span>{{ 'Logout' }}</span>
+        </li>
+      </ul>
+    </nz-sider>
+    <nz-layout>
+      <nz-header
+        class="d-flex justify-content-between align-items-center bg-white"
+      >
+        <div class="app-header">
+          <span class="header-trigger" (click)="isCollapsed = !isCollapsed">
+            <span
+              class="trigger"
+              nz-icon
+              [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
+            ></span>
+          </span>
+        </div>
+        <div class="d-flex align-items-center mr-3">
+          <img src="assets/icons/bell.svg" alt="bell" class="mr-2" />
+          <nz-avatar
+            nzIcon="user"
+            nzSrc="//zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png"
+            class="text-primary mr-2"
+          ></nz-avatar>
+          <div
+            class="font-size-16px font-weight-500 text-primary line-height-normal"
+          >
+            Allen Walker
+            <div class="font-size-12px font-weight-300 text-grey">
+              allenwalker&#64;gmail.com
+            </div>
           </div>
         </div>
-      </div>
-    </nz-header>
-    <nz-content>
-      <div class="inner-content">
-        <router-outlet></router-outlet>
-      </div>
-    </nz-content>
+      </nz-header>
+      <nz-content>
+        <div class="inner-content">
+          <router-outlet></router-outlet>
+        </div>
+      </nz-content>
+    </nz-layout>
   </nz-layout>
-</nz-layout>
+}

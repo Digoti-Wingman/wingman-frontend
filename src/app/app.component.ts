@@ -2,24 +2,23 @@ import { Component, OnInit } from '@angular/core';
 import { RoutePaths } from './shared/RoutePaths';
 import { Router, NavigationEnd } from '@angular/router';
 
-
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
 })
-export class AppComponent implements OnInit{
+export class AppComponent implements OnInit {
   isCollapsed = false;
 
-  route_path = new RoutePaths()
+  route_path = new RoutePaths();
 
   side_nav = [
     {
       icon: 'dashboard.svg',
       title: 'Dashboard',
       routerLink: this.route_path?.dashboard,
-      submenu: []
-    }, 
+      submenu: [],
+    },
     {
       icon: 'masters.svg',
       title: 'Master',
@@ -29,64 +28,70 @@ export class AppComponent implements OnInit{
           icon: '',
           title: 'Product',
           routerLink: this.route_path?.masters + '/' + this.route_path?.product,
-          submenu: []
-        }, 
+          submenu: [],
+        },
         {
           icon: '',
           title: 'Industry',
-          routerLink: this.route_path?.masters + '/' + this.route_path?.industry,
-          submenu: []
-        }, 
+          routerLink:
+            this.route_path?.masters + '/' + this.route_path?.industry,
+          submenu: [],
+        },
         {
           icon: '',
           title: 'Focus Geography',
-          routerLink: this.route_path?.masters + '/' + this.route_path?.focus_geography,
-          submenu: []
-        }, 
+          routerLink:
+            this.route_path?.masters + '/' + this.route_path?.focus_geography,
+          submenu: [],
+        },
         {
           icon: '',
           title: 'Input Assumptions',
-          routerLink: this.route_path?.masters + '/' + this.route_path?.input_assumptions,
-          submenu: []
-        }, 
+          routerLink:
+            this.route_path?.masters + '/' + this.route_path?.input_assumptions,
+          submenu: [],
+        },
         {
           icon: '',
           title: 'Value Driver Category',
-          routerLink: this.route_path?.masters + '/' + this.route_path?.value_driver_category,
-          submenu: []
-        }, 
-      ]
-    }, 
+          routerLink:
+            this.route_path?.masters +
+            '/' +
+            this.route_path?.value_driver_category,
+          submenu: [],
+        },
+      ],
+    },
     {
       icon: 'team.svg',
       title: 'Teams',
       routerLink: this.route_path?.teams,
-      submenu: []
-    }, 
+      submenu: [],
+    },
     {
       icon: 'globe.svg',
       title: 'Change Language',
       routerLink: this.route_path?.change_language,
-      submenu: []
-    }, 
-  ]
+      submenu: [],
+    },
+  ];
 
-  is_auth: boolean = true
+  is_auth: boolean = true;
 
-  constructor(
-    private router: Router
-  ) { }
+  constructor(private router: Router) {}
 
   ngOnInit() {
-    this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
-        let url = event.url
-        if(url.includes('login') || url.includes('first-time-login') || url.includes('forgot-password') || url.includes('reset-password') || url.includes('reset-password-success')) {
-          this.is_auth = true
-        }else {
-          this.is_auth = false
+    this.router.events.subscribe({
+      next: (event) => {
+        if (event instanceof NavigationEnd) {
+          let url = event.url;
+          let redirectUrl = event.urlAfterRedirects;
+          this.is_auth =
+            url.includes('/authentication') ||
+            redirectUrl.includes('/authentication');
+          console.log(event);
         }
-      }
+      },
     });
   }
 }
