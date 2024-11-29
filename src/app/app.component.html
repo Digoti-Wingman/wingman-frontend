@@ -10,10 +10,10 @@
       [(nzCollapsed)]="isCollapsed"
       [nzTrigger]="null"
     >
-      <div class="sidebar-logo">
+      <div class="sidebar-logo ml-2">
         <a>
           <img src="assets/logos/wingman_logo.svg" alt="logo" />
-          <h1>Wingman</h1>
+          <h1 [class.invisible]="isCollapsed">Wingman</h1>
         </a>
       </div>
       <ul
@@ -31,6 +31,7 @@
               [routerLink]="['/' + item?.routerLink]"
               routerLinkActive="router-link-active"
               class="nav-link"
+              [class.ml-0]="isCollapsed"
             >
               <img [src]="'assets/sidenav/' + item.icon" alt="icon" class="nav-icon mr-2" />
               <span>{{ item.title }}</span>
@@ -40,6 +41,7 @@
               nz-submenu
               [nzTitle]="title"
               class="nav-link submenu"
+              [nzOpen]="router.url?.includes(item.routerLink)"
             >
               <ng-template #title>
                 <img
@@ -57,6 +59,7 @@
                     nzMatchRouter
                     [routerLink]="['/' + option?.routerLink]"
                     routerLinkActive="router-link-active"
+                    class="br-10"
                   >
                     {{ option?.title }}
                   </li>
@@ -68,6 +71,7 @@
         <li
           nz-menu-item
           class="nav-link"
+          [class.ml-0]="isCollapsed"
         >
           <img [src]="'assets/sidenav/logout.svg'" alt="icon" class="nav-icon mr-2" />
           <span>{{ 'Logout' }}</span>

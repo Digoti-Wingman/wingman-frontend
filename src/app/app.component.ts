@@ -12,7 +12,7 @@ export class AppComponent implements OnInit {
 
   route_path = new RoutePaths();
 
-  side_nav = [
+  side_nav: any = [
     {
       icon: 'dashboard.svg',
       title: 'Dashboard',
@@ -26,15 +26,15 @@ export class AppComponent implements OnInit {
       submenu: [
         {
           icon: '',
-          title: 'Product',
-          routerLink: this.route_path?.masters + '/' + this.route_path?.product,
+          title: 'Industry',
+          routerLink:
+            this.route_path?.masters + '/' + this.route_path?.industry,
           submenu: [],
         },
         {
           icon: '',
-          title: 'Industry',
-          routerLink:
-            this.route_path?.masters + '/' + this.route_path?.industry,
+          title: 'Product',
+          routerLink: this.route_path?.masters + '/' + this.route_path?.product,
           submenu: [],
         },
         {
@@ -78,7 +78,7 @@ export class AppComponent implements OnInit {
 
   is_auth: boolean = true;
 
-  constructor(private router: Router) {}
+  constructor(protected router: Router) {}
 
   ngOnInit() {
     this.router.events.subscribe({

@@ -18,6 +18,11 @@ const routes: Routes = [
       import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
   },
   {
+    path: route_path.masters,
+    loadChildren: () =>
+      import('./masters/masters.module').then((m) => m.MastersModule),
+  },
+  {
     path: '**',
     redirectTo: '/' + route_path.authentication,
   },
