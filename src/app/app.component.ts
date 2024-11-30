@@ -77,6 +77,7 @@ export class AppComponent implements OnInit {
   ];
 
   is_auth: boolean = true;
+  title: string = 'wingman-frontend';
 
   constructor(protected router: Router) {}
 

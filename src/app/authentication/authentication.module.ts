@@ -4,17 +4,15 @@ import { CommonModule } from '@angular/common';
 import { AuthenticationRoutingModule } from './authentication-routing.module';
 import { AuthenticationComponent } from './authentication/authentication.component';
 import { IconsProviderModule } from '../icons-provider.module';
-
-
+import { NgZorroAntdModule } from '../ng-zorro.module';
 
 @NgModule({
-  declarations: [
-    AuthenticationComponent
-  ],
+  declarations: [AuthenticationComponent],
   imports: [
     CommonModule,
     AuthenticationRoutingModule,
-    IconsProviderModule
-  ]
+    IconsProviderModule,
+    NgZorroAntdModule,
+  ],
 })
-export class AuthenticationModule { }
+export class AuthenticationModule {}

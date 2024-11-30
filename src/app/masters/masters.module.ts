@@ -8,6 +8,7 @@ import { MastersRoutingModule } from './masters-routing.module';
 import { FocusGeographyComponent } from './focus-geography/focus-geography.component';
 import { NgZorroAntdModule } from '../ng-zorro.module';
 import { FormsModule } from '@angular/forms';
+import { provideHttpClient } from '@angular/common/http';
 
 @NgModule({
   declarations: [
@@ -18,5 +19,6 @@ import { FormsModule } from '@angular/forms';
     FocusGeographyComponent,
   ],
   imports: [CommonModule, MastersRoutingModule, NgZorroAntdModule, FormsModule],
+  providers: [provideHttpClient()],
 })
 export class MastersModule {}

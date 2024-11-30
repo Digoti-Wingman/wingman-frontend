@@ -11,6 +11,7 @@ import en from '@angular/common/locales/en';
 import { FormsModule } from '@angular/forms';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient } from '@angular/common/http';
+import { NgZorroAntdModule } from './ng-zorro.module';
 registerLocaleData(en);
 
 @NgModule({
@@ -21,6 +22,7 @@ registerLocaleData(en);
     IconsProviderModule,
     FormsModule,
     NgOptimizedImage,
+    NgZorroAntdModule,
   ],
   providers: [
     { provide: NZ_I18N, useValue: en_US },
