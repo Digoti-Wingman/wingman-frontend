@@ -1,4 +1,4 @@
-@if(is_auth){
+@if(isAuth){
   <router-outlet></router-outlet>
 } @else {
   <nz-layout class="app-layout">
@@ -23,7 +23,7 @@
         [nzInlineCollapsed]="isCollapsed"
         class="nav-links"
       >
-        @for(item of side_nav; track item){
+        @for(item of sideNav; track item){
           @if(item?.submenu?.length === 0){
             <li
               nz-menu-item

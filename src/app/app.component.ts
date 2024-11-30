@@ -1,7 +1,14 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RoutePaths } from './shared/RoutePaths';
 import { Router, NavigationEnd } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { RoutePaths } from './shared/RoutePaths';
+
+interface SideNavItem {
+  icon: string;
+  title: string;
+  routerLink: string;
+  submenu: SideNavItem[];
+}
 
 @Component({
   selector: 'app-root',
@@ -11,93 +18,93 @@ import { Title } from '@angular/platform-browser';
 export class AppComponent implements OnInit {
   protected readonly router = inject(Router);
   private readonly titleService = inject(Title);
-
   isCollapsed = false;
+  isAuth = true;
+  title = 'Admin: Wingman';
 
-  route_path = new RoutePaths();
+  // Define route paths
+  private readonly routePath = new RoutePaths();
 
-  side_nav: any = [
+  // Side navigation structure
+  sideNav: SideNavItem[] = [
     {
       icon: 'dashboard.svg',
       title: 'Dashboard',
-      routerLink: this.route_path?.dashboard,
+      routerLink: this.routePath.dashboard,
       submenu: [],
     },
     {
       icon: 'masters.svg',
       title: 'Master',
-      routerLink: this.route_path?.masters,
-      submenu: [
-        {
-          icon: '',
-          title: 'Industry',
-          routerLink:
-            this.route_path?.masters + '/' + this.route_path?.industry,
-          submenu: [],
-        },
-        {
-          icon: '',
-          title: 'Product',
-          routerLink: this.route_path?.masters + '/' + this.route_path?.product,
-          submenu: [],
-        },
-        {
-          icon: '',
-          title: 'Focus Geography',
-          routerLink:
-            this.route_path?.masters + '/' + this.route_path?.focus_geography,
-          submenu: [],
-        },
-        {
-          icon: '',
-          title: 'Input Assumptions',
-          routerLink:
-            this.route_path?.masters + '/' + this.route_path?.input_assumptions,
-          submenu: [],
-        },
-        {
-          icon: '',
-          title: 'Value Driver Category',
-          routerLink:
-            this.route_path?.masters +
-            '/' +
-            this.route_path?.value_driver_category,
-          submenu: [],
-        },
-      ],
+      routerLink: this.routePath.masters,
+      submenu: this.getMasterSubmenu(),
     },
     {
       icon: 'team.svg',
       title: 'Teams',
-      routerLink: this.route_path?.teams,
+      routerLink: this.routePath.teams,
       submenu: [],
     },
     {
       icon: 'globe.svg',
       title: 'Change Language',
-      routerLink: this.route_path?.change_language,
+      routerLink: this.routePath.change_language,
       submenu: [],
     },
   ];
 
-  is_auth: boolean = true;
-  title: string = 'Admin: Wingman';
-
-  // constructor(protected router: Router) {}
-
   ngOnInit() {
     this.titleService.setTitle(this.title);
-    this.router.events.subscribe({
-      next: (event) => {
-        if (event instanceof NavigationEnd) {
-          let url = event.url;
-          let redirectUrl = event.urlAfterRedirects;
-          this.is_auth =
-            url.includes('/authentication') ||
-            redirectUrl.includes('/authentication');
-          console.log(event);
-        }
-      },
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.isAuth = this.checkAuthentication(event);
+        // console.log(event);
+      }
     });
+  }
+
+  // Helper method to generate the submenu for "Master"
+  private getMasterSubmenu(): SideNavItem[] {
+    return [
+      {
+        icon: '',
+        title: 'Industry',
+        routerLink: `${this.routePath.masters}/${this.routePath.industry}`,
+        submenu: [],
+      },
+      {
+        icon: '',
+        title: 'Product',
+        routerLink: `${this.routePath.masters}/${this.routePath.product}`,
+        submenu: [],
+      },
+      {
+        icon: '',
+        title: 'Focus Geography',
+        routerLink: `${this.routePath.masters}/${this.routePath.focus_geography}`,
+        submenu: [],
+      },
+      {
+        icon: '',
+        title: 'Input Assumptions',
+        routerLink: `${this.routePath.masters}/${this.routePath.input_assumptions}`,
+        submenu: [],
+      },
+      {
+        icon: '',
+        title: 'Value Driver Category',
+        routerLink: `${this.routePath.masters}/${this.routePath.value_driver_category}`,
+        submenu: [],
+      },
+    ];
+  }
+
+  // Helper method to check authentication
+  private checkAuthentication(event: NavigationEnd): boolean {
+    const { url, urlAfterRedirects } = event;
+    return (
+      url.includes('/authentication') ||
+      urlAfterRedirects.includes('/authentication')
+    );
   }
 }

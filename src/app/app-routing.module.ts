@@ -23,6 +23,10 @@ const routes: Routes = [
       import('./masters/masters.module').then((m) => m.MastersModule),
   },
   {
+    path: route_path.teams,
+    loadChildren: () => import('./team/team.module').then((m) => m.TeamModule),
+  },
+  {
     path: '**',
     redirectTo: '/' + route_path.authentication,
   },
