@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RoutePaths } from './shared/RoutePaths';
 import { Router, NavigationEnd } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-root',
@@ -8,6 +9,9 @@ import { Router, NavigationEnd } from '@angular/router';
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit {
+  protected readonly router = inject(Router);
+  private readonly titleService = inject(Title);
+
   isCollapsed = false;
 
   route_path = new RoutePaths();
@@ -77,11 +81,12 @@ export class AppComponent implements OnInit {
   ];
 
   is_auth: boolean = true;
-  title: string = 'wingman-frontend';
+  title: string = 'Admin: Wingman';
 
-  constructor(protected router: Router) {}
+  // constructor(protected router: Router) {}
 
   ngOnInit() {
+    this.titleService.setTitle(this.title);
     this.router.events.subscribe({
       next: (event) => {
         if (event instanceof NavigationEnd) {
