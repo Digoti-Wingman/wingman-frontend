@@ -260,6 +260,32 @@ nz-table {
       background-color: #0b70bf !important;
     }
   }
+
+  input[nz-input], input {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #D6D6D6;
+    font-size: 12px;
+    font-weight: 400;
+
+    &::placeholder{
+      color: #B0B0B0;
+    }
+  }
+
+  nz-select{
+    min-width: 160px;
+    //max-width: 160px;
+
+    nz-select-top-control{
+      border: 1px solid #D6D6D6;
+      border-radius: 8px !important;
+    }
+
+    nz-select-item, nz-select-placeholder {
+      font-size: 16px;
+    }
+  }
 }
 
 .table-dropdown-menu {
@@ -398,6 +424,14 @@ nz-table.view-table {
 
     &:last-child{
       border-top-right-radius: 0 !important;
+    }
+  }
+}
+
+nz-table.view-sub-table {
+  thead > tr > th {
+    &:not(:last-child) {
+      border-right: 1px solid #c1c1c1;
     }
   }
 }

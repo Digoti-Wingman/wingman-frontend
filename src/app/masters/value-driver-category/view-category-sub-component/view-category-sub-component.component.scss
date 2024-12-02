@@ -21,11 +21,3 @@ ol {
   margin-bottom: 0;
   list-style-position: inside;
 }
-
-::ng-deep nz-table.view-sub-table {
-  thead > tr > th {
-    &:not(:last-child) {
-      border-right: 1px solid #c1c1c1;
-    }
-  }
-}

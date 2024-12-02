@@ -52,7 +52,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
       ],
     },
   ];
-  selectedPhase: number = 3;
+  selectedPhase!: number;
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
