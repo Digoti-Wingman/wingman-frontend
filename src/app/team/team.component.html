@@ -1,1 +1,156 @@
-<p>team works!</p>
+<nz-breadcrumb nzSeparator=">">
+    <nz-breadcrumb-item> Team </nz-breadcrumb-item>
+</nz-breadcrumb>
+<div class="breadcrumb-buttons">
+    <!-- <a class="breadcrumb-link">
+      <span nz-icon nzType="upload" class="font-16"></span>
+      Import/Export
+    </a> -->
+    <button nz-button class="breadcrumb-btn" (click)="showModal()">+ Invite User</button>
+</div>
+
+<nz-card nzBorderless nzHoverable>
+    <div class="row align-items-center mb-3">
+        <div class="col-md-4">
+            <nz-input-group [nzPrefix]="suffixIconSearch" class="filter-input-group">
+                <input type="text" nz-input placeholder="Search by Name" [(ngModel)]="filterSearch"
+                    (ngModelChange)="onFilterSearch()" />
+            </nz-input-group>
+            <ng-template #suffixIconSearch>
+                <span nz-icon nzType="search"></span>
+            </ng-template>
+        </div>
+        <div class="col-md-3">
+            <nz-select class="filter-select w-100" nzPlaceHolder="Filter by Status" [(ngModel)]="statusFilter"
+                (ngModelChange)="onFilterStatus()" nzAllowClear nzShowSearch>
+                <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
+                <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+            </nz-select>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <nz-table [nzData]="industries" [nzFrontPagination]="false" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
+            [nzTotal]="totalCount" [nzShowSizeChanger]="false" [nzLoading]="isLoading" [nzShowPagination]="false"
+            [nzScroll]="{x: 'auto'}">
+            <thead>
+                <tr>
+                    <th>Sr. No.</th>
+                    <th>ID</th>
+                    <th>User Name</th>
+                    <th>Designation</th>
+                    <th>User Type</th>
+                    <th>Mobile No.</th>
+                    <th>Email ID</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let industry of industries; let i = index" [class.colored-tr]="i % 2 == 0">
+                    <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+                    <td>{{ industry?.id }}</td>
+                    <td>{{ industry?.name }}</td>
+                    <td>{{ industry?.designation }}</td>
+                    <td>{{ industry?.usertype }}</td>
+                    <td>{{ industry?.contact }}</td>
+                    <td>{{ industry?.email }}</td>
+                    <td>
+                        <nz-switch [ngModel]="industry?.status"
+                            (ngModelChange)="onChangeStatus(industry, $event)"></nz-switch>
+                    </td>
+                    <td>
+                        <span class="table-operation">
+                            <a nz-dropdown nzTrigger="click" class="operation" [nzDropdownMenu]="menu">
+                                <span nz-icon nzType="ellipsis" class="font-20"></span>
+                            </a>
+                            <!-- <nz-dropdown-menu #menu="nzDropdownMenu">
+                              <div nz-menu class="custom-dropdown-menu">
+                                          <button nz-button nzType="default" style="color: black;" (click)="viewActivity(data)">View</button>
+                                        <button nz-button nzType="default" style="color: black;" (click)="openDeleteConfirmationModal(data.id)">Delete Account</button>
+                                    </div>
+                          </nz-dropdown-menu> -->
+                            <nz-dropdown-menu #menu="nzDropdownMenu">
+                                <ul nz-menu class="table-dropdown-menu">
+                                    <li nz-menu-item>View</li>
+                                    <li nz-menu-item>Edit</li>
+                                    <li nz-menu-item>Delete</li>
+                                </ul>
+                            </nz-dropdown-menu>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </nz-table>
+        <nz-pagination [nzPageIndex]="pageIndex" [nzPageSize]="pageSize" [nzTotal]="totalCount"
+            [nzItemRender]="renderItemTemplate"></nz-pagination>
+        <ng-template #renderItemTemplate let-type let-page="page">
+            @switch (type) {
+                @case ("page") {
+                  <a class="font-12 font-400">{{ page }}</a>
+                }
+                @case ("prev") {
+                  <a class="font-12 font-400"><span class="font-14" nz-icon nzType="left"></span> Previous</a>
+                }
+                @case ("next") {
+                  <a class="font-12 font-400">Next <span class="font-14" nz-icon nzType="right"></span></a>
+                }
+                @case ("prev_5") {
+                  <a class="font-12 font-400"><<</a>
+                }
+                @case ("next_5") {
+                  <a class="font-12 font-400">>></a>
+                }
+              }
+        </ng-template>
+    </div>
+</nz-card>
+
+
+<!--invite to team -->
+
+<nz-modal [(nzVisible)]="isVisible" [nzWidth]="500" [nzClosable]="false" [nzFooter]="null">
+    <ng-container *nzModalContent>
+       
+        <div class="modal-header-Tiber">
+            <div class=" text-white w-100">
+                Invite to Team
+            </div>
+            <span (click)="handleCancel()" nz-icon nzType="close" nzTheme="outline"
+                class="modal-close-icon text-white"></span>
+
+        </div>
+        <div class="mt-4">
+            <form>
+                <div class="mt-5">
+                    <label class="font-16 font-400 text-2222 mb-1">User Name</label>
+                    <input type="text" nz-input placeholder="Name" class="filter-input" />
+                </div>
+
+                <div class="mt-4">
+                    <label class="font-16 font-400 text-2222 mb-1">Designation</label>
+                    <input type="text" nz-input placeholder="Select" class="filter-input" />
+                </div>
+
+                <div class="mt-4">
+                    <label class="font-16 font-400 text-2222 mb-1">User Type</label>
+                    <input type="text" nz-input placeholder="select" class="filter-input" />
+                </div>
+
+                <div class="mt-4">
+                    <label class="font-16 font-400 text-2222 mb-1">Mobile No.</label>
+                    <input type="text" nz-input placeholder="Mobile Number" class="filter-input" />
+                </div>
+
+                <div class="mt-4">
+                    <label class="font-16 font-400 text-2222 mb-1">Email ID</label>
+                    <input type="text" nz-input placeholder="Email Id" class="filter-input" />
+                </div>
+                <div class="d-flex justify-content-end mt-5">
+                <button nz-button class="invite-btn" > Invite User</button>
+                 </div>
+            </form>
+        </div>
+    </ng-container>
+
+</nz-modal>

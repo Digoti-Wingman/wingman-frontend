@@ -1,0 +1,57 @@
+button.breadcrumb-btn {
+    background-color: #327E5F;
+}
+
+th,
+td {
+    white-space: nowrap;
+    /* Prevents text wrapping */
+    text-overflow: ellipsis;
+    /* Adds ellipsis if the text overflows */
+    overflow: hidden;
+    /* Ensures content doesn't overflow the table cell */
+}
+
+table {
+    table-layout: auto;
+    /* Adjust table layout to allow flexible column widths */
+    width: 100%;
+    /* Ensure the table takes up the full width of the container */
+}
+.modal-header-Tiber {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 7px 24px;
+    background-color: #266149;
+    border-radius: 0.75rem 0.75rem 0 0;
+    color: #fff;
+}
+
+
+::ng-deep .ant-modal {
+    border-radius: 13px !important; 
+    overflow: hidden;
+  }
+  .modal-close-icon {
+    display: flex;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+}
+.filter-input{
+    border-radius: 6px;
+    height: 36px;
+}
+.invite-btn{
+    background-color: #266149;
+    border-radius: 40px;
+    color: #fff;
+    height: 37px;
+    font-size: 14px;
+    font-weight: 500;
+}
