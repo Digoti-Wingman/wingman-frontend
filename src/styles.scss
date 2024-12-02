@@ -8,18 +8,18 @@
 @mixin font-sizes($start, $end) {
   @for $i from $start through $end {
     .font-size-#{$i}#px {
-      font-size: #{$i}px;
+      font-size: #{$i}px !important;
     }
   }
 }
 
-@include font-sizes(9, 40);
+@include font-sizes(6, 40);
 
 // font-weight
 @mixin font-weights($start, $end) {
   @for $i from $start through $end {
     .font-weight-#{$i} {
-      font-weight: #{$i};
+      font-weight: #{$i} !important;
     }
   }
 }
@@ -49,13 +49,13 @@ $colors: (
 @mixin generate-text-colors {
   @each $name, $value in $colors {
     .text-#{$name} {
-      color: #{$value};
+      color: #{$value} !important;
     }
   }
 
   @each $name, $value in $colors {
     .bg-#{$name} {
-      background-color: #{$value};
+      background-color: #{$value} !important;
     }
   }
 }
@@ -320,6 +320,10 @@ nz-pagination {
 
 .svw-100 {
   width: 100svw !important;
+}
+
+.h-100 {
+  height: 100%;
 }
 
 .row {

@@ -1,5 +1,5 @@
 // border-radius.scss
-$sizes: 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 48;
+$sizes: 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 27, 28, 30, 32, 36, 40, 42, 48;
 
 @mixin generate-border-radius-classes($values) {
   @each $value in $values {

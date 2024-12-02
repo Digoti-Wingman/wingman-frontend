@@ -2,18 +2,12 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { AuthenticationComponent } from './authentication/authentication.component';
-import { RoutePaths } from '../shared/RoutePaths';
+import { AuthenticationRoutePaths } from './shared/AuthenticationRoutePaths';
 
-const globalRoutes = new RoutePaths();
-
+const route_path = new AuthenticationRoutePaths();
 const routes: Routes = [
   {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: globalRoutes.authentication + '/login',
-  },
-  {
-    path: 'login',
+    path: route_path.login,
     component: AuthenticationComponent,
     // canActivate: [CustomPermissionsGuard],
     data: {
@@ -23,7 +17,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'first-time-login',
+    path: route_path.first_time_login,
     component: AuthenticationComponent,
     // canActivate: [CustomPermissionsGuard],
     data: {
@@ -33,7 +27,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'forgot-password',
+    path: route_path.forgot_password,
     component: AuthenticationComponent,
     // canActivate: [CustomPermissionsGuard],
     data: {
@@ -43,7 +37,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'reset-password',
+    path: route_path.reset_password,
     component: AuthenticationComponent,
     // canActivate: [CustomPermissionsGuard],
     data: {
@@ -53,7 +47,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'reset-password-success',
+    path: route_path.reset_password_success,
     component: AuthenticationComponent,
     // canActivate: [CustomPermissionsGuard],
     data: {
@@ -61,11 +55,7 @@ const routes: Routes = [
       //   only: ['Leave_Policy'],
       // },
     },
-  },
-  {
-    path: '**',
-    redirectTo: '/' + globalRoutes.authentication + '/login',
-  },
+  }
 ];
 
 @NgModule({

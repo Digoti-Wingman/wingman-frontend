@@ -46,7 +46,10 @@
             ],
             "styles": [
               "./node_modules/ng-zorro-antd/ng-zorro-antd.min.css",
-              "src/styles.scss"
+              "src/styles.scss",
+              "src/app/shared/utility-css/font-face.scss",
+              "src/app/shared/utility-css/font-variables.scss",
+              "src/app/shared/utility-css/border-radius.scss"
             ],
             "scripts": []
           },
@@ -106,7 +109,10 @@
             ],
             "styles": [
               "./node_modules/ng-zorro-antd/ng-zorro-antd.min.css",
-              "src/styles.scss"
+              "src/styles.scss",
+              "src/app/shared/utility-css/font-face.scss",
+              "src/app/shared/utility-css/font-variables.scss",
+              "src/app/shared/utility-css/border-radius.scss"
             ],
             "scripts": []
           }
