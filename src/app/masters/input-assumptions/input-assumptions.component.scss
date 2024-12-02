@@ -1,0 +1,11 @@
+th,td {
+    white-space: nowrap; /* Prevents text wrapping */
+    text-overflow: ellipsis; /* Adds ellipsis if the text overflows */
+    overflow: hidden; /* Ensures content doesn't overflow the table cell */
+  }
+  
+  table {
+    table-layout: auto; /* Adjust table layout to allow flexible column widths */
+    width: 100%; /* Ensure the table takes up the full width of the container */
+  }
+  
