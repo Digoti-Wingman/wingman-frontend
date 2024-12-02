@@ -51,7 +51,7 @@ $colors: (
 @mixin generate-text-colors {
   @each $name, $value in $colors {
     .text-#{$name} {
-      color: #{$value};
+      color: #{$value} !important;
     }
   }
 
@@ -106,12 +106,13 @@ div.breadcrumb-buttons {
   display: flex;
   justify-content: end;
   align-items: center;
-  margin: 0 -6px 1rem;
+  margin: 0 0 1rem;
+  gap: 6px;
 
   a.breadcrumb-link {
     font-size: 14px;
     font-weight: 500;
-    margin: 0 6px;
+    //margin: 0 6px;
     color: #0b70bf;
     text-decoration: underline;
   }
@@ -124,7 +125,7 @@ div.breadcrumb-buttons {
     height: auto;
     font-size: 14px;
     font-weight: 500;
-    margin: 0 6px;
+    //margin: 0 6px;
     //display: flex;
     //align-items: center;
     //justify-content: center;
