@@ -118,10 +118,10 @@
         </tr>
         @for (item of data?.values; track item; let j = $index) {
           <tr>
-            <td [class.pb-5]="data?.values?.length - 1 === j"> <span class="font-16 font-600 text-primary">#{{ data?.id | titlecase }}{{ j + 2 }}</span> </td>
-            <td [class.pb-5]="data?.values?.length - 1 === j"> {{ item?.title }} </td>
-            <td [class.pb-5]="data?.values?.length - 1 === j"> {{ item?.uom }} </td>
-            <td [class.pb-5]="data?.values?.length - 1 === j"> {{ item?.value }} </td>
+            <td [class.pb-5]="data.values.length - 1 === j"> <span class="font-16 font-600 text-primary">#{{ data?.id | titlecase }}{{ j + 2 }}</span> </td>
+            <td [class.pb-5]="data.values.length - 1 === j"> {{ item?.title }} </td>
+            <td [class.pb-5]="data.values.length - 1 === j"> {{ item?.uom }} </td>
+            <td [class.pb-5]="data.values.length - 1 === j"> {{ item?.value }} </td>
             @switch (selectedPhase) {
               @case (1) {
                 <td> </td>
