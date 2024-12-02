@@ -4,6 +4,7 @@
   <nz-layout class="app-layout">
     <nz-sider
       class="menu-sidebar"
+      [class.closed]="isCollapsed"
       nzCollapsible
       nzWidth="256px"
       nzBreakpoint="md"
@@ -15,6 +16,13 @@
           <img src="assets/logos/wingman_logo.svg" alt="logo" />
           <h1 [class.invisible]="isCollapsed">Wingman</h1>
         </a>
+        <span class="header-trigger pr-3 p-0 d-lg-none" (click)="isCollapsed = !isCollapsed">
+          <span
+            class="trigger text-white"
+            nz-icon
+            [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
+          ></span>
+        </span>
       </div>
       <ul
         nz-menu
@@ -82,7 +90,7 @@
       <nz-header
         class="d-flex justify-content-between align-items-center bg-white"
       >
-        <div class="app-header">
+        <div class="app-header d-flex align-items-center">
           <span class="header-trigger" (click)="isCollapsed = !isCollapsed">
             <span
               class="trigger"
@@ -90,21 +98,28 @@
               [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
             ></span>
           </span>
+
+          <nz-input-group [nzSuffix]="suffixIconSearch" class="nav-input-group d-md-flex d-none br-10">
+            <input type="text" nz-input placeholder="input search text" />
+          </nz-input-group>
+          <ng-template #suffixIconSearch>
+            <span nz-icon nzType="search" class="font-20 text-be"></span>
+          </ng-template>
         </div>
         <div class="d-flex align-items-center mr-3">
-          <img src="assets/icons/bell.svg" alt="bell" class="mr-2" />
+          <img src="assets/icons/bell.svg" height="24" alt="bell" class="mr-3" />
           <nz-avatar
             nzIcon="user"
             nzSrc="//zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png"
             class="text-primary mr-2"
           ></nz-avatar>
           <div
-            class="font-size-16px font-weight-500 text-primary line-height-normal"
+            class="line-height-normal"
           >
-            Allen Walker
-            <div class="font-size-12px font-weight-300 text-grey">
+            <p class="font-16 font-500 text-dark-primary"> Allen Walker </p>
+            <p class="font-12 font-300 text-grey">
               allenwalker&#64;gmail.com
-            </div>
+            </p>
           </div>
         </div>
       </nz-header>

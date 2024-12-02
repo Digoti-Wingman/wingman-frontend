@@ -8,13 +8,8 @@ import { NzMessageService } from 'ng-zorro-antd/message';
   styleUrl: './industry.component.scss',
 })
 export class IndustryComponent implements OnInit {
-  // private readonly http = inject(MastersService);
-  // private readonly message = inject(NzMessageService);
-
-  constructor(
-    private readonly http: MastersService,
-    private readonly message: NzMessageService,
-  ) {}
+  private readonly http = inject(MastersService);
+  private readonly message = inject(NzMessageService);
 
   industries: any;
   totalCount = 0;

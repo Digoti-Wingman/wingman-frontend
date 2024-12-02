@@ -10,15 +10,32 @@
 }
 
 .menu-sidebar {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
   z-index: 10;
   min-height: 100vh;
   box-shadow: 2px 0 6px rgba(0,21,41,.35);
   background-color: #387c5c;
 }
 
+.menu-sidebar.closed {
+  transform: translateX(-80px);
+}
+
+@media (min-width: 992px) {
+  .menu-sidebar{
+    position: relative;
+  }
+
+  .menu-sidebar.closed {
+    transform: translateX(0);
+  }
+}
+
 .header-trigger {
-  height: 64px;
+  //height: 64px;
   padding: 20px 24px;
   font-size: 20px;
   cursor: pointer;
@@ -38,6 +55,8 @@
   background: #387c5c;
   transition: all .3s;
   margin: 24px 0;
+  display: flex;
+  justify-content: space-between;
 }
 
 .ant-menu-dark .ant-menu-sub, .ant-menu.ant-menu-dark, .ant-menu.ant-menu-dark .ant-menu-sub {
@@ -80,16 +99,39 @@
 
 nz-header {
   padding: 0;
-  width: 100%;
+  //width: 100%;
   z-index: 2;
+  border-radius: 10px;
+  margin: 1rem;
 }
 
 .app-header {
   position: relative;
   height: 64px;
   padding: 0;
-  background: #fff;
+  //background: #fff;
   // box-shadow: 0 1px 4px rgba(0,21,41,.08);
+}
+
+nz-header {
+  .nav-input-group {
+    padding: 6px 12px;
+    width: 100%;
+
+    input {
+      font-size: 12px;
+      font-weight: 400;
+
+      &::placeholder {
+        color: #bebebe;
+      }
+    }
+  }
+
+  nz-avatar {
+    height: 40px;
+    aspect-ratio: 1 !important;
+  }
 }
 
 nz-content {

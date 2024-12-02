@@ -15,6 +15,7 @@ import { ViewCategorySubComponentComponent } from './value-driver-category/view-
 import { ViewCategoryComponent } from './value-driver-category/view-category/view-category.component';
 import { AddEditCategoryComponent } from './value-driver-category/add-edit-category/add-edit-category.component';
 import { AddEditCategorySubComponentComponent } from './value-driver-category/add-edit-category-sub-component/add-edit-category-sub-component.component';
+import { AddEditAssumptionComponent } from './input-assumptions/add-edit-assumption/add-edit-assumption.component';
 
 @NgModule({
   declarations: [
@@ -27,6 +28,7 @@ import { AddEditCategorySubComponentComponent } from './value-driver-category/ad
     ViewCategoryComponent,
     AddEditCategoryComponent,
     AddEditCategorySubComponentComponent,
+    AddEditAssumptionComponent,
   ],
   imports: [CommonModule, FormsModule, MastersRoutingModule, NgZorroAntdModule],
   providers: [provideHttpClient()],
