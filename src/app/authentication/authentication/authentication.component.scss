@@ -1,6 +1,43 @@
 .auth-container {
     position: absolute;
-    top: 50%;
-    bottom: 50%;
+    top: 15%;
 }
 
+.header {
+    font-size: 27.93px;
+    font-weight: 600;
+    line-height: 32.43px;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+    color: #327e5f;
+}
+
+.sub-header {
+    font-family: Poppins;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 48px;
+    letter-spacing: 0.30000001192092896px;
+    text-align: left;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+
+}
+
+.lable {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+    letter-spacing: -0.30000001192092896px;
+    text-align: left;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+    color: #0E0E0E;
+}
+
+.text-end {
+    text-align: end;
+}
