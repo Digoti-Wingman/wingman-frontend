@@ -3,6 +3,12 @@ import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { ActivatedRoute } from '@angular/router';
 import { RoutePaths } from '../../../shared/RoutePaths';
 
+interface Metric {
+  id: string;
+  name: string;
+  values: Array<{ title: string; uom: string; value: number }>;
+}
+
 @Component({
   selector: 'app-view-category-sub-component',
   templateUrl: './view-category-sub-component.component.html',
@@ -28,21 +34,21 @@ export class ViewCategorySubComponentComponent implements OnInit {
     'Performance Tracking Dashboard',
   ];
 
-  metrics: any = [
+  metrics: Metric[] = [
     {
       id: 'b',
       name: 'Baseline',
       values: [
-        { title: 'Average revenue per upsell', uom: '₹', value: '10000' },
-        { title: 'Average revenue per upsell', uom: '₹', value: '15000' },
+        { title: 'Average revenue per upsell', uom: '₹', value: 1000 },
+        { title: 'Average revenue per upsell', uom: '₹', value: 1000 },
       ],
     },
     {
       id: 'i',
       name: 'Improvement',
       values: [
-        { title: 'Reduction in Existing Costs', uom: '%', value: '25' },
-        { title: 'Reduction in Existing Costs', uom: '%', value: '22' },
+        { title: 'Reduction in Existing Costs', uom: '%', value: 25 },
+        { title: 'Reduction in Existing Costs', uom: '%', value: 22 },
       ],
     },
   ];
