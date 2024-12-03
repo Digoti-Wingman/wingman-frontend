@@ -460,6 +460,38 @@ div.table-popover {
   }
 }
 
+// Form Styles
+// Form Input
+nz-form-label label, .form-label{
+  font-size: 16px !important;
+  font-weight: 400;
+  margin-bottom: 0.25rem;
+}
+
+nz-form-control input, input.form-input {
+  font-size: 14px;
+  padding: 6px 12px;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #d6d6d6;
+
+  &::placeholder{
+    color: #B0B0B0;
+  }
+
+  &:disabled {
+    border: 1px solid #a7a7a7;
+    background-color: #d6d6d6;
+  }
+}
+
+button[nz-button].ant-btn-primary, .form-primary-btn {
+  background-color: #0B70BF;
+  padding: 8px 36px;
+  border-radius: 40px;
+  height: auto;
+}
+
 // Custom Classes
 .text-decoration {
   text-decoration: none;

@@ -16,9 +16,10 @@ import { ValueDriverCategoryComponent } from './value-driver-category/value-driv
 import { FocusGeographyComponent } from './focus-geography/focus-geography.component';
 import { AddEditAssumptionComponent } from './input-assumptions/add-edit-assumption/add-edit-assumption.component';
 import { ViewCategoryComponent } from './value-driver-category/view-category/view-category.component';
-import { AddEditCategoryComponent } from './value-driver-category/add-edit-category/add-edit-category.component';
 import { ViewCategorySubComponentComponent } from './value-driver-category/view-category-sub-component/view-category-sub-component.component';
 import { AddEditCategorySubComponentComponent } from './value-driver-category/add-edit-category-sub-component/add-edit-category-sub-component.component';
+import { AddCategoryComponent } from './value-driver-category/add-category/add-category.component';
+import { EditCategoryComponent } from './value-driver-category/edit-category/edit-category.component';
 
 const globalRoutes = new RoutePaths();
 
@@ -110,7 +111,7 @@ const routes: Routes = [
     children: [
       {
         path: 'add',
-        component: AddEditCategoryComponent,
+        component: AddCategoryComponent,
         data: {
           // permissions: {
           //   only: ['Leave_Policy'],
@@ -119,7 +120,7 @@ const routes: Routes = [
       },
       {
         path: 'edit/:category-id',
-        component: AddEditCategoryComponent,
+        component: EditCategoryComponent,
         data: {
           // permissions: {
           //   only: ['Leave_Policy'],
