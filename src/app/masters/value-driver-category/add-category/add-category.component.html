@@ -1,0 +1,66 @@
+<div class="d-flex align-items-center justify-content-between flex-wrap">
+  <nz-breadcrumb nzSeparator=">" class="mb-0 flex-grow-1">
+    <nz-breadcrumb-item> Value Driver Category </nz-breadcrumb-item>
+    <nz-breadcrumb-item> Create New </nz-breadcrumb-item>
+  </nz-breadcrumb>
+  <div
+    class="breadcrumb-buttons mb-xl-4 mb-3 text-right flex-grow-1 flex-shrink-0 justify-content-end"
+  >
+    <button
+      nz-button
+      class="breadcrumb-btn"
+      [routerLink]="[
+        '/',
+        globalRoutes.masters,
+        valueDriverCategoryRoute,
+        'add',
+      ]"
+    >
+      Add Value Driver Component Sub
+    </button>
+  </div>
+</div>
+
+<nz-card nzHoverable nzBorderless>
+  <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmitForm()">
+    <div class="row">
+      <div class="col-md-6">
+        <nz-form-label nzNoColon> ID Number </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <input
+              nz-input
+              type="text"
+              placeholder="#ID"
+              class="form-input"
+              formControlName="id"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="col-12"></div>
+
+      <div class="col-md-6">
+        <nz-form-label nzNoColon> Value Driver Name  </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <input
+              nz-input
+              type="text"
+              placeholder="Enter Value Driver Name"
+              class="form-input"
+              formControlName="name"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="col-md-12">
+        <div class="d-flex justify-content-end">
+          <button nz-button nzType="primary" class="form-primary-btn"> Save </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</nz-card>
