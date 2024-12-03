@@ -12,10 +12,14 @@ import { FormsModule } from '@angular/forms';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient } from '@angular/common/http';
 import { NgZorroAntdModule } from './ng-zorro.module';
+import { BreadcrumbsComponent } from './shared/components/breadcrumbs/breadcrumbs.component';
 registerLocaleData(en);
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [
+    AppComponent,
+    BreadcrumbsComponent
+  ],
   imports: [
     BrowserModule,
     AppRoutingModule,

@@ -7,55 +7,60 @@ import { AuthenticationRoutePaths } from './shared/AuthenticationRoutePaths';
 const route_path = new AuthenticationRoutePaths();
 const routes: Routes = [
   {
-    path: route_path.login,
-    component: AuthenticationComponent,
-    // canActivate: [CustomPermissionsGuard],
-    data: {
-      // permissions: {
-      //   only: ['Leave_Policy'],
-      // },
-    },
+    path: '',
+    children: [
+      {
+        path: route_path.login,
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      },
+      {
+        path: route_path.first_time_login,
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      },
+      {
+        path: route_path.forgot_password,
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      },
+      {
+        path: route_path.reset_password,
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      },
+      {
+        path: route_path.reset_password_success,
+        component: AuthenticationComponent,
+        // canActivate: [CustomPermissionsGuard],
+        data: {
+          // permissions: {
+          //   only: ['Leave_Policy'],
+          // },
+        },
+      }
+    ]
   },
-  {
-    path: route_path.first_time_login,
-    component: AuthenticationComponent,
-    // canActivate: [CustomPermissionsGuard],
-    data: {
-      // permissions: {
-      //   only: ['Leave_Policy'],
-      // },
-    },
-  },
-  {
-    path: route_path.forgot_password,
-    component: AuthenticationComponent,
-    // canActivate: [CustomPermissionsGuard],
-    data: {
-      // permissions: {
-      //   only: ['Leave_Policy'],
-      // },
-    },
-  },
-  {
-    path: route_path.reset_password,
-    component: AuthenticationComponent,
-    // canActivate: [CustomPermissionsGuard],
-    data: {
-      // permissions: {
-      //   only: ['Leave_Policy'],
-      // },
-    },
-  },
-  {
-    path: route_path.reset_password_success,
-    component: AuthenticationComponent,
-    // canActivate: [CustomPermissionsGuard],
-    data: {
-      // permissions: {
-      //   only: ['Leave_Policy'],
-      // },
-    },
-  }
 ];
 
 @NgModule({

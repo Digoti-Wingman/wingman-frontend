@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-add-edit-assumption',
@@ -7,4 +8,52 @@ import { Component } from '@angular/core';
 })
 export class AddEditAssumptionComponent {
 
+  inputForm!: FormGroup;
+  selectedIndustry: string | null = null;
+  showAddIndustryInput: boolean = false;
+  newIndustry: string = '';
+
+
+  uomOptions = ['Kilograms', 'Liters', 'Meters', 'Pieces'];
+  products = ['CRM', 'HRMS', 'APP'];
+  industries = ['Manufacturing', 'Telecommunication', 'Banking & Investment',`Healthcare`];
+  geographies = ['USA', 'Europe', 'Asia'];
+
+  constructor(private fb: FormBuilder) {}
+
+  ngOnInit(): void {
+    this.inputForm = this.fb.group({
+      id: [{ value: undefined, disabled: true }, Validators.required],
+      name: ['', Validators.required],
+      value: ['', Validators.required],
+      product: [null, Validators.required],
+      industry: [null, Validators.required],
+      geography: [null, Validators.required],
+    });
+  }
+
+  onSubmit(): void {
+    if (this.inputForm.valid) {
+      console.log('Form Submitted', this.inputForm.value);
+    } else {
+      console.log('Form is invalid');
+    }
+  }
+
+  toggleAddIndustryInput(): void {
+    this.showAddIndustryInput = true;
+  }
+
+  addIndustry(): void {
+    if (this.newIndustry.trim()) {
+      this.industries.push(this.newIndustry.trim());
+      this.newIndustry = '';
+      this.showAddIndustryInput = false;
+    }
+  }
+
+  cancelAddIndustry(): void {
+    this.newIndustry = '';
+    this.showAddIndustryInput = false;
+  }
 }
