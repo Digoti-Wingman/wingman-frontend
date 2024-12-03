@@ -1,1 +1,298 @@
-<p>view-category-sub-component works!</p>
+<div class="d-flex align-items-center justify-content-between flex-wrap">
+  <nz-breadcrumb nzSeparator=">" class="mb-0 flex-grow-1">
+    <nz-breadcrumb-item> Value Driver Category </nz-breadcrumb-item>
+    <nz-breadcrumb-item> {{ categoryName }} </nz-breadcrumb-item>
+    <nz-breadcrumb-item> {{ subCategoryName }} </nz-breadcrumb-item>
+    <nz-breadcrumb-item> View </nz-breadcrumb-item>
+  </nz-breadcrumb>
+  <div
+    class="breadcrumb-buttons mb-xl-4 mb-3 text-right flex-grow-1 flex-shrink-0 justify-content-end"
+  >
+    <button
+      nz-button
+      class="breadcrumb-btn"
+      [routerLink]="[
+        '/',
+        globalRoutes.masters,
+        valueDriverCategoryRoute,
+        categoryId,
+        'edit',
+        subCategoryId,
+      ]"
+    >
+      <span nz-icon class="font-24">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M9.32634 19.0764L8.98145 18.4672L9.32634 19.0764C9.53028 18.9609 9.69283 18.7978 9.84955 18.6405C9.86196 18.628 9.87433 18.6156 9.88669 18.6033L17.0808 11.4092L17.1109 11.3791C17.4183 11.0717 17.6968 10.7933 17.8923 10.537C18.1065 10.2563 18.2858 9.9217 18.2858 9.5C18.2858 9.0783 18.1065 8.74367 17.8923 8.46296C17.6968 8.20673 17.4183 7.92829 17.1109 7.6209L17.0808 7.59081L16.9092 7.41924L16.4142 7.91421L16.9092 7.41924L16.8791 7.38914C16.5717 7.08169 16.2933 6.80319 16.037 6.6077C15.7563 6.39352 15.4217 6.21421 15 6.21421C14.5783 6.21421 14.2437 6.39352 13.963 6.6077C13.7067 6.80319 13.4283 7.08168 13.1209 7.38913C13.1109 7.39914 13.1009 7.40917 13.0908 7.41924L13.5858 7.91421L13.0908 7.41924L5.89674 14.6133C5.88438 14.6257 5.87197 14.638 5.85951 14.6505C5.70223 14.8072 5.53909 14.9697 5.42362 15.1737C5.30816 15.3776 5.2527 15.6011 5.19924 15.8166C5.195 15.8337 5.19078 15.8507 5.18654 15.8677L4.52301 18.5218C4.52046 18.532 4.51785 18.5424 4.51521 18.5529C4.47714 18.7047 4.43167 18.886 4.41641 19.0421C4.39924 19.2176 4.39868 19.555 4.67184 19.8282C4.945 20.1013 5.28242 20.1008 5.45793 20.0836C5.61398 20.0683 5.79527 20.0229 5.94709 19.9848C5.95762 19.9821 5.968 19.9795 5.97823 19.977L8.63235 19.3135C8.6493 19.3092 8.66632 19.305 8.68338 19.3008C8.89888 19.2473 9.1224 19.1918 9.32634 19.0764Z"
+            stroke="white"
+            stroke-width="1.4"
+          />
+          <path d="M12.5 8L15.5 6L18.5 9L16.5 12L12.5 8Z" fill="#F3F9F9" />
+        </svg>
+      </span>
+      Edit Sub Component
+    </button>
+  </div>
+</div>
+
+<nz-card nzHoverable nzBorderless>
+  <p class="font-16 font-500 mb-2">
+    Total Monetary Benefits = &nbsp; ₹ {{ "10,30,000" }}
+  </p>
+  <p class="font-16 font-500">
+    Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp; {{ "10" }}%
+  </p>
+
+  <hr class="dashed-hr" />
+
+  <div class="row mb-4">
+    <div class="col-md-6 col-xl-5">
+      <div class="customer-challenges">
+        <p class="text-secondary font-16 font-600 mb-2">Customer Challenges:</p>
+
+        <ol type="i" class="">
+          @for (value of customerChallenges; track value) {
+            <li>{{ value }}</li>
+          }
+        </ol>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-5">
+      <div class="customer-challenges">
+        <p class="text-secondary font-16 font-600 mb-2">
+          Increase Sales Efficiency:
+        </p>
+
+        <ol type="i" class="">
+          @for (value of saleEfficiency; track value) {
+            <li>{{ value }}</li>
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <nz-table
+    [nzData]="metrics"
+    [nzShowPagination]="false"
+    [nzScroll]="{ x: 'auto' }"
+    class="view-table view-sub-table"
+  >
+    <thead>
+      <tr>
+        <th nzWidth="96px">ID</th>
+        <th nzWidth="auto">Metrics</th>
+        <th nzWidth="100px" class="text-center">UoM</th>
+        <th nzWidth="140px" class="text-center">Value</th>
+        @switch (selectedPhase) {
+          @case (1) {
+            <th nzWidth="140px"></th>
+          }
+          @case (2) {
+            <th nzWidth="140px"></th>
+            <th nzWidth="140px"></th>
+          }
+          @case (3) {
+            <th nzWidth="140px"></th>
+            <th nzWidth="140px"></th>
+            <th nzWidth="140px"></th>
+          }
+          @default {}
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (data of metrics; track data; let i = $index) {
+        <tr class="colored-tr">
+          <td>
+            <span class="font-16 font-600 text-primary">
+              #{{ data?.id | titlecase }}1
+            </span>
+          </td>
+          <td>
+            <span class="font-16 font-600 text-primary">
+              {{ data?.name }}
+            </span>
+          </td>
+          <td></td>
+          <td></td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
+          }
+        </tr>
+        @for (item of data?.values; track item; let j = $index) {
+          <tr>
+            <td [class.pb-5]="data.values.length - 1 === j">
+              <span class="font-16 font-600 text-primary"
+                >#{{ data?.id | titlecase }}{{ j + 2 }}</span
+              >
+            </td>
+            <td [class.pb-5]="data.values.length - 1 === j">
+              {{ item?.title }}
+            </td>
+            <td [class.pb-5]="data.values.length - 1 === j">{{ item?.uom }}</td>
+            <td [class.pb-5]="data.values.length - 1 === j">
+              {{ item?.value }}
+            </td>
+            @switch (selectedPhase) {
+              @case (1) {
+                <td></td>
+              }
+              @case (2) {
+                <td></td>
+                <td></td>
+              }
+              @case (3) {
+                <td></td>
+                <td></td>
+                <td></td>
+              }
+              @default {}
+            }
+          </tr>
+        }
+      }
+      <tr class="colored-tr">
+        <td><span class="font-16 font-600 text-primary">#PH1</span></td>
+        <td class="d-flex align-items-center">
+          <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
+          <nz-select
+            nzPlaceHolder="Select"
+            class="table-select flex-grow-1"
+            [(ngModel)]="selectedPhase"
+            nzAllowClear
+          >
+            <nz-option [nzValue]="1" nzLabel="1 Year"></nz-option>
+            <nz-option [nzValue]="2" nzLabel="2 Years"></nz-option>
+            <nz-option [nzValue]="3" nzLabel="3 Years"></nz-option>
+          </nz-select>
+        </td>
+        <td></td>
+        <td></td>
+        @switch (selectedPhase) {
+          @case (1) {
+            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
+          }
+          @case (2) {
+            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
+            <td><span class="font-16 font-600 text-primary">Year 2</span></td>
+          }
+          @case (3) {
+            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
+            <td><span class="font-16 font-600 text-primary">Year 2</span></td>
+            <td><span class="font-16 font-600 text-primary">Year 3</span></td>
+          }
+          @default {}
+        }
+      </tr>
+      <tr>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        @switch (selectedPhase) {
+          @case (1) {
+            <td>{{ 25 }}%</td>
+          }
+          @case (2) {
+            <td>{{ 25 }}%</td>
+            <td>{{ 30 }}%</td>
+          }
+          @case (3) {
+            <td>{{ 25 }}%</td>
+            <td>{{ 30 }}%</td>
+            <td>{{ 35 }}%</td>
+          }
+          @default {}
+        }
+      </tr>
+      <tr class="last-tr">
+        <td></td>
+        <td><span class="font-16 font-600 text-primary">Annual Benefit</span></td>
+        <td>₹</td>
+        <td>
+          <input
+            nz-input
+            class="table-input w-100 font-12 font-400"
+            type="text"
+            placeholder="Amount"
+          />
+        </td>
+        @switch (selectedPhase) {
+          @case (1) {
+            <td>
+              <input
+                nz-input
+                class="table-input w-100 font-12 font-400"
+                type="text"
+                disabled
+              />
+            </td>
+          }
+          @case (2) {
+            <td>
+              <input
+                nz-input
+                class="table-input w-100 font-12 font-400"
+                type="text"
+                placeholder="Amount"
+                disabled
+              />
+            </td>
+            <td>
+              <input
+                nz-input
+                class="table-input w-100 font-12 font-400"
+                type="text"
+                placeholder="Amount"
+                disabled
+              />
+            </td>
+          }
+          @case (3) {
+            <td>
+              <input
+                nz-input
+                class="table-input w-100 font-12 font-400"
+                type="text"
+                placeholder="Amount"
+                disabled
+              />
+            </td>
+            <td>
+              <input
+                nz-input
+                class="table-input w-100 font-12 font-400"
+                type="text"
+                placeholder="Amount"
+                disabled
+              />
+            </td>
+            <td>
+              <input
+                nz-input
+                class="table-input w-100 font-12 font-400"
+                type="text"
+                placeholder="Amount"
+                disabled
+              />
+            </td>
+          }
+          @default {}
+        }
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-card>

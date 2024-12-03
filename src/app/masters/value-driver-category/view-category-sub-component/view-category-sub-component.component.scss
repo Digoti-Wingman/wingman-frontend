@@ -1,0 +1,23 @@
+.breadcrumb-buttons {
+  position: relative;
+}
+
+hr.dashed-hr {
+  margin: 1.5rem -24px;
+  color: #A0A0A0;
+  width: calc(100% + 48px);
+  border-top-width: 1px;
+  border-top-color: #000000;
+  border-top-style: dashed;
+}
+
+.customer-challenges {
+  border-radius: 10px;
+  border: 1px solid #c1c1c1;
+  padding: 16px 20px;
+}
+
+ol {
+  margin-bottom: 0;
+  list-style-position: inside;
+}
