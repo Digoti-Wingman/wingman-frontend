@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { RoutePaths } from '../../shared/RoutePaths';
+import { inputAssumptionsRoute } from '../shared/MastersRoutePaths';
 
 @Component({
   selector: 'app-input-assumptions',
@@ -10,7 +12,8 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 export class InputAssumptionsComponent {
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
-
+  protected readonly globalRoutes = new RoutePaths();
+  protected readonly inputAssumptionsRoute = inputAssumptionsRoute;
   industries: any;
   totalCount = 0;
   pageIndex = 1;

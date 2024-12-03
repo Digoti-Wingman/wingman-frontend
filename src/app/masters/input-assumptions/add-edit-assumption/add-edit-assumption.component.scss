@@ -1,0 +1,27 @@
+button.breadcrumb-btn {
+    padding: 8px 20px;
+    color: #fff;
+    background-color: #327E5F;
+    border-radius: 40px;
+    height: auto;
+    font-size: 14px;
+    font-weight: 500;
+    width:188px
+  }
+  .add-industry-option {
+    color: #007aff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  
+  .dropdown-add-industry {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .new-industry-input {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  
