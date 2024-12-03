@@ -2,13 +2,72 @@
     <div class="container-fluid svw-100">
         <div class="row">
             <div class="col-md-6">
-                <!-- Content -->
+                <nz-carousel nzAutoPlay [nzDotRender]="dot" (nzAfterChange)="onIndexChange($event)">
+                    <div nz-carousel-content *ngFor="let img of carousel_img; let i = index">
+                        <img [src]="img" [alt]="'Carousel image ' + (i + 1)" width="100%" />
+                    </div>
+                </nz-carousel>
+                <ng-template #dot let-index="index">
+                    <div
+                      class="dot"
+                      [class.active]="index === activeIndex"
+                    ></div>
+                  </ng-template>
             </div>
             <div class="col-md-6">
-                <nz-card>
-                    <div class="text-secondary font-size-27px font-weight-600">
+                <nz-card class="p-4">
+                    <div class="header">
+                        <img src="assets/logos/wingman_logo.svg" alt="wingman" width="48px" height="35px"> 
                         Wingman
                     </div>
+                    <form class="mt-5">
+                        <div class="sub-header">
+                            Login
+                        </div>
+                        <div class="lable mt-3">
+                            Enter Email Address or Mobile Number
+                        </div>
+                        <nz-form-item class="mt-2">
+                            <nz-form-control [nzErrorTip]="emailError">
+                                <input placeholder="Enter your email" nzAllowClear nz-input type="text" class="form-input"/>
+                                <ng-template #emailError let-control>
+                                    <ng-container *ngIf="control.hasError('required')">
+                                        Please enter your email
+                                    </ng-container>
+                                    <ng-container *ngIf="control.hasError('email')">
+                                        Please enter a valid email
+                                    </ng-container>
+                                </ng-template>
+                            </nz-form-control>
+                        </nz-form-item>
+                        <div class="lable mt-3">
+                            Password
+                        </div>
+                        <nz-form-item class="mt-2">
+                            <nz-form-control [nzErrorTip]="passwordError">
+                                <nz-input-group [nzSuffix]="suffixIconEye" class="form-input">
+                                    <input placeholder="Enter your password" nzAllowClear nz-input [type]="show_pass ? 'text' : 'password'" />
+                                </nz-input-group>
+                                <ng-template #passwordError let-control>
+                                    <ng-container *ngIf="control.hasError('required')">
+                                        Please enter your email
+                                    </ng-container>
+                                </ng-template>
+                                <ng-template #suffixIconEye>
+                                    <span *ngIf="show_pass" (click)="show_pass = !show_pass" nz-icon nzType="eye" nzTheme="outline" class="text-secondary cursor-pointer"></span>
+                                    <span *ngIf="!show_pass" (click)="show_pass = !show_pass" nz-icon nzType="eye-invisible" nzTheme="outline" class="text-secondary cursor-pointer"></span>
+                                </ng-template>
+                            </nz-form-control>
+                        </nz-form-item>
+                        <div class="mt-3 text-end cursor-pointer text-secondary font-weight-500">
+                            Forgot Password?
+                        </div>
+                        <div class="mt-4">
+                            <button nz-button class="bg-secondary common-btn text-white w-100">
+                                Login
+                            </button>
+                        </div>
+                    </form>
                 </nz-card>
             </div>
         </div>

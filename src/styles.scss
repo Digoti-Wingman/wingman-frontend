@@ -11,9 +11,15 @@
       font-size: #{$i}px !important;
     }
   }
+
+  @for $i from $start through $end {
+    .bd-radius-#{$i}#px {
+      border-radius: #{$i}px !important;
+    }
+  }
 }
 
-@include font-sizes(6, 40);
+@include font-sizes(1, 40);
 
 // font-weight
 @mixin font-weights($start, $end) {
@@ -46,6 +52,7 @@ $colors: (
   "dark": #2c3e50,
   "grey": #767474,
   "be": #bebebe,
+  "white": #fff
 );
 
 @mixin generate-text-colors {
@@ -66,6 +73,52 @@ $colors: (
 }
 
 @include generate-text-colors;
+
+$cursor-types: (
+  "auto",
+  "default",
+  "none",
+  "context-menu",
+  "help",
+  "pointer",
+  "progress",
+  "wait",
+  "cell",
+  "crosshair",
+  "text",
+  "vertical-text",
+  "alias",
+  "copy",
+  "move",
+  "no-drop",
+  "not-allowed",
+  "grab",
+  "grabbing",
+  "all-scroll",
+  "col-resize",
+  "row-resize",
+  "n-resize",
+  "e-resize",
+  "s-resize",
+  "w-resize",
+  "ne-resize",
+  "nw-resize",
+  "se-resize",
+  "sw-resize",
+  "ew-resize",
+  "ns-resize",
+  "nesw-resize",
+  "nwse-resize",
+  "zoom-in",
+  "zoom-out"
+);
+
+@each $cursor in $cursor-types {
+  .cursor-#{$cursor} {
+    cursor: #{$cursor} !important;
+  }
+}
+
 
 // Global CSS Classes
 p,
@@ -519,6 +572,31 @@ button[nz-button].ant-btn-primary, .form-primary-btn {
   padding-right: 0.75rem;
 }
 
+.form-input {
+  height: 48px !important;
+  border-radius: 5px !important;
+  border: 1px solid #CFCFCF !important;
+}
+
+// button
+.common-btn {
+  height: 47.91px !important;
+  border-radius: 8px !important;
+  font-size: 16px !important;
+  font-weight: 500;
+}
+
+// carousel
+.dot {
+  width: 10px;
+  height: 10px;
+  background-color: #F0F0F0;
+  border-radius: 100%;
+}
+
+.dot.active {
+  background-color: #197A56;
+}
 hr.solid-hr{
   margin: 1.5rem -24px;
   color: #A0A0A0;
