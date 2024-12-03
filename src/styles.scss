@@ -54,7 +54,8 @@ $colors: (
   "be": #bebebe,
   "white": #fff,
   "black": #000000,
-  "07575B": #07575B
+  "07575B": #07575B,
+  "E7552F": #E7552F
 );
 
 @mixin generate-text-colors {
@@ -158,11 +159,11 @@ nz-breadcrumb.ant-breadcrumb {
 }
 
 div.breadcrumb-buttons {
-  display: flex;
-  justify-content: end;
-  align-items: center;
-  margin: 0 0 1rem;
-  gap: 6px;
+  display: flex !important;
+  justify-content: end !important;
+  align-items: center !important;
+  margin: 0 0 1rem !important;
+  gap: 6px !important;
 
   a.breadcrumb-link {
     font-size: 14px;
@@ -574,7 +575,7 @@ button[nz-button].ant-btn-primary, .form-primary-btn {
   padding-right: 0.75rem;
 }
 
-.form-input {
+.login-form-input {
   height: 48px !important;
   border-radius: 5px !important;
   border: 1px solid #CFCFCF !important;
@@ -594,7 +595,16 @@ button[nz-button].ant-btn-primary, .form-primary-btn {
   height: 47.91px !important;
   border-radius: 8px !important;
   font-size: 16px !important;
-  font-weight: 500;
+  font-weight: 500 !important;
+}
+
+.common-primary-btn {
+  width: auto !important;
+  height: auto !important;
+  padding: 8px 20px !important;
+  border-radius: 40px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
 }
 
 // carousel
