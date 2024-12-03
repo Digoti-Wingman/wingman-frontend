@@ -45,7 +45,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   ngOnInit() {
     this.addSubComponentForm = this.createForm();
 
-    this.addField('baseline');
+    this.onAddField('baseline');
+    this.onAddField('improvement');
+    this.onAddField('benefit');
   }
 
   createForm(): FormGroup {
@@ -86,7 +88,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     return this.addSubComponentForm.get('benefit') as FormArray;
   }
 
-  addField(
+  onAddField(
     type: 'baseline' | 'improvement' | 'benefit',
     data?: { title: string; uom: string; value: number },
   ) {

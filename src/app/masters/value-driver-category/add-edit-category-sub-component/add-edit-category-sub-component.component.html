@@ -55,7 +55,10 @@
                   type="text"
                   placeholder="Add point and enter"
                   class="form-input"
-                  (keyup.enter)="onAddPoint(1, heading1PointInput.value); heading1PointInput.value = ''"
+                  (keyup.enter)="
+                    onAddPoint(1, heading1PointInput.value);
+                    heading1PointInput.value = ''
+                  "
                 />
               </nz-form-control>
             </nz-form-item>
@@ -143,7 +146,10 @@
                   type="text"
                   placeholder="Add point and enter"
                   class="form-input"
-                  (keyup.enter)="onAddPoint(2, heading2PointInput.value); heading2PointInput.value = ''"
+                  (keyup.enter)="
+                    onAddPoint(2, heading2PointInput.value);
+                    heading2PointInput.value = ''
+                  "
                 />
               </nz-form-control>
             </nz-form-item>
@@ -154,11 +160,11 @@
                 <li class="font-16 font-400">
                   {{ point }}
                   <span class="ml-3" (click)="onRemovePoint(2, i)" nz-icon
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
                       <path
                         d="M4.00586 7.00317H20.0059"
                         stroke="#448A6D"
@@ -211,357 +217,382 @@
       class="view-sub-table view-table"
     >
       <thead>
-      <tr>
-        <th nzWidth="96px">ID</th>
-        <th nzWidth="auto">Metrics</th>
-        <th nzWidth="100px" class="text-center">UoM</th>
-        <th nzWidth="140px" class="text-center">Value</th>
-        @switch (selectedPhase) {
-          @case (1) {
-            <th nzWidth="140px"></th>
+        <tr>
+          <th nzWidth="96px">ID</th>
+          <th nzWidth="auto">Metrics</th>
+          <th nzWidth="100px" class="text-center">UoM</th>
+          <th nzWidth="140px" class="text-center">Value</th>
+          @switch (selectedPhase) {
+            @case (1) {
+              <th nzWidth="140px"></th>
+            }
+            @case (2) {
+              <th nzWidth="140px"></th>
+              <th nzWidth="140px"></th>
+            }
+            @case (3) {
+              <th nzWidth="140px"></th>
+              <th nzWidth="140px"></th>
+              <th nzWidth="140px"></th>
+            }
+            @default {}
           }
-          @case (2) {
-            <th nzWidth="140px"></th>
-            <th nzWidth="140px"></th>
-          }
-          @case (3) {
-            <th nzWidth="140px"></th>
-            <th nzWidth="140px"></th>
-            <th nzWidth="140px"></th>
-          }
-          @default {}
-        }
-      </tr>
+        </tr>
       </thead>
       <!-- Baseline -->
       <tbody formArrayName="baseline">
-      <tr class="colored-tr">
-        <td>
-        <span class="font-16 font-600 text-primary">
-          #{{ 'b' | titlecase }}1
-        </span>
-        </td>
-        <td>
-        <span class="font-16 font-600 text-primary">
-          {{ 'Baseline' }}
-        </span>
-        </td>
-        <td></td>
-        <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
+        <tr class="colored-tr">
+          <td>
+            <span class="font-16 font-600 text-primary">
+              #{{ "b" | uppercase }}1
+            </span>
+          </td>
+          <td class="d-flex justify-content-between align-items-center">
+            <span class="font-16 font-600 text-primary">
+              {{ "Baseline" }}
+            </span>
+            <span
+              nz-icon
+              nzType="plus-circle"
+              nzTheme="fill"
+              class="text-primary font-20"
+              (click)="onAddField('baseline')"
+            ></span>
+          </td>
+          <td></td>
+          <td></td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
           }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
-      </tr>
-      <tr
-        *ngFor="let item of baseline.controls;let j = index"
-        [formGroupName]="j"
-      >
-        <td [class.pb-5]="baseline.length - 1 === j">
-        <span class="font-16 font-600 text-primary"
-        >#{{ 'b'| titlecase }}{{ j + 2 }}</span
+        </tr>
+        <tr
+          *ngFor="let item of baseline.controls; let j = index"
+          [formGroupName]="j"
         >
-        </td>
-        <td [class.pb-5]="baseline.length - 1 === j">
-          <input nz-input type="text" formControlName="title" />
-        </td>
-        <td [class.pb-5]="baseline.length - 1 === j">
-          <input nz-input type="text" formControlName="uom" />
-        </td>
-        <td [class.pb-5]="baseline.length - 1 === j">
-          <input nz-input type="text" formControlName="value" />
-        </td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
+          <td [class.pb-5]="baseline.length - 1 === j">
+            <span class="font-16 font-600 text-primary"
+              >#{{ "b" | uppercase }}{{ j + 2 }}</span
+            >
+          </td>
+          <td [class.pb-5]="baseline.length - 1 === j">
+            <input nz-input type="text" formControlName="title" />
+          </td>
+          <td [class.pb-5]="baseline.length - 1 === j">
+            <input nz-input type="text" formControlName="uom" />
+          </td>
+          <td [class.pb-5]="baseline.length - 1 === j">
+            <input nz-input type="text" formControlName="value" />
+          </td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
           }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
-      </tr>
+        </tr>
       </tbody>
 
+      <!-- Improvement -->
       <tbody formArrayName="improvement">
-      <tr class="colored-tr">
-        <td>
-        <span class="font-16 font-600 text-primary">
-          #{{ 'i' | titlecase }}1
-        </span>
-        </td>
-        <td>
-        <span class="font-16 font-600 text-primary">
-          {{ 'Improvement' }}
-        </span>
-        </td>
-        <td></td>
-        <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
+        <tr class="colored-tr">
+          <td>
+            <span class="font-16 font-600 text-primary">
+              #{{ "i" | uppercase }}1
+            </span>
+          </td>
+          <td class="d-flex justify-content-between align-items-center">
+            <span class="font-16 font-600 text-primary">
+              {{ "Improvement" }}
+            </span>
+            <span
+              nz-icon
+              nzType="plus-circle"
+              nzTheme="fill"
+              class="text-primary font-20"
+              (click)="onAddField('improvement')"
+            ></span>
+          </td>
+          <td></td>
+          <td></td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
           }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
-      </tr>
-      <tr
-        *ngFor="let item of improvement.controls;let j = index"
-        [formGroupName]="j"
-      >
-        <td [class.pb-5]="improvement.length - 1 === j">
-        <span class="font-16 font-600 text-primary"
-        >#{{ 'i'| titlecase }}{{ j + 2 }}</span
+        </tr>
+        <tr
+          *ngFor="let item of improvement.controls; let j = index"
+          [formGroupName]="j"
         >
-        </td>
-        <td [class.pb-5]="improvement.length - 1 === j">
-          <input nz-input type="text" formControlName="title" />
-        </td>
-        <td [class.pb-5]="improvement.length - 1 === j">
-          <input nz-input type="text" formControlName="uom" />
-        </td>
-        <td [class.pb-5]="improvement.length - 1 === j">
-          <input nz-input type="text" formControlName="value" />
-        </td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
+          <td [class.pb-5]="improvement.length - 1 === j">
+            <span class="font-16 font-600 text-primary"
+              >#{{ "i" | uppercase }}{{ j + 2 }}</span
+            >
+          </td>
+          <td [class.pb-5]="improvement.length - 1 === j">
+            <input nz-input type="text" formControlName="title" />
+          </td>
+          <td [class.pb-5]="improvement.length - 1 === j">
+            <input nz-input type="text" formControlName="uom" />
+          </td>
+          <td [class.pb-5]="improvement.length - 1 === j">
+            <input nz-input type="text" formControlName="value" />
+          </td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
           }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
-      </tr>
+        </tr>
       </tbody>
 
+      <!-- Benefit -->
       <tbody formArrayName="benefit">
-      <tr class="colored-tr">
-        <td>
-        <span class="font-16 font-600 text-primary">
-          #{{ 'be' | titlecase }}1
-        </span>
-        </td>
-        <td>
-        <span class="font-16 font-600 text-primary">
-          {{ 'Benefit' }}
-        </span>
-        </td>
-        <td></td>
-        <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
+        <tr class="colored-tr">
+          <td>
+            <span class="font-16 font-600 text-primary">
+              #{{ "be" | uppercase }}1
+            </span>
+          </td>
+          <td class="d-flex justify-content-between align-items-center">
+            <span class="font-16 font-600 text-primary">
+              {{ "Benefit" }}
+            </span>
+            <span
+              nz-icon
+              nzType="plus-circle"
+              nzTheme="fill"
+              class="text-primary font-20"
+              (click)="onAddField('benefit')"
+            ></span>
+          </td>
+          <td></td>
+          <td></td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
           }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
-      </tr>
-      <tr
-        *ngFor="let item of benefit.controls;let j = index"
-        [formGroupName]="j"
-      >
-        <td [class.pb-5]="benefit.length - 1 === j">
-        <span class="font-16 font-600 text-primary"
-        >#{{ 'be'| titlecase }}{{ j + 2 }}</span
+        </tr>
+        <tr
+          *ngFor="let item of benefit.controls; let j = index"
+          [formGroupName]="j"
         >
-        </td>
-        <td [class.pb-5]="benefit.length - 1 === j">
-          <input nz-input type="text" formControlName="title" />
-        </td>
-        <td [class.pb-5]="benefit.length - 1 === j">
-          <input nz-input type="text" formControlName="uom" />
-        </td>
-        <td [class.pb-5]="benefit.length - 1 === j">
-          <input nz-input type="text" formControlName="value" />
-        </td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
+          <td [class.pb-5]="benefit.length - 1 === j">
+            <span class="font-16 font-600 text-primary"
+              >#{{ "be" | uppercase }}{{ j + 2 }}</span
+            >
+          </td>
+          <td [class.pb-5]="benefit.length - 1 === j">
+            <input nz-input type="text" formControlName="title" />
+          </td>
+          <td [class.pb-5]="benefit.length - 1 === j">
+            <input nz-input type="text" formControlName="uom" />
+          </td>
+          <td [class.pb-5]="benefit.length - 1 === j">
+            <input nz-input type="text" formControlName="value" />
+          </td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
           }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
-      </tr>
+        </tr>
       </tbody>
 
       <!-- Phasing -->
       <tbody>
-      <tr class="colored-tr">
-        <td><span class="font-16 font-600 text-primary">#PH1</span></td>
-        <td class="d-flex align-items-center">
-          <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-          <nz-select
-            nzPlaceHolder="Select"
-            class="table-select flex-grow-1"
-            nzAllowClear
-          >
-            <nz-option [nzValue]="1" nzLabel="1 Year"></nz-option>
-            <nz-option [nzValue]="2" nzLabel="2 Years"></nz-option>
-            <nz-option [nzValue]="3" nzLabel="3 Years"></nz-option>
-          </nz-select>
-        </td>
-        <td></td>
-        <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
+        <tr class="colored-tr">
+          <td><span class="font-16 font-600 text-primary">#PH1</span></td>
+          <td class="d-flex align-items-center">
+            <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
+            <nz-select
+              nzPlaceHolder="Select"
+              class="table-select flex-grow-1"
+              nzAllowClear
+            >
+              <nz-option [nzValue]="1" nzLabel="1 Year"></nz-option>
+              <nz-option [nzValue]="2" nzLabel="2 Years"></nz-option>
+              <nz-option [nzValue]="3" nzLabel="3 Years"></nz-option>
+            </nz-select>
+          </td>
+          <td></td>
+          <td></td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td><span class="font-16 font-600 text-primary">Year 1</span></td>
+            }
+            @case (2) {
+              <td><span class="font-16 font-600 text-primary">Year 1</span></td>
+              <td><span class="font-16 font-600 text-primary">Year 2</span></td>
+            }
+            @case (3) {
+              <td><span class="font-16 font-600 text-primary">Year 1</span></td>
+              <td><span class="font-16 font-600 text-primary">Year 2</span></td>
+              <td><span class="font-16 font-600 text-primary">Year 3</span></td>
+            }
+            @default {}
           }
-          @case (2) {
-            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
-            <td><span class="font-16 font-600 text-primary">Year 2</span></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td>{{ 25 }}%</td>
+            }
+            @case (2) {
+              <td>{{ 25 }}%</td>
+              <td>{{ 30 }}%</td>
+            }
+            @case (3) {
+              <td>{{ 25 }}%</td>
+              <td>{{ 30 }}%</td>
+              <td>{{ 35 }}%</td>
+            }
+            @default {}
           }
-          @case (3) {
-            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
-            <td><span class="font-16 font-600 text-primary">Year 2</span></td>
-            <td><span class="font-16 font-600 text-primary">Year 3</span></td>
+        </tr>
+        <tr class="last-tr">
+          <td></td>
+          <td>
+            <span class="font-16 font-600 text-primary">Annual Benefit</span>
+          </td>
+          <td>₹</td>
+          <td>
+            <input
+              nz-input
+              class="table-input w-100 font-12 font-400"
+              type="text"
+              placeholder="Amount"
+            />
+          </td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td>
+                <input
+                  nz-input
+                  class="table-input w-100 font-12 font-400"
+                  type="text"
+                  disabled
+                />
+              </td>
+            }
+            @case (2) {
+              <td>
+                <input
+                  nz-input
+                  class="table-input w-100 font-12 font-400"
+                  type="text"
+                  placeholder="Amount"
+                  disabled
+                />
+              </td>
+              <td>
+                <input
+                  nz-input
+                  class="table-input w-100 font-12 font-400"
+                  type="text"
+                  placeholder="Amount"
+                  disabled
+                />
+              </td>
+            }
+            @case (3) {
+              <td>
+                <input
+                  nz-input
+                  class="table-input w-100 font-12 font-400"
+                  type="text"
+                  placeholder="Amount"
+                  disabled
+                />
+              </td>
+              <td>
+                <input
+                  nz-input
+                  class="table-input w-100 font-12 font-400"
+                  type="text"
+                  placeholder="Amount"
+                  disabled
+                />
+              </td>
+              <td>
+                <input
+                  nz-input
+                  class="table-input w-100 font-12 font-400"
+                  type="text"
+                  placeholder="Amount"
+                  disabled
+                />
+              </td>
+            }
+            @default {}
           }
-          @default {}
-        }
-      </tr>
-      <tr>
-        <td></td>
-        <td></td>
-        <td></td>
-        <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td>{{ 25 }}%</td>
-          }
-          @case (2) {
-            <td>{{ 25 }}%</td>
-            <td>{{ 30 }}%</td>
-          }
-          @case (3) {
-            <td>{{ 25 }}%</td>
-            <td>{{ 30 }}%</td>
-            <td>{{ 35 }}%</td>
-          }
-          @default {}
-        }
-      </tr>
-      <tr class="last-tr">
-        <td></td>
-        <td><span class="font-16 font-600 text-primary">Annual Benefit</span></td>
-        <td>₹</td>
-        <td>
-          <input
-            nz-input
-            class="table-input w-100 font-12 font-400"
-            type="text"
-            placeholder="Amount"
-          />
-        </td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                disabled
-              />
-            </td>
-          }
-          @case (2) {
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-          }
-          @case (3) {
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-          }
-          @default {}
-        }
-      </tr>
+        </tr>
       </tbody>
     </nz-table>
   </form>
