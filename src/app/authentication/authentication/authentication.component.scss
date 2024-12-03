@@ -12,6 +12,8 @@
     text-underline-position: from-font;
     text-decoration-skip-ink: none;
     color: #327e5f;
+    display: flex;
+    align-items: center;
 }
 
 .sub-header {
@@ -24,6 +26,12 @@
     text-underline-position: from-font;
     text-decoration-skip-ink: none;
 
+}
+
+.note {
+    font-family: Poppins;
+    color: #5D5C5D;
+    font-weight: 300;
 }
 
 .lable {

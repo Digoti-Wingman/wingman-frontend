@@ -52,7 +52,9 @@ $colors: (
   "dark": #2c3e50,
   "grey": #767474,
   "be": #bebebe,
-  "white": #fff
+  "white": #fff,
+  "black": #000000,
+  "07575B": #07575B
 );
 
 @mixin generate-text-colors {
@@ -576,6 +578,15 @@ button[nz-button].ant-btn-primary, .form-primary-btn {
   height: 48px !important;
   border-radius: 5px !important;
   border: 1px solid #CFCFCF !important;
+}
+
+.otp-container {
+  width: 83px !important;
+  height: 79px !important;
+  border-radius: 5px !important;
+  border: 1px solid #CFCFCF !important;
+  font-size: 50px !important;
+  text-align: center;
 }
 
 // button
