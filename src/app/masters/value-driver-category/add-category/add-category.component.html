@@ -24,6 +24,7 @@
 <nz-card nzHoverable nzBorderless>
   <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmitForm()">
     <div class="row">
+      <!-- ID -->
       <div class="col-md-6">
         <nz-form-label nzNoColon> ID Number </nz-form-label>
         <nz-form-item>
@@ -41,8 +42,9 @@
 
       <div class="col-12"></div>
 
+      <!-- Name -->
       <div class="col-md-6">
-        <nz-form-label nzNoColon> Value Driver Name  </nz-form-label>
+        <nz-form-label nzNoColon> Value Driver Name </nz-form-label>
         <nz-form-item>
           <nz-form-control>
             <input
@@ -56,9 +58,12 @@
         </nz-form-item>
       </div>
 
+      <!-- Form Buttons -->
       <div class="col-md-12">
         <div class="d-flex justify-content-end">
-          <button nz-button nzType="primary" class="form-primary-btn"> Save </button>
+          <button nz-button nzType="primary" class="form-primary-btn">
+            Save
+          </button>
         </div>
       </div>
     </div>

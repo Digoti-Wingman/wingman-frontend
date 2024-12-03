@@ -42,8 +42,8 @@
 // colors
 $colors: (
   "primary": #0b70bf,
-  "dark-primary": #2B6D9C,
-  "x-dark-primary": #003A68,
+  "dark-primary": #2b6d9c,
+  "x-dark-primary": #003a68,
   "secondary": #327e5f,
   "danger": #e74c3c,
   "warning": #f39c12,
@@ -122,7 +122,6 @@ $cursor-types: (
   }
 }
 
-
 // Global CSS Classes
 p,
 h1,
@@ -139,7 +138,7 @@ nz-card.ant-card {
   border-radius: 10px;
   position: relative;
 
-  &.ant-card-hoverable{
+  &.ant-card-hoverable {
     cursor: auto !important;
   }
 }
@@ -193,7 +192,7 @@ div.breadcrumb-buttons {
     margin-bottom: 1.5rem !important;
   }
 
-  div.breadcrumb-buttons{
+  div.breadcrumb-buttons {
     position: absolute;
     top: 0;
     right: 0;
@@ -288,14 +287,14 @@ nz-table {
   }
 
   .ant-table-tbody > tr.colored-tr > td {
-    background-color: #4A90E214;
+    background-color: #4a90e214;
 
     &:first-child {
       border-top-left-radius: 6px !important;
       border-bottom-left-radius: 6px !important;
     }
 
-    &:last-child{
+    &:last-child {
       border-top-right-radius: 6px !important;
       border-bottom-right-radius: 6px !important;
     }
@@ -317,28 +316,30 @@ nz-table {
     }
   }
 
-  input[nz-input], input {
+  input[nz-input],
+  input {
     padding: 6px 12px;
     border-radius: 8px;
-    border: 1px solid #D6D6D6;
+    border: 1px solid #d6d6d6;
     font-size: 12px;
     font-weight: 400;
 
-    &::placeholder{
-      color: #B0B0B0;
+    &::placeholder {
+      color: #b0b0b0;
     }
   }
 
-  nz-select{
+  nz-select {
     min-width: 160px;
     //max-width: 160px;
 
-    nz-select-top-control{
-      border: 1px solid #D6D6D6;
+    nz-select-top-control {
+      border: 1px solid #d6d6d6;
       border-radius: 8px !important;
     }
 
-    nz-select-item, nz-select-placeholder {
+    nz-select-item,
+    nz-select-placeholder {
       font-size: 16px;
     }
   }
@@ -424,26 +425,16 @@ nz-pagination {
 nz-table.view-table {
   .ant-table-thead > tr > th {
     color: #fff;
-    background-color: #327E5FE8;
+    background-color: #327e5fe8;
     font-size: 14px !important;
     font-weight: 500 !important;
-
-    &:first-child {
-      border-top-left-radius: 6px !important;
-      border-bottom-left-radius: 6px !important;
-    }
-
-    &:last-child{
-      border-top-right-radius: 6px !important;
-      border-bottom-right-radius: 6px !important;
-    }
   }
 
   .ant-table-tbody > tr > td {
-    border-right: 1px solid #C1C1C1;
+    border-right: 1px solid #c1c1c1;
 
     &:first-child {
-      border-left: 1px solid #C1C1C1;
+      border-left: 1px solid #c1c1c1;
     }
   }
 
@@ -460,32 +451,56 @@ nz-table.view-table {
   }
 
   .ant-table-tbody > tr.colored-tr:not(.last-tr) > td {
-    background-color: #4A90E214;
+    background-color: #4a90e214;
 
     &:first-child {
       border-top-left-radius: 0 !important;
       border-bottom-left-radius: 0 !important;
     }
 
-    &:last-child{
+    &:last-child {
       border-top-right-radius: 0 !important;
       border-bottom-right-radius: 0 !important;
     }
   }
 
-  .ant-table-tbody > tr.colored-tr.last-tr > td{
+  .ant-table-tbody > tr.colored-tr.last-tr > td {
     &:first-child {
       border-top-left-radius: 0 !important;
     }
 
-    &:last-child{
+    &:last-child {
       border-top-right-radius: 0 !important;
+    }
+  }
+}
+
+nz-table.view-table:not(.view-sub-table) {
+  .ant-table-thead > tr > th {
+    &:first-child {
+      border-top-left-radius: 6px !important;
+      border-bottom-left-radius: 6px !important;
+    }
+
+    &:last-child {
+      border-top-right-radius: 6px !important;
+      border-bottom-right-radius: 6px !important;
     }
   }
 }
 
 nz-table.view-sub-table {
   thead > tr > th {
+    &:first-child {
+      border-top-left-radius: 6px !important;
+      border-bottom-left-radius: 0 !important;
+    }
+
+    &:last-child {
+      border-top-right-radius: 6px !important;
+      border-bottom-right-radius: 0 !important;
+    }
+
     &:not(:last-child) {
       border-right: 1px solid #c1c1c1;
     }
@@ -518,21 +533,32 @@ div.table-popover {
 
 // Form Styles
 // Form Input
-nz-form-label label, .form-label{
+nz-form-label label,
+.form-label {
   font-size: 16px !important;
   font-weight: 400;
   margin-bottom: 0.25rem;
 }
 
-nz-form-control input, input.form-input {
+nz-form-control:not(:has(nz-select)) input,
+input.form-input {
   font-size: 14px;
   padding: 6px 12px;
   width: 100%;
   border-radius: 8px;
   border: 1px solid #d6d6d6;
 
-  &::placeholder{
-    color: #B0B0B0;
+  &:focus,
+  &:hover {
+    border-color: #aaaaaa;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+  }
+
+  &::placeholder {
+    color: #b0b0b0;
   }
 
   &:disabled {
@@ -541,11 +567,50 @@ nz-form-control input, input.form-input {
   }
 }
 
-button[nz-button].ant-btn-primary, .form-primary-btn {
-  background-color: #0B70BF;
-  padding: 8px 36px;
+// Form Select
+nz-form-control nz-select,
+nz-select.form-select {
+  nz-select-top-control {
+    padding: 2px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #d6d6d6;
+    height: auto !important;
+
+    &:hover {
+      border-color: #aaaaaa !important;
+    }
+
+    nz-select-placeholder,
+    nz-select-item {
+      font-size: 14px !important;
+    }
+  }
+
+  &.ant-select-focused:not(.ant-select-disabled).ant-select:not(
+    .ant-select-customize-input
+  )
+  .ant-select-selector{
+    border-color: #aaaaaa!important;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06) !important;
+  }
+}
+
+// Form Buttons
+button[nz-button].ant-btn-primary,
+.form-primary-btn {
+  background-color: #0b70bf;
+  padding-top: 6px;
+  padding-bottom: 6px;
   border-radius: 40px;
   height: auto;
+
+  span {
+    text-wrap: auto;
+  }
+}
+
+.form-primary-btn{
+  padding: 8px 36px !important;
 }
 
 // Custom Classes
@@ -611,23 +676,27 @@ button[nz-button].ant-btn-primary, .form-primary-btn {
 .dot {
   width: 10px;
   height: 10px;
-  background-color: #F0F0F0;
+  background-color: #f0f0f0;
   border-radius: 100%;
 }
 
 .dot.active {
-  background-color: #197A56;
+  background-color: #197a56;
 }
-hr.solid-hr{
+hr.solid-hr {
   margin: 1.5rem -24px;
-  color: #A0A0A0;
+  color: #a0a0a0;
   width: calc(100% + 48px);
   border-top-width: 1px;
-  border-top-color: #A0A0A0;
+  border-top-color: #a0a0a0;
 }
 
-.lg-heading{
+.lg-heading {
   font-size: 22px;
   font-weight: 600;
-  color: #003A68;
+  color: #003a68;
+}
+
+ul, ol {
+  list-style-position: inside;
 }

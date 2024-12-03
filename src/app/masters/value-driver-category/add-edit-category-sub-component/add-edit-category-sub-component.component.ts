@@ -1,10 +1,150 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit, TrackByFunction } from '@angular/core';
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-add-edit-category-sub-component',
   templateUrl: './add-edit-category-sub-component.component.html',
-  styleUrl: './add-edit-category-sub-component.component.scss'
+  styleUrl: './add-edit-category-sub-component.component.scss',
 })
-export class AddEditCategorySubComponentComponent {
+export class AddEditCategorySubComponentComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly message = inject(NzMessageService);
+  categoryName: string = 'Operational Efficiency';
 
+  addSubComponentForm!: FormGroup;
+  heading1PointList: string[] = [];
+  heading2PointList: string[] = [];
+
+  selectedPhase: 0 | 1 | 2 | 3 = 3;
+
+  metrics: any = [
+    {
+      id: 'b',
+      name: 'baseline',
+      values: [],
+    },
+    {
+      id: 'i',
+      name: 'improvement',
+      values: [],
+    },
+    {
+      id: 'b',
+      name: 'benefit',
+      values: [],
+    },
+  ];
+
+  ngOnInit() {
+    this.addSubComponentForm = this.createForm();
+
+    this.addField('baseline');
+  }
+
+  createForm(): FormGroup {
+    return this.fb.group({
+      name: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      heading1: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      heading1Points: new FormControl<string[] | undefined>(undefined, [
+        Validators.required,
+      ]),
+      heading2: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      heading2Points: new FormControl<string[] | undefined>(undefined, [
+        Validators.required,
+      ]),
+      phase: new FormControl<0 | 1 | 2 | 3 | undefined>(undefined, [
+        Validators.required,
+      ]),
+      baseline: this.fb.array([]),
+      improvement: this.fb.array([]),
+      benefit: this.fb.array([]),
+    });
+  }
+
+  get baseline() {
+    return this.addSubComponentForm.get('baseline') as FormArray;
+  }
+
+  get improvement() {
+    return this.addSubComponentForm.get('improvement') as FormArray;
+  }
+
+  get benefit() {
+    return this.addSubComponentForm.get('benefit') as FormArray;
+  }
+
+  addField(
+    type: 'baseline' | 'improvement' | 'benefit',
+    data?: { title: string; uom: string; value: number },
+  ) {
+    const control = this.fb.group({
+      title: new FormControl<string | undefined>(data?.title ?? undefined, [
+        Validators.required,
+      ]),
+      uom: new FormControl<string | undefined>(data?.uom ?? undefined, [
+        Validators.required,
+      ]),
+      value: new FormControl<number | undefined>(data?.value ?? undefined, [
+        Validators.required,
+      ]),
+    });
+
+    if (type === 'baseline') this.baseline.push(control);
+    else if (type === 'improvement') this.improvement.push(control);
+    else this.benefit.push(control);
+  }
+
+  removeField(type: 'baseline' | 'improvement' | 'benefit', index: number) {
+    if (type === 'baseline') this.baseline.removeAt(index);
+    else if (type === 'improvement') this.improvement.removeAt(index);
+    else this.benefit.push(index);
+  }
+
+  onAddPoint(headingType: 1 | 2, point: string) {
+    if (point.length <= 0) {
+      this.message.error('Please enter text first.');
+      return;
+    }
+
+    if (headingType == 1) this.heading1PointList.push(point);
+    else this.heading2PointList.push(point);
+  }
+
+  onRemovePoint(headingType: 1 | 2, index: number) {
+    if (index < 0) {
+      this.message.error('Invalid index.');
+      return;
+    }
+
+    if (headingType == 1) {
+      if (index >= this.heading1PointList.length) {
+        this.message.error('Invalid index.');
+        return;
+      }
+
+      this.heading1PointList.splice(index, 1);
+    } else {
+      if (index >= this.heading2PointList.length) {
+        this.message.error('Invalid index.');
+        return;
+      }
+
+      this.heading2PointList.splice(index, 1);
+    }
+  }
+
+  onSubmitForm() {}
 }
