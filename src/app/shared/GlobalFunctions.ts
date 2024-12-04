@@ -13,20 +13,20 @@ export class GlobalFunctions {
         // }
     ]
     g_options: any = [
-        {
-            title: 'Import',
-            routerLink: '/masters/value-driver-category',
-            type: 'link',
-            icon: 'upload',
-            function: this.defaultFunction.bind(this)
-        }, 
-        {
-            title: 'Button',
-            routerLink: '/masters/value-driver-category',
-            type: 'button',
-            icon: null,
-            function: this.defaultFunction.bind(this)
-        }, 
+        // {
+        //     title: 'Import',
+        //     routerLink: '/masters/value-driver-category',
+        //     type: 'link',
+        //     icon: 'upload',
+        //     function: this.defaultFunction.bind(this)
+        // }, 
+        // {
+        //     title: 'Button',
+        //     routerLink: '/masters/value-driver-category',
+        //     type: 'button',
+        //     icon: null,
+        //     function: this.defaultFunction.bind(this)
+        // }, 
     ]
 
     defaultFunction() {
