@@ -17,6 +17,11 @@ export class BreadcrumbsComponent implements OnInit{
   ) { }
 
   ngOnInit() {
+    // this.global_function.g_options.forEach((element : any) => {
+    //   if(element.function) {
+    //     element.function()
+    //   }
+    // });
   }
 
   navigateTo(link: string) {
