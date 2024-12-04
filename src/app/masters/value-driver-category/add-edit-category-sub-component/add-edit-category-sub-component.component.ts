@@ -1,4 +1,10 @@
-import { Component, inject, OnInit, TrackByFunction } from '@angular/core';
+import {
+  Component,
+  Inject,
+  inject,
+  OnInit,
+  TrackByFunction,
+} from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -7,6 +13,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { QUILL_CONFIG_TOKEN, QuillConfig, QuillModule } from 'ngx-quill';
 
 @Component({
   selector: 'app-add-edit-category-sub-component',
@@ -23,6 +30,16 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   heading2PointList: string[] = [];
 
   selectedPhase: 0 | 1 | 2 | 3 = 3;
+
+  baselineUomOptions: Array<{ label: string; value: string }> = [
+    { value: 'usd', label: '$' },
+    { value: 'inr', label: '₹' },
+  ];
+
+  improvementUomOptions: Array<{ label: string; value: string }> = [
+    { value: '%', label: '%' },
+    // { value: 'inr', label: '₹' },
+  ];
 
   metrics: any = [
     {
@@ -42,6 +59,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     },
   ];
 
+  constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
+
   ngOnInit() {
     this.addSubComponentForm = this.createForm();
 
@@ -58,17 +77,38 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       heading1: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
+      heading1Details: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
       heading1Points: new FormControl<string[] | undefined>(undefined, [
         Validators.required,
       ]),
       heading2: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
+      heading2Details: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
       heading2Points: new FormControl<string[] | undefined>(undefined, [
         Validators.required,
       ]),
-      phase: new FormControl<0 | 1 | 2 | 3 | undefined>(undefined, [
+      phase: new FormControl<0 | 1 | 2 | 3 | undefined>(3, [
         Validators.required,
+      ]),
+      phase1: new FormControl<number | undefined>(undefined, [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(100),
+      ]),
+      phase2: new FormControl<number | undefined>(undefined, [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(100),
+      ]),
+      phase3: new FormControl<number | undefined>(undefined, [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(100),
       ]),
       baseline: this.fb.array([]),
       improvement: this.fb.array([]),
@@ -92,11 +132,15 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     type: 'baseline' | 'improvement' | 'benefit',
     data?: { title: string; uom: string; value: number },
   ) {
+    let uom: string;
+    if (type === 'baseline') uom = 'inr';
+    else uom = '%';
+
     const control = this.fb.group({
       title: new FormControl<string | undefined>(data?.title ?? undefined, [
         Validators.required,
       ]),
-      uom: new FormControl<string | undefined>(data?.uom ?? undefined, [
+      uom: new FormControl<string | undefined>(data?.uom ?? uom, [
         Validators.required,
       ]),
       value: new FormControl<number | undefined>(data?.value ?? undefined, [
@@ -109,10 +153,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     else this.benefit.push(control);
   }
 
-  removeField(type: 'baseline' | 'improvement' | 'benefit', index: number) {
+  onRemoveField(type: 'baseline' | 'improvement' | 'benefit', index: number) {
     if (type === 'baseline') this.baseline.removeAt(index);
     else if (type === 'improvement') this.improvement.removeAt(index);
-    else this.benefit.push(index);
+    else this.benefit.removeAt(index);
   }
 
   onAddPoint(headingType: 1 | 2, point: string) {
@@ -146,6 +190,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
       this.heading2PointList.splice(index, 1);
     }
+  }
+
+  onChangePhase(phase: 1 | 2 | 3 | 0) {
+    this.selectedPhase = phase;
   }
 
   onSubmitForm() {}

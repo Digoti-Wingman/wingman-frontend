@@ -13,13 +13,11 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideHttpClient } from '@angular/common/http';
 import { NgZorroAntdModule } from './ng-zorro.module';
 import { BreadcrumbsComponent } from './shared/components/breadcrumbs/breadcrumbs.component';
+import { QuillModule } from 'ngx-quill';
 registerLocaleData(en);
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    BreadcrumbsComponent
-  ],
+  declarations: [AppComponent, BreadcrumbsComponent],
   imports: [
     BrowserModule,
     AppRoutingModule,
@@ -27,6 +25,19 @@ registerLocaleData(en);
     FormsModule,
     NgOptimizedImage,
     NgZorroAntdModule,
+    QuillModule.forRoot({
+      modules: {
+        toolbar: [
+          [{ header: [1, 2, 3, 4, 5, 6, false] }],
+          [{ align: [] }],
+          [{ color: [] }],
+          ['bold', 'italic', 'underline', 'strike'], // Add formatting buttons
+          [{ list: 'bullet' }, { list: 'ordered' }],
+        ],
+      },
+
+      theme: 'snow',
+    }),
   ],
   providers: [
     { provide: NZ_I18N, useValue: en_US },
