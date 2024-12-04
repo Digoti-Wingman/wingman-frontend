@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-between align-items-center">
     @if (global_function.breadcrumbs.length !== 0) {
         <nz-breadcrumb nzSeparator=">">
-            @for (item of global_function.breadcrumbs; track $index) {
+            @for (item of global_function.breadcrumbs; track item) {
                 <nz-breadcrumb-item
                     [routerLink]="[item.routerLink]"
                     class="cursor-pointer"
@@ -14,19 +14,29 @@
     
     @if (global_function.g_options.length !== 0) {
         <div>
-            @for (item of global_function.g_options; track $index) {
+            @for (item of global_function.g_options; track item) {
                 @if (item.type === 'link') {
-                    <span [routerLink]="[item.routerLink]" class="text-primary font-weight-500 ml-3">
+                    <span 
+                        (click)="item.function ? item.function() : null" 
+                        [routerLink]="item.function ? null : [item.routerLink]"
+                        class="text-primary cursor-pointer font-weight-500 ml-3"
+                    >
                         @if (item.icon) {
-                            <span nz-icon [nzType]="item.icon" nzTheme="outline" class="mr-2"></span>
+                            <span
+                                nz-icon 
+                                [nzType]="item.icon" 
+                                nzTheme="outline" 
+                                class="mr-2"
+                            ></span>
                         }
                         <u>{{item.title}}</u>
                     </span>
                 }@else {
                     <button
+                        (click)="item.function ? item.function() : null"
+                        [routerLink]="item.function ? null : [item.routerLink]"
                         nz-button
                         class="common-primary-btn bg-primary text-white ml-3"
-                        [routerLink]="[item.routerLink]"
                     >
                         {{item.title}}
                     </button>

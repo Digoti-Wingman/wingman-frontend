@@ -17,14 +17,20 @@ export class GlobalFunctions {
         //     title: 'Import',
         //     routerLink: '/masters/value-driver-category',
         //     type: 'link',
-        //     icon: 'upload'
+        //     icon: 'upload',
+        //     function: this.defaultFunction.bind(this)
         // }, 
         // {
         //     title: 'Button',
         //     routerLink: '/masters/value-driver-category',
         //     type: 'button',
-        //     icon: null
+        //     icon: null,
+        //     function: this.defaultFunction.bind(this)
         // }, 
     ]
+
+    defaultFunction() {
+        console.log('Hi')
+    } 
 
 }
