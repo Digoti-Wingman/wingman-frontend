@@ -1,19 +1,21 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { inputAssumptionsRoute } from '../shared/MastersRoutePaths';
+import { GlobalService } from '../../shared/services/global.service';
 
 @Component({
   selector: 'app-input-assumptions',
   templateUrl: './input-assumptions.component.html',
   styleUrl: './input-assumptions.component.scss'
 })
-export class InputAssumptionsComponent {
+export class InputAssumptionsComponent implements OnInit {
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
   protected readonly globalRoutes = new RoutePaths();
   protected readonly inputAssumptionsRoute = inputAssumptionsRoute;
+  private readonly gs = inject(GlobalService);
   industries: any;
   totalCount = 0;
   pageIndex = 1;
@@ -21,8 +23,32 @@ export class InputAssumptionsComponent {
   isLoading = false;
   filterSearch: string = '';
   statusFilter: any;
+  products = ['CRM', 'HRMS', 'APP'];
+  industrie = ['Manufacturing', 'Telecommunication', 'Banking & Investment',`Healthcare`];
+  geographies = ['USA', 'Europe', 'Asia'];
 
   ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Input Assumptions',
+        routerLink: '/masters/input-assumptions',
+      },
+    ];
+
+    this.gs.g_options = [
+      {
+        type: 'link',
+        title: 'Import/Export',
+        icon: 'upload',
+        function: () => null,
+        routerLink: '/masters/input-assumptions',
+      },
+      {
+        type: 'button',
+        title: '+ Create',
+        routerLink: '/masters/input-assumptions/add',
+      },
+    ];
     this.industries = [
       {
         id: 'GEO112',

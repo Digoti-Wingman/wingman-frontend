@@ -1,15 +1,17 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { GlobalService } from '../../shared/services/global.service';
 
 @Component({
   selector: 'app-product',
   templateUrl: './product.component.html',
   styleUrl: './product.component.scss'
 })
-export class ProductComponent {
+export class ProductComponent implements OnInit{
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
+  private readonly gs = inject(GlobalService);
 
   industries: any;
   totalCount = 0;
@@ -20,6 +22,21 @@ export class ProductComponent {
   statusFilter: any;
 
   ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Product',
+        routerLink: '/masters/product',
+      },
+    ];
+
+    this.gs.g_options = [
+      {
+        type: 'button',
+        title: '+  Create Product',
+        //routerLink: '/masters/value-driver-category/add',
+      },
+    ];
+
     this.industries = [
       {
         id: 'PRD001',

@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { GlobalService } from '../../shared/services/global.service';
 
 @Component({
   selector: 'app-industry',
@@ -10,6 +11,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 export class IndustryComponent implements OnInit {
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
+  private readonly gs = inject(GlobalService);
 
   industries: any;
   totalCount = 0;
@@ -20,6 +22,28 @@ export class IndustryComponent implements OnInit {
   statusFilter: any;
 
   ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Industry',
+        routerLink: '/masters/industry',
+      },
+    ];
+
+    this.gs.g_options = [
+      {
+        type: 'link',
+        title: 'Import/Export',
+        icon: 'upload',
+        function: () => null,
+        routerLink: '/masters/industry',
+      },
+      {
+        type: 'button',
+        title: '+ Create Industry ',
+        routerLink: '/masters/industry/add',
+      
+      },
+    ];
     this.industries = [
       {
         id: 1,

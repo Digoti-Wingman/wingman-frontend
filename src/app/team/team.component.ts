@@ -1,18 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MastersService } from '../masters/shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { GlobalService } from '../shared/services/global.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-team',
   templateUrl: './team.component.html',
   styleUrl: './team.component.scss'
 })
-export class TeamComponent {
+export class TeamComponent implements OnInit{
   constructor(
     private readonly http: MastersService,
     private readonly message: NzMessageService,
+    private readonly gs: GlobalService,
+   
+    
   ) {}
-
+ 
   industries: any;
   totalCount = 0;
   pageIndex = 1;
@@ -23,6 +28,22 @@ export class TeamComponent {
   isVisible = false;
 
   ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Team',
+        routerLink: '/masters/teams',
+      },
+    ];
+
+    this.gs.g_options = [
+     
+      {
+        type: 'button',
+        title: '+ Create ',
+       // routerLink: '/masters/focus-geography/add',
+       function: () => this.showModal(),
+      },
+    ];
     this.industries = [
       {
         id: `#ggg`,
@@ -84,4 +105,5 @@ export class TeamComponent {
   onSubmit(){
     
   }
+ 
 }
