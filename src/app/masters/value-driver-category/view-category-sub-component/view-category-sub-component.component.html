@@ -1,39 +1,39 @@
-<div class="d-flex align-items-center justify-content-between flex-wrap">
-  <nz-breadcrumb nzSeparator=">" class="mb-0 flex-grow-1">
-    <nz-breadcrumb-item> Value Driver Category </nz-breadcrumb-item>
-    <nz-breadcrumb-item> {{ categoryName }} </nz-breadcrumb-item>
-    <nz-breadcrumb-item> {{ subCategoryName }} </nz-breadcrumb-item>
-    <nz-breadcrumb-item> View </nz-breadcrumb-item>
-  </nz-breadcrumb>
-  <div
-    class="breadcrumb-buttons mb-xl-4 mb-3 text-right flex-grow-1 flex-shrink-0 justify-content-end"
-  >
-    <button
-      nz-button
-      class="breadcrumb-btn"
-      [routerLink]="[
-        '/',
-        globalRoutes.masters,
-        valueDriverCategoryRoute,
-        categoryId,
-        'edit',
-        subCategoryId,
-      ]"
-    >
-      <span nz-icon class="font-24">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M9.32634 19.0764L8.98145 18.4672L9.32634 19.0764C9.53028 18.9609 9.69283 18.7978 9.84955 18.6405C9.86196 18.628 9.87433 18.6156 9.88669 18.6033L17.0808 11.4092L17.1109 11.3791C17.4183 11.0717 17.6968 10.7933 17.8923 10.537C18.1065 10.2563 18.2858 9.9217 18.2858 9.5C18.2858 9.0783 18.1065 8.74367 17.8923 8.46296C17.6968 8.20673 17.4183 7.92829 17.1109 7.6209L17.0808 7.59081L16.9092 7.41924L16.4142 7.91421L16.9092 7.41924L16.8791 7.38914C16.5717 7.08169 16.2933 6.80319 16.037 6.6077C15.7563 6.39352 15.4217 6.21421 15 6.21421C14.5783 6.21421 14.2437 6.39352 13.963 6.6077C13.7067 6.80319 13.4283 7.08168 13.1209 7.38913C13.1109 7.39914 13.1009 7.40917 13.0908 7.41924L13.5858 7.91421L13.0908 7.41924L5.89674 14.6133C5.88438 14.6257 5.87197 14.638 5.85951 14.6505C5.70223 14.8072 5.53909 14.9697 5.42362 15.1737C5.30816 15.3776 5.2527 15.6011 5.19924 15.8166C5.195 15.8337 5.19078 15.8507 5.18654 15.8677L4.52301 18.5218C4.52046 18.532 4.51785 18.5424 4.51521 18.5529C4.47714 18.7047 4.43167 18.886 4.41641 19.0421C4.39924 19.2176 4.39868 19.555 4.67184 19.8282C4.945 20.1013 5.28242 20.1008 5.45793 20.0836C5.61398 20.0683 5.79527 20.0229 5.94709 19.9848C5.95762 19.9821 5.968 19.9795 5.97823 19.977L8.63235 19.3135C8.6493 19.3092 8.66632 19.305 8.68338 19.3008C8.89888 19.2473 9.1224 19.1918 9.32634 19.0764Z"
-            stroke="white"
-            stroke-width="1.4"
-          />
-          <path d="M12.5 8L15.5 6L18.5 9L16.5 12L12.5 8Z" fill="#F3F9F9" />
-        </svg>
-      </span>
-      Edit Sub Component
-    </button>
-  </div>
-</div>
+<!--<div class="d-flex align-items-center justify-content-between flex-wrap">-->
+<!--  <nz-breadcrumb nzSeparator=">" class="mb-0 flex-grow-1">-->
+<!--    <nz-breadcrumb-item> Value Driver Category </nz-breadcrumb-item>-->
+<!--    <nz-breadcrumb-item> {{ categoryName }} </nz-breadcrumb-item>-->
+<!--    <nz-breadcrumb-item> {{ subCategoryName }} </nz-breadcrumb-item>-->
+<!--    <nz-breadcrumb-item> View </nz-breadcrumb-item>-->
+<!--  </nz-breadcrumb>-->
+<!--  <div-->
+<!--    class="breadcrumb-buttons mb-xl-4 mb-3 text-right flex-grow-1 flex-shrink-0 justify-content-end"-->
+<!--  >-->
+<!--    <button-->
+<!--      nz-button-->
+<!--      class="breadcrumb-btn"-->
+<!--      [routerLink]="[-->
+<!--        '/',-->
+<!--        globalRoutes.masters,-->
+<!--        valueDriverCategoryRoute,-->
+<!--        categoryId,-->
+<!--        'edit',-->
+<!--        subCategoryId,-->
+<!--      ]"-->
+<!--    >-->
+<!--      <span nz-icon class="font-24">-->
+<!--        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">-->
+<!--          <path-->
+<!--            d="M9.32634 19.0764L8.98145 18.4672L9.32634 19.0764C9.53028 18.9609 9.69283 18.7978 9.84955 18.6405C9.86196 18.628 9.87433 18.6156 9.88669 18.6033L17.0808 11.4092L17.1109 11.3791C17.4183 11.0717 17.6968 10.7933 17.8923 10.537C18.1065 10.2563 18.2858 9.9217 18.2858 9.5C18.2858 9.0783 18.1065 8.74367 17.8923 8.46296C17.6968 8.20673 17.4183 7.92829 17.1109 7.6209L17.0808 7.59081L16.9092 7.41924L16.4142 7.91421L16.9092 7.41924L16.8791 7.38914C16.5717 7.08169 16.2933 6.80319 16.037 6.6077C15.7563 6.39352 15.4217 6.21421 15 6.21421C14.5783 6.21421 14.2437 6.39352 13.963 6.6077C13.7067 6.80319 13.4283 7.08168 13.1209 7.38913C13.1109 7.39914 13.1009 7.40917 13.0908 7.41924L13.5858 7.91421L13.0908 7.41924L5.89674 14.6133C5.88438 14.6257 5.87197 14.638 5.85951 14.6505C5.70223 14.8072 5.53909 14.9697 5.42362 15.1737C5.30816 15.3776 5.2527 15.6011 5.19924 15.8166C5.195 15.8337 5.19078 15.8507 5.18654 15.8677L4.52301 18.5218C4.52046 18.532 4.51785 18.5424 4.51521 18.5529C4.47714 18.7047 4.43167 18.886 4.41641 19.0421C4.39924 19.2176 4.39868 19.555 4.67184 19.8282C4.945 20.1013 5.28242 20.1008 5.45793 20.0836C5.61398 20.0683 5.79527 20.0229 5.94709 19.9848C5.95762 19.9821 5.968 19.9795 5.97823 19.977L8.63235 19.3135C8.6493 19.3092 8.66632 19.305 8.68338 19.3008C8.89888 19.2473 9.1224 19.1918 9.32634 19.0764Z"-->
+<!--            stroke="white"-->
+<!--            stroke-width="1.4"-->
+<!--          />-->
+<!--          <path d="M12.5 8L15.5 6L18.5 9L16.5 12L12.5 8Z" fill="#F3F9F9" />-->
+<!--        </svg>-->
+<!--      </span>-->
+<!--      Edit Sub Component-->
+<!--    </button>-->
+<!--  </div>-->
+<!--</div>-->
 
 <nz-card nzHoverable nzBorderless>
   <p class="font-16 font-500 mb-2">

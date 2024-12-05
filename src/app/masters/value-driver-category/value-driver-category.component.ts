@@ -3,6 +3,7 @@ import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { valueDriverCategoryRoute } from '../shared/MastersRoutePaths';
+import { GlobalService } from '../../shared/services/global.service';
 
 @Component({
   selector: 'app-value-driver-category',
@@ -11,6 +12,7 @@ import { valueDriverCategoryRoute } from '../shared/MastersRoutePaths';
 })
 export class ValueDriverCategoryComponent implements OnInit {
   private readonly http = inject(MastersService);
+  private readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
 
   protected readonly globalRoutes = new RoutePaths();
@@ -24,6 +26,28 @@ export class ValueDriverCategoryComponent implements OnInit {
   statusFilter: any;
 
   ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Value Driver Category',
+        routerLink: '/masters/value-driver-category',
+      },
+    ];
+
+    this.gs.g_options = [
+      {
+        type: 'link',
+        title: 'Import/Export',
+        icon: 'upload',
+        function: () => null,
+        routerLink: '/masters/value-driver-category',
+      },
+      {
+        type: 'button',
+        title: '+ Create Value Driver',
+        routerLink: '/masters/value-driver-category/add',
+      },
+    ];
+
     this.valueDriverCategories = [
       {
         id: 1,
