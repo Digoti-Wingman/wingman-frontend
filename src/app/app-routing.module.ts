@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { RoutePaths } from './shared/RoutePaths';
+import { PageNotFoundComponent } from './shared/components/page-not-found/page-not-found.component';
 
 const route_path = new RoutePaths();
 const routes: Routes = [
@@ -27,8 +28,12 @@ const routes: Routes = [
     loadChildren: () => import('./team/team.module').then((m) => m.TeamModule),
   },
   {
+    path: route_path.page_not_found,
+    component: PageNotFoundComponent,
+  },
+  {
     path: '**',
-    redirectTo: '/' + route_path.authentication,
+    redirectTo: '/' + route_path.page_not_found,
   },
 ];
 

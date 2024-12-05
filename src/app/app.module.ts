@@ -14,10 +14,15 @@ import { provideHttpClient } from '@angular/common/http';
 import { NgZorroAntdModule } from './ng-zorro.module';
 import { BreadcrumbsComponent } from './shared/components/breadcrumbs/breadcrumbs.component';
 import { QuillModule } from 'ngx-quill';
+import { PageNotFoundComponent } from './shared/components/page-not-found/page-not-found.component';
 registerLocaleData(en);
 
 @NgModule({
-  declarations: [AppComponent, BreadcrumbsComponent],
+  declarations: [
+    AppComponent, 
+    BreadcrumbsComponent,
+    PageNotFoundComponent,
+  ],
   imports: [
     BrowserModule,
     AppRoutingModule,

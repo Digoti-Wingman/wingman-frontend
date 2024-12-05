@@ -13,4 +13,6 @@ export class RoutePaths {
     focus_geography = 'focus-geography'
     input_assumptions = 'input-assumptions'
     value_driver_category = 'value-driver-category'
+    // error page
+    page_not_found = '404'
 }
