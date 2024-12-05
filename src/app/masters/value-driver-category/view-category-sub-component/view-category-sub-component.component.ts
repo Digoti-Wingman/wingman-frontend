@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { ActivatedRoute } from '@angular/router';
 import { RoutePaths } from '../../../shared/RoutePaths';
+import { GlobalService } from '../../../shared/services/global.service';
 
 interface Metric {
   id: string;
@@ -16,6 +17,7 @@ interface Metric {
 })
 export class ViewCategorySubComponentComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly gs = inject(GlobalService);
 
   globalRoutes = new RoutePaths();
   categoryName: string = '';
@@ -61,7 +63,33 @@ export class ViewCategorySubComponentComponent implements OnInit {
 
       this.categoryName = 'Operational Efficiency';
       this.subCategoryName = 'Rationalize Existing Systems';
-      // console.log(this.categoryId, this.subCategoryId);
+
+      this.gs.breadcrumbs = [
+        {
+          title: 'Value Driver Category',
+          routerLink: '/masters/value-driver-category',
+        },
+        {
+          title: 'Operational Efficiency',
+          routerLink: '/masters/value-driver-category/view/1',
+        },
+        {
+          title: 'Rationalize Existing Systems',
+          routerLink: '/masters/value-driver-category/1/view/1',
+        },
+        {
+          title: 'View',
+        },
+      ];
+
+      this.gs.g_options = [
+        {
+          type: 'button',
+          title: 'Edit Sub Component',
+          isEditIcon: true,
+          routerLink: '/masters/value-driver-category/add',
+        },
+      ];
     });
   }
 

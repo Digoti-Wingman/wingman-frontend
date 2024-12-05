@@ -14,6 +14,7 @@ import {
 } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { QUILL_CONFIG_TOKEN, QuillConfig, QuillModule } from 'ngx-quill';
+import { GlobalService } from '../../../shared/services/global.service';
 
 @Component({
   selector: 'app-add-edit-category-sub-component',
@@ -22,6 +23,7 @@ import { QUILL_CONFIG_TOKEN, QuillConfig, QuillModule } from 'ngx-quill';
 })
 export class AddEditCategorySubComponentComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
   categoryName: string = 'Operational Efficiency';
 
@@ -62,6 +64,21 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
 
   ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Value Driver Category',
+        routerLink: '/masters/value-driver-category',
+      },
+      {
+        title: 'Operation Efficiency',
+        routerLink: '/masters/value-driver-category',
+      },
+      {
+        title: 'Add',
+        routerLink: '/masters/value-driver-category',
+      },
+    ];
+
     this.addSubComponentForm = this.createForm();
 
     this.onAddField('baseline');

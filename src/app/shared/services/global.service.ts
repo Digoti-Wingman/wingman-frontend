@@ -1,41 +1,46 @@
 import { Injectable } from '@angular/core';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class GlobalService {
+  constructor() {}
 
-  constructor() { }
-
-  breadcrumbs: any = [
+  breadcrumbs: Array<{ title: string; routerLink?: string }> = [
     // {
     //     title: 'Value Driver Category',
     //     routerLink: '/masters/value-driver-category',
-    // }, 
+    // },
     // {
     //     title: 'Create',
     //     routerLink: '/masters/value-driver-category/add',
     // }
-  ]
-  g_options: any = [
-      // {
-      //     title: 'Import',
-      //     routerLink: '/masters/value-driver-category',
-      //     type: 'link',
-      //     icon: 'upload',
-      //     function: this.defaultFunction.bind(this)
-      // }, 
-      // {
-      //     title: 'Button',
-      //     routerLink: '/masters/value-driver-category',
-      //     type: 'button',
-      //     icon: null,
-      //     function: this.defaultFunction.bind(this)
-      // }, 
-  ]
+  ];
+  g_options: Array<{
+    type: 'link' | 'button';
+    title: string;
+    isEditIcon?: boolean;
+    icon?: string;
+    routerLink?: string;
+    function?: () => any;
+  }> = [
+    // {
+    //     title: 'Import',
+    //     routerLink: '/masters/value-driver-category',
+    //     type: 'link',
+    //     icon: 'upload',
+    //     function: this.defaultFunction.bind(this)
+    // },
+    // {
+    //     title: 'Button',
+    //     routerLink: '/masters/value-driver-category',
+    //     type: 'button',
+    //     icon: null,
+    //     function: this.defaultFunction.bind(this)
+    // },
+  ];
 
   defaultFunction() {
-      console.log('Hi')
-  } 
-
+    console.log('Hi');
+  }
 }
