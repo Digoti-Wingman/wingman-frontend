@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { RoutePaths } from './shared/RoutePaths';
+import { GlobalService } from './shared/services/global.service';
 
 interface SideNavItem {
   icon: string;
@@ -18,8 +19,8 @@ interface SideNavItem {
 export class AppComponent implements OnInit {
   protected readonly router = inject(Router);
   private readonly titleService = inject(Title);
+  protected readonly globalService = inject(GlobalService)
   isCollapsed = false;
-  isAuth = true;
   title = 'Admin: Wingman';
 
   // Define route paths
@@ -57,7 +58,7 @@ export class AppComponent implements OnInit {
     this.titleService.setTitle(this.title);
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.isAuth = this.checkAuthentication(event);
+        this.globalService.isAuth = this.checkAuthentication(event);
         console.log(event);
       }
     });
