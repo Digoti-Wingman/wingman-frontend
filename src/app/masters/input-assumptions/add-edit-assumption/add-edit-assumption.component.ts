@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { GlobalFunctions } from '../../../shared/GlobalFunctions';
 
 @Component({
   selector: 'app-add-edit-assumption',
@@ -30,6 +31,8 @@ export class AddEditAssumptionComponent {
       industry: [null, Validators.required],
       geography: [null, Validators.required],
     });
+
+    
   }
 
   onSubmit(): void {
@@ -55,5 +58,12 @@ export class AddEditAssumptionComponent {
   cancelAddIndustry(): void {
     this.newIndustry = '';
     this.showAddIndustryInput = false;
+  }
+
+  handleDropdownOpen(isOpen: boolean): void {
+    if (this.showAddIndustryInput) {
+      // Prevent the dropdown from automatically closing when the input field is open
+      this.showAddIndustryInput = false;
+    }
   }
 }
