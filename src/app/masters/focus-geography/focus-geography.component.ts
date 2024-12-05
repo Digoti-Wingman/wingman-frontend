@@ -83,4 +83,9 @@ export class FocusGeographyComponent implements OnInit {
   editIndustry(industry: any) {}
 
   onChangeStatus(industry: any, status: boolean) {}
+  ngOnDestroy(): void {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options=[];
+  
+   }
 }

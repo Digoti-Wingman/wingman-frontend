@@ -31,6 +31,13 @@ export class ProductComponent implements OnInit{
 
     this.gs.g_options = [
       {
+        type: 'link',
+        title: 'Import/Export',
+        icon: 'upload',
+        function: () => null,
+        routerLink: '/masters/product',
+      },
+      {
         type: 'button',
         title: '+  Create Product',
         //routerLink: '/masters/value-driver-category/add',
@@ -77,4 +84,9 @@ export class ProductComponent implements OnInit{
   editIndustry(industry: any) {}
 
   onChangeStatus(industry: any, status: boolean) {}
+  ngOnDestroy(): void {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options=[];
+  
+   }
 }

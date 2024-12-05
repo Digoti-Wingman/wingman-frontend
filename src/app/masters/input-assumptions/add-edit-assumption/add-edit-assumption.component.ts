@@ -82,4 +82,10 @@ export class AddEditAssumptionComponent implements OnInit {
       this.showAddIndustryInput = false;
     }
   }
+
+  ngOnDestroy(): void {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options=[];
+  
+   }
 }

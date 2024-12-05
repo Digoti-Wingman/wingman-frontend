@@ -105,5 +105,10 @@ export class TeamComponent implements OnInit{
   onSubmit(){
     
   }
+  ngOnDestroy(): void {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options=[];
+  
+   }
  
 }
