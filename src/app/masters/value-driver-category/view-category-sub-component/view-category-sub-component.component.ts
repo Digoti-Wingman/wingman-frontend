@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { GlobalService } from '../../../shared/services/global.service';
 
@@ -17,6 +17,7 @@ interface Metric {
 })
 export class ViewCategorySubComponentComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly gs = inject(GlobalService);
 
   globalRoutes = new RoutePaths();
@@ -58,8 +59,17 @@ export class ViewCategorySubComponentComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
-      this.categoryId = route['category-id'];
-      this.subCategoryId = route['sub-category-id'];
+      if (isNaN(+route['category-id']) || isNaN(+route['sub-category-id'])) {
+        this.router.navigate([
+          '/',
+          this.globalRoutes.masters,
+          valueDriverCategoryRoute,
+        ]);
+        return;
+      }
+
+      this.categoryId = +route['category-id'];
+      this.subCategoryId = +route['sub-category-id'];
 
       this.categoryName = 'Operational Efficiency';
       this.subCategoryName = 'Rationalize Existing Systems';
@@ -87,7 +97,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
           type: 'button',
           title: 'Edit Sub Component',
           isEditIcon: true,
-          routerLink: '/masters/value-driver-category/add',
+          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.subCategoryId}`,
         },
       ];
     });

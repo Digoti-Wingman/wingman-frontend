@@ -1,10 +1,4 @@
-import {
-  Component,
-  Inject,
-  inject,
-  OnInit,
-  TrackByFunction,
-} from '@angular/core';
+import { Component, Inject, inject, OnInit } from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -15,6 +9,9 @@ import {
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { QUILL_CONFIG_TOKEN, QuillConfig, QuillModule } from 'ngx-quill';
 import { GlobalService } from '../../../shared/services/global.service';
+import { RoutePaths } from '../../../shared/RoutePaths';
+import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-add-edit-category-sub-component',
@@ -25,7 +22,16 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly globalRoutes = new RoutePaths();
+
   categoryName: string = 'Operational Efficiency';
+  categoryId!: number;
+
+  isEdit: boolean = false;
+  subCategoryId!: number;
+  subCategoryName: string = 'Rationalize Existing Systems';
 
   addSubComponentForm!: FormGroup;
   heading1PointList: string[] = [];
@@ -64,20 +70,53 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
 
   ngOnInit() {
-    this.gs.breadcrumbs = [
-      {
-        title: 'Value Driver Category',
-        routerLink: '/masters/value-driver-category',
-      },
-      {
-        title: 'Operation Efficiency',
-        routerLink: '/masters/value-driver-category',
-      },
-      {
-        title: 'Add',
-        routerLink: '/masters/value-driver-category',
-      },
-    ];
+    this.route.params.subscribe((route) => {
+      this.categoryId = +route['category-id'];
+
+      this.isEdit = !!route['sub-category-id'];
+      this.subCategoryId = +route['sub-category-id'];
+
+      if (
+        isNaN(+route['category-id']) ||
+        (route['sub-category-id'] && isNaN(+route['sub-category-id']))
+      ) {
+        this.router.navigate([
+          '/',
+          this.globalRoutes.masters,
+          valueDriverCategoryRoute,
+        ]);
+        return;
+      }
+
+      this.gs.breadcrumbs = [
+        {
+          title: 'Value Driver Category',
+          routerLink: '/masters/value-driver-category',
+        },
+        {
+          title: this.categoryName,
+          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
+        },
+      ];
+
+      if (this.isEdit) {
+        this.gs.breadcrumbs.push(
+          {
+            title: this.subCategoryName,
+            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.subCategoryId}`,
+          },
+          {
+            title: 'Edit',
+          },
+        );
+      } else {
+        this.gs.breadcrumbs.push({
+          title: 'Add Value Driver Component',
+        });
+      }
+
+      this.gs.g_options = [];
+    });
 
     this.addSubComponentForm = this.createForm();
 

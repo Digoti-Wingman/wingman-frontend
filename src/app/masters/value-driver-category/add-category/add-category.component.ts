@@ -7,6 +7,7 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
+import { GlobalService } from '../../../shared/services/global.service';
 
 @Component({
   selector: 'app-add-category',
@@ -15,13 +16,35 @@ import {
 })
 export class AddCategoryComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly gs = inject(GlobalService);
   protected readonly globalRoutes = new RoutePaths();
 
   addCategoryForm!: FormGroup;
+  categoryId!: number;
 
   ngOnInit() {
     // Store Form
     this.addCategoryForm = this.createForm();
+
+    this.gs.breadcrumbs = [
+      {
+        title: 'Value Driver Category',
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
+      },
+      {
+        title: 'Create New',
+      },
+    ];
+
+    this.categoryId = 2;
+    this.gs.g_options = [
+      {
+        type: 'button',
+        title: 'Add Value Driver Component Sub',
+        // isEditIcon: true,
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/add-sub-category`,
+      },
+    ];
   }
 
   // Create Form

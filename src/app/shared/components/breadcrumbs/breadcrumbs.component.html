@@ -3,7 +3,7 @@
     <nz-breadcrumb nzSeparator=">" class="mb-3">
       @for (item of globalService.breadcrumbs; track item) {
         <nz-breadcrumb-item
-          [routerLink]="[item.routerLink]"
+          [routerLink]="item.routerLink ? [item.routerLink] : []"
           class="cursor-pointer"
         >
           {{ item.title }}
