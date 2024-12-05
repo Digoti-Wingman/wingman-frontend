@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { GlobalService } from '../../../shared/services/global.service';
 
 @Component({
   selector: 'app-edit-category',
@@ -20,6 +21,7 @@ export class EditCategoryComponent implements OnInit {
   protected readonly route = inject(ActivatedRoute);
   protected readonly router = inject(Router);
   protected readonly message = inject(NzMessageService);
+  protected readonly gs = inject(GlobalService);
   protected readonly globalRoutes = new RoutePaths();
 
   editCategoryForm!: FormGroup;
@@ -67,6 +69,23 @@ export class EditCategoryComponent implements OnInit {
     }
 
     this.categoryId = +id;
+
+    this.gs.breadcrumbs = [
+      {
+        title: 'Value Driver Category',
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
+      },
+      {
+        title: 'Operation Efficiency',
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
+      },
+      {
+        title: 'Edit',
+        // routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`
+      },
+    ];
+
+    this.gs.g_options = [];
 
     this.editCategoryForm = this.createForm();
   }

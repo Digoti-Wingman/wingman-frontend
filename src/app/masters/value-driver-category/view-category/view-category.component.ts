@@ -3,6 +3,7 @@ import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { GlobalService } from '../../../shared/services/global.service';
 
 @Component({
   selector: 'app-view-category',
@@ -14,6 +15,7 @@ export class ViewCategoryComponent implements OnInit {
   protected readonly route = inject(ActivatedRoute);
   protected readonly router = inject(Router);
   protected readonly message = inject(NzMessageService);
+  protected readonly gs = inject(GlobalService);
 
   categoryName: string = 'Operational Efficiency';
   categoryId!: number;
@@ -54,10 +56,35 @@ export class ViewCategoryComponent implements OnInit {
         valueDriverCategoryRoute,
       ]);
       this.message.error('Invalid ID');
+
       return;
     }
 
     this.categoryId = +id;
+
+    this.gs.breadcrumbs = [
+      {
+        title: 'Value Driver Category',
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
+      },
+      {
+        title: 'Operation Efficiency',
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
+      },
+      {
+        title: 'View',
+        // routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`
+      },
+    ];
+
+    this.gs.g_options = [
+      {
+        type: 'button',
+        title: 'Edit Value Driver',
+        isEditIcon: true,
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/edit/${this.categoryId}`,
+      },
+    ];
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
