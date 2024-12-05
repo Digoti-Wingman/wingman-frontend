@@ -49,7 +49,7 @@
               nz-submenu
               [nzTitle]="title"
               class="nav-link submenu"
-              [nzOpen]="router.url?.includes(item.routerLink)"
+              [nzOpen]="router.url.includes(item.routerLink)"
             >
               <ng-template #title>
                 <img
