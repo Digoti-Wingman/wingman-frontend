@@ -91,6 +91,20 @@ export class ValueDriverCategoryComponent implements OnInit {
       },
     ];
     this.totalCount = this.valueDriverCategories.length;
+
+    this.getValueDrivers();
+  }
+
+  getValueDrivers() {
+    this.http.getApi('api/value-driver-categories').subscribe({
+      next: (res: any) => {
+        console.log(res);
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   onFilterSearch() {}
