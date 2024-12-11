@@ -96,7 +96,7 @@ export class ValueDriverCategoryComponent implements OnInit {
   }
 
   getValueDrivers() {
-    this.http.getApi('api/value-driver-categories').subscribe({
+    this.http.getApi('api/value-driver-categories/').subscribe({
       next: (res: any) => {
         console.log(res);
       },
