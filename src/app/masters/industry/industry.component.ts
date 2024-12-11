@@ -12,7 +12,8 @@ export class IndustryComponent implements OnInit {
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
   private readonly gs = inject(GlobalService);
-
+  private readonly masterService=inject(MastersService)
+ 
   industries: any;
   totalCount = 0;
   pageIndex = 1;
@@ -75,8 +76,25 @@ export class IndustryComponent implements OnInit {
       },
     ];
     this.totalCount = this.industries.length;
+
+    this.getIndustryList();
   }
 
+  getIndustryList(){
+    this.http.get_industry().subscribe((res: any) => {
+    
+      if (res?.success) {
+        this.industries = res?.data;
+       
+      } else {
+       
+      }
+    }, (error: any) => {
+      
+      this.message.error('Something went wrong')
+    })
+  
+  }
   onFilterSearch() {}
 
   onFilterStatus() {}

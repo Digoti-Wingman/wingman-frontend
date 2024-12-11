@@ -108,7 +108,8 @@
                 <div *ngIf="showAddIndustryInput" class="add-industry-form">
                   <input
                     nz-input
-                  
+                    [value]="newIndustry"
+                    (input)="onIndustryInputChange($event)"
                     placeholder="Enter new industry"
                     class="new-industry-input" />
                   <button nz-button nzType="primary" (click)="addIndustry()">Add</button>
