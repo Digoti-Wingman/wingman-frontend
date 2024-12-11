@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../shared/services/global.service';
+import { MastersApiPaths } from '../shared/MastersAPIPaths';
 
 @Component({
   selector: 'app-industry',
@@ -13,7 +14,7 @@ export class IndustryComponent implements OnInit {
   private readonly message = inject(NzMessageService);
   private readonly gs = inject(GlobalService);
   private readonly masterService=inject(MastersService)
- 
+  r_api=new MastersApiPaths()
   industries: any;
   totalCount = 0;
   pageIndex = 1;
@@ -81,10 +82,11 @@ export class IndustryComponent implements OnInit {
   }
 
   getIndustryList(){
-    this.http.get_industry().subscribe((res: any) => {
+    this.http.getApi(this.r_api.get_industry).subscribe((res: any) => {
     
       if (res?.success) {
-        this.industries = res?.data;
+        this.industries = res;
+        console.log( this.industries,` this.industries`)
        
       } else {
        
