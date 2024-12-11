@@ -123,7 +123,12 @@
       <!-- Form Buttons -->
       <div class="col-md-12">
         <div class="d-flex justify-content-end">
-          <button nz-button nzType="primary" class="form-primary-btn">
+          <button
+            nz-button
+            nzType="primary"
+            class="form-primary-btn"
+            [disabled]="addCategoryForm.invalid"
+          >
             Save
           </button>
         </div>

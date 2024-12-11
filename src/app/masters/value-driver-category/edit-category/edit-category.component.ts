@@ -98,6 +98,15 @@ export class EditCategoryComponent implements OnInit {
       status: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
+      product: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      industry: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      geography: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
     });
   }
 
