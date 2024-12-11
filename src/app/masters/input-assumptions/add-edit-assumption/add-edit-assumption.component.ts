@@ -62,6 +62,10 @@ export class AddEditAssumptionComponent implements OnInit {
   toggleAddIndustryInput(): void {
     this.showAddIndustryInput = true;
   }
+  onIndustryInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.newIndustry = input.value; // Update the newIndustry variable
+  }
 
   addIndustry(): void {
     if (this.newIndustry.trim()) {
