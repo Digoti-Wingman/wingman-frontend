@@ -14,8 +14,8 @@
   <form [formGroup]="editCategoryForm" (ngSubmit)="onSubmitForm()">
     <div class="row">
       <!-- Name -->
-      <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon> ID Number </nz-form-label>
+      <div class="col-md-6 col-xl-4">
+        <nz-form-label nzNoColon> Value Driver </nz-form-label>
         <nz-form-item>
           <nz-form-control>
             <input
@@ -30,8 +30,8 @@
       </div>
 
       <!-- Status -->
-      <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon> ID Number </nz-form-label>
+      <div class="col-md-6 col-xl-4">
+        <nz-form-label nzNoColon> Status </nz-form-label>
         <nz-form-item>
           <nz-form-control>
             <nz-select
@@ -48,9 +48,76 @@
           </nz-form-control>
         </nz-form-item>
       </div>
+
+      <!-- Product -->
+      <div class="col-md-6 col-xl-4">
+        <nz-form-label nzNoColon> Product </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select Product"
+              formControlName="product"
+              nzAllowClear
+              nzShowSearch
+              nzShowArrow
+            >
+              <nz-option nzValue="active" nzLabel="Active"></nz-option>
+              <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <!-- Industry -->
+      <div class="col-md-6 col-xl-4">
+        <nz-form-label nzNoColon> Industry </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select Industry"
+              formControlName="industry"
+              nzAllowClear
+              nzShowSearch
+              nzShowArrow
+            >
+              <nz-option nzValue="active" nzLabel="Active"></nz-option>
+              <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <!-- Geography -->
+      <div class="col-md-6 col-xl-4">
+        <nz-form-label nzNoColon> Geography </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select Geography"
+              formControlName="geography"
+              nzAllowClear
+              nzShowSearch
+              nzShowArrow
+            >
+              <nz-option nzValue="active" nzLabel="Active"></nz-option>
+              <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
     </div>
 
-    <p class="lg-heading mt-4 mb-3">Value Driver Master Component</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center">
+      <p class="lg-heading mt-4 mb-3 order-md-0 order-1">Value Driver Master Component</p>
+      <div class="d-flex justify-content-end flex-grow-1 mt-md-4 mt-md-2 mb-3 order-md-1 order-0">
+        <button nz-button type="submit" nzType="primary" class="form-primary-btn">
+          Save
+        </button>
+      </div>
+    </div>
 
     <div class="bordered-table-container">
       <div class="row justify-content-between align-items-center">
@@ -171,14 +238,5 @@
         }
       </tbody>
     </nz-table>
-
-    <!-- Form Buttons -->
-    <div class="col-md-12 mt-4">
-      <div class="d-flex justify-content-end">
-        <button nz-button type="submit" nzType="primary" class="form-primary-btn">
-          Save
-        </button>
-      </div>
-    </div>
   </form>
 </nz-card>

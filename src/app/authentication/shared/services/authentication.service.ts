@@ -1,9 +1,14 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { baseUrl } from '../../../shared/global-variables';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthenticationService {
+  private http = inject(HttpClient);
 
-  constructor() { }
+  postLogin(data: any) {
+    return this.http.post(`${baseUrl}api/auth/login/`, data);
+  }
 }

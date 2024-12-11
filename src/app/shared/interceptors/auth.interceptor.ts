@@ -13,7 +13,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  const authToken = 'token';
+  const authToken = localStorage.getItem('wingman_token');
 
   // Clone the request to add the access token in the Authorization header
   const clonedReq = req.clone({

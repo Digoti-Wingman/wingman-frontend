@@ -10,19 +10,16 @@ import { NgOptimizedImage, registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 import { FormsModule } from '@angular/forms';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { NgZorroAntdModule } from './ng-zorro.module';
 import { BreadcrumbsComponent } from './shared/components/breadcrumbs/breadcrumbs.component';
 import { QuillModule } from 'ngx-quill';
 import { PageNotFoundComponent } from './shared/components/page-not-found/page-not-found.component';
+import { authInterceptor } from './shared/interceptors/auth.interceptor';
 registerLocaleData(en);
 
 @NgModule({
-  declarations: [
-    AppComponent, 
-    BreadcrumbsComponent,
-    PageNotFoundComponent,
-  ],
+  declarations: [AppComponent, BreadcrumbsComponent, PageNotFoundComponent],
   imports: [
     BrowserModule,
     AppRoutingModule,
@@ -47,7 +44,7 @@ registerLocaleData(en);
   providers: [
     { provide: NZ_I18N, useValue: en_US },
     provideAnimationsAsync(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
   ],
   bootstrap: [AppComponent],
 })

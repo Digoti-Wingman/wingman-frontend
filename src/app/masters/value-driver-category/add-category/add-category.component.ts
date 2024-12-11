@@ -22,6 +22,27 @@ export class AddCategoryComponent implements OnInit {
   addCategoryForm!: FormGroup;
   categoryId!: number;
 
+  industries: any = [
+    { name: 'test 1', id: 1 },
+    { name: 'test 2', id: 2 },
+    { name: 'test 3', id: 3 },
+    { name: 'test 4', id: 4 },
+  ];
+
+  products: any = [
+    { name: 'test 1', id: 1 },
+    { name: 'test 2', id: 2 },
+    { name: 'test 3', id: 3 },
+    { name: 'test 4', id: 4 },
+  ];
+
+  geographies: any = [
+    { name: 'test 1', id: 1 },
+    { name: 'test 2', id: 2 },
+    { name: 'test 3', id: 3 },
+    { name: 'test 4', id: 4 },
+  ];
+
   ngOnInit() {
     // Store Form
     this.addCategoryForm = this.createForm();
@@ -55,6 +76,15 @@ export class AddCategoryComponent implements OnInit {
         [Validators.required],
       ),
       name: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      industry: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      product: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      geography: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
     });
