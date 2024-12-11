@@ -95,10 +95,11 @@ export class ValueDriverCategoryComponent implements OnInit {
     this.getValueDrivers();
   }
 
+  valueDrivers: any;
   getValueDrivers() {
     this.http.getApi('api/value-driver-categories/').subscribe({
       next: (res: any) => {
-        console.log(res);
+        this.valueDrivers = res;
       },
       error: (error: any) => {
         console.log(error);
