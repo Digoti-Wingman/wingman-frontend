@@ -1,20 +1,3 @@
-<!--<nz-breadcrumb nzSeparator=">">-->
-<!--  <nz-breadcrumb-item> Value Driver Category </nz-breadcrumb-item>-->
-<!--</nz-breadcrumb>-->
-<!--<div class="breadcrumb-buttons">-->
-<!--  <a class="breadcrumb-link">-->
-<!--    <span nz-icon nzType="upload" class="font-16"></span>-->
-<!--    Import/Export-->
-<!--  </a>-->
-<!--  <button-->
-<!--    nz-button-->
-<!--    class="breadcrumb-btn"-->
-<!--    [routerLink]="['/', globalRoutes.masters, valueDriverCategoryRoute, 'add']"-->
-<!--  >-->
-<!--    + Create Value Driver-->
-<!--  </button>-->
-<!--</div>-->
-
 <nz-card nzBorderless nzHoverable>
   <div class="row align-items-center mb-3">
     <div class="col-md-4">
@@ -48,7 +31,7 @@
 
   <div class="table-container">
     <nz-table
-      [nzData]="valueDriverCategories"
+      [nzData]="valueDrivers"
       [nzFrontPagination]="false"
       [nzPageIndex]="pageIndex"
       [nzPageSize]="pageSize"
@@ -59,19 +42,19 @@
     >
       <thead>
         <tr>
-          <th>Sr. No.</th>
-          <th>ID</th>
-          <th>Value Driver Name</th>
-          <th>Components</th>
-          <th>Created At/By</th>
-          <th>Status</th>
+          <th> Sr. No. </th>
+          <th> ID </th>
+          <th> Value Driver Name </th>
+          <th> Components </th>
+          <th> Created At/By </th>
+          <th> Status </th>
           <th></th>
         </tr>
       </thead>
       <tbody>
         <tr
           *ngFor="
-            let valueDriverCategory of valueDriverCategories;
+            let valueDriverCategory of valueDrivers;
             let i = index
           "
           [class.colored-tr]="i % 2 == 0"
@@ -103,12 +86,12 @@
             }
           </td>
           <td>
-            <p>{{ valueDriverCategory?.createdAt | date: "dd/MM/yyyy" }}</p>
-            <p>{{ valueDriverCategory?.createdBy }}</p>
+            <p>{{ (valueDriverCategory?.created_at | date: "dd/MM/yyyy") ?? '-' }}</p>
+            <p>{{ valueDriverCategory?.created_by ?? '-' }}</p>
           </td>
           <td>
             <nz-switch
-              [ngModel]="valueDriverCategory?.status"
+              [ngModel]="!valueDriverCategory?.is_deleted"
               (ngModelChange)="onChangeStatus(valueDriverCategory, $event)"
             ></nz-switch>
           </td>

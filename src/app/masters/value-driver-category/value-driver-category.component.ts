@@ -29,7 +29,7 @@ export class ValueDriverCategoryComponent implements OnInit {
     this.gs.breadcrumbs = [
       {
         title: 'Value Driver Category',
-        routerLink: '/masters/value-driver-category',
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
       },
     ];
 
@@ -39,12 +39,12 @@ export class ValueDriverCategoryComponent implements OnInit {
         title: 'Import/Export',
         icon: 'upload',
         function: () => null,
-        routerLink: '/masters/value-driver-category',
+        routerLink: undefined,
       },
       {
         type: 'button',
         title: '+ Create Value Driver',
-        routerLink: '/masters/value-driver-category/add',
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/add`,
       },
     ];
 
