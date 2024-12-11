@@ -36,7 +36,7 @@
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <nz-select formControlName="uom" nzShowSearch nzAllowClear nzPlaceHolder="Select UoM" class="form-select">
+            <nz-select  nzShowSearch nzAllowClear nzPlaceHolder="Select UoM" class="form-select">
               <nz-option *ngFor="let unit of uomOptions" [nzValue]="unit" [nzLabel]="unit"></nz-option>
             </nz-select>
           </nz-form-control>
@@ -86,12 +86,12 @@
         <nz-form-item>
           <nz-form-control>
             <nz-select
-              formControlName="uom"
+             
               nzShowSearch
               nzAllowClear
               nzPlaceHolder="Choose Industry"
               class="form-select"
-              [(ngModel)]="selectedIndustry"
+            
               (nzOpenChange)="handleDropdownOpen($event)"
               [nzDropdownRender]="dropdownRender">
               <nz-option
@@ -108,7 +108,7 @@
                 <div *ngIf="showAddIndustryInput" class="add-industry-form">
                   <input
                     nz-input
-                    [(ngModel)]="newIndustry"
+                  
                     placeholder="Enter new industry"
                     class="new-industry-input" />
                   <button nz-button nzType="primary" (click)="addIndustry()">Add</button>
@@ -126,7 +126,7 @@
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <nz-select formControlName="uom" nzShowSearch nzAllowClear nzPlaceHolder="Choose Product"
+            <nz-select  nzShowSearch nzAllowClear nzPlaceHolder="Choose Product"
               class="form-select">
               <nz-option *ngFor="let unit of products" [nzValue]="unit" [nzLabel]="unit"></nz-option>
             </nz-select>
@@ -139,7 +139,7 @@
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <nz-select formControlName="uom" nzShowSearch nzAllowClear nzPlaceHolder="Choose Geography "
+            <nz-select  nzShowSearch nzAllowClear nzPlaceHolder="Choose Geography "
               class="form-select">
               <nz-option *ngFor="let unit of uomOptions" [nzValue]="unit" [nzLabel]="unit"></nz-option>
             </nz-select>

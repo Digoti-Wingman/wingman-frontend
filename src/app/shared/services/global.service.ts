@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 export class GlobalService {
   constructor() {}
 
+  isAuth: boolean = true
   breadcrumbs: Array<{ title: string; routerLink?: string }> = [
     // {
     //     title: 'Value Driver Category',

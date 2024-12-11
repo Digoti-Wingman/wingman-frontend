@@ -1,15 +1,17 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { MastersService } from '../shared/services/masters.service';
+import { GlobalService } from '../../shared/services/global.service';
 
 @Component({
   selector: 'app-focus-geography',
   templateUrl: './focus-geography.component.html',
   styleUrl: './focus-geography.component.scss'
 })
-export class FocusGeographyComponent {
+export class FocusGeographyComponent implements OnInit {
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
+  private readonly gs = inject(GlobalService);
 
   industries: any;
   totalCount = 0;
@@ -20,6 +22,27 @@ export class FocusGeographyComponent {
   statusFilter: any;
 
   ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Geography',
+        routerLink: '/masters/focus-geography',
+      },
+    ];
+
+    this.gs.g_options = [
+      {
+        type: 'link',
+        title: 'Import/Export',
+        icon: 'upload',
+        function: () => null,
+        routerLink: '/masters/focus-geography',
+      },
+      {
+        type: 'button',
+        title: '+ Create ',
+       // routerLink: '/masters/focus-geography/add',
+      },
+    ];
     this.industries = [
       {
         id: 'PRD001',
@@ -60,4 +83,9 @@ export class FocusGeographyComponent {
   editIndustry(industry: any) {}
 
   onChangeStatus(industry: any, status: boolean) {}
+  ngOnDestroy(): void {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options=[];
+  
+   }
 }

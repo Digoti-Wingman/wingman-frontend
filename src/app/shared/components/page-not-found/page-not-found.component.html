@@ -1,1 +1,19 @@
-<p>page-not-found works!</p>
+<div class="d-flex justify-content-center align-items-center svw-100 svh-100">
+    <div class="text-center">
+        <img src="assets/images/404.svg" alt="404" class="img">
+        <div class="font-size-48px font-weight-600 line-height-72px">
+            OOPS!
+        </div>
+        <div class="font-size-24px font-weight-400 line-height-30px mt-3">
+            Error 404 : Page not found
+        </div>
+        <p class="font-size-16px font-weight-400 text-9E9E9E line-height-20px mt-3">
+            We are sorry, the page you requested could not be found
+            <br>
+            Please go back to the homepage
+        </p>
+        <button (click)="onBack()" nz-button class="common-btn bg-secondary px-5 text-white mt-4">
+            Go Back
+        </button>
+    </div>
+</div>

@@ -1,13 +1,10 @@
-<nz-breadcrumb nzSeparator=">">
+<!-- <nz-breadcrumb nzSeparator=">">
     <nz-breadcrumb-item> Input Assumptions</nz-breadcrumb-item>
   </nz-breadcrumb>
   <div class="breadcrumb-buttons">
-    <!-- <a class="breadcrumb-link">
-      <span nz-icon nzType="upload" class="font-16"></span>
-      Import/Export
-    </a> -->
+   
     <button nz-button class="breadcrumb-btn" [routerLink]="['/', globalRoutes.masters, inputAssumptionsRoute, 'add']"  >+ Create</button>
-  </div>
+  </div> -->
   
   <nz-card nzBorderless nzHoverable>
     <div class="row align-items-center mb-3">
@@ -28,40 +25,55 @@
       <div class="col-md-2">
         <nz-select
           class="filter-select w-100"
-          nzPlaceHolder="Filter by Status"
+          nzPlaceHolder="Product"
           [(ngModel)]="statusFilter"
           (ngModelChange)="onFilterStatus()"
           nzAllowClear
           nzShowSearch
         >
-          <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+          <!-- <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
+          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option> -->
+          <nz-option
+                *ngFor="let unit of products"
+                [nzValue]="unit"
+                [nzLabel]="unit">
+              </nz-option>
         </nz-select>
       </div>
       <div class="col-md-2">
         <nz-select
           class="filter-select w-100"
-          nzPlaceHolder="Filter by Status"
+          nzPlaceHolder="Industry"
           [(ngModel)]="statusFilter"
           (ngModelChange)="onFilterStatus()"
           nzAllowClear
           nzShowSearch
         >
-          <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+          <!-- <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
+          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option> -->
+          <nz-option
+          *ngFor="let unit of industrie"
+          [nzValue]="unit"
+          [nzLabel]="unit">
+        </nz-option>
         </nz-select>
       </div>
       <div class="col-md-2">
         <nz-select
           class="filter-select w-100"
-          nzPlaceHolder="Filter by Status"
+          nzPlaceHolder="Focus Geography"
           [(ngModel)]="statusFilter"
           (ngModelChange)="onFilterStatus()"
           nzAllowClear
           nzShowSearch
         >
-          <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+          <!-- <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
+          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option> -->
+          <nz-option
+          *ngFor="let unit of geographies"
+          [nzValue]="unit"
+          [nzLabel]="unit">
+        </nz-option>
         </nz-select>
       </div>
       <div class="col-md-2">

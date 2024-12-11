@@ -1,13 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GlobalFunctions } from '../../../shared/GlobalFunctions';
+import { GlobalService } from '../../../shared/services/global.service';
 
 @Component({
   selector: 'app-add-edit-assumption',
   templateUrl: './add-edit-assumption.component.html',
   styleUrl: './add-edit-assumption.component.scss'
 })
-export class AddEditAssumptionComponent {
+export class AddEditAssumptionComponent implements OnInit {
 
   inputForm!: FormGroup;
   selectedIndustry: string | null = null;
@@ -20,9 +21,24 @@ export class AddEditAssumptionComponent {
   industries = ['Manufacturing', 'Telecommunication', 'Banking & Investment',`Healthcare`];
   geographies = ['USA', 'Europe', 'Asia'];
 
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder,
+              private readonly gs: GlobalService
+  ) {}
 
   ngOnInit(): void {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Input Assumptions',
+        routerLink: '/masters/input-assumptions',
+      },
+      {
+        title: 'create',
+        routerLink: '/masters/input-assumptions/add',
+      },
+    ];
+    this.gs.g_options = [
+     
+    ];
     this.inputForm = this.fb.group({
       id: [{ value: undefined, disabled: true }, Validators.required],
       name: ['', Validators.required],
@@ -66,4 +82,10 @@ export class AddEditAssumptionComponent {
       this.showAddIndustryInput = false;
     }
   }
+
+  ngOnDestroy(): void {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options=[];
+  
+   }
 }
