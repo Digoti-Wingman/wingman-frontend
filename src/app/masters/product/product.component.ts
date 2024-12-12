@@ -2,6 +2,9 @@ import { Component, inject, OnInit } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../shared/services/global.service';
+import { MastersApiPaths } from '../shared/MastersAPIPaths';
+import { RoutePaths } from '../../shared/RoutePaths';
+import { productRoute } from '../shared/MastersRoutePaths';
 
 @Component({
   selector: 'app-product',
@@ -12,8 +15,11 @@ export class ProductComponent implements OnInit{
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
   private readonly gs = inject(GlobalService);
-
-  industries: any;
+  private readonly masterService=inject(MastersService)
+  protected readonly globalRoutes = new RoutePaths();
+  protected readonly productRoute = productRoute;
+  r_api=new MastersApiPaths()
+  products: any;
   totalCount = 0;
   pageIndex = 1;
   pageSize = 2;
@@ -25,7 +31,7 @@ export class ProductComponent implements OnInit{
     this.gs.breadcrumbs = [
       {
         title: 'Product',
-        routerLink: '/masters/product',
+        routerLink: `/${this.globalRoutes.masters}/${productRoute}`,
       },
     ];
 
@@ -44,37 +50,23 @@ export class ProductComponent implements OnInit{
       },
     ];
 
-    this.industries = [
-      {
-        id: 'PRD001',
-        name: 'John Doe',
-        createdAt: new Date(),
-        createdBy: 'Aditya',
-        status: true,
-      },
-      {
-        id: 'PRD002',
-        name: 'John Doe 2',
-        createdAt: new Date(),
-        createdBy: 'Raj',
-        status: false,
-      },
-      {
-        id: 'PRD003',
-        name: 'John Doe 3',
-        createdAt: new Date(),
-        createdBy: 'Aditya 3',
-        status: false,
-      },
-      {
-        id: 'PRD004',
-        name: 'John Doe 4',
-        createdAt: new Date(),
-        createdBy: 'Aditya 4',
-        status: true,
-      },
-    ];
-    this.totalCount = this.industries.length;
+ 
+  this.getProductList();
+   }
+//get product list
+  getProductList(){
+    this.http.getApi(this.r_api.get_products).subscribe((res: any) => {
+    if (res) {
+        this.products = res;
+        this.totalCount=res.length;
+       } else {
+        this.message.error(res?.error)
+      }
+    }, (error: any) => {
+      
+      this.message.error('Something went wrong')
+    })
+  
   }
 
   onFilterSearch() {}

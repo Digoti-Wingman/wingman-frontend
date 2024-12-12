@@ -41,6 +41,12 @@ export class AppComponent implements OnInit {
       submenu: this.getMasterSubmenu(),
     },
     {
+      icon: 'dashboard.svg',
+      title: 'Clients',
+      routerLink: this.routePath.clients,
+      submenu: [],
+    },
+    {
       icon: 'team.svg',
       title: 'Teams',
       routerLink: this.routePath.teams,

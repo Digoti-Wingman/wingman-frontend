@@ -1,14 +1,18 @@
-import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { baseUrl } from '../../../shared/global-variables';
+import { Injectable, inject } from '@angular/core';
+import { ApiPaths } from '../../../shared/ApiPaths';
+import { AuthenticationAPIPaths } from '../AuthenticationAPIPaths';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthenticationService {
-  private http = inject(HttpClient);
+  http = inject(HttpClient)
+  api = inject(ApiPaths)
+  r_api = inject(AuthenticationAPIPaths)
+  constructor() { }
 
-  postLogin(data: any) {
-    return this.http.post(`${baseUrl}api/auth/login/`, data);
+  postRegisterUser(formData?: any) {
+    return this.http.post(`${this.api.base_url}${this.r_api.post_register_user}`, formData)
   }
 }

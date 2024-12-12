@@ -39,7 +39,7 @@
   
     <div class="table-container">
       <nz-table
-        [nzData]="industries"
+        [nzData]="focusGeography"
         [nzFrontPagination]="false"
         [nzPageIndex]="pageIndex"
         [nzPageSize]="pageSize"
@@ -60,20 +60,20 @@
         </thead>
         <tbody>
           <tr
-            *ngFor="let industry of industries; let i = index"
+            *ngFor="let focusGeography of focusGeography; let i = index"
             [class.colored-tr]="i % 2 == 0"
           >
             <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-            <td>{{ industry?.id }}</td>
-            <td>{{ industry?.name }}</td>
+            <td>{{ focusGeography?.id }}</td>
+            <td>{{ focusGeography?.name }}</td>
             <td>
-              <p>{{ industry?.createdAt | date: "dd/MM/yyyy" }}</p>
-              <p>{{ industry?.createdBy }}</p>
+              <p>{{ focusGeography?.created_at | date: "dd/MM/yyyy" }}</p>
+              <p>{{ focusGeography?.created_by }}</p>
             </td>
             <td>
               <nz-switch
-                [ngModel]="industry?.status"
-                (ngModelChange)="onChangeStatus(industry, $event)"
+                [ngModel]="focusGeography?.status"
+                (ngModelChange)="onChangeStatus(focusGeography, $event)"
               ></nz-switch>
             </td>
             <td>

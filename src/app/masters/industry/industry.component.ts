@@ -3,6 +3,8 @@ import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../shared/services/global.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
+import { RoutePaths } from '../../shared/RoutePaths';
+import { industryRoute } from '../shared/MastersRoutePaths';
 
 @Component({
   selector: 'app-industry',
@@ -14,6 +16,8 @@ export class IndustryComponent implements OnInit {
   private readonly message = inject(NzMessageService);
   private readonly gs = inject(GlobalService);
   private readonly masterService=inject(MastersService)
+  protected readonly globalRoutes = new RoutePaths();
+  protected readonly industryRoute = industryRoute;
   r_api=new MastersApiPaths()
   industries: any;
   totalCount = 0;
@@ -27,7 +31,7 @@ export class IndustryComponent implements OnInit {
     this.gs.breadcrumbs = [
       {
         title: 'Industry',
-        routerLink: '/masters/industry',
+        routerLink:  `/${this.globalRoutes.masters}/${industryRoute}`,
       },
     ];
 
@@ -37,59 +41,26 @@ export class IndustryComponent implements OnInit {
         title: 'Import/Export',
         icon: 'upload',
         function: () => null,
-        routerLink: '/masters/industry',
+        routerLink: `/${this.globalRoutes.masters}/${industryRoute}`,
       },
       {
         type: 'button',
         title: '+ Create Industry ',
-        routerLink: '/masters/industry/add',
+        routerLink: `/${this.globalRoutes.masters}/${industryRoute}/add`,
       
       },
     ];
-    this.industries = [
-      {
-        id: 1,
-        name: 'John Doe',
-        createdAt: new Date(),
-        createdBy: 'Aditya',
-        status: true,
-      },
-      {
-        id: 2,
-        name: 'John Doe 2',
-        createdAt: new Date(),
-        createdBy: 'Raj',
-        status: false,
-      },
-      {
-        id: 3,
-        name: 'John Doe 3',
-        createdAt: new Date(),
-        createdBy: 'Aditya 3',
-        status: false,
-      },
-      {
-        id: 4,
-        name: 'John Doe 4',
-        createdAt: new Date(),
-        createdBy: 'Aditya 4',
-        status: true,
-      },
-    ];
-    this.totalCount = this.industries.length;
 
     this.getIndustryList();
   }
 
   getIndustryList(){
     this.http.getApi(this.r_api.get_industry).subscribe((res: any) => {
-    
-      if (res?.success) {
+    if (res) {
         this.industries = res;
-        console.log( this.industries,` this.industries`)
-       
-      } else {
-       
+        this.totalCount=res.length;
+       } else {
+        this.message.error(res?.error)
       }
     }, (error: any) => {
       

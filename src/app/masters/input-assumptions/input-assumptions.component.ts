@@ -4,6 +4,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { inputAssumptionsRoute } from '../shared/MastersRoutePaths';
 import { GlobalService } from '../../shared/services/global.service';
+import { MastersApiPaths } from '../shared/MastersAPIPaths';
 
 @Component({
   selector: 'app-input-assumptions',
@@ -16,7 +17,9 @@ export class InputAssumptionsComponent implements OnInit {
   protected readonly globalRoutes = new RoutePaths();
   protected readonly inputAssumptionsRoute = inputAssumptionsRoute;
   private readonly gs = inject(GlobalService);
-  industries: any;
+  r_api=new MastersApiPaths()
+  inputAssumptions: any=[];
+  productDetails:any=[]
   totalCount = 0;
   pageIndex = 1;
   pageSize = 2;
@@ -31,7 +34,7 @@ export class InputAssumptionsComponent implements OnInit {
     this.gs.breadcrumbs = [
       {
         title: 'Input Assumptions',
-        routerLink: '/masters/input-assumptions',
+        routerLink: `/${this.globalRoutes.masters}/${inputAssumptionsRoute}`,
       },
     ];
 
@@ -41,66 +44,48 @@ export class InputAssumptionsComponent implements OnInit {
         title: 'Import/Export',
         icon: 'upload',
         function: () => null,
-        routerLink: '/masters/input-assumptions',
+        routerLink: `/${this.globalRoutes.masters}/${inputAssumptionsRoute}`,
       },
       {
         type: 'button',
         title: '+ Create',
-        routerLink: '/masters/input-assumptions/add',
+        routerLink:  `/${this.globalRoutes.masters}/${inputAssumptionsRoute}/add`,
       },
     ];
-    this.industries = [
-      {
-        id: 'GEO112',
-        name: 'Average revenue per upsell',
-        uom:'$',
-        value:'450',
-        product:'4',
-        category:'3',
-        focus_geography:'3',
-        createdAt: new Date(),
-        createdBy: 'Aditya',
-        status: true,
-      },
-      {
-        id: 'GEO112',
-        name: 'Average revenue per upsell',
-        uom:'$',
-        value:'450',
-        product:'4',
-        category:'3',
-        focus_geography:'3',
-        createdAt: new Date(),
-        createdBy: 'Aditya',
-        status: true,
-      },
-      {
-        id: 'GEO112',
-        name: 'Average revenue per upsell',
-        uom:'$',
-        value:'450',
-        product:'4',
-        category:'3',
-        focus_geography:'3',
-        createdAt: new Date(),
-        createdBy: 'Aditya',
-        status: true,
-      },
-      {
-        id: 'GEO112',
-        name: 'Average revenue per upsell',
-        uom:'$',
-        value:'450',
-        product:'4',
-        category:'3',
-        focus_geography:'3',
-        createdAt: new Date(),
-        createdBy: 'Aditya',
-        status: true,
-      },
-    ];
-    this.totalCount = this.industries.length;
+   this. getInputAssumptionsList();
+  
+   
   }
+ 
+  //get input assumption list
+  getInputAssumptionsList(){
+    this.http.getApi(this.r_api.get_input_assumptions).subscribe((res: any) => {
+    if (res) {
+        this.inputAssumptions = res;
+        console.log('Fetched Input Assumptions:', this.inputAssumptions); 
+        this.totalCount=res.length;
+       } else {
+        this.message.error(res?.error)
+      }
+    }, (error: any) => {
+      
+      this.message.error('Something went wrong')
+    })
+  
+  }
+
+  //show product name over pop-up
+  getPopoverContent(details: any[], key: string): string {
+    return details && details.length
+      ? details.map(item => item[key]).join(', ')
+      : 'No details available';
+  }
+  
+ 
+  
+
+
+  
 
   onFilterSearch() {}
 

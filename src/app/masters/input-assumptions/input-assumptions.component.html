@@ -93,7 +93,7 @@
   
     <div class="table-container">
       <nz-table
-        [nzData]="industries"
+        [nzData]="inputAssumptions"
         [nzFrontPagination]="false"
         [nzPageIndex]="pageIndex"
         [nzPageSize]="pageSize"
@@ -111,7 +111,7 @@
             <th>UoM</th>
             <th>Value</th>
             <th>Products</th>
-            <th>Category</th>
+            <th>Industry</th>
             <th>Focus Geography</th>
             <th>Created At/By</th>
             <th>Status</th>
@@ -120,25 +120,49 @@
         </thead>
         <tbody>
           <tr
-            *ngFor="let industry of industries; let i = index"
+            *ngFor="let inputAssumptions of inputAssumptions; let i = index"
             [class.colored-tr]="i % 2 == 0"
           >
             <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-            <td>{{ industry?.id }}</td>
-            <td>{{ industry?.name }}</td>
-            <td>{{ industry?.uom }}</td>
-            <td>{{ industry?.value }}</td>
-            <td class="text-underline">{{ industry?.product }}</td>
-            <td class="text-underline">{{ industry?.category }}</td>
-            <td class="text-underline">{{ industry?.focus_geography }}</td>
+            <td>{{ inputAssumptions?.id || '-' }}</td>
+            <td>{{ inputAssumptions?.name || '-'}}</td>
+            <td>{{ inputAssumptions?.uom || '-' }}</td>
+            <td>{{ inputAssumptions?.value  || '-'}}</td>
+             <td [ngClass]="{'text-underline': inputAssumptions?.product_details?.length > 0}">
+              <span
+                nz-popover
+                [nzPopoverContent]="getPopoverContent(inputAssumptions?.product_details, 'name')"
+                [nzPopoverOverlayClassName]="'table-popover'"
+                nzPopoverPlacement="rightTop"
+                class="cursor-pointer"
+                >{{ inputAssumptions?.product_details?.length  || '-' }}</span
+              >
+             
+             </td>
+             <td [ngClass]="{'text-underline': inputAssumptions?.industry_details?.length > 0}"><span
+              nz-popover
+              [nzPopoverContent]="getPopoverContent(inputAssumptions?.industry_details, 'name')"
+              [nzPopoverOverlayClassName]="'table-popover'"
+              nzPopoverPlacement="rightTop"
+              class="cursor-pointer"
+              >{{ inputAssumptions?.industry_details?.length || '-'  }}</span
+            ></td>
+            <td [ngClass]="{'text-underline': inputAssumptions?.geography_details?.length > 0}"><span
+              nz-popover
+              [nzPopoverContent]="getPopoverContent(inputAssumptions?.geography_details, 'name')"
+              [nzPopoverOverlayClassName]="'table-popover'"
+              nzPopoverPlacement="rightTop"
+              class="cursor-pointer  text-decoration"
+              >{{ inputAssumptions?.geography_details?.length || '-' }}</span
+            ></td>
             <td>
-              <p>{{ industry?.createdAt | date: "dd/MM/yyyy" }}</p>
-              <p>{{ industry?.createdBy }}</p>
+              <p>{{ inputAssumptions?.created_at | date: "dd/MM/yyyy" }}</p>
+              <p>{{ inputAssumptions?.created_by }}</p>
             </td>
             <td>
               <nz-switch
-                [ngModel]="industry?.status"
-                (ngModelChange)="onChangeStatus(industry, $event)"
+                [ngModel]="inputAssumptions?.is_deleted"
+                (ngModelChange)="onChangeStatus(inputAssumptions, $event)"
               ></nz-switch>
             </td>
             <td>
