@@ -40,6 +40,17 @@
 
 @include font-weights(100, 900);
 
+// col-gaps
+@mixin col-gaps($start, $end) {
+  @for $i from $start through $end {
+    .col-gap-#{$i} {
+      column-gap: #{$i}px !important;
+    }
+  }
+}
+
+@include col-gaps(1, 36);
+
 * {
   margin: 0;
   padding: 0;

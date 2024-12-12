@@ -1,5 +1,5 @@
 <nz-card nzHoverable nzBorderless>
-  <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmitForm()">
+  <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmitForm(false)">
     <div class="row">
       <!-- ID -->
       <div class="col-md-6">
@@ -45,6 +45,8 @@
           <nz-form-control [nzErrorTip]="industryError">
             <nz-select
               formControlName="industry"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
               nzPlaceHolder="Select Industry"
               class="form-select"
               nzAllowClear
@@ -73,6 +75,8 @@
           <nz-form-control [nzErrorTip]="productError">
             <nz-select
               formControlName="product"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
               nzPlaceHolder="Select Product"
               class="form-select"
               nzAllowClear
@@ -101,6 +105,8 @@
           <nz-form-control [nzErrorTip]="geographyError">
             <nz-select
               formControlName="geography"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
               nzPlaceHolder="Select Geography"
               class="form-select"
               nzAllowClear
@@ -127,7 +133,6 @@
             nz-button
             nzType="primary"
             class="form-primary-btn"
-            [disabled]="addCategoryForm.invalid"
           >
             Save
           </button>

@@ -1,12 +1,17 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { HttpService } from './http.service';
+import { MastersApiPaths } from '../../masters/shared/MastersAPIPaths';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GlobalService {
+  private http = inject(HttpService);
+  masterApiPaths = new MastersApiPaths();
+
   constructor() {}
 
-  isAuth: boolean = true
+  isAuth: boolean = true;
   breadcrumbs: Array<{ title: string; routerLink?: string }> = [
     // {
     //     title: 'Value Driver Category',
@@ -43,5 +48,42 @@ export class GlobalService {
 
   defaultFunction() {
     console.log('Hi');
+  }
+
+  industryList: any[] = [];
+  productList: any[] = [];
+  geographyList: any[] = [];
+
+  getIndustryList() {
+    this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
+      next: (res: any) => {
+        this.industryList = res?.data;
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
+  }
+
+  getProductList() {
+    this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
+      next: (res: any) => {
+        this.industryList = res?.data;
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
+  }
+
+  getGeographyList() {
+    this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
+      next: (res: any) => {
+        this.industryList = res?.data;
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 }

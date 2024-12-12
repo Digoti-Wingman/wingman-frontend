@@ -56,16 +56,16 @@ export class AddCategoryComponent implements OnInit {
         title: 'Create New',
       },
     ];
-
-    this.categoryId = 2;
     this.gs.g_options = [
       {
         type: 'button',
         title: 'Add Value Driver Component Sub',
         // isEditIcon: true,
-        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/add-sub-category`,
+        // routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/add-sub-category`,
+        function: this.onClickAddComponent,
       },
     ];
+    this.gs.getIndustryList();
   }
 
   // Create Form
@@ -90,7 +90,26 @@ export class AddCategoryComponent implements OnInit {
     });
   }
 
-  onSubmitForm() {}
+  getLists() {}
+
+  onClickAddComponent() {
+    this.onSubmitForm(true);
+  }
+
+  onSubmitForm(route: boolean) {
+    let data: any = {};
+
+    const formData = this.addCategoryForm.value;
+
+    data = {
+      name: formData?.name,
+      product: [...formData?.product], // List of Product IDs (product_id)
+      industry: [...formData?.industry], // List of Industry IDs (industry_id)
+      geography: [...formData?.geography], // List of Geography IDs (geography_id)
+    };
+
+    console.log(data);
+  }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
 }

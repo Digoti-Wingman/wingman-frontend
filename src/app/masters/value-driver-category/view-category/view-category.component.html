@@ -3,18 +3,50 @@
 
   <hr class="solid-hr" />
 
-  <div class="row">
-    <div class="col-md-2 col-xl-2">
+  <div class="d-flex flex-wrap col-gap-28">
+    <div class="">
       <p class="font-14 font-400">Status</p>
-      <p class="font-16 font-500">Active</p>
+      <p class="font-16 font-500">
+        {{ !valueDriverDetails?.is_deleted ? "Active" : "Inactive" }}
+      </p>
     </div>
-    <div class="col-md-5 col-xl-4">
+    <div class="">
       <p class="font-14 font-400">Value Driver Category</p>
-      <p class="font-16 font-500">Operational Efficiency</p>
+      <p class="font-16 font-500">{{ valueDriverDetails?.name ?? "-" }}</p>
     </div>
-    <div class="col-md-4 col-xl-3">
+    <div class="">
       <p class="font-14 font-400">Total Value</p>
-      <p class="font-16 font-500">₹ 10,30,000</p>
+      <p class="font-16 font-500">₹ {{ valueDriverDetails?.total ?? "-" }}</p>
+    </div>
+    <div class="">
+      <p class="font-14 font-400">Product</p>
+      <p class="font-16 font-500">
+        {{
+          valueDriverDetails?.products?.length > 0
+            ? valueDriverDetails?.products?.join(", ")
+            : "-"
+        }}
+      </p>
+    </div>
+    <div class="">
+      <p class="font-14 font-400">Industry</p>
+      <p class="font-16 font-500">
+        {{
+          valueDriverDetails?.industries?.length > 0
+            ? valueDriverDetails?.industries?.join(", ")
+            : "-"
+        }}
+      </p>
+    </div>
+    <div class="">
+      <p class="font-14 font-400">Geography</p>
+      <p class="font-16 font-500">
+        {{
+          valueDriverDetails?.geographies?.length > 0
+            ? valueDriverDetails?.geographies?.join(", ")
+            : "-"
+        }}
+      </p>
     </div>
   </div>
 

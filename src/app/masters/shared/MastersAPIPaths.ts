@@ -1,13 +1,17 @@
-export class MastersApiPaths{
-    //industry module
-    get_industry=`industries/`;
+export class MastersApiPaths {
+  //industry module
+  get_industry = `industries/`;
 
-    //product module
-    get_products=`products/`;
+  //product module
+  get_products = `products/`;
 
-    //focus geography
-    get_focus_geography=`geographies/`
+  //focus geography
+  get_focus_geography = `geographies/`;
 
-    //input assumptions
-    get_input_assumptions=`input-assumptions/`
+  //input assumptions
+  get_input_assumptions = `input-assumptions/`;
+
+  // Value Driver Category
+  valueDriverCategory = 'value-driver-categories';
+  valueDriverCategoryComponent = 'value-driver-category-components';
 }
