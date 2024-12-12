@@ -668,6 +668,10 @@ button[nz-button].ant-btn-primary,
   span {
     text-wrap: auto;
   }
+
+  &:disabled {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
 }
 
 .form-primary-btn{
