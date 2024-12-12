@@ -1,5 +1,5 @@
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
 import { ApiPaths } from '../../../shared/ApiPaths';
 import { AuthenticationAPIPaths } from '../AuthenticationAPIPaths';
 
@@ -8,11 +8,15 @@ import { AuthenticationAPIPaths } from '../AuthenticationAPIPaths';
 })
 export class AuthenticationService {
   http = inject(HttpClient)
-  api = inject(ApiPaths)
-  r_api = inject(AuthenticationAPIPaths)
+  api = new ApiPaths()
+  r_api = new AuthenticationAPIPaths()
   constructor() { }
 
   postRegisterUser(formData?: any) {
     return this.http.post(`${this.api.base_url}${this.r_api.post_register_user}`, formData)
+  }
+
+  postLogin(data: any) {
+    return this.http.post(`${this.api.base_url}${this.r_api.post_login}`, data);
   }
 }
