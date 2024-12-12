@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { RoutePaths } from '../../shared/RoutePaths';
@@ -10,7 +10,7 @@ import { GlobalService } from '../../shared/services/global.service';
   templateUrl: './value-driver-category.component.html',
   styleUrl: './value-driver-category.component.scss',
 })
-export class ValueDriverCategoryComponent implements OnInit {
+export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
   private readonly http = inject(MastersService);
   private readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
@@ -32,7 +32,6 @@ export class ValueDriverCategoryComponent implements OnInit {
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
       },
     ];
-
     this.gs.g_options = [
       {
         type: 'link',
@@ -48,50 +47,6 @@ export class ValueDriverCategoryComponent implements OnInit {
       },
     ];
 
-    this.valueDriverCategories = [
-      {
-        id: 1,
-        name: 'John Doe',
-        components: ['Comp 1', 'Comp 2', 'Comp 3'],
-        createdAt: new Date(),
-        createdBy: 'Aditya',
-        status: true,
-      },
-      {
-        id: 2,
-        name: 'John Doe 2',
-        components: ['Comp 1', 'Comp 2', 'Comp 3', 'Comp 4'],
-        createdAt: new Date(),
-        createdBy: 'Raj',
-        status: false,
-      },
-      {
-        id: 3,
-        name: 'John Doe 3',
-        components: ['Comp 1'],
-        createdAt: new Date(),
-        createdBy: 'Aditya 3',
-        status: false,
-      },
-      {
-        id: 4,
-        name: 'John Doe 4',
-        components: [],
-        createdAt: new Date(),
-        createdBy: 'Aditya 4',
-        status: true,
-      },
-      {
-        id: 5,
-        name: 'John Doe 5',
-        components: ['Comp 1', 'Comp 2'],
-        createdAt: new Date(),
-        createdBy: 'Aditya 5',
-        status: false,
-      },
-    ];
-    this.totalCount = this.valueDriverCategories.length;
-
     this.getValueDrivers();
   }
 
@@ -100,6 +55,7 @@ export class ValueDriverCategoryComponent implements OnInit {
     this.http.getApi('api/value-driver-categories/').subscribe({
       next: (res: any) => {
         this.valueDrivers = res;
+        this.totalCount = res?.length;
       },
       error: (error: any) => {
         console.log(error);
@@ -115,6 +71,11 @@ export class ValueDriverCategoryComponent implements OnInit {
   editValueDriverCategory(valueDriverCategory: any) {}
 
   onChangeStatus(valueDriverCategory: any, status: boolean) {}
+
+  ngOnDestroy() {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options = [];
+  }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
 }

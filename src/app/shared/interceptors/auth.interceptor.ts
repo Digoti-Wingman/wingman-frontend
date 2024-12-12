@@ -1,7 +1,10 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { catchError, throwError } from 'rxjs';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  // const loginService = inject(LoginService);
+  const router = inject(Router);
   // console.log('intercepted');
   if (
     req.url.includes('/login') ||
@@ -20,5 +23,17 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     headers: req.headers.set('Authorization', `Bearer ${authToken}`),
   });
 
-  return next(clonedReq);
+  return next(clonedReq).pipe(
+    catchError((error: HttpErrorResponse) => {
+      // If the access token is expired
+      if (error.status === 401) {
+        handle401Error();
+      }
+      return throwError(error);
+    }),
+  );
+
+  function handle401Error() {
+    router.navigate(['/', 'authentication', 'login']);
+  }
 };
