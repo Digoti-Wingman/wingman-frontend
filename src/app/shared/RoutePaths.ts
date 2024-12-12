@@ -6,6 +6,7 @@ export class RoutePaths {
     dashboard = 'dashboard'
     documents = 'documents'
     masters = 'masters'
+    clients = 'clients'
     teams = 'teams'
     industry = 'industry'
     change_language = 'change-language'

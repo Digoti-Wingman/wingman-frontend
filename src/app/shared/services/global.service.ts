@@ -21,8 +21,8 @@ export class GlobalService {
     type: 'link' | 'button';
     title: string;
     isEditIcon?: boolean;
-    icon?: string;
-    routerLink?: string;
+    icon?: string | null;
+    routerLink?: string | null;
     function?: () => any;
   }> = [
     // {

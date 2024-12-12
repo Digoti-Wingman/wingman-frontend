@@ -24,6 +24,11 @@ const routes: Routes = [
       import('./masters/masters.module').then((m) => m.MastersModule),
   },
   {
+    path: route_path.clients,
+    loadChildren: () =>
+      import('./clients/clients.module').then((m) => m.ClientsModule),
+  },
+  {
     path: route_path.teams,
     loadChildren: () => import('./team/team.module').then((m) => m.TeamModule),
   },
