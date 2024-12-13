@@ -57,7 +57,7 @@ export class GlobalService {
   getIndustryList() {
     this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
       next: (res: any) => {
-        this.industryList = res?.data;
+        this.industryList = res;
       },
       error: (err: any) => {
         console.log(err);
@@ -66,9 +66,9 @@ export class GlobalService {
   }
 
   getProductList() {
-    this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
+    this.http.getApi(`${this.masterApiPaths.get_products}`).subscribe({
       next: (res: any) => {
-        this.industryList = res?.data;
+        this.productList = res;
       },
       error: (err: any) => {
         console.log(err);
@@ -77,9 +77,9 @@ export class GlobalService {
   }
 
   getGeographyList() {
-    this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
+    this.http.getApi(`${this.masterApiPaths.get_focus_geography}`).subscribe({
       next: (res: any) => {
-        this.industryList = res?.data;
+        this.geographyList = res;
       },
       error: (err: any) => {
         console.log(err);

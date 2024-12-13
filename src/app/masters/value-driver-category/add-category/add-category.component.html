@@ -53,8 +53,8 @@
               nzShowArrow
               nzShowSearch
             >
-              @for(industry of industries; track industry) {
-                <nz-option [nzLabel]="industry?.name" [nzValue]="industry?.id"></nz-option>
+              @for(industry of gs.industryList; track industry) {
+                <nz-option [nzLabel]="industry?.name" [nzValue]="industry?.industry_id"></nz-option>
               }
             </nz-select>
           </nz-form-control>
@@ -83,8 +83,8 @@
               nzShowArrow
               nzShowSearch
             >
-              @for(product of products; track product) {
-                <nz-option [nzLabel]="product?.name" [nzValue]="product?.id"></nz-option>
+              @for(product of gs.productList; track product) {
+                <nz-option [nzLabel]="product?.name" [nzValue]="product?.product_id"></nz-option>
               }
             </nz-select>
           </nz-form-control>
@@ -113,8 +113,8 @@
               nzShowArrow
               nzShowSearch
             >
-              @for(geography of geographies; track geography) {
-                <nz-option [nzLabel]="geography?.name" [nzValue]="geography?.id"></nz-option>
+              @for(geography of gs.geographyList; track geography) {
+                <nz-option [nzLabel]="geography?.name" [nzValue]="geography?.geography_id"></nz-option>
               }
             </nz-select>
           </nz-form-control>

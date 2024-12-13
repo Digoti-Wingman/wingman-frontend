@@ -60,6 +60,11 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
     this.http.getApi(`${this.masterApiPaths.valueDriverCategory}`).subscribe({
       next: (res: any) => {
         this.valueDrivers = res;
+        this.valueDrivers.forEach((category: any) => {
+          category.components = category?.components?.map(
+            (component: any) => component.name,
+          );
+        });
         this.totalCount = res?.length;
       },
       error: (error: any) => {
@@ -100,7 +105,8 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (res: any) => {
-          this.message.success('Delete successfully.');
+          this.message.success('Deleted successfully.');
+          this.getValueDrivers();
           console.log(res);
         },
         error: (error: any) => {

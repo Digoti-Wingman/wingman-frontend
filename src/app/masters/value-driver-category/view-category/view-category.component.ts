@@ -76,7 +76,7 @@ export class ViewCategoryComponent implements OnInit, OnDestroy {
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
       },
       {
-        title: 'Operation Efficiency',
+        title: '-',
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
       },
       {
@@ -102,6 +102,8 @@ export class ViewCategoryComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.valueDriverDetails = res?.data;
 
+          this.gs.breadcrumbs[1].title = res?.data?.name;
+
           this.valueDriverDetails.industries = res?.data?.industry_details
             ? res?.data?.industry_details?.map((industry: any) => industry.name)
             : [];
@@ -113,7 +115,7 @@ export class ViewCategoryComponent implements OnInit, OnDestroy {
           this.valueDriverDetails.products = res?.data?.product_details
             ? res?.data?.product_details?.map((product: any) => product.name)
             : [];
-          console.log(res);
+          // console.log(res);
         },
         error: (error: any) => {
           console.log(error);

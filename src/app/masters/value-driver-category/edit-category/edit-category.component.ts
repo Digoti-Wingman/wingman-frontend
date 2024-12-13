@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import {
@@ -10,51 +10,29 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../../shared/services/global.service';
+import { HttpService } from '../../../shared/services/http.service';
+import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 
 @Component({
   selector: 'app-edit-category',
   templateUrl: './edit-category.component.html',
   styleUrl: './edit-category.component.scss',
 })
-export class EditCategoryComponent implements OnInit {
+export class EditCategoryComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
+  private readonly http = inject(HttpService);
   protected readonly route = inject(ActivatedRoute);
   protected readonly router = inject(Router);
   protected readonly message = inject(NzMessageService);
   protected readonly gs = inject(GlobalService);
+
   protected readonly globalRoutes = new RoutePaths();
+  protected readonly masterApiPaths = new MastersApiPaths();
 
   editCategoryForm!: FormGroup;
 
-  categoryName: string = 'Operational Efficiency';
+  categoryName: string = '-';
   categoryId!: number;
-
-  valueDrivers: any = [
-    {
-      id: 1,
-      name: 'test 1',
-      monetary_benefit: 1000,
-      operational_benefit: 1500,
-    },
-    {
-      id: 2,
-      name: 'test 2',
-      monetary_benefit: 1100,
-      operational_benefit: 1600,
-    },
-    {
-      id: 3,
-      name: 'test 3',
-      monetary_benefit: 1500,
-      operational_benefit: 1900,
-    },
-    {
-      id: 4,
-      name: 'test 4',
-      monetary_benefit: 1200,
-      operational_benefit: 1800,
-    },
-  ];
 
   ngOnInit() {
     const id = this.route.snapshot.params['category-id'];
@@ -76,7 +54,7 @@ export class EditCategoryComponent implements OnInit {
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
       },
       {
-        title: 'Operation Efficiency',
+        title: this.categoryName,
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
       },
       {
@@ -84,10 +62,52 @@ export class EditCategoryComponent implements OnInit {
         // routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`
       },
     ];
-
     this.gs.g_options = [];
 
     this.editCategoryForm = this.createForm();
+
+    this.getLists();
+    this.getValueDriverCategoryDetails();
+  }
+
+  getLists() {
+    this.gs.getIndustryList();
+    this.gs.getProductList();
+    this.gs.getGeographyList();
+  }
+
+  valueDriverDetails: any;
+  getValueDriverCategoryDetails() {
+    this.http
+      .getApi(`${this.masterApiPaths.valueDriverCategory}/${this.categoryId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverDetails = res?.data;
+          this.patchForm(res?.data);
+
+          this.categoryName = res?.data?.name;
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
+  onDeleteComponent(component: any) {
+    this.http
+      .deleteApi(
+        `${this.masterApiPaths.valueDriverCategoryComponent}/${component?.id}/delete/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully.');
+          this.getValueDriverCategoryDetails();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong.');
+        },
+      });
   }
 
   createForm(): FormGroup {
@@ -110,7 +130,68 @@ export class EditCategoryComponent implements OnInit {
     });
   }
 
-  onSubmitForm() {}
+  patchForm(data: any) {
+    this.editCategoryForm.patchValue({
+      name: data?.name,
+      status: !data?.is_deleted,
+      product: data?.product_details?.map(
+        (product: any) => product?.product_id,
+      ),
+      industry: data?.industry_details?.map(
+        (industry: any) => industry?.industry_id,
+      ),
+      geography: data?.geography_details?.map(
+        (geography: any) => geography?.geography_id,
+      ),
+    });
+  }
+
+  onSubmitForm(route: boolean = false) {
+    let data: any = {};
+
+    const formData = this.editCategoryForm.value;
+
+    data = {
+      name: formData?.name,
+      product: [...formData?.product], // List of Product IDs (product_id)
+      industry: [...formData?.industry], // List of Industry IDs (industry_id)
+      geography: [...formData?.geography], // List of Geography IDs (geography_id)
+    };
+
+    this.http
+      .putApi(
+        `${this.masterApiPaths.valueDriverCategory}/${this.categoryId}/update/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Value driver category successfully created.');
+
+          if (route) {
+            this.router.navigate([
+              '/',
+              this.globalRoutes.masters,
+              valueDriverCategoryRoute,
+            ]);
+          } else {
+            this.router.navigate([
+              '/',
+              this.globalRoutes.masters,
+              valueDriverCategoryRoute,
+            ]);
+          }
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong!');
+        },
+      });
+  }
+
+  ngOnDestroy() {
+    this.gs.breadcrumbs = [];
+    this.gs.g_options = [];
+  }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
 }

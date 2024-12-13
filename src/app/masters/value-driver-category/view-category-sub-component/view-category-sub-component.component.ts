@@ -3,6 +3,10 @@ import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { GlobalService } from '../../../shared/services/global.service';
+import { FormControl, Validators } from '@angular/forms';
+import { MastersApiPaths } from '../../shared/MastersAPIPaths';
+import { HttpService } from '../../../shared/services/http.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 interface Metric {
   id: string;
@@ -19,8 +23,12 @@ export class ViewCategorySubComponentComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly gs = inject(GlobalService);
+  private readonly http = inject(HttpService);
+  private readonly message = inject(NzMessageService);
 
   globalRoutes = new RoutePaths();
+  private readonly masterApiPaths = new MastersApiPaths();
+
   categoryName: string = '';
   categoryId!: number;
   subCategoryName: string = '';
@@ -56,6 +64,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
     },
   ];
   selectedPhase!: number;
+  selectedPhaseArray: any[] = [];
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
@@ -70,6 +79,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
 
       this.categoryId = +route['category-id'];
       this.subCategoryId = +route['sub-category-id'];
+      this.getCategoryComponentDetails();
 
       this.categoryName = 'Operational Efficiency';
       this.subCategoryName = 'Rationalize Existing Systems';
@@ -80,18 +90,17 @@ export class ViewCategorySubComponentComponent implements OnInit {
           routerLink: '/masters/value-driver-category',
         },
         {
-          title: 'Operational Efficiency',
+          title: this.categoryName,
           routerLink: '/masters/value-driver-category/view/1',
         },
         {
-          title: 'Rationalize Existing Systems',
-          routerLink: '/masters/value-driver-category/1/view/1',
+          title: this.subCategoryName,
+          routerLink: `/masters/value-driver-category/${this.categoryId}/view/${this.subCategoryId}`,
         },
         {
           title: 'View',
         },
       ];
-
       this.gs.g_options = [
         {
           type: 'button',
@@ -101,6 +110,51 @@ export class ViewCategorySubComponentComponent implements OnInit {
         },
       ];
     });
+  }
+
+  valueDriverComponentDetails: any;
+  baselineAssumptions: any[] = [];
+  improvementAssumptions: any[] = [];
+  benefitAssumptions: any[] = [];
+  phasingAssumptions: any[] = [];
+  getCategoryComponentDetails() {
+    this.http
+      .getApi(
+        `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverComponentDetails = res?.data;
+          this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.baselineAssumptions = res?.data?.vdcmc_subcomponents?.filter(
+            (assumption: any) => assumption?.section_heading === 'baseline',
+          );
+
+          this.improvementAssumptions = res?.data?.vdcmc_subcomponents?.filter(
+            (assumption: any) => assumption?.section_heading === 'improvement',
+          );
+
+          this.benefitAssumptions = res?.data?.vdcmc_subcomponents?.filter(
+            (assumption: any) => assumption?.section_heading === 'benefit',
+          );
+
+          this.phasingAssumptions = res?.data?.vdcmc_subcomponents?.filter(
+            (assumption: any) => assumption?.section_heading === 'phasing',
+          );
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
+  onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5) {
+    this.selectedPhase = phase;
+    this.selectedPhaseArray = [];
+    for (let i = 0; i < phase; i++) {
+      this.selectedPhaseArray.push(i);
+    }
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;

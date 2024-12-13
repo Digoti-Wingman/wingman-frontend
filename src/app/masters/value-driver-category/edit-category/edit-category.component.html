@@ -42,8 +42,8 @@
               nzShowSearch
               nzShowArrow
             >
-              <nz-option nzValue="active" nzLabel="Active"></nz-option>
-              <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+              <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
+              <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
             </nz-select>
           </nz-form-control>
         </nz-form-item>
@@ -53,19 +53,30 @@
       <div class="col-md-6 col-xl-4">
         <nz-form-label nzNoColon> Product </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="productError">
             <nz-select
               class="form-select"
               nzPlaceHolder="Select Product"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
               formControlName="product"
               nzAllowClear
               nzShowSearch
               nzShowArrow
             >
-              <nz-option nzValue="active" nzLabel="Active"></nz-option>
-              <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+              @for (product of gs.productList; track product) {
+                <nz-option
+                  [nzLabel]="product?.name"
+                  [nzValue]="product?.product_id"
+                ></nz-option>
+              }
             </nz-select>
           </nz-form-control>
+          <ng-template #productError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Product is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -73,19 +84,30 @@
       <div class="col-md-6 col-xl-4">
         <nz-form-label nzNoColon> Industry </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="industryError">
             <nz-select
               class="form-select"
               nzPlaceHolder="Select Industry"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
               formControlName="industry"
               nzAllowClear
               nzShowSearch
               nzShowArrow
             >
-              <nz-option nzValue="active" nzLabel="Active"></nz-option>
-              <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+              @for (industry of gs.industryList; track industry) {
+                <nz-option
+                  [nzLabel]="industry?.name"
+                  [nzValue]="industry?.industry_id"
+                ></nz-option>
+              }
             </nz-select>
           </nz-form-control>
+          <ng-template #industryError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Industry is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -93,27 +115,47 @@
       <div class="col-md-6 col-xl-4">
         <nz-form-label nzNoColon> Geography </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="geographyError">
             <nz-select
               class="form-select"
               nzPlaceHolder="Select Geography"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
               formControlName="geography"
               nzAllowClear
               nzShowSearch
               nzShowArrow
             >
-              <nz-option nzValue="active" nzLabel="Active"></nz-option>
-              <nz-option nzValue="inactive" nzLabel="Inactive"></nz-option>
+              @for (geography of gs.geographyList; track geography) {
+                <nz-option
+                  [nzLabel]="geography?.name"
+                  [nzValue]="geography?.geography_id"
+                ></nz-option>
+              }
             </nz-select>
           </nz-form-control>
+          <ng-template #geographyError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Geography is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
     </div>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center">
-      <p class="lg-heading mt-4 mb-3 order-md-0 order-1">Value Driver Master Component</p>
-      <div class="d-flex justify-content-end flex-grow-1 mt-md-4 mt-md-2 mb-3 order-md-1 order-0">
-        <button nz-button type="submit" nzType="primary" class="form-primary-btn">
+      <p class="lg-heading mt-4 mb-3 order-md-0 order-1">
+        Value Driver Master Component
+      </p>
+      <div
+        class="d-flex justify-content-end flex-grow-1 mt-md-4 mt-md-2 mb-3 order-md-1 order-0"
+      >
+        <button
+          nz-button
+          type="submit"
+          nzType="primary"
+          class="form-primary-btn"
+        >
           Save
         </button>
       </div>
@@ -127,14 +169,20 @@
             type="text"
             placeholder="Search By Value Drivers"
             class="form-input font-12"
-          >
+          />
         </div>
         <div class="col-md-7 d-flex justify-content-end mt-md-0 mt-2">
           <button
             nz-button
             type="button"
             nzType="primary"
-            [routerLink]="['/', globalRoutes.masters, valueDriverCategoryRoute, categoryId, 'add-sub-category']"
+            [routerLink]="[
+              '/',
+              globalRoutes.masters,
+              valueDriverCategoryRoute,
+              categoryId,
+              'add-sub-category',
+            ]"
           >
             + Add Value Driver Master Component
           </button>
@@ -142,7 +190,7 @@
       </div>
     </div>
     <nz-table
-      [nzData]="valueDrivers"
+      [nzData]="valueDriverDetails?.components"
       [nzShowPagination]="false"
       [nzScroll]="{ x: 'auto' }"
       class="view-table"
@@ -157,19 +205,34 @@
         </tr>
       </thead>
       <tbody>
-        @for (data of valueDrivers; track data; let i = $index) {
+        @for (
+          data of valueDriverDetails?.components;
+          track data;
+          let i = $index
+        ) {
           <tr
             [class.colored-tr]="i % 2 !== 0"
-            [class.last-tr]="i === valueDrivers?.length - 1"
+            [class.last-tr]="i === valueDriverDetails?.components?.length - 1"
           >
             <td>{{ i + 1 }}</td>
             <td>
               {{ data?.name }}
             </td>
-            <td class="text-center">{{ data?.monetary_benefit }}</td>
-            <td class="text-center">{{ data?.operational_benefit }}</td>
+            <td class="text-center">{{ data?.monetary_benefit ?? "-" }}</td>
+            <td class="text-center">{{ data?.operational_benefit ?? "-" }}</td>
             <td class="text-center">
-              <span class="mr-1 cursor-pointer" [routerLink]="['/', globalRoutes.masters, valueDriverCategoryRoute, categoryId, 'edit', data?.id]" nz-icon>
+              <span
+                class="mr-1 cursor-pointer"
+                [routerLink]="[
+                  '/',
+                  globalRoutes.masters,
+                  valueDriverCategoryRoute,
+                  categoryId,
+                  'edit',
+                  data?.id,
+                ]"
+                nz-icon
+              >
                 <svg
                   width="24"
                   height="24"
@@ -188,7 +251,7 @@
                   />
                 </svg>
               </span>
-              <span class="cursor-pointer" nz-icon>
+              <span class="cursor-pointer" nz-icon (click)="onDeleteComponent(data)">
                 <svg
                   width="25"
                   height="24"

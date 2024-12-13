@@ -53,7 +53,7 @@
   <p class="lg-heading mt-4 mb-3">Value Driver Master Component</p>
 
   <nz-table
-    [nzData]="valueDrivers"
+    [nzData]="valueDriverDetails?.components"
     [nzShowPagination]="false"
     [nzScroll]="{ x: '840px' }"
     class="view-table"
@@ -67,14 +67,14 @@
       </tr>
     </thead>
     <tbody>
-      @for (valueDriver of valueDrivers; track valueDriver; let i = $index) {
+      @for (component of valueDriverDetails?.components; track component; let i = $index) {
         <tr
           [class.colored-tr]="i % 2 !== 0"
-          [class.last-tr]="i === valueDrivers?.length - 1"
+          [class.last-tr]="i === valueDriverDetails?.components?.length - 1"
         >
           <td>{{ i + 1 }}</td>
           <td>
-            {{ valueDriver?.name }}
+            {{ component?.name }}
             <span
               nz-icon
               class="font-14 cursor-pointer ml-2"
@@ -84,7 +84,7 @@
                 valueDriverCategoryRoute,
                 categoryId,
                 'view',
-                valueDriver?.id,
+                component?.id,
               ]"
             >
               <svg
@@ -102,8 +102,8 @@
               </svg>
             </span>
           </td>
-          <td class="text-center">{{ valueDriver?.monetary_benefit }}</td>
-          <td class="text-center">{{ valueDriver?.operational_benefit }}</td>
+          <td class="text-center">₹ {{ component?.monetary_benefit ?? '-' }}</td>
+          <td class="text-center">₹ {{ component?.operational_benefit ?? '-' }}</td>
         </tr>
       }
     </tbody>

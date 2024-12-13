@@ -12,6 +12,8 @@ import { GlobalService } from '../../../shared/services/global.service';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpService } from '../../../shared/services/http.service';
+import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 
 @Component({
   selector: 'app-add-edit-category-sub-component',
@@ -19,12 +21,15 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrl: './add-edit-category-sub-component.component.scss',
 })
 export class AddEditCategorySubComponentComponent implements OnInit {
+  private readonly http = inject(HttpService);
   private readonly fb = inject(FormBuilder);
   private readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+
   private readonly globalRoutes = new RoutePaths();
+  private readonly masterApiPaths = new MastersApiPaths();
 
   categoryName: string = 'Operational Efficiency';
   categoryId!: number;
@@ -37,39 +42,18 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   heading1PointList: string[] = [];
   heading2PointList: string[] = [];
 
-  selectedPhase: 0 | 1 | 2 | 3 = 3;
+  selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 = 3;
+  selectedPhaseArray: any[] = [null, null, null];
 
-  baselineUomOptions: Array<{ label: string; value: string }> = [
-    { value: 'usd', label: '$' },
-    { value: 'inr', label: '₹' },
-  ];
-
-  improvementUomOptions: Array<{ label: string; value: string }> = [
-    { value: '%', label: '%' },
-    // { value: 'inr', label: '₹' },
-  ];
-
-  metrics: any = [
-    {
-      id: 'b',
-      name: 'baseline',
-      values: [],
-    },
-    {
-      id: 'i',
-      name: 'improvement',
-      values: [],
-    },
-    {
-      id: 'b',
-      name: 'benefit',
-      values: [],
-    },
+  uomOptions: Array<{ label: string; value: string }> = [
+    { value: '1', label: '$' },
+    { value: '2', label: '₹' },
   ];
 
   constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
 
   ngOnInit() {
+    this.addSubComponentForm = this.createForm();
     this.route.params.subscribe((route) => {
       this.categoryId = +route['category-id'];
 
@@ -109,20 +93,45 @@ export class AddEditCategorySubComponentComponent implements OnInit {
             title: 'Edit',
           },
         );
+
+        this.getCategoryComponentDetails();
       } else {
         this.gs.breadcrumbs.push({
           title: 'Add Value Driver Component',
         });
+        this.onAddField('baseline');
+        this.onAddField('improvement');
+        this.onAddField('benefit');
       }
 
       this.gs.g_options = [];
     });
+  }
 
-    this.addSubComponentForm = this.createForm();
+  valueDriverComponentDetails: any;
+  getCategoryComponentDetails() {
+    this.http
+      .getApi(
+        `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverComponentDetails = res?.data;
+          this.patchForm(res?.data);
 
-    this.onAddField('baseline');
-    this.onAddField('improvement');
-    this.onAddField('benefit');
+          this.gs.breadcrumbs[1].title = res?.data?.name;
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
+  patchForm(data: any) {
+    this.addSubComponentForm.patchValue({
+      name: data?.name,
+      heading1: data?.challenges_label,
+    });
   }
 
   createForm(): FormGroup {
@@ -130,45 +139,25 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       name: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      heading1: new FormControl<string | undefined>(undefined, [
+      challengeHeading: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      heading1Details: new FormControl<string | undefined>(undefined, [
+      challengeDetails: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      heading1Points: new FormControl<string[] | undefined>(undefined, [
+      solutionHeading: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      heading2: new FormControl<string | undefined>(undefined, [
+      solutionDetails: new FormControl<string | undefined>(undefined, [
         Validators.required,
-      ]),
-      heading2Details: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      heading2Points: new FormControl<string[] | undefined>(undefined, [
-        Validators.required,
-      ]),
-      phase: new FormControl<0 | 1 | 2 | 3 | undefined>(3, [
-        Validators.required,
-      ]),
-      phase1: new FormControl<number | undefined>(undefined, [
-        Validators.required,
-        Validators.min(0),
-        Validators.max(100),
-      ]),
-      phase2: new FormControl<number | undefined>(undefined, [
-        Validators.required,
-        Validators.min(0),
-        Validators.max(100),
-      ]),
-      phase3: new FormControl<number | undefined>(undefined, [
-        Validators.required,
-        Validators.min(0),
-        Validators.max(100),
       ]),
       baseline: this.fb.array([]),
       improvement: this.fb.array([]),
       benefit: this.fb.array([]),
+      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(3, [
+        Validators.required,
+      ]),
+      phaseValues: this.fb.array([]),
     });
   }
 
@@ -182,6 +171,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   get benefit() {
     return this.addSubComponentForm.get('benefit') as FormArray;
+  }
+
+  get phaseValues() {
+    return this.addSubComponentForm.get('phaseValues') as FormArray;
   }
 
   onAddField(
@@ -202,6 +195,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       value: new FormControl<number | undefined>(data?.value ?? undefined, [
         Validators.required,
       ]),
+      formulae: new FormControl<number | undefined>(data?.value ?? undefined, [
+        Validators.required,
+      ]),
     });
 
     if (type === 'baseline') this.baseline.push(control);
@@ -215,42 +211,19 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     else this.benefit.removeAt(index);
   }
 
-  onAddPoint(headingType: 1 | 2, point: string) {
-    if (point.length <= 0) {
-      this.message.error('Please enter text first.');
-      return;
-    }
-
-    if (headingType == 1) this.heading1PointList.push(point);
-    else this.heading2PointList.push(point);
-  }
-
-  onRemovePoint(headingType: 1 | 2, index: number) {
-    if (index < 0) {
-      this.message.error('Invalid index.');
-      return;
-    }
-
-    if (headingType == 1) {
-      if (index >= this.heading1PointList.length) {
-        this.message.error('Invalid index.');
-        return;
-      }
-
-      this.heading1PointList.splice(index, 1);
-    } else {
-      if (index >= this.heading2PointList.length) {
-        this.message.error('Invalid index.');
-        return;
-      }
-
-      this.heading2PointList.splice(index, 1);
-    }
-  }
-
-  onChangePhase(phase: 1 | 2 | 3 | 0) {
+  onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5) {
     this.selectedPhase = phase;
+    this.selectedPhaseArray = [];
+    this.phaseValues.clear();
+    for (let i = 0; i < phase; i++) {
+      this.selectedPhaseArray.push(i);
+      this.phaseValues.push(new FormControl(undefined, [Validators.required]));
+    }
   }
 
-  onSubmitForm() {}
+  onSubmitForm() {
+    const formData = this.addSubComponentForm.value;
+
+    console.log(formData);
+  }
 }

@@ -11,26 +11,28 @@
   <div class="row mb-4">
     <div class="col-md-6 col-xl-5">
       <div class="customer-challenges">
-        <p class="text-secondary font-16 font-600 mb-2">Customer Challenges:</p>
+        <p class="text-secondary font-16 font-600 mb-2">{{ valueDriverComponentDetails?.challenges_label ?? '-' }}:</p>
 
-        <ol type="i" class="">
-          @for (value of customerChallenges; track value) {
-            <li>{{ value }}</li>
-          }
-        </ol>
+        <p class="font-16 font-400"> {{ valueDriverComponentDetails?.challenges ?? '-' }} </p>
+<!--        <ol type="i" class="">-->
+<!--          @for (value of customerChallenges; track value) {-->
+<!--            <li>{{ value }}</li>-->
+<!--          }-->
+<!--        </ol>-->
       </div>
     </div>
     <div class="col-md-6 col-xl-5">
       <div class="customer-challenges">
         <p class="text-secondary font-16 font-600 mb-2">
-          Increase Sales Efficiency:
+          {{ valueDriverComponentDetails?.solution_benefit_label ?? '-' }}:
         </p>
 
-        <ol type="i" class="">
-          @for (value of saleEfficiency; track value) {
-            <li>{{ value }}</li>
-          }
-        </ol>
+        <p class="font-16 font-400"> {{ valueDriverComponentDetails?.solution_benefit ?? '-' }} </p>
+<!--        <ol type="i" class="">-->
+<!--          @for (value of saleEfficiency; track value) {-->
+<!--            <li>{{ value }}</li>-->
+<!--          }-->
+<!--        </ol> -->
       </div>
     </div>
   </div>
@@ -65,20 +67,46 @@
       </tr>
     </thead>
     <tbody>
-      @for (data of metrics; track data; let i = $index) {
-        <tr class="colored-tr">
-          <td>
-            <span class="font-16 font-600 text-primary">
-              #{{ data?.id | titlecase }}1
-            </span>
+      <!-- Baseline -->
+      <tr class="colored-tr">
+        <td></td>
+        <td>
+          <span class="font-16 font-600 text-primary">
+            Baseline
+          </span>
+        </td>
+        <td></td>
+        <td></td>
+        @switch (selectedPhase) {
+          @case (1) {
+            <td></td>
+          }
+          @case (2) {
+            <td></td>
+            <td></td>
+          }
+          @case (3) {
+            <td></td>
+            <td></td>
+            <td></td>
+          }
+          @default {}
+        }
+      </tr>
+      @for (item of baselineAssumptions; track item; let i = $index) {
+        <tr>
+          <td [class.pb-5]="baselineAssumptions.length - 1 === i">
+            <span class="font-16 font-600 text-primary"
+              >#{{ item?.input_assumption?.input_assumption_id | uppercase }}</span
+            >
           </td>
-          <td>
-            <span class="font-16 font-600 text-primary">
-              {{ data?.name }}
-            </span>
+          <td [class.pb-5]="baselineAssumptions.length - 1 === i">
+            {{ item?.input_assumption?.name ?? '-' }}
           </td>
-          <td></td>
-          <td></td>
+          <td [class.pb-5]="baselineAssumptions.length - 1 === i">{{ item?.input_assumption?.uom?.name ?? '-' }}</td>
+          <td [class.pb-5]="baselineAssumptions.length - 1 === i">
+            {{ item?.input_assumption?.value ?? '-' }}
+          </td>
           @switch (selectedPhase) {
             @case (1) {
               <td></td>
@@ -95,40 +123,127 @@
             @default {}
           }
         </tr>
-        @for (item of data?.values; track item; let j = $index) {
-          <tr>
-            <td [class.pb-5]="data.values.length - 1 === j">
-              <span class="font-16 font-600 text-primary"
-                >#{{ data?.id | titlecase }}{{ j + 2 }}</span
-              >
-            </td>
-            <td [class.pb-5]="data.values.length - 1 === j">
-              {{ item?.title }}
-            </td>
-            <td [class.pb-5]="data.values.length - 1 === j">{{ item?.uom }}</td>
-            <td [class.pb-5]="data.values.length - 1 === j">
-              {{ item?.value }}
-            </td>
-            @switch (selectedPhase) {
-              @case (1) {
-                <td></td>
-              }
-              @case (2) {
-                <td></td>
-                <td></td>
-              }
-              @case (3) {
-                <td></td>
-                <td></td>
-                <td></td>
-              }
-              @default {}
-            }
-          </tr>
-        }
       }
+
+      <!-- Improvement -->
       <tr class="colored-tr">
-        <td><span class="font-16 font-600 text-primary">#PH1</span></td>
+        <td></td>
+        <td>
+          <span class="font-16 font-600 text-primary">
+            Improvement
+          </span>
+        </td>
+        <td></td>
+        <td></td>
+        @switch (selectedPhase) {
+          @case (1) {
+            <td></td>
+          }
+          @case (2) {
+            <td></td>
+            <td></td>
+          }
+          @case (3) {
+            <td></td>
+            <td></td>
+            <td></td>
+          }
+          @default {}
+        }
+      </tr>
+      @for (item of improvementAssumptions; track item; let i = $index) {
+        <tr>
+          <td [class.pb-5]="improvementAssumptions.length - 1 === i">
+            <span class="font-16 font-600 text-primary"
+              >#{{ item?.input_assumption?.input_assumption_id | uppercase }}</span
+            >
+          </td>
+          <td [class.pb-5]="improvementAssumptions.length - 1 === i">
+            {{ item?.input_assumption?.name ?? '-' }}
+          </td>
+          <td [class.pb-5]="improvementAssumptions.length - 1 === i">{{ item?.input_assumption?.uom?.name ?? '-' }}</td>
+          <td [class.pb-5]="improvementAssumptions.length - 1 === i">
+            {{ item?.input_assumption?.value ?? '-' }}
+          </td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
+          }
+        </tr>
+      }
+
+      <!-- Benefit -->
+      <tr class="colored-tr">
+        <td></td>
+        <td>
+          <span class="font-16 font-600 text-primary">
+            Benefit
+          </span>
+        </td>
+        <td></td>
+        <td></td>
+        @switch (selectedPhase) {
+          @case (1) {
+            <td></td>
+          }
+          @case (2) {
+            <td></td>
+            <td></td>
+          }
+          @case (3) {
+            <td></td>
+            <td></td>
+            <td></td>
+          }
+          @default {}
+        }
+      </tr>
+      @for (item of benefitAssumptions; track item; let i = $index) {
+        <tr>
+          <td [class.pb-5]="benefitAssumptions.length - 1 === i">
+            <span class="font-16 font-600 text-primary"
+              >#{{ item?.input_assumption?.input_assumption_id | uppercase }}</span
+            >
+          </td>
+          <td [class.pb-5]="benefitAssumptions.length - 1 === i">
+            {{ item?.input_assumption?.name ?? '-' }}
+          </td>
+          <td [class.pb-5]="benefitAssumptions.length - 1 === i">{{ item?.input_assumption?.uom?.name ?? '-' }}</td>
+          <td [class.pb-5]="benefitAssumptions.length - 1 === i">
+            {{ item?.input_assumption?.value ?? '-' }}
+          </td>
+          @switch (selectedPhase) {
+            @case (1) {
+              <td></td>
+            }
+            @case (2) {
+              <td></td>
+              <td></td>
+            }
+            @case (3) {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+            @default {}
+          }
+        </tr>
+      }
+
+
+      <tr class="colored-tr">
+        <td></td>
         <td class="d-flex align-items-center">
           <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
           <nz-select

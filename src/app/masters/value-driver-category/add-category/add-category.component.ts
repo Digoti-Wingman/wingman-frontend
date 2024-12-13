@@ -8,6 +8,10 @@ import {
   Validators,
 } from '@angular/forms';
 import { GlobalService } from '../../../shared/services/global.service';
+import { HttpService } from '../../../shared/services/http.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { MastersApiPaths } from '../../shared/MastersAPIPaths';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-add-category',
@@ -16,32 +20,16 @@ import { GlobalService } from '../../../shared/services/global.service';
 })
 export class AddCategoryComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly gs = inject(GlobalService);
+  private readonly http = inject(HttpService);
+  private readonly message = inject(NzMessageService);
+  protected readonly gs = inject(GlobalService);
+  private readonly router = inject(Router);
+
   protected readonly globalRoutes = new RoutePaths();
+  private readonly masterApiPaths = new MastersApiPaths();
 
   addCategoryForm!: FormGroup;
   categoryId!: number;
-
-  industries: any = [
-    { name: 'test 1', id: 1 },
-    { name: 'test 2', id: 2 },
-    { name: 'test 3', id: 3 },
-    { name: 'test 4', id: 4 },
-  ];
-
-  products: any = [
-    { name: 'test 1', id: 1 },
-    { name: 'test 2', id: 2 },
-    { name: 'test 3', id: 3 },
-    { name: 'test 4', id: 4 },
-  ];
-
-  geographies: any = [
-    { name: 'test 1', id: 1 },
-    { name: 'test 2', id: 2 },
-    { name: 'test 3', id: 3 },
-    { name: 'test 4', id: 4 },
-  ];
 
   ngOnInit() {
     // Store Form
@@ -65,7 +53,8 @@ export class AddCategoryComponent implements OnInit {
         function: this.onClickAddComponent,
       },
     ];
-    this.gs.getIndustryList();
+
+    this.getLists();
   }
 
   // Create Form
@@ -90,13 +79,17 @@ export class AddCategoryComponent implements OnInit {
     });
   }
 
-  getLists() {}
+  getLists() {
+    this.gs.getIndustryList();
+    this.gs.getProductList();
+    this.gs.getGeographyList();
+  }
 
   onClickAddComponent() {
     this.onSubmitForm(true);
   }
 
-  onSubmitForm(route: boolean) {
+  onSubmitForm(route: boolean = false) {
     let data: any = {};
 
     const formData = this.addCategoryForm.value;
@@ -108,7 +101,31 @@ export class AddCategoryComponent implements OnInit {
       geography: [...formData?.geography], // List of Geography IDs (geography_id)
     };
 
-    console.log(data);
+    this.http
+      .postApi(`${this.masterApiPaths.valueDriverCategory}/`, data)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Value driver category successfully created.');
+
+          if (route) {
+            this.router.navigate([
+              '/',
+              this.globalRoutes.masters,
+              valueDriverCategoryRoute,
+            ]);
+          } else {
+            this.router.navigate([
+              '/',
+              this.globalRoutes.masters,
+              valueDriverCategoryRoute,
+            ]);
+          }
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong!');
+        },
+      });
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
