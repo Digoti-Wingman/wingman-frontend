@@ -60,29 +60,29 @@ export class AddCategoryComponent implements OnInit {
   // Create Form
   createForm(): FormGroup {
     return this.fb.group({
-      id: new FormControl<string | undefined>(
-        { value: undefined, disabled: true },
-        [Validators.required],
-      ),
+      // id: new FormControl<string | undefined>(
+      //   { value: undefined, disabled: true },
+      //   [Validators.required],
+      // ),
       name: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      industry: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      product: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      geography: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
+      // industry: new FormControl<string | undefined>(undefined, [
+      //   Validators.required,
+      // ]),
+      // product: new FormControl<string | undefined>(undefined, [
+      //   Validators.required,
+      // ]),
+      // geography: new FormControl<string | undefined>(undefined, [
+      //   Validators.required,
+      // ]),
     });
   }
 
   getLists() {
-    this.gs.getIndustryList();
-    this.gs.getProductList();
-    this.gs.getGeographyList();
+    // this.gs.getIndustryList();
+    // this.gs.getProductList();
+    // this.gs.getGeographyList();
   }
 
   onClickAddComponent() {
@@ -96,9 +96,9 @@ export class AddCategoryComponent implements OnInit {
 
     data = {
       name: formData?.name,
-      product: [...formData?.product], // List of Product IDs (product_id)
-      industry: [...formData?.industry], // List of Industry IDs (industry_id)
-      geography: [...formData?.geography], // List of Geography IDs (geography_id)
+      // product: [...formData?.product], // List of Product IDs (product_id)
+      // industry: [...formData?.industry], // List of Industry IDs (industry_id)
+      // geography: [...formData?.geography], // List of Geography IDs (geography_id)
     };
 
     this.http

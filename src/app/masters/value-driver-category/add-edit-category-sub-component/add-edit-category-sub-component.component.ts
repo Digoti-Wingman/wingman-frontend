@@ -23,7 +23,7 @@ import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 export class AddEditCategorySubComponentComponent implements OnInit {
   private readonly http = inject(HttpService);
   private readonly fb = inject(FormBuilder);
-  private readonly gs = inject(GlobalService);
+  protected readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -44,6 +44,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 = 3;
   selectedPhaseArray: any[] = [null, null, null];
+  phaseOptions = [1, 2, 3, 4, 5];
 
   uomOptions: Array<{ label: string; value: string }> = [
     { value: '1', label: '$' },
@@ -82,7 +83,6 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
         },
       ];
-
       if (this.isEdit) {
         this.gs.breadcrumbs.push(
           {
@@ -100,12 +100,37 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           title: 'Add Value Driver Component',
         });
         this.onAddField('baseline');
-        this.onAddField('improvement');
+        this.onAddField('phase');
         this.onAddField('benefit');
       }
 
       this.gs.g_options = [];
     });
+    this.getValueDriverCategoryDetails();
+    this.getLists();
+    this.onChangePhase(1);
+  }
+
+  valueDriverDetails: any;
+  getValueDriverCategoryDetails() {
+    this.http
+      .getApi(`${this.masterApiPaths.valueDriverCategory}/${this.categoryId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverDetails = res?.data;
+
+          this.gs.breadcrumbs[1].title = res?.data?.name;
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
+  getLists() {
+    this.gs.getIndustryList();
+    this.gs.getProductList();
+    this.gs.getGeographyList();
   }
 
   valueDriverComponentDetails: any;
@@ -130,13 +155,83 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   patchForm(data: any) {
     this.addSubComponentForm.patchValue({
       name: data?.name,
-      heading1: data?.challenges_label,
+      challengeHeading: data?.challenges_label,
+      challengeDetails: { ops: [{ insert: data?.challenges }] },
+      solutionHeading: data?.solution_benefit_label,
+      solutionDetails: { ops: [{ insert: data?.solution_benefit }] },
+      industry: data?.industry,
+      geography: data?.geography,
+      product: data?.product,
+    });
+
+    const baselines = data?.vdcmc_subcomponents
+      ?.filter((item: any) => item.section_heading === 'baseline')
+      .map((baseline: any) => {
+        const inputAssumption = {
+          label: baseline?.input_assumption_details?.name,
+          value: baseline?.input_assumption_details?.name,
+        };
+        this.testBaselines.push(inputAssumption);
+
+        return {
+          title: inputAssumption,
+          uom: baseline?.uom?.id,
+          value: baseline?.value,
+          formulae: baseline?.formulae,
+          remark: baseline?.remarks,
+        };
+      })
+      .forEach((baseline: any) => {
+        this.onAddField('baseline', baseline);
+      });
+
+    const benefit =
+      data?.vdcmc_subcomponents?.filter(
+        (item: any) => item.section_heading === 'benefit',
+      )[0] ?? {};
+    this.addSubComponentForm.patchValue({
+      benefitUom: benefit?.uom?.id,
+      benefitValue: benefit?.value,
+      benefitFormulae: benefit?.formulae,
+      benefitRemark: benefit?.remarks,
+    });
+
+    const improvement =
+      data?.vdcmc_subcomponents?.filter(
+        (item: any) => item.section_heading === 'improvement',
+      )[0] ?? {};
+    this.addSubComponentForm.patchValue({
+      improvementTitle: improvement?.name,
+      improvementValue: improvement?.value,
+      improvementRemark: improvement?.remarks,
+    });
+
+    const phaseConfiguration =
+      data?.vdcmc_subcomponents?.filter(
+        (item: any) =>
+          item.section_heading === 'phasing' && item.temporary_id === 'DP',
+      )[0] ?? {};
+    this.onChangePhase(
+      phaseConfiguration?.phasing_details[0]?.phasing_config?.length ?? 0,
+    );
+    this.addSubComponentForm.patchValue({
+      phaseConfiguration:
+        phaseConfiguration?.phasing_details[0]?.phasing_config,
     });
   }
 
   createForm(): FormGroup {
     return this.fb.group({
       name: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      industry: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      product: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      geography: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
       challengeHeading: new FormControl<string | undefined>(undefined, [
@@ -152,12 +247,41 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         Validators.required,
       ]),
       baseline: this.fb.array([]),
-      improvement: this.fb.array([]),
-      benefit: this.fb.array([]),
-      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(3, [
+      improvementTitle: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      phaseValues: this.fb.array([]),
+      improvementValue: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      improvementRemark: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      benefitUom: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      benefitValue: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      benefitFormulae: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      benefitRemark: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(1, [
+        Validators.required,
+      ]),
+      phaseConfiguration: this.fb.array([]),
+      phases: this.fb.array([]),
+      annualBenefitUom: new FormControl<string | undefined>(
+        { value: undefined, disabled: true },
+        [Validators.required],
+      ),
+      annualBenefitValue: new FormControl<string | undefined>(
+        { value: undefined, disabled: true },
+        [Validators.required],
+      ),
+      annualBenefits: this.fb.array([]),
     });
   }
 
@@ -165,65 +289,336 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     return this.addSubComponentForm.get('baseline') as FormArray;
   }
 
-  get improvement() {
-    return this.addSubComponentForm.get('improvement') as FormArray;
+  get phaseConfiguration() {
+    return this.addSubComponentForm.get('phaseConfiguration') as FormArray;
   }
 
-  get benefit() {
-    return this.addSubComponentForm.get('benefit') as FormArray;
+  get phases() {
+    return this.addSubComponentForm.get('phases') as FormArray;
   }
 
-  get phaseValues() {
-    return this.addSubComponentForm.get('phaseValues') as FormArray;
+  get annualBenefits() {
+    return this.addSubComponentForm.get('annualBenefits') as FormArray;
   }
 
+  // Getter function for sub form array of phases
+  getValuesArray(phaseIndex: number): FormArray {
+    const phaseGroup = this.phases.at(phaseIndex) as FormGroup;
+    return phaseGroup.get('values') as FormArray;
+  }
+
+  // On Add Baseline point
   onAddField(
-    type: 'baseline' | 'improvement' | 'benefit',
-    data?: { title: string; uom: string; value: number },
+    type: 'baseline' | 'phase' | 'benefit',
+    data?: {
+      title: any;
+      uom: string;
+      value?: string;
+      formulae?: string;
+      remark?: string;
+    },
   ) {
     let uom: string;
     if (type === 'baseline') uom = 'inr';
     else uom = '%';
 
+    const titleControl = new FormControl<string | undefined>(
+      data?.title ?? undefined,
+      [Validators.required],
+    );
+
+    const uomControl = new FormControl<string | undefined>(
+      data?.uom ?? undefined,
+      [Validators.required],
+    );
+
+    const valueControl = new FormControl<string | undefined>(
+      data?.value ?? undefined,
+      [],
+    );
+
+    const formulaControl = new FormControl<string | undefined>(
+      data?.formulae ?? undefined,
+      [],
+    );
+
+    const remarkControl = new FormControl<string | undefined>(
+      data?.remark ?? undefined,
+      [Validators.required],
+    );
+
     const control = this.fb.group({
-      title: new FormControl<string | undefined>(data?.title ?? undefined, [
-        Validators.required,
-      ]),
-      uom: new FormControl<string | undefined>(data?.uom ?? uom, [
-        Validators.required,
-      ]),
-      value: new FormControl<number | undefined>(data?.value ?? undefined, [
-        Validators.required,
-      ]),
-      formulae: new FormControl<number | undefined>(data?.value ?? undefined, [
-        Validators.required,
-      ]),
+      title: titleControl,
+      uom: uomControl,
+      value: valueControl,
+      formulae: formulaControl,
+      remark: remarkControl,
     });
 
     if (type === 'baseline') this.baseline.push(control);
-    else if (type === 'improvement') this.improvement.push(control);
-    else this.benefit.push(control);
   }
 
+  // On Remove Baseline point
   onRemoveField(type: 'baseline' | 'improvement' | 'benefit', index: number) {
     if (type === 'baseline') this.baseline.removeAt(index);
-    else if (type === 'improvement') this.improvement.removeAt(index);
-    else this.benefit.removeAt(index);
+  }
+
+  // Create a phase (a FormGroup with 'title' and 'values')
+  createPhase(title: string = '', values: number[] = []): FormGroup {
+    return this.fb.group({
+      title: [title, [Validators.required]],
+      values: this.fb.array(
+        values.map((value) =>
+          this.fb.control(value, [
+            Validators.required,
+            Validators.min(0),
+            Validators.max(100),
+          ]),
+        ),
+      ),
+    });
+  }
+
+  // Add a new phase
+  addPhase(title: string = '', values: number[] = []): void {
+    if (values.length == 0) {
+      const val: any[] = [];
+
+      for (let i = 0; i < this.selectedPhase; i++) {
+        val.push(undefined);
+      }
+
+      this.phases.push(this.createPhase(title, val));
+    } else {
+      this.phases.push(this.createPhase(title, values));
+    }
+  }
+
+  // Remove a phase
+  onRemovePhase(index: number) {
+    this.phases.removeAt(index);
   }
 
   onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5) {
     this.selectedPhase = phase;
     this.selectedPhaseArray = [];
-    this.phaseValues.clear();
+
+    const phaseConfigurationValues = this.phaseConfiguration.value;
+    const phasesValue = this.phases.value;
+    const annualBenefitValues = this.annualBenefits.value;
+
+    this.phaseConfiguration.clear();
+    this.phases.clear();
+    this.annualBenefits.clear();
+
     for (let i = 0; i < phase; i++) {
       this.selectedPhaseArray.push(i);
-      this.phaseValues.push(new FormControl(undefined, [Validators.required]));
+      this.phaseConfiguration.push(
+        new FormControl(phaseConfigurationValues[i] ?? undefined, [
+          Validators.required,
+        ]),
+      );
+      this.annualBenefits.push(
+        new FormControl(annualBenefitValues[i] ?? undefined, [
+          Validators.required,
+        ]),
+      );
     }
+
+    phasesValue.forEach((phaseEntry: any) => {
+      const arr: any[] = [];
+      for (let i = 0; i < phase; i++) {
+        arr.push(phaseEntry.values[i] ?? null);
+      }
+      this.addPhase(phaseEntry.title, arr);
+    });
   }
 
   onSubmitForm() {
+    if (this.addSubComponentForm.invalid) {
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addSubComponentForm);
+      this.message.error('Marked fields are mandatory');
+      return;
+    }
+
     const formData = this.addSubComponentForm.value;
 
-    console.log(formData);
+    const data: any = {
+      value_driver_category_master_id:
+        this.valueDriverDetails?.value_driver_category_master_id,
+      name: formData.name,
+      challenges_label: formData.challengeHeading,
+      // challenges: formData.challengeDetails,
+      challenges: formData.challengeDetails?.ops[0]?.insert,
+      solution_benefit_label: formData.solutionHeading,
+      // solution_benefit: formData.solutionDetails,
+      solution_benefit: formData.solutionDetails?.ops[0]?.insert,
+      product: formData.product,
+      industry: formData.industry,
+      geography: formData.geography,
+      vdcmc_subcomponents: [],
+    };
+
+    const baselineSubComponents = formData?.baseline?.map(
+      (baseline: any, index: number) => {
+        return {
+          section_heading: 'baseline',
+          temporary_id: 'BL' + (index + 1),
+          input_assumption: {
+            name: baseline?.title?.label,
+            uom: baseline?.uom,
+            value: baseline?.value,
+          },
+          formula: baseline?.formulae ?? '',
+        };
+      },
+    );
+    data?.vdcmc_subcomponents?.push(...baselineSubComponents);
+
+    data?.vdcmc_subcomponents?.push({
+      section_heading: 'improvement',
+      temporary_id: 'IM',
+      name: formData?.improvementTitle,
+      uom: 1,
+      value: (formData?.improvementValue ?? 0) + '%',
+    });
+
+    data?.vdcmc_subcomponents?.push({
+      section_heading: 'benefit',
+      temporary_id: 'AB',
+      name: 'Annual Benefit',
+      uom: formData?.benefitUom,
+      value: formData?.benefitValue,
+      formulae: formData?.benefitFormulae,
+    });
+
+    data?.vdcmc_subcomponents?.push({
+      section_heading: 'phasing',
+      temporary_id: 'DP',
+      name: 'Phasing Configuration',
+      phasing: true,
+      phasing_details: {
+        financial_horizon_value: this.selectedPhase,
+        financial_horizon_unit: 'Years',
+        phasing_config: formData?.phaseConfiguration?.map((value: any) =>
+          value?.toString()?.endsWith('%') ? value : value + '%',
+        ),
+      },
+    });
+
+    data?.vdcmc_subcomponents?.push({
+      section_heading: 'phasing',
+      temporary_id: 'PAB',
+      name: 'Annual Benefit',
+      uom: formData?.benefitUom,
+      phasing: true,
+      phasing_details: {
+        financial_horizon_value: this.selectedPhase,
+        financial_horizon_unit: 'Years',
+        // "phasing_config": ["100000", "400000", "6000000000", "80000", "1000000"]
+        formulae: formData?.annualBenefits?.map((value: any) =>
+          value?.toString()?.endsWith('%') ? value : value + '%',
+        ),
+      },
+    });
+
+    const phasingSubComponents = formData?.phases?.map(
+      (phase: any, index: number) => {
+        return {
+          section_heading: 'phasing',
+          temporary_id: 'PH' + (index + 1),
+          name: phase?.title,
+          // uom: 1,
+          phasing: true,
+          phasing_details: {
+            financial_horizon_value: this.selectedPhase,
+            financial_horizon_unit: 'Years',
+            formulae: phase?.values?.map((value: any) =>
+              value?.toString()?.endsWith('%') ? value : value + '%',
+            ),
+          },
+        };
+      },
+    );
+    data?.vdcmc_subcomponents?.push(...phasingSubComponents);
+
+    this.http
+      .postApi(`${this.masterApiPaths.valueDriverCategoryComponent}/`, data)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success(
+            `Successfully ${this.isEdit ? 'edited' : 'created'} category component.`,
+          );
+          this.router.navigate([
+            '/',
+            this.globalRoutes.masters,
+            valueDriverCategoryRoute,
+            'view',
+            this.categoryId,
+          ]);
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong.');
+        },
+      });
+  }
+
+  testBaselines: any[] = [
+    { id: 1, value: '1', label: 'test 1' },
+    { id: 2, value: '2', label: 'test 2' },
+    { id: 3, value: '3', label: 'test 3' },
+    { id: 4, value: '4', label: 'test 4' },
+    { id: 5, value: '5', label: 'test 5' },
+    { id: 6, value: '6', label: 'test 6' },
+  ];
+
+  addItem(input: HTMLInputElement) {
+    this.testBaselines.push({ value: input.value, label: input.value });
+  }
+
+  // Formula Auto Complete Configs
+  variables = ['A1', 'B1', 'C2', 'D3', 'E5', 'F6']; // List of variables
+  filteredVariables: string[] = [];
+  formula: string = ''; // Current input value
+  showSuggestions: boolean = false;
+
+  onInput(event: Event): void {
+    const input = (event.target as HTMLInputElement).value;
+    this.formula = input;
+
+    // Get the current token being typed
+    const match = input.match(/[\w]+$/);
+    const currentToken = match ? match[0] : '';
+
+    // Show suggestions for the current token
+    if (currentToken) {
+      this.filteredVariables = this.variables.filter((v) =>
+        v.toLowerCase().startsWith(currentToken.toLowerCase()),
+      );
+      this.showSuggestions = this.filteredVariables.length > 0;
+    } else {
+      this.showSuggestions = false;
+    }
+  }
+
+  selectVariable(formControl: any, variable: string): void {
+    let formula = formControl?.value;
+
+    // Replace the current token with the selected variable
+    const match = formula.match(/[\w]+$/);
+
+    console.log('match', match);
+    if (match?.index >= 0) {
+      formula =
+        formula.slice(0, match.index) +
+        variable +
+        formula?.slice(match.index + match[0].length);
+    } else {
+      formula += variable; // Add to the end if no specific token is matched
+    }
+
+    formControl?.patchValue(formula);
+    this.showSuggestions = false;
   }
 }

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpService } from './http.service';
 import { MastersApiPaths } from '../../masters/shared/MastersAPIPaths';
+import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root',
@@ -85,5 +86,27 @@ export class GlobalService {
         console.log(err);
       },
     });
+  }
+
+  markAllFieldsAsDirtyAndTouched(control: AbstractControl): void {
+    if (control instanceof FormGroup) {
+      // Iterate over each control in the FormGroup
+      Object.values(control.controls).forEach((childControl) => {
+        this.markAllFieldsAsDirtyAndTouched(childControl);
+      });
+    } else if (control instanceof FormArray) {
+      // Iterate over each control in the FormArray
+      control.controls.forEach((childControl) => {
+        this.markAllFieldsAsDirtyAndTouched(childControl);
+      });
+    } else {
+      if (control.invalid) {
+        console.log('Invalid Control: ', control);
+      }
+      // Mark individual FormControl as dirty and touched
+      control.markAsDirty();
+      control.markAsTouched();
+      control.updateValueAndValidity();
+    }
   }
 }
