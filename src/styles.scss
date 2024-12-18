@@ -293,6 +293,10 @@ nz-table {
     border-bottom: none;
   }
 
+  .ant-table-tbody.border-top-tbody > tr > td{
+    border-top: 1px solid #D6d6d6;
+  }
+
   .ant-table-thead > tr > th {
     color: #fff;
     background-color: #197a56;

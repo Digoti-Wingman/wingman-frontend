@@ -42,9 +42,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   heading1PointList: string[] = [];
   heading2PointList: string[] = [];
 
-  selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 = 3;
+  selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 3;
   selectedPhaseArray: any[] = [null, null, null];
-  phaseOptions = [1, 2, 3, 4, 5];
+  phaseOptions = [1, 2, 3, 4, 5, 6, 7];
 
   uomOptions: Array<{ label: string; value: string }> = [
     { value: '1', label: '$' },
@@ -100,9 +100,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           title: 'Add Value Driver Component',
         });
         this.onAddField('baseline');
-        this.onAddField('phase');
-        this.onAddField('benefit');
-        this.onChangePhase(1);
+        // this.onAddField('phase');
+        // this.onAddField('benefit');
+        this.onChangePhase(7);
       }
 
       this.gs.g_options = [];
@@ -120,6 +120,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           this.valueDriverDetails = res?.data;
 
           this.gs.breadcrumbs[1].title = res?.data?.name;
+
+          this.addSubComponentForm
+            ?.get('product')
+            ?.patchValue(res?.data?.category_product_id);
         },
         error: (error: any) => {
           console.log(error);
@@ -161,10 +165,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       industry: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      product: new FormControl<string | undefined>(
-        { value: undefined, disabled: true },
-        [Validators.required],
-      ),
+      product: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
       geography: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
@@ -303,14 +306,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       (item: any) =>
         item.section_heading === 'phasing' && item.temporary_id === 'DP',
     );
-    this.addSubComponentForm
-      .get('phase')
-      ?.patchValue(
-        +phaseConfiguration?.phasing_details[0]?.phasing_config?.length ?? 0,
-      );
-    // this.onChangePhase(
-    //   phaseConfiguration?.phasing_details[0]?.phasing_config?.length ?? 0,
-    // );
+
+    this.addSubComponentForm.get('phase')?.patchValue(7);
+
     this.addSubComponentForm.patchValue({
       phaseConfiguration:
         phaseConfiguration?.phasing_details[0]?.phasing_config,
@@ -377,6 +375,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   createPhase(title: string = '', values: number[] = []): FormGroup {
     return this.fb.group({
       title: [title, [Validators.required]],
+      uom: [title, [Validators.required]],
       values: this.fb.array(
         values.map((value) =>
           this.fb.control(value, [
@@ -413,7 +412,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     this.phases.removeAt(index);
   }
 
-  onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5) {
+  onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) {
     this.selectedPhase = phase;
     this.selectedPhaseArray = [];
 
@@ -486,17 +485,31 @@ export class AddEditCategorySubComponentComponent implements OnInit {
             value: baseline?.value,
           },
           formula: baseline?.formulae ?? '',
+          remarks: baseline?.remark ?? '',
         };
       },
     );
     data?.vdcmc_subcomponents?.push(...baselineSubComponents);
+    data?.vdcmc_subcomponents?.push({
+      section_heading: 'baseline',
+      temporary_id: 'BLT',
+      name: 'Total Baseline Value',
+      uom: formData?.totalBaselineUom,
+      formulae: formData?.totalBaselineFormula,
+      remarks: formData?.totalBaselineRemark,
+    });
 
     data?.vdcmc_subcomponents?.push({
       section_heading: 'improvement',
       temporary_id: 'IM',
       name: formData?.improvementTitle,
       uom: 1,
-      value: (formData?.improvementValue ?? 0) + '%',
+      value:
+        (formData?.improvementValue ?? 0) +
+        formData?.improvementValue?.toString().endsWith('%')
+          ? ''
+          : '%',
+      remarks: formData?.improvementRemark,
     });
 
     data?.vdcmc_subcomponents?.push({
@@ -506,6 +519,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       uom: formData?.benefitUom,
       value: formData?.benefitValue,
       formulae: formData?.benefitFormulae,
+      remarks: formData?.benefitRemark,
     });
 
     data?.vdcmc_subcomponents?.push({

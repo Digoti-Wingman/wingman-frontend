@@ -66,13 +66,13 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
 
     this.editCategoryForm = this.createForm();
 
-    // this.getLists();
+    this.getLists();
     this.getValueDriverCategoryDetails();
   }
 
   getLists() {
     // this.gs.getIndustryList();
-    // this.gs.getProductList();
+    this.gs.getProductList();
     // this.gs.getGeographyList();
   }
 
@@ -118,9 +118,9 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
       status: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      // product: new FormControl<string | undefined>(undefined, [
-      //   Validators.required,
-      // ]),
+      product: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
       // industry: new FormControl<string | undefined>(undefined, [
       //   Validators.required,
       // ]),
@@ -134,15 +134,13 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
     this.editCategoryForm.patchValue({
       name: data?.name,
       status: !data?.is_deleted,
-      product: data?.product_details?.map(
-        (product: any) => product?.product_id,
-      ),
-      industry: data?.industry_details?.map(
-        (industry: any) => industry?.industry_id,
-      ),
-      geography: data?.geography_details?.map(
-        (geography: any) => geography?.geography_id,
-      ),
+      product: data?.category_product_id,
+      // industry: data?.industry_details?.map(
+      //   (industry: any) => industry?.industry_id,
+      // ),
+      // geography: data?.geography_details?.map(
+      //   (geography: any) => geography?.geography_id,
+      // ),
     });
   }
 
@@ -154,7 +152,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
     data = {
       name: formData?.name,
       // status: true ?? false,
-      // product: [...formData?.product], // List of Product IDs (product_id)
+      product_id: formData?.product, // List of Product IDs (product_id)
       // industry: [...formData?.industry], // List of Industry IDs (industry_id)
       // geography: [...formData?.geography], // List of Geography IDs (geography_id)
     };

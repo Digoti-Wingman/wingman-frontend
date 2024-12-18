@@ -68,6 +68,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
       this.categoryId = +route['category-id'];
       this.subCategoryId = +route['sub-category-id'];
       this.getCategoryComponentDetails();
+      this.getValueDriverCategoryDetails();
 
       this.categoryName = 'Operational Efficiency';
       this.subCategoryName = 'Rationalize Existing Systems';
@@ -136,10 +137,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
             (assumption: any) => assumption?.section_heading === 'phasing',
           );
 
-          this.onChangePhase(
-            this.phasingAssumptions[0]?.phasing_details[0]?.phasing_config
-              ?.length,
-          );
+          this.onChangePhase(7);
 
           this.phasingConfiguration = this.phasingAssumptions?.find(
             (phasing: any) => {
@@ -170,16 +168,32 @@ export class ViewCategorySubComponentComponent implements OnInit {
       });
   }
 
+  valueDriverDetails: any;
+  getValueDriverCategoryDetails() {
+    this.http
+      .getApi(`${this.masterApiPaths.valueDriverCategory}/${this.categoryId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverDetails = res?.data;
+
+          this.gs.breadcrumbs[1].title = res?.data?.name;
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
   getLists() {
     this.gs.getIndustryList();
     this.gs.getProductList();
     this.gs.getGeographyList();
   }
 
-  onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5) {
+  onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) {
     this.selectedPhase = phase;
     this.selectedPhaseArray = [];
-    for (let i = 0; i < phase; i++) {
+    for (let i = 0; i < phase - 1; i++) {
       this.selectedPhaseArray.push(i);
     }
   }

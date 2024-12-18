@@ -16,15 +16,6 @@
   </p>
 
   <p class="font-16 font-600">
-    Product:
-    @for (product of gs.productList; track product; let i = $index) {
-      @if(valueDriverComponentDetails?.product?.includes(product?.product_id)) {
-        {{ product?.name }},
-      }
-    }
-  </p>
-
-  <p class="font-16 font-600">
     Geography:
     @for (geography of gs.geographyList; track geography; let i = $index) {
       @if(valueDriverComponentDetails?.geography?.includes(geography?.geography_id)) {
@@ -80,12 +71,12 @@
     <thead>
       <tr>
         <th nzWidth="96px">ID</th>
-        <th nzWidth="auto">Metrics</th>
+        <th nzWidth="360px">Metrics</th>
         <th nzWidth="100px" class="text-center">UoM</th>
         <th nzWidth="140px" class="text-center">Value</th>
         <th nzWidth="140px" class="text-center">Remarks</th>
         <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-          <th></th>
+          <th nzWidth="160px"></th>
         </ng-container>
       </tr>
     </thead>
@@ -208,30 +199,34 @@
         </tr>
       }
 
+      <!-- Phasing Configuration -->
       <tr class="colored-tr">
         <td></td>
-        <td class="d-flex align-items-center">
-          <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-          <nz-select
-            nzPlaceHolder="Select"
-            class="table-select flex-grow-1"
-            [(ngModel)]="selectedPhase"
-            (ngModelChange)="onChangePhase($event)"
-            nzDisabled
-            nzAllowClear
-          >
-            <nz-option [nzValue]="1" nzLabel="1 Year"></nz-option>
-            <nz-option [nzValue]="2" nzLabel="2 Years"></nz-option>
-            <nz-option [nzValue]="3" nzLabel="3 Years"></nz-option>
-            <nz-option [nzValue]="4" nzLabel="4 Years"></nz-option>
-            <nz-option [nzValue]="5" nzLabel="5 Years"></nz-option>
-          </nz-select>
+        <td class="">
+          <div class="d-flex align-items-center">
+            <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
+            <nz-select
+              nzPlaceHolder="Select"
+              class="table-select flex-grow-1"
+              [(ngModel)]="selectedPhase"
+              (ngModelChange)="onChangePhase($event)"
+              nzDisabled
+              nzAllowClear
+            >
+              <nz-option [nzValue]="1" nzLabel="1 Year"></nz-option>
+              <nz-option [nzValue]="2" nzLabel="2 Years"></nz-option>
+              <nz-option [nzValue]="3" nzLabel="3 Years"></nz-option>
+              <nz-option [nzValue]="4" nzLabel="4 Years"></nz-option>
+              <nz-option [nzValue]="5" nzLabel="5 Years"></nz-option>
+              <nz-option [nzValue]="6" nzLabel="6 Years"></nz-option>
+              <nz-option [nzValue]="7" nzLabel="7 Years"></nz-option>
+            </nz-select>
+          </div>
         </td>
         <td></td>
         <td></td>
-        <td></td>
-        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-          <td></td>
+        <ng-container *ngFor="let phase of selectedPhaseArray.concat([1]); index as i">
+          <td> <span class="font-16 font-600 text-primary mr-2"> Year {{ i+1 }} (Y{{i+1}}) </span> </td>
         </ng-container>
       </tr>
       <tr>
@@ -245,12 +240,12 @@
         <td><span class="font-16 font-600 text-primary">Phasing Configuration </span></td>
         <td></td>
         <td></td>
-        <td></td>
-        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+        <ng-container *ngFor="let phase of selectedPhaseArray.concat([1]); index as i">
           <td>{{ phasingConfiguration?.phasing_details[0]?.phasing_config[i] ?? '-' }}</td>
         </ng-container>
       </tr>
 
+      <!-- Phases -->
       @for(phase of phases; track phase; let i = $index) {
         <tr>
           <td>
@@ -263,13 +258,13 @@
           <td> {{ phase?.name ?? '-' }} </td>
           <td></td>
           <td></td>
-          <td></td>
-          <ng-container *ngFor="let x of selectedPhaseArray; index as j">
+          <ng-container *ngFor="let x of selectedPhaseArray.concat([1]); index as j">
             <td>{{ phase?.phasing_details[0]?.formulae[j] ?? '-' }}</td>
           </ng-container>
         </tr>
       }
 
+      <!-- Phases =>  Annual Benefit -->
       <tr class="last-tr">
         <td>
           <span class="font-16 font-600 text-primary"
@@ -283,8 +278,7 @@
         </td>
         <td>{{ annualBenefit?.uom?.name ?? '-' }}</td>
         <td>{{ annualBenefit?.value ?? '-' }}</td>
-        <td></td>
-        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+        <ng-container *ngFor="let phase of selectedPhaseArray.concat([1]); index as i">
           <td>{{ annualBenefit?.phasing_details[0]?.phasing_config[i] ?? '-' }}</td>
         </ng-container>
       </tr>

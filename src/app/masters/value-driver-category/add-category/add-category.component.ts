@@ -70,9 +70,9 @@ export class AddCategoryComponent implements OnInit {
       // industry: new FormControl<string | undefined>(undefined, [
       //   Validators.required,
       // ]),
-      // product: new FormControl<string | undefined>(undefined, [
-      //   Validators.required,
-      // ]),
+      product: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
       // geography: new FormControl<string | undefined>(undefined, [
       //   Validators.required,
       // ]),
@@ -81,7 +81,7 @@ export class AddCategoryComponent implements OnInit {
 
   getLists() {
     // this.gs.getIndustryList();
-    // this.gs.getProductList();
+    this.gs.getProductList();
     // this.gs.getGeographyList();
   }
 
@@ -96,7 +96,7 @@ export class AddCategoryComponent implements OnInit {
 
     data = {
       name: formData?.name,
-      // product: [...formData?.product], // List of Product IDs (product_id)
+      product_id: formData?.product, // List of Product IDs (product_id)
       // industry: [...formData?.industry], // List of Industry IDs (industry_id)
       // geography: [...formData?.geography], // List of Geography IDs (geography_id)
     };

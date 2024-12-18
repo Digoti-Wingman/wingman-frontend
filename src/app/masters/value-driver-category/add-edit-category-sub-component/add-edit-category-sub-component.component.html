@@ -27,12 +27,11 @@
             <nz-select
               class="form-select"
               nzPlaceHolder="Select Product"
-              nzMode="multiple"
-              [nzMaxTagCount]="1"
               formControlName="product"
               nzAllowClear
               nzShowSearch
               nzShowArrow
+              nzDisabled
             >
               @for (product of gs.productList; track product) {
                 <nz-option
@@ -241,118 +240,128 @@
           *ngFor="let item of baseline.controls; let j = index"
           [formGroupName]="j"
         >
-          <td [class.pb-5]="baseline.length - 1 === j">
+          <td>
             <span class="font-16 font-600 text-primary"
               >#{{ "bl" | uppercase }}{{ j + 1 }}</span
             >
           </td>
-          <td [class.pb-5]="baseline.length - 1 === j" class="d-flex">
-            <nz-form-control [nzErrorTip]="titleError">
-              <nz-select
-                nzAllowClear
-                nzShowSearch
-                [nzDropdownRender]="customBaseline"
-                nzPlaceHolder="Select Assumption"
-                formControlName="title"
+          <td class="">
+            <div class="d-flex">
+              <nz-form-control [nzErrorTip]="titleError">
+                <nz-select
+                  nzAllowClear
+                  nzShowSearch
+                  [nzDropdownRender]="customBaseline"
+                  nzPlaceHolder="Select Assumption"
+                  formControlName="title"
+                >
+                  @for (option of testBaselines; track option) {
+                    <nz-option
+                      [nzValue]="option"
+                      [nzLabel]="option.label"
+                    ></nz-option>
+                  }
+                </nz-select>
+                <ng-template #customBaseline>
+                  <hr />
+                  <div class="px-3">
+                    <input
+                      #inputElement
+                      type="text"
+                      nz-input
+                      class="w-100 form-input"
+                      placeholder="Enter assumption"
+                    />
+                    <button
+                      nz-button
+                      class="w-100 br-8 mt-2 mb-3"
+                      (click)="addItem(inputElement)"
+                    >
+                      <span nz-icon nzType="plus"></span>
+                      Add item
+                    </button>
+                  </div>
+                </ng-template>
+              </nz-form-control>
+              <ng-template #titleError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Title is required.
+                </ng-container>
+              </ng-template>
+              <span
+                nz-icon
+                (click)="onRemoveField('baseline', j)"
+                class="font-20 ml-2"
               >
-                @for (option of testBaselines; track option) {
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M4.00586 7.00317H20.0059"
+                    stroke="#448A6D"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M10.0039 10.9967V16.9967"
+                    stroke="#448A6D"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M13.9961 10.9967V16.9967"
+                    stroke="#448A6D"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M4.99512 7.00317L5.99512 19.0032C5.99512 19.5336 6.20583 20.0423 6.5809 20.4174C6.95598 20.7925 7.46468 21.0032 7.99512 21.0032H15.9951C16.5256 21.0032 17.0343 20.7925 17.4093 20.4174C17.7844 20.0423 17.9951 19.5336 17.9951 19.0032L18.9951 7.00317"
+                    stroke="#448A6D"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M9.00098 7V4C9.00098 3.73478 9.10633 3.48043 9.29387 3.29289C9.48141 3.10536 9.73576 3 10.001 3H14.001C14.2662 3 14.5205 3.10536 14.7081 3.29289C14.8956 3.48043 15.001 3.73478 15.001 4V7"
+                    stroke="#448A6D"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+          </td>
+          <td>
+            <nz-form-control [nzErrorTip]="baselineUomError">
+              <nz-select nzPlaceHolder="Select" formControlName="uom" nzShowArrow>
+                @for (option of uomOptions; track option) {
                   <nz-option
-                    [nzValue]="option"
+                    [nzValue]="option.value"
                     [nzLabel]="option.label"
                   ></nz-option>
                 }
               </nz-select>
-              <ng-template #customBaseline>
-                <hr />
-                <div class="px-3">
-                  <input
-                    #inputElement
-                    type="text"
-                    nz-input
-                    class="w-100 form-input"
-                    placeholder="Enter assumption"
-                  />
-                  <button
-                    nz-button
-                    class="w-100 br-8 mt-2 mb-3"
-                    (click)="addItem(inputElement)"
-                  >
-                    <span nz-icon nzType="plus"></span>
-                    Add item
-                  </button>
-                </div>
-              </ng-template>
             </nz-form-control>
-            <ng-template #titleError let-control>
+            <ng-template #baselineUomError let-control>
               <ng-container *ngIf="control?.hasError('required')">
-                Title is required.
+                UoM is required.
               </ng-container>
             </ng-template>
-            <span
-              nz-icon
-              (click)="onRemoveField('baseline', j)"
-              class="font-20 ml-2"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M4.00586 7.00317H20.0059"
-                  stroke="#448A6D"
-                  stroke-width="1.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M10.0039 10.9967V16.9967"
-                  stroke="#448A6D"
-                  stroke-width="1.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M13.9961 10.9967V16.9967"
-                  stroke="#448A6D"
-                  stroke-width="1.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M4.99512 7.00317L5.99512 19.0032C5.99512 19.5336 6.20583 20.0423 6.5809 20.4174C6.95598 20.7925 7.46468 21.0032 7.99512 21.0032H15.9951C16.5256 21.0032 17.0343 20.7925 17.4093 20.4174C17.7844 20.0423 17.9951 19.5336 17.9951 19.0032L18.9951 7.00317"
-                  stroke="#448A6D"
-                  stroke-width="1.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M9.00098 7V4C9.00098 3.73478 9.10633 3.48043 9.29387 3.29289C9.48141 3.10536 9.73576 3 10.001 3H14.001C14.2662 3 14.5205 3.10536 14.7081 3.29289C14.8956 3.48043 15.001 3.73478 15.001 4V7"
-                  stroke="#448A6D"
-                  stroke-width="1.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </span>
           </td>
-          <td [class.pb-5]="baseline.length - 1 === j">
-            <nz-select nzPlaceHolder="Select" formControlName="uom" nzShowArrow>
-              @for (option of uomOptions; track option) {
-                <nz-option
-                  [nzValue]="option.value"
-                  [nzLabel]="option.label"
-                ></nz-option>
-              }
-            </nz-select>
-          </td>
-          <td [class.pb-5]="baseline.length - 1 === j">
+          <td>
             <nz-form-control [nzErrorTip]="valueError">
               <input
                 nz-input
                 type="text"
                 formControlName="value"
                 placeholder="Enter Value"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #valueError let-control>
@@ -361,7 +370,7 @@
               </ng-container>
             </ng-template>
           </td>
-          <td [class.pb-5]="baseline.length - 1 === j">
+          <td>
             @if (!baseline.at(j).get("title")?.value?.id) {
               <nz-form-control [nzErrorTip]="valueError">
                 <input
@@ -371,15 +380,8 @@
                   formControlName="formulae"
                   placeholder="Enter formulae"
                   (input)="onInput($event)"
+                  class="font-14"
                 />
-<!--                <ul class="autocomplete-list" *ngIf="showSuggestions">-->
-<!--                  <li-->
-<!--                    *ngFor="let variable of filteredVariables"-->
-<!--                    (click)="selectVariable(baseline.at(j).get('formulae'), variable); baselineFormulaInput.focus()"-->
-<!--                  >-->
-<!--                    {{ variable }}-->
-<!--                  </li>-->
-<!--                </ul>-->
               </nz-form-control>
               <ng-template #valueError let-control>
                 <ng-container *ngIf="control?.hasError('required')">
@@ -388,13 +390,14 @@
               </ng-template>
             }
           </td>
-          <td [class.pb-5]="baseline.length - 1 === j">
+          <td >
             <nz-form-control [nzErrorTip]="remarkError">
               <input
                 nz-input
                 type="text"
                 formControlName="remark"
                 placeholder="Enter remark"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #remarkError let-control>
@@ -410,7 +413,7 @@
       </tbody>
 
       <!-- Total Baseline -->
-      <tbody>
+      <tbody class="border-top-tbody">
         @if(baseline.controls.length > 0) {
           <tr>
             <td class="pb-5">
@@ -420,14 +423,21 @@
             </td>
             <td class="pb-5"> Total Baseline </td>
             <td class="pb-5">
-              <nz-select nzPlaceHolder="Select" formControlName="totalBaselineUom" nzShowArrow>
-                @for (option of uomOptions; track option) {
-                  <nz-option
-                    [nzValue]="option.value"
-                    [nzLabel]="option.label"
-                  ></nz-option>
-                }
-              </nz-select>
+              <nz-form-control [nzErrorTip]="baselineUomError">
+                <nz-select nzPlaceHolder="Select" formControlName="totalBaselineUom" nzShowArrow>
+                  @for (option of uomOptions; track option) {
+                    <nz-option
+                      [nzValue]="option.value"
+                      [nzLabel]="option.label"
+                    ></nz-option>
+                  }
+                </nz-select>
+              </nz-form-control>
+              <ng-template #baselineUomError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  UoM is required.
+                </ng-container>
+              </ng-template>
             </td>
             <td class="pb-5"></td>
             <td class="pb-5">
@@ -437,6 +447,7 @@
                   type="text"
                   formControlName="totalBaselineFormula"
                   placeholder="Enter Formula"
+                  class="font-14"
                 />
               </nz-form-control>
               <ng-template #totalBaselineError let-control>
@@ -452,6 +463,7 @@
                   type="text"
                   formControlName="totalBaselineRemark"
                   placeholder="Enter remarks"
+                  class="font-14"
                 />
               </nz-form-control>
               <ng-template #totalBaselineRemarkError let-control>
@@ -497,6 +509,7 @@
                 type="text"
                 formControlName="improvementTitle"
                 placeholder="Enter Improvement Value"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #titleError let-control>
@@ -513,6 +526,7 @@
                 type="text"
                 placeholder="Enter Value"
                 formControlName="improvementValue"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #valueError let-control>
@@ -529,6 +543,7 @@
                 type="text"
                 placeholder="Enter remark"
                 formControlName="improvementRemark"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #improvementRemarkError let-control>
@@ -568,19 +583,26 @@
           </td>
           <td class="pb-5"><span class="font-12"> Annual Benefit </span></td>
           <td class="pb-5">
-            <nz-select
-              nzPlaceHolder="Select"
-              nzShowArrow
-              formControlName="benefitUom"
-              (ngModelChange)="addSubComponentForm.get('annualBenefitUom')?.patchValue($event)"
-            >
-              @for (option of uomOptions; track option) {
-                <nz-option
-                  [nzValue]="option.value"
-                  [nzLabel]="option.label"
-                ></nz-option>
-              }
-            </nz-select>
+            <nz-form-control [nzErrorTip]="benefitUomError">
+              <nz-select
+                nzPlaceHolder="Select"
+                nzShowArrow
+                formControlName="benefitUom"
+                (ngModelChange)="addSubComponentForm.get('annualBenefitUom')?.patchValue($event)"
+              >
+                @for (option of uomOptions; track option) {
+                  <nz-option
+                    [nzValue]="option.value"
+                    [nzLabel]="option.label"
+                  ></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+            <ng-template #benefitUomError let-control>
+              <ng-container *ngIf="control?.hasError('required')">
+                UoM is required.
+              </ng-container>
+            </ng-template>
           </td>
           <td class="pb-5">
             <nz-form-control [nzErrorTip]="benefitValueError">
@@ -590,6 +612,7 @@
                 #benefitInput
                 placeholder="Enter Value"
                 formControlName="benefitValue"
+                class="font-14"
                 (ngModelChange)="
                   addSubComponentForm
                     .get('annualBenefitValue')
@@ -610,6 +633,7 @@
                 type="text"
                 placeholder="Enter formulae"
                 formControlName="benefitFormulae"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #benefitFormulaeError let-control>
@@ -625,6 +649,7 @@
                 type="text"
                 placeholder="Enter remark"
                 formControlName="benefitRemark"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #benefitRemarkError let-control>
@@ -644,22 +669,22 @@
         <tr class="colored-tr">
           <td></td>
           <td>
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-              <nz-select
-                nzPlaceHolder="Select"
-                class="table-select flex-grow-1"
-                nzAllowClear
-                formControlName="phase"
-                (ngModelChange)="onChangePhase($event)"
-              >
-                <ng-container *ngFor="let phase of phaseOptions; index as i">
-                  <nz-option
-                    [nzValue]="phase"
-                    [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"
-                  ></nz-option>
-                </ng-container>
-              </nz-select>
+<!--              <nz-select-->
+<!--                nzPlaceHolder="Select"-->
+<!--                class="table-select flex-grow-1"-->
+<!--                nzAllowClear-->
+<!--                formControlName="phase"-->
+<!--                (ngModelChange)="onChangePhase($event)"-->
+<!--              >-->
+<!--                <ng-container *ngFor="let phase of phaseOptions; index as i">-->
+<!--                  <nz-option-->
+<!--                    [nzValue]="phase"-->
+<!--                    [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
+<!--                  ></nz-option>-->
+<!--                </ng-container>-->
+<!--              </nz-select>-->
               @if(phases.length < 1) {
                 <span
                   nz-icon
@@ -672,66 +697,31 @@
             </div>
           </td>
           <td></td>
-          @switch (selectedPhase) {
-            @case (5) {
-              <td><span class="font-16 font-600 text-primary"
-              >Year 1 - #Y1</span
-              ></td>
-              <td><span class="font-16 font-600 text-primary"
-              >Year 2 - #Y2</span
-              ></td>
-              <td><span class="font-16 font-600 text-primary"
-              >Year 3 - #Y3</span
-              ></td>
-            }
-            @case (4) {
-              <td><span class="font-16 font-600 text-primary"
-              >Year 1 - #Y1</span
-              ></td>
-              <td><span class="font-16 font-600 text-primary"
-              >Year 2 - #Y2</span
-              ></td>
-              <td><span class="font-16 font-600 text-primary"
-              >Year 3 - #Y3</span
-              ></td>
-            }
-            @case (3) {
-              <td><span class="font-16 font-600 text-primary"
-              >Year 1 - #Y1</span
-              ></td>
-              <td><span class="font-16 font-600 text-primary"
-              >Year 2 - #Y2</span
-              ></td>
-              <td><span class="font-16 font-600 text-primary"
-              >Year 3 - #Y3</span
-              ></td>
-            }
-            @case (2) {
-              <td><span class="font-16 font-600 text-primary"
-              >Year 1 - #Y1</span
-              ></td>
-              <td><span class="font-16 font-600 text-primary"
-              >Year 2 - #Y2</span
-              ></td>
-              <td></td>
-            }
-            @case (1) {
-              <td><span class="font-16 font-600 text-primary"
-              >Year 1 - #Y1</span
-              ></td>
-              <td></td>
-              <td></td>
-            }
-            @default {
-              <td></td>
-              <td></td>
-              <td></td>
-            }
+          @if(selectedPhase >= 1){
+            <td>
+              <span class="font-16 font-600 text-primary">Year 1 (Y1)</span>
+            </td>
+          } @else {
+            <td></td>
+          }
+          @if(selectedPhase >= 2){
+            <td>
+              <span class="font-16 font-600 text-primary">Year 2 (Y2)</span>
+            </td>
+          } @else {
+            <td></td>
+          }
+          @if(selectedPhase >= 3){
+            <td>
+              <span class="font-16 font-600 text-primary">Year 3 (Y3)</span>
+            </td>
+          } @else {
+            <td></td>
           }
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
             <td>
               <span class="font-16 font-600 text-primary"
-                >Year {{ i + 4 }} - #Y{{ i + 4 }}</span
+                >Year {{ i + 4 }} (Y{{ i + 4 }})</span
               >
             </td>
           </ng-container>
@@ -754,6 +744,7 @@
                 max="100"
                 min="0"
                 maxlength="3"
+                class="font-14"
               />
             </nz-form-control>
             <ng-template #phaseError let-control>
@@ -802,7 +793,7 @@
               <input
                 nz-input
                 type="text"
-                class="flex-grow-1"
+                class="flex-grow-1 font-14"
                 formControlName="title"
                 placeholder="Enter phasing subcomponent"
               />
@@ -855,7 +846,23 @@
               </span>
             </div>
           </td>
-          <td></td>
+          <td>
+            <nz-form-control [nzErrorTip]="baselineUomError">
+              <nz-select nzPlaceHolder="Select" formControlName="uom" nzShowArrow>
+                @for (option of uomOptions; track option) {
+                  <nz-option
+                    [nzValue]="option.value"
+                    [nzLabel]="option.label"
+                  ></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+            <ng-template #baselineUomError let-control>
+              <ng-container *ngIf="control?.hasError('required')">
+                UoM is required.
+              </ng-container>
+            </ng-template>
+          </td>
           <td
             *ngFor="
               let value of getValuesArray(phaseIndex).controls;
@@ -869,6 +876,7 @@
                 type="text"
                 placeholder="Formula"
                 [formControlName]="valueIndex"
+                class="font-14"
               />
             </nz-form-control>
           </td>
@@ -899,19 +907,26 @@
             <span class="font-16 font-600 text-primary">Annual Benefit</span>
           </td>
           <td>
-            <nz-select
-              nzPlaceHolder="Select"
-              nzShowArrow
-              nzDisabled
-              formControlName="annualBenefitUom"
-            >
-              @for (option of uomOptions; track option) {
-                <nz-option
-                  [nzValue]="option.value"
-                  [nzLabel]="option.label"
-                ></nz-option>
-              }
-            </nz-select>
+            <nz-form-control [nzErrorTip]="annualBenefitUomError">
+              <nz-select
+                nzPlaceHolder="Select"
+                nzShowArrow
+                nzDisabled
+                formControlName="annualBenefitUom"
+              >
+                @for (option of uomOptions; track option) {
+                  <nz-option
+                    [nzValue]="option.value"
+                    [nzLabel]="option.label"
+                  ></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+            <ng-template #annualBenefitUomError let-control>
+              <ng-container *ngIf="control?.hasError('required')">
+                UoM is required.
+              </ng-container>
+            </ng-template>
           </td>
           <td
             formArrayName="annualBenefits"
@@ -919,7 +934,7 @@
           >
             <input
               nz-input
-              class="table-input w-100 font-12 font-400"
+              class="table-input w-100 font-14 font-400"
               type="text"
               placeholder="Formula"
               [formControlName]="i"

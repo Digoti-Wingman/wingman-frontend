@@ -50,35 +50,33 @@
       </div>
 
       <!-- Product -->
-<!--      <div class="col-md-6 col-xl-4">-->
-<!--        <nz-form-label nzNoColon> Product </nz-form-label>-->
-<!--        <nz-form-item>-->
-<!--          <nz-form-control [nzErrorTip]="productError">-->
-<!--            <nz-select-->
-<!--              class="form-select"-->
-<!--              nzPlaceHolder="Select Product"-->
-<!--              nzMode="multiple"-->
-<!--              [nzMaxTagCount]="1"-->
-<!--              formControlName="product"-->
-<!--              nzAllowClear-->
-<!--              nzShowSearch-->
-<!--              nzShowArrow-->
-<!--            >-->
-<!--              @for (product of gs.productList; track product) {-->
-<!--                <nz-option-->
-<!--                  [nzLabel]="product?.name"-->
-<!--                  [nzValue]="product?.product_id"-->
-<!--                ></nz-option>-->
-<!--              }-->
-<!--            </nz-select>-->
-<!--          </nz-form-control>-->
-<!--          <ng-template #productError let-control>-->
-<!--            <ng-container *ngIf="control?.hasError('required')">-->
-<!--              Product is required.-->
-<!--            </ng-container>-->
-<!--          </ng-template>-->
-<!--        </nz-form-item>-->
-<!--      </div>-->
+      <div class="col-md-6 col-xl-4">
+        <nz-form-label nzNoColon> Product </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="productError">
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select Product"
+              formControlName="product"
+              nzAllowClear
+              nzShowSearch
+              nzShowArrow
+            >
+              @for (product of gs.productList; track product) {
+                <nz-option
+                  [nzLabel]="product?.name"
+                  [nzValue]="product?.product_id"
+                ></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+          <ng-template #productError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Product is required.
+            </ng-container>
+          </ng-template>
+        </nz-form-item>
+      </div>
 
       <!-- Industry -->
 <!--      <div class="col-md-6 col-xl-4">-->
