@@ -409,6 +409,64 @@
         </tr>
       </tbody>
 
+      <!-- Total Baseline -->
+      <tbody>
+        @if(baseline.controls.length > 0) {
+          <tr>
+            <td class="pb-5">
+              <span class="font-16 font-600 text-primary"
+              >#{{ "BLT" | uppercase }}</span
+              >
+            </td>
+            <td class="pb-5"> Total Baseline </td>
+            <td class="pb-5">
+              <nz-select nzPlaceHolder="Select" formControlName="totalBaselineUom" nzShowArrow>
+                @for (option of uomOptions; track option) {
+                  <nz-option
+                    [nzValue]="option.value"
+                    [nzLabel]="option.label"
+                  ></nz-option>
+                }
+              </nz-select>
+            </td>
+            <td class="pb-5"></td>
+            <td class="pb-5">
+              <nz-form-control [nzErrorTip]="totalBaselineError">
+                <input
+                  nz-input
+                  type="text"
+                  formControlName="totalBaselineFormula"
+                  placeholder="Enter Formula"
+                />
+              </nz-form-control>
+              <ng-template #totalBaselineError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Formula is required.
+                </ng-container>
+              </ng-template>
+            </td>
+            <td class="pb-5">
+              <nz-form-control [nzErrorTip]="totalBaselineRemarkError">
+                <input
+                  nz-input
+                  type="text"
+                  formControlName="totalBaselineRemark"
+                  placeholder="Enter remarks"
+                />
+              </nz-form-control>
+              <ng-template #totalBaselineRemarkError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Remark is required.
+                </ng-container>
+              </ng-template>
+            </td>
+            <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+              <td></td>
+            </ng-container>
+          </tr>
+        }
+      </tbody>
+
       <!-- Improvement -->
       <tbody>
         <tr class="colored-tr">
@@ -602,23 +660,78 @@
                   ></nz-option>
                 </ng-container>
               </nz-select>
-              <span
-                nz-icon
-                nzType="plus-circle"
-                nzTheme="fill"
-                class="text-primary font-20 ml-2"
-                (click)="addPhase()"
-              ></span>
+              @if(phases.length < 1) {
+                <span
+                  nz-icon
+                  nzType="plus-circle"
+                  nzTheme="fill"
+                  class="text-primary font-20 ml-2"
+                  (click)="phases.length < 1 ? addPhase() : null"
+                ></span>
+              }
             </div>
           </td>
           <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
+          @switch (selectedPhase) {
+            @case (5) {
+              <td><span class="font-16 font-600 text-primary"
+              >Year 1 - #Y1</span
+              ></td>
+              <td><span class="font-16 font-600 text-primary"
+              >Year 2 - #Y2</span
+              ></td>
+              <td><span class="font-16 font-600 text-primary"
+              >Year 3 - #Y3</span
+              ></td>
+            }
+            @case (4) {
+              <td><span class="font-16 font-600 text-primary"
+              >Year 1 - #Y1</span
+              ></td>
+              <td><span class="font-16 font-600 text-primary"
+              >Year 2 - #Y2</span
+              ></td>
+              <td><span class="font-16 font-600 text-primary"
+              >Year 3 - #Y3</span
+              ></td>
+            }
+            @case (3) {
+              <td><span class="font-16 font-600 text-primary"
+              >Year 1 - #Y1</span
+              ></td>
+              <td><span class="font-16 font-600 text-primary"
+              >Year 2 - #Y2</span
+              ></td>
+              <td><span class="font-16 font-600 text-primary"
+              >Year 3 - #Y3</span
+              ></td>
+            }
+            @case (2) {
+              <td><span class="font-16 font-600 text-primary"
+              >Year 1 - #Y1</span
+              ></td>
+              <td><span class="font-16 font-600 text-primary"
+              >Year 2 - #Y2</span
+              ></td>
+              <td></td>
+            }
+            @case (1) {
+              <td><span class="font-16 font-600 text-primary"
+              >Year 1 - #Y1</span
+              ></td>
+              <td></td>
+              <td></td>
+            }
+            @default {
+              <td></td>
+              <td></td>
+              <td></td>
+            }
+          }
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
             <td>
               <span class="font-16 font-600 text-primary"
-                >Year {{ i + 1 }}</span
+                >Year {{ i + 4 }} - #Y{{ i + 4 }}</span
               >
             </td>
           </ng-container>
@@ -630,9 +743,6 @@
               Phasing Configuration
             </span>
           </td>
-          <td></td>
-          <td></td>
-          <td></td>
           <td></td>
           <td *ngFor="let item of phaseConfiguration.controls; index as j">
             <nz-form-control [nzErrorTip]="phaseError">
@@ -657,6 +767,22 @@
               </ng-container>
             </ng-template>
           </td>
+          @if(selectedPhase < 3) {
+            @switch (selectedPhase) {
+              @case (2) {
+                <td></td>
+              }
+              @case (1) {
+                <td></td>
+                <td></td>
+              }
+              @default {
+                <td></td>
+                <td></td>
+                <td></td>
+              }
+            }
+          }
         </tr>
       </tbody>
 
@@ -730,9 +856,6 @@
             </div>
           </td>
           <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
           <td
             *ngFor="
               let value of getValuesArray(phaseIndex).controls;
@@ -743,15 +866,28 @@
             <nz-form-control>
               <input
                 nz-input
-                type="number"
-                placeholder="Enter value"
+                type="text"
+                placeholder="Formula"
                 [formControlName]="valueIndex"
-                max="100"
-                min="0"
-                maxlength="3"
               />
             </nz-form-control>
           </td>
+          @if(selectedPhase < 3) {
+            @switch (selectedPhase) {
+              @case (2) {
+                <td></td>
+              }
+              @case (1) {
+                <td></td>
+                <td></td>
+              }
+              @default {
+                <td></td>
+                <td></td>
+                <td></td>
+              }
+            }
+          }
         </tr>
       </tbody>
 
@@ -777,17 +913,6 @@
               }
             </nz-select>
           </td>
-          <td>
-            <input
-              nz-input
-              class="table-input w-100 font-12 font-400"
-              type="text"
-              placeholder="Amount"
-              formControlName="annualBenefitValue"
-            />
-          </td>
-          <td></td>
-          <td></td>
           <td
             formArrayName="annualBenefits"
             *ngFor="let value of annualBenefits.controls; index as i"
@@ -796,10 +921,25 @@
               nz-input
               class="table-input w-100 font-12 font-400"
               type="text"
-              placeholder="Value or formulae"
+              placeholder="Formula"
               [formControlName]="i"
             />
           </td>
+          @if( selectedPhase < 3 ){
+            @switch (selectedPhase) {
+              @case(2) {
+                <td></td>
+              } @case (1) {
+                <td></td>
+                <td></td>
+              }
+              @default {
+                <td></td>
+                <td></td>
+                <td></td>
+              }
+            }
+          }
         </tr>
       </tbody>
     </nz-table>

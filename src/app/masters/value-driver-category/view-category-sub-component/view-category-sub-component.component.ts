@@ -3,7 +3,6 @@ import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { GlobalService } from '../../../shared/services/global.service';
-import { FormControl, Validators } from '@angular/forms';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { HttpService } from '../../../shared/services/http.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -22,7 +21,7 @@ interface Metric {
 export class ViewCategorySubComponentComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly gs = inject(GlobalService);
+  protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
 
@@ -33,17 +32,6 @@ export class ViewCategorySubComponentComponent implements OnInit {
   categoryId!: number;
   subCategoryName: string = '';
   subCategoryId!: number;
-
-  customerChallenges: string[] = [
-    'High Operational Costs',
-    'Inefficient Resource Allocation',
-    'Limited Visibility into metrics',
-  ];
-  saleEfficiency: string[] = [
-    'Automation of Manual Process',
-    'Resource Management Tool',
-    'Performance Tracking Dashboard',
-  ];
 
   metrics: Metric[] = [
     {
@@ -110,6 +98,8 @@ export class ViewCategorySubComponentComponent implements OnInit {
         },
       ];
     });
+
+    this.getLists();
   }
 
   valueDriverComponentDetails: any;
@@ -117,6 +107,9 @@ export class ViewCategorySubComponentComponent implements OnInit {
   improvementAssumptions: any[] = [];
   benefitAssumptions: any[] = [];
   phasingAssumptions: any[] = [];
+  phasingConfiguration: any;
+  phases: any[] = [];
+  annualBenefit: any;
   getCategoryComponentDetails() {
     this.http
       .getApi(
@@ -128,7 +121,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
           this.gs.breadcrumbs[2].title = res?.data?.name;
 
           this.baselineAssumptions = res?.data?.vdcmc_subcomponents?.filter(
-            (assumption: any) => assumption?.section_heading === 'baseline',
+            (assumption: any) => assumption?.section_heading == 'baseline',
           );
 
           this.improvementAssumptions = res?.data?.vdcmc_subcomponents?.filter(
@@ -142,11 +135,45 @@ export class ViewCategorySubComponentComponent implements OnInit {
           this.phasingAssumptions = res?.data?.vdcmc_subcomponents?.filter(
             (assumption: any) => assumption?.section_heading === 'phasing',
           );
+
+          this.onChangePhase(
+            this.phasingAssumptions[0]?.phasing_details[0]?.phasing_config
+              ?.length,
+          );
+
+          this.phasingConfiguration = this.phasingAssumptions?.find(
+            (phasing: any) => {
+              return phasing?.temporary_id == 'DP';
+            },
+          );
+
+          this.annualBenefit = this.phasingAssumptions?.find((phasing: any) => {
+            return phasing?.temporary_id == 'PAB';
+          });
+
+          this.phases = this.phasingAssumptions?.filter((phasing: any) => {
+            return (
+              phasing?.temporary_id != 'DP' && phasing?.temporary_id != 'PAB'
+            );
+          });
+
+          // console.log('baseline', this.baselineAssumptions);
+          // console.log('improvement', this.improvementAssumptions);
+          // console.log('benefit', this.benefitAssumptions);
+          // console.log('phasing', this.phasingAssumptions);
+          // console.log('annualBenefit', this.annualBenefit);
+          console.log('phases', this.phases);
         },
         error: (error: any) => {
           console.log(error);
         },
       });
+  }
+
+  getLists() {
+    this.gs.getIndustryList();
+    this.gs.getProductList();
+    this.gs.getGeographyList();
   }
 
   onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5) {

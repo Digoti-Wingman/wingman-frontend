@@ -6,33 +6,67 @@
     Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp; {{ "10" }}%
   </p>
 
+  <p class="font-16 font-600 mt-4">
+    Industry:
+    @for (industry of gs.industryList; track industry; let i = $index) {
+      @if(valueDriverComponentDetails?.industry?.includes(industry?.industry_id)) {
+        {{ industry?.name }},
+      }
+    }
+  </p>
+
+  <p class="font-16 font-600">
+    Product:
+    @for (product of gs.productList; track product; let i = $index) {
+      @if(valueDriverComponentDetails?.product?.includes(product?.product_id)) {
+        {{ product?.name }},
+      }
+    }
+  </p>
+
+  <p class="font-16 font-600">
+    Geography:
+    @for (geography of gs.geographyList; track geography; let i = $index) {
+      @if(valueDriverComponentDetails?.geography?.includes(geography?.geography_id)) {
+        {{ geography?.name }},
+      }
+    }
+  </p>
+
   <hr class="dashed-hr" />
 
   <div class="row mb-4">
     <div class="col-md-6 col-xl-5">
       <div class="customer-challenges">
-        <p class="text-secondary font-16 font-600 mb-2">{{ valueDriverComponentDetails?.challenges_label ?? '-' }}:</p>
+        <p class="text-secondary font-16 font-600 mb-2">
+          {{ valueDriverComponentDetails?.challenges_label ?? "-" }}:
+        </p>
 
-        <p class="font-16 font-400"> {{ valueDriverComponentDetails?.challenges ?? '-' }} </p>
-<!--        <ol type="i" class="">-->
-<!--          @for (value of customerChallenges; track value) {-->
-<!--            <li>{{ value }}</li>-->
-<!--          }-->
-<!--        </ol>-->
+        <p class="font-16 font-400">
+          {{ valueDriverComponentDetails?.challenges ?? "-" }}
+        </p>
+        <!--        <ol type="i" class="">-->
+        <!--          @for (value of customerChallenges; track value) {-->
+        <!--            <li>{{ value }}</li>-->
+        <!--          }-->
+        <!--        </ol>-->
       </div>
     </div>
+
     <div class="col-md-6 col-xl-5">
       <div class="customer-challenges">
         <p class="text-secondary font-16 font-600 mb-2">
-          {{ valueDriverComponentDetails?.solution_benefit_label ?? '-' }}:
+          {{ valueDriverComponentDetails?.solution_benefit_label ?? "-" }}:
         </p>
 
-        <p class="font-16 font-400"> {{ valueDriverComponentDetails?.solution_benefit ?? '-' }} </p>
-<!--        <ol type="i" class="">-->
-<!--          @for (value of saleEfficiency; track value) {-->
-<!--            <li>{{ value }}</li>-->
-<!--          }-->
-<!--        </ol> -->
+        <p class="font-16 font-400">
+          {{ valueDriverComponentDetails?.solution_benefit ?? "-" }}
+        </p>
+        <!--        <ol type="i" class="">-->
+        <!--          @for (value of saleEfficiency; track value) {-->
+        <!--            <li>{{ value }}</li>-->
+        <!--          }-->
+        <!--        </ol> -->
       </div>
     </div>
   </div>
@@ -49,21 +83,10 @@
         <th nzWidth="auto">Metrics</th>
         <th nzWidth="100px" class="text-center">UoM</th>
         <th nzWidth="140px" class="text-center">Value</th>
-        @switch (selectedPhase) {
-          @case (1) {
-            <th nzWidth="140px"></th>
-          }
-          @case (2) {
-            <th nzWidth="140px"></th>
-            <th nzWidth="140px"></th>
-          }
-          @case (3) {
-            <th nzWidth="140px"></th>
-            <th nzWidth="140px"></th>
-            <th nzWidth="140px"></th>
-          }
-          @default {}
-        }
+        <th nzWidth="140px" class="text-center">Remarks</th>
+        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+          <th></th>
+        </ng-container>
       </tr>
     </thead>
     <tbody>
@@ -71,57 +94,37 @@
       <tr class="colored-tr">
         <td></td>
         <td>
-          <span class="font-16 font-600 text-primary">
-            Baseline
-          </span>
+          <span class="font-16 font-600 text-primary"> Baseline </span>
         </td>
         <td></td>
         <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
-          }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
+        <td></td>
+        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+          <td></td>
+        </ng-container>
       </tr>
       @for (item of baselineAssumptions; track item; let i = $index) {
         <tr>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             <span class="font-16 font-600 text-primary"
-              >#{{ item?.input_assumption?.input_assumption_id | uppercase }}</span
+              >#{{ item?.temporary_id | uppercase }}</span
             >
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ item?.input_assumption?.name ?? '-' }}
+            {{ item?.input_assumption_details?.name ?? "-" }}
           </td>
-          <td [class.pb-5]="baselineAssumptions.length - 1 === i">{{ item?.input_assumption?.uom?.name ?? '-' }}</td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ item?.input_assumption?.value ?? '-' }}
+            {{ item?.uom?.name ?? "-" }}
           </td>
-          @switch (selectedPhase) {
-            @case (1) {
-              <td></td>
-            }
-            @case (2) {
-              <td></td>
-              <td></td>
-            }
-            @case (3) {
-              <td></td>
-              <td></td>
-              <td></td>
-            }
-            @default {}
-          }
+          <td [class.pb-5]="baselineAssumptions.length - 1 === i">
+            {{ item?.input_assumption_details?.value ?? "-" }}
+          </td>
+          <td [class.pb-5]="baselineAssumptions.length - 1 === i">
+            {{ item?.remarks ?? "-" }}
+          </td>
+          <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+            <td></td>
+          </ng-container>
         </tr>
       }
 
@@ -129,57 +132,39 @@
       <tr class="colored-tr">
         <td></td>
         <td>
-          <span class="font-16 font-600 text-primary">
-            Improvement
-          </span>
+          <span class="font-16 font-600 text-primary"> Improvement </span>
         </td>
         <td></td>
         <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
-          }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
+        <td></td>
+        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+          <td></td>
+        </ng-container>
       </tr>
       @for (item of improvementAssumptions; track item; let i = $index) {
         <tr>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
             <span class="font-16 font-600 text-primary"
-              >#{{ item?.input_assumption?.input_assumption_id | uppercase }}</span
+              >#{{
+                item?.temporary_id | uppercase
+              }}</span
             >
           </td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
-            {{ item?.input_assumption?.name ?? '-' }}
+            {{ item?.name ?? "-" }}
           </td>
-          <td [class.pb-5]="improvementAssumptions.length - 1 === i">{{ item?.input_assumption?.uom?.name ?? '-' }}</td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
-            {{ item?.input_assumption?.value ?? '-' }}
+            {{ item?.uom?.name ?? "-" }}
           </td>
-          @switch (selectedPhase) {
-            @case (1) {
-              <td></td>
-            }
-            @case (2) {
-              <td></td>
-              <td></td>
-            }
-            @case (3) {
-              <td></td>
-              <td></td>
-              <td></td>
-            }
-            @default {}
-          }
+          <td [class.pb-5]="improvementAssumptions.length - 1 === i">
+            {{ item?.value ?? "-" }}
+          </td>
+          <td [class.pb-5]="improvementAssumptions.length - 1 === i">
+            {{ item?.remarks ?? "-" }}
+          </td>
+          <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+            <td></td>
+          </ng-container>
         </tr>
       }
 
@@ -187,60 +172,41 @@
       <tr class="colored-tr">
         <td></td>
         <td>
-          <span class="font-16 font-600 text-primary">
-            Benefit
-          </span>
+          <span class="font-16 font-600 text-primary"> Benefit </span>
         </td>
         <td></td>
         <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td></td>
-          }
-          @case (2) {
-            <td></td>
-            <td></td>
-          }
-          @case (3) {
-            <td></td>
-            <td></td>
-            <td></td>
-          }
-          @default {}
-        }
+        <td></td>
+        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+          <td></td>
+        </ng-container>
       </tr>
       @for (item of benefitAssumptions; track item; let i = $index) {
         <tr>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
             <span class="font-16 font-600 text-primary"
-              >#{{ item?.input_assumption?.input_assumption_id | uppercase }}</span
+              >#{{
+                item?.temporary_id | uppercase
+              }}</span
             >
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ item?.input_assumption?.name ?? '-' }}
+            {{ item?.name ?? "-" }}
           </td>
-          <td [class.pb-5]="benefitAssumptions.length - 1 === i">{{ item?.input_assumption?.uom?.name ?? '-' }}</td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ item?.input_assumption?.value ?? '-' }}
+            {{ item?.uom?.name ?? "-" }}
           </td>
-          @switch (selectedPhase) {
-            @case (1) {
-              <td></td>
-            }
-            @case (2) {
-              <td></td>
-              <td></td>
-            }
-            @case (3) {
-              <td></td>
-              <td></td>
-              <td></td>
-            }
-            @default {}
-          }
+          <td [class.pb-5]="benefitAssumptions.length - 1 === i">
+            {{ item?.value ?? "-" }}
+          </td>
+          <td [class.pb-5]="benefitAssumptions.length - 1 === i">
+            {{ item?.remarks ?? "-" }}
+          </td>
+          <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+            <td></td>
+          </ng-container>
         </tr>
       }
-
 
       <tr class="colored-tr">
         <td></td>
@@ -250,126 +216,77 @@
             nzPlaceHolder="Select"
             class="table-select flex-grow-1"
             [(ngModel)]="selectedPhase"
+            (ngModelChange)="onChangePhase($event)"
+            nzDisabled
             nzAllowClear
           >
             <nz-option [nzValue]="1" nzLabel="1 Year"></nz-option>
             <nz-option [nzValue]="2" nzLabel="2 Years"></nz-option>
             <nz-option [nzValue]="3" nzLabel="3 Years"></nz-option>
+            <nz-option [nzValue]="4" nzLabel="4 Years"></nz-option>
+            <nz-option [nzValue]="5" nzLabel="5 Years"></nz-option>
           </nz-select>
         </td>
         <td></td>
         <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
-          }
-          @case (2) {
-            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
-            <td><span class="font-16 font-600 text-primary">Year 2</span></td>
-          }
-          @case (3) {
-            <td><span class="font-16 font-600 text-primary">Year 1</span></td>
-            <td><span class="font-16 font-600 text-primary">Year 2</span></td>
-            <td><span class="font-16 font-600 text-primary">Year 3</span></td>
-          }
-          @default {}
-        }
+        <td></td>
+        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+          <td></td>
+        </ng-container>
       </tr>
       <tr>
-        <td></td>
-        <td></td>
-        <td></td>
-        <td></td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td>{{ 25 }}%</td>
-          }
-          @case (2) {
-            <td>{{ 25 }}%</td>
-            <td>{{ 30 }}%</td>
-          }
-          @case (3) {
-            <td>{{ 25 }}%</td>
-            <td>{{ 30 }}%</td>
-            <td>{{ 35 }}%</td>
-          }
-          @default {}
-        }
-      </tr>
-      <tr class="last-tr">
-        <td></td>
-        <td><span class="font-16 font-600 text-primary">Annual Benefit</span></td>
-        <td>₹</td>
         <td>
-          <input
-            nz-input
-            class="table-input w-100 font-12 font-400"
-            type="text"
-            placeholder="Amount"
-          />
+          <span class="font-16 font-600 text-primary"
+          >#{{
+              phasingConfiguration?.temporary_id | uppercase
+            }}</span
+          >
         </td>
-        @switch (selectedPhase) {
-          @case (1) {
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                disabled
-              />
-            </td>
-          }
-          @case (2) {
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-          }
-          @case (3) {
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-            <td>
-              <input
-                nz-input
-                class="table-input w-100 font-12 font-400"
-                type="text"
-                placeholder="Amount"
-                disabled
-              />
-            </td>
-          }
-          @default {}
-        }
+        <td><span class="font-16 font-600 text-primary">Phasing Configuration </span></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+          <td>{{ phasingConfiguration?.phasing_details[0]?.phasing_config[i] ?? '-' }}</td>
+        </ng-container>
+      </tr>
+
+      @for(phase of phases; track phase; let i = $index) {
+        <tr>
+          <td>
+            <span class="font-16 font-600 text-primary"
+            >#{{
+                phase?.temporary_id | uppercase
+              }}</span
+            >
+          </td>
+          <td> {{ phase?.name ?? '-' }} </td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <ng-container *ngFor="let x of selectedPhaseArray; index as j">
+            <td>{{ phase?.phasing_details[0]?.formulae[j] ?? '-' }}</td>
+          </ng-container>
+        </tr>
+      }
+
+      <tr class="last-tr">
+        <td>
+          <span class="font-16 font-600 text-primary"
+          >#{{
+              annualBenefit?.temporary_id | uppercase
+            }}</span
+          >
+        </td>
+        <td>
+          <span class="font-16 font-600 text-primary">Annual Benefit</span>
+        </td>
+        <td>{{ annualBenefit?.uom?.name ?? '-' }}</td>
+        <td>{{ annualBenefit?.value ?? '-' }}</td>
+        <td></td>
+        <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
+          <td>{{ annualBenefit?.phasing_details[0]?.phasing_config[i] ?? '-' }}</td>
+        </ng-container>
       </tr>
     </tbody>
   </nz-table>

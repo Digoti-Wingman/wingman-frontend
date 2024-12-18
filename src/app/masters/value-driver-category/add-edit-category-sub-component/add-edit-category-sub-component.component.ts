@@ -102,13 +102,13 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         this.onAddField('baseline');
         this.onAddField('phase');
         this.onAddField('benefit');
+        this.onChangePhase(1);
       }
 
       this.gs.g_options = [];
     });
     this.getValueDriverCategoryDetails();
     this.getLists();
-    this.onChangePhase(1);
   }
 
   valueDriverDetails: any;
@@ -152,6 +152,99 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       });
   }
 
+  // Form Setup
+  createForm(): FormGroup {
+    return this.fb.group({
+      name: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      industry: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      product: new FormControl<string | undefined>(
+        { value: undefined, disabled: true },
+        [Validators.required],
+      ),
+      geography: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      challengeHeading: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      challengeDetails: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      solutionHeading: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      solutionDetails: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      baseline: this.fb.array([]),
+      totalBaselineUom: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      totalBaselineFormula: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      totalBaselineRemark: new FormControl<string | undefined>(undefined, []),
+      improvementTitle: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      improvementValue: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      improvementRemark: new FormControl<string | undefined>(undefined, []),
+      benefitUom: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      benefitValue: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      benefitFormulae: new FormControl<string | undefined>(undefined, [
+        Validators.required,
+      ]),
+      benefitRemark: new FormControl<string | undefined>(undefined, []),
+      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(undefined, [
+        Validators.required,
+      ]),
+      phaseConfiguration: this.fb.array([]),
+      phases: this.fb.array([]),
+      annualBenefitUom: new FormControl<string | undefined>(
+        { value: undefined, disabled: true },
+        [Validators.required],
+      ),
+      annualBenefitValue: new FormControl<string | undefined>(
+        { value: undefined, disabled: true },
+        [Validators.required],
+      ),
+      annualBenefits: this.fb.array([]),
+    });
+  }
+
+  // Form Getters
+  get baseline() {
+    return this.addSubComponentForm.get('baseline') as FormArray;
+  }
+
+  get phaseConfiguration() {
+    return this.addSubComponentForm.get('phaseConfiguration') as FormArray;
+  }
+
+  get phases() {
+    return this.addSubComponentForm.get('phases') as FormArray;
+  }
+
+  get annualBenefits() {
+    return this.addSubComponentForm.get('annualBenefits') as FormArray;
+  }
+
+  getValuesArray(phaseIndex: number): FormArray {
+    const phaseGroup = this.phases.at(phaseIndex) as FormGroup;
+    return phaseGroup.get('values') as FormArray;
+  }
+
+  // Patch Form
   patchForm(data: any) {
     this.addSubComponentForm.patchValue({
       name: data?.name,
@@ -206,105 +299,22 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       improvementRemark: improvement?.remarks,
     });
 
-    const phaseConfiguration =
-      data?.vdcmc_subcomponents?.filter(
-        (item: any) =>
-          item.section_heading === 'phasing' && item.temporary_id === 'DP',
-      )[0] ?? {};
-    this.onChangePhase(
-      phaseConfiguration?.phasing_details[0]?.phasing_config?.length ?? 0,
+    const phaseConfiguration = data?.vdcmc_subcomponents?.find(
+      (item: any) =>
+        item.section_heading === 'phasing' && item.temporary_id === 'DP',
     );
+    this.addSubComponentForm
+      .get('phase')
+      ?.patchValue(
+        +phaseConfiguration?.phasing_details[0]?.phasing_config?.length ?? 0,
+      );
+    // this.onChangePhase(
+    //   phaseConfiguration?.phasing_details[0]?.phasing_config?.length ?? 0,
+    // );
     this.addSubComponentForm.patchValue({
       phaseConfiguration:
         phaseConfiguration?.phasing_details[0]?.phasing_config,
     });
-  }
-
-  createForm(): FormGroup {
-    return this.fb.group({
-      name: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      industry: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      product: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      geography: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      challengeHeading: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      challengeDetails: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      solutionHeading: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      solutionDetails: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      baseline: this.fb.array([]),
-      improvementTitle: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      improvementValue: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      improvementRemark: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      benefitUom: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      benefitValue: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      benefitFormulae: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      benefitRemark: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(1, [
-        Validators.required,
-      ]),
-      phaseConfiguration: this.fb.array([]),
-      phases: this.fb.array([]),
-      annualBenefitUom: new FormControl<string | undefined>(
-        { value: undefined, disabled: true },
-        [Validators.required],
-      ),
-      annualBenefitValue: new FormControl<string | undefined>(
-        { value: undefined, disabled: true },
-        [Validators.required],
-      ),
-      annualBenefits: this.fb.array([]),
-    });
-  }
-
-  get baseline() {
-    return this.addSubComponentForm.get('baseline') as FormArray;
-  }
-
-  get phaseConfiguration() {
-    return this.addSubComponentForm.get('phaseConfiguration') as FormArray;
-  }
-
-  get phases() {
-    return this.addSubComponentForm.get('phases') as FormArray;
-  }
-
-  get annualBenefits() {
-    return this.addSubComponentForm.get('annualBenefits') as FormArray;
-  }
-
-  // Getter function for sub form array of phases
-  getValuesArray(phaseIndex: number): FormArray {
-    const phaseGroup = this.phases.at(phaseIndex) as FormGroup;
-    return phaseGroup.get('values') as FormArray;
   }
 
   // On Add Baseline point
@@ -344,7 +354,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
     const remarkControl = new FormControl<string | undefined>(
       data?.remark ?? undefined,
-      [Validators.required],
+      [],
     );
 
     const control = this.fb.group({
@@ -381,6 +391,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   // Add a new phase
   addPhase(title: string = '', values: number[] = []): void {
+    if (this.phases.length >= 1) {
+      this.message.error('Cannot add more phases!');
+      return;
+    }
     if (values.length == 0) {
       const val: any[] = [];
 
@@ -412,7 +426,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     this.annualBenefits.clear();
 
     for (let i = 0; i < phase; i++) {
-      this.selectedPhaseArray.push(i);
+      if (i > 2) {
+        this.selectedPhaseArray.push(i);
+      }
       this.phaseConfiguration.push(
         new FormControl(phaseConfigurationValues[i] ?? undefined, [
           Validators.required,
@@ -496,7 +512,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       section_heading: 'phasing',
       temporary_id: 'DP',
       name: 'Phasing Configuration',
-      phasing: true,
+      phasing: this.selectedPhase > 0,
       phasing_details: {
         financial_horizon_value: this.selectedPhase,
         financial_horizon_unit: 'Years',
@@ -511,14 +527,15 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       temporary_id: 'PAB',
       name: 'Annual Benefit',
       uom: formData?.benefitUom,
-      phasing: true,
+      phasing: this.selectedPhase > 0,
       phasing_details: {
         financial_horizon_value: this.selectedPhase,
         financial_horizon_unit: 'Years',
         // "phasing_config": ["100000", "400000", "6000000000", "80000", "1000000"]
-        formulae: formData?.annualBenefits?.map((value: any) =>
-          value?.toString()?.endsWith('%') ? value : value + '%',
-        ),
+        formulae: formData?.annualBenefits,
+        // ?.map((value: any) =>
+        //   value?.toString()?.endsWith('%') ? value : value + '%',
+        // ),
       },
     });
 
@@ -529,13 +546,14 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
           // uom: 1,
-          phasing: true,
+          phasing: this.selectedPhase > 0,
           phasing_details: {
             financial_horizon_value: this.selectedPhase,
             financial_horizon_unit: 'Years',
-            formulae: phase?.values?.map((value: any) =>
-              value?.toString()?.endsWith('%') ? value : value + '%',
-            ),
+            formulae: phase?.values,
+            // ?.map((value: any) =>
+            //   value?.toString()?.endsWith('%') ? value : value + '%',
+            // ),
           },
         };
       },
