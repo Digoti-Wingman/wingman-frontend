@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AddClientComponent } from './add-client.component';
+import { AddEditClientComponent } from './add-edit-client.component';
 
 describe('AddClientComponent', () => {
-  let component: AddClientComponent;
-  let fixture: ComponentFixture<AddClientComponent>;
+  let component: AddEditClientComponent;
+  let fixture: ComponentFixture<AddEditClientComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AddClientComponent]
-    })
-    .compileComponents();
+      declarations: [AddEditClientComponent],
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(AddClientComponent);
+    fixture = TestBed.createComponent(AddEditClientComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

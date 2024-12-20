@@ -1,118 +1,104 @@
 <nz-card nzBorderless nzHoverable>
-    <div class="row align-items-center mb-3">
-      <div class="col-md-4">
-        
-      </div>
-      <div class="col-md-3">
-        
-      </div>
-    </div>
-  
-    <div class="table-container">
-      <nz-table
-        [nzData]="list_data"
-        [nzFrontPagination]="false"
-        [nzPageIndex]="pageIndex"
-        [nzPageSize]="pageSize"
-        [nzTotal]="totalCount"
-        [nzShowSizeChanger]="false"
-        [nzLoading]="isLoading"
-        [nzShowPagination]="false"
-      >
-        <thead>
-          <tr>
-            <th>Sr. No.</th>
-            <th>Company ID</th>
-            <th>Company Name</th>
-            <th>Contact No.</th>
-            <th>Email ID</th>
-            <th>Users</th>
-            <th>Status</th>
-            <th>Created At/By</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            *ngFor="let industry of list_data; let i = index"
-            [class.colored-tr]="i % 2 == 0"
-          >
-            <td>
-                -
-            </td>
-            <td>
-                -
-            </td>
-            <td>
-                -
-            </td>
-            <td>
-                -
-            </td>
-            <td>
-                -
-            </td>
-            <td>
-                -
-            </td>
-            <td>
-                -
-            </td>
-            <td>
-              <nz-switch></nz-switch>
-            </td>
-            <td>
-              <span class="table-operation">
-                <a
-                  nz-dropdown
-                  nzTrigger="click"
-                  class="operation"
-                  [nzDropdownMenu]="menu"
-                >
-                  <span nz-icon nzType="ellipsis" class="font-20"></span>
-                </a>
-                <!-- <nz-dropdown-menu #menu="nzDropdownMenu">
-                              <div nz-menu class="custom-dropdown-menu">
-                                          <button nz-button nzType="default" style="color: black;" (click)="viewActivity(data)">View</button>
-                                        <button nz-button nzType="default" style="color: black;" (click)="openDeleteConfirmationModal(data.id)">Delete Account</button>
-                                    </div>
-                          </nz-dropdown-menu> -->
-                <nz-dropdown-menu #menu="nzDropdownMenu">
-                  <ul nz-menu class="table-dropdown-menu">
-                    <li nz-menu-item>View</li>
-                    <li nz-menu-item>Edit</li>
-                    <li nz-menu-item>Delete</li>
-                  </ul>
-                </nz-dropdown-menu>
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </nz-table>
-      <nz-pagination
-        [nzPageIndex]="pageIndex"
-        [nzPageSize]="pageSize"
-        [nzTotal]="totalCount"
-        [nzItemRender]="renderItemTemplate"
-      ></nz-pagination>
-      <ng-template #renderItemTemplate let-type let-page="page">
-        @switch (type) {
-          @case ("page") {
-            <a class="font-12 font-400">{{ page }}</a>
-          }
-          @case ("prev") {
-            <a class="font-12 font-400"><span class="font-14" nz-icon nzType="left"></span> Previous</a>
-          }
-          @case ("next") {
-            <a class="font-12 font-400">Next <span class="font-14" nz-icon nzType="right"></span></a>
-          }
-          @case ("prev_5") {
-            <a class="font-12 font-400"><<</a>
-          }
-          @case ("next_5") {
-            <a class="font-12 font-400">>></a>
-          }
+  <div class="row align-items-center mb-3">
+    <div class="col-md-4"></div>
+    <div class="col-md-3"></div>
+  </div>
+
+  <div class="table-container">
+    <nz-table
+      #clientsTable
+      [nzData]="clients"
+      [nzFrontPagination]="false"
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzShowSizeChanger]="false"
+      [nzLoading]="isLoading"
+      [nzShowPagination]="false"
+    >
+      <thead>
+        <tr>
+          <th>Sr. No.</th>
+          <th>Company ID</th>
+          <th>Company Name</th>
+          <th>Contact No.</th>
+          <th>Email ID</th>
+          <th>Users</th>
+          <th>Status</th>
+          <th>Created At/By</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let data of clientsTable.data; let i = index"
+          [class.colored-tr]="i % 2 == 0"
+        >
+          <td>
+            {{ (pageIndex - 1) * pageSize + i + 1 }}
+          </td>
+          <td>{{ data?.company_id ?? '-' }}</td>
+          <td>{{ data?.company_name }}</td>
+          <td>{{ data?.contact_no ?? '-' }}</td>
+          <td>{{ data?.email ?? '-' }}</td>
+          <td>{{ data?.users_count ?? '-' }}</td>
+          <td>
+            <nz-switch [ngModel]="!data?.is_deleted" (ngModelChange)="onStatusChange(data, $event)"></nz-switch>
+          </td>
+          <td>
+            <p>{{ (data?.created_at | date: 'dd/MM/yyyy') ?? '-' }}</p>
+            <p>{{ (data?.created_by) ?? '-' }}</p>
+          </td>
+          <td>
+            <span class="table-operation">
+              <a
+                nz-dropdown
+                nzTrigger="click"
+                class="operation"
+                [nzDropdownMenu]="menu"
+              >
+                <span nz-icon nzType="ellipsis" class="font-20"></span>
+              </a>
+              <nz-dropdown-menu #menu="nzDropdownMenu">
+                <ul nz-menu class="table-dropdown-menu">
+                  <li nz-menu-item>View</li>
+                  <li nz-menu-item>Edit</li>
+                  <li nz-menu-item>Delete</li>
+                </ul>
+              </nz-dropdown-menu>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <nz-pagination
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzItemRender]="renderItemTemplate"
+    ></nz-pagination>
+    <ng-template #renderItemTemplate let-type let-page="page">
+      @switch (type) {
+        @case ("page") {
+          <a class="font-12 font-400">{{ page }}</a>
         }
-      </ng-template>
-    </div>
-  </nz-card>
+        @case ("prev") {
+          <a class="font-12 font-400"
+            ><span class="font-14" nz-icon nzType="left"></span> Previous</a
+          >
+        }
+        @case ("next") {
+          <a class="font-12 font-400"
+            >Next <span class="font-14" nz-icon nzType="right"></span
+          ></a>
+        }
+        @case ("prev_5") {
+          <a class="font-12 font-400"><<</a>
+        }
+        @case ("next_5") {
+          <a class="font-12 font-400">>></a>
+        }
+      }
+    </ng-template>
+  </div>
+</nz-card>

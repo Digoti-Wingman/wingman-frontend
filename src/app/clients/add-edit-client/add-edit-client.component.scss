@@ -1,0 +1,33 @@
+::ng-deep#add-edit-client {
+  .ant-tabs-tab-btn {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    transition: font-weight 0.4s;
+  }
+
+  .ant-tabs-tab:not(.ant-tabs-tab-active) .ant-tabs-tab-btn {
+    font-weight: 300;
+    color: #c8c6c6;
+  }
+
+  .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: #0B70BF;
+  }
+
+  .ant-tabs-tab.ant-tabs-tab-disabled .ant-tabs-tab-btn {
+    cursor: not-allowed;
+  }
+
+  .bordered-table-container{
+    padding: 1rem;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid #C1C1C1;
+    border-bottom: none !important;
+
+    input {
+      padding: 8px 12px;
+    }
+  }
+
+}

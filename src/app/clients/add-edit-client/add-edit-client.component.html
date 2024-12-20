@@ -1,0 +1,547 @@
+<section id="add-edit-client">
+  <nz-card nzHoverable nzBorderless>
+    <nz-tabset
+      class="mt-n2"
+      [(nzSelectedIndex)]="tabIndex"
+      (nzSelectedIndexChange)="onTabChange($event)"
+    >
+      <nz-tab [nzTitle]="generalTabTemplate">
+        <ng-template #generalTabTemplate>
+          <span
+            class="font-20"
+            nz-icon
+            nzType="info-circle"
+            nzTheme="outline"
+          ></span>
+          {{ "General Information" }}
+        </ng-template>
+        <p class="text-primary font-20 font-500">Company Details</p>
+
+        <form
+          [formGroup]="generalInformationForm"
+          (ngSubmit)="onSubmitGeneralForm()"
+        >
+          <div class="row">
+            <!-- Company ID -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon> Company ID </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="idError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="ID"
+                    disabled
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #idError let-control>
+                  @if (control.hasError("required")) {
+                    ID is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Company Name -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon>
+                Company Name<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="nameError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Name"
+                    formControlName="name"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #nameError let-control>
+                  @if (control.hasError("required")) {
+                    Name is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Contact No -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon>
+                Contact No<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="contactError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Contact No."
+                    formControlName="contactNo"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #contactError let-control>
+                  @if (control.hasError("required")) {
+                    Contact No. is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Email -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon> Email </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="emailError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter email"
+                    formControlName="email"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #emailError let-control>
+                  @if (control.hasError("required")) {
+                    Email is required.
+                  }
+                  @if (control.hasError("email")) {
+                    Enter valid email.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Website -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon> Website </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="websiteError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Website Link"
+                    formControlName="website"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #websiteError let-control>
+                  @if (control.hasError("required")) {
+                    Website is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Company Size -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon> Company Size </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="companySizeError">
+                  <input
+                    nz-input
+                    type="number"
+                    placeholder="Enter Company Size"
+                    formControlName="companySize"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #companySizeError let-control>
+                  @if (control.hasError("required")) {
+                    Company Size is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Address -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon> Address </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="addressError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Address"
+                    formControlName="address"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #addressError let-control>
+                  @if (control.hasError("required")) {
+                    Address is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- State -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon> State </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="stateError">
+                  <nz-select
+                    class="form-select"
+                    formControlName="state"
+                    nzPlaceHolder="Select State"
+                  >
+                    @for (state of gs.industryList; track state) {
+                      <nz-option
+                        [nzLabel]="state?.name"
+                        [nzValue]="state?.industry_id"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </nz-form-control>
+                <ng-template #stateError let-control>
+                  @if (control.hasError("required")) {
+                    State is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- City -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon> City </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="cityError">
+                  <nz-select
+                    class="form-select"
+                    formControlName="city"
+                    nzPlaceHolder="Select City"
+                  >
+                    @for (city of gs.industryList; track city) {
+                      <nz-option
+                        [nzLabel]="city?.name"
+                        [nzValue]="city?.industry_id"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </nz-form-control>
+                <ng-template #cityError let-control>
+                  @if (control.hasError("required")) {
+                    City is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Pin Code -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon> Pin Code </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="pincodeError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Pin Code"
+                    formControlName="pincode"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #pincodeError let-control>
+                  @if (control.hasError("required")) {
+                    Pincode is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <div class="col-12">
+              <hr class="solid-hr" />
+            </div>
+
+            <!-- Industry -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon>
+                Choose Industry<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="industryError">
+                  <nz-select
+                    class="form-select"
+                    formControlName="industry"
+                    nzPlaceHolder="Select Industry"
+                  >
+                    @for (industry of gs.industryList; track industry) {
+                      <nz-option
+                        [nzLabel]="industry?.name"
+                        [nzValue]="industry?.industry_id"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </nz-form-control>
+                <ng-template #industryError let-control>
+                  @if (control.hasError("required")) {
+                    Industry is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Product -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon>
+                Choose Product<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="productError">
+                  <nz-select
+                    class="form-select"
+                    formControlName="product"
+                    nzPlaceHolder="Select Product"
+                  >
+                    @for (product of gs.productList; track product) {
+                      <nz-option
+                        [nzLabel]="product?.name"
+                        [nzValue]="product?.product_id"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </nz-form-control>
+                <ng-template #productError let-control>
+                  @if (control.hasError("required")) {
+                    Product is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <div class="col-12">
+              <hr class="solid-hr" />
+            </div>
+
+            <div class="col-12 d-flex flex-wrap justify-content-end">
+              <button nz-button nzType="primary" class="form-primary-btn">
+                Save
+              </button>
+            </div>
+          </div>
+        </form>
+      </nz-tab>
+      <nz-tab [nzTitle]="userTabTemplate" [nzDisabled]="!isEdit">
+        <ng-template #userTabTemplate>
+          <span class="font-20" nz-icon>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12.0004 3.60039C11.523 3.60039 11.0652 3.79003 10.7276 4.1276C10.39 4.46516 10.2004 4.923 10.2004 5.40039C10.2004 5.87778 10.39 6.33562 10.7276 6.67318C11.0652 7.01075 11.523 7.20039 12.0004 7.20039C12.4778 7.20039 12.9356 7.01075 13.2732 6.67318C13.6107 6.33562 13.8004 5.87778 13.8004 5.40039C13.8004 4.923 13.6107 4.46516 13.2732 4.1276C12.9356 3.79003 12.4778 3.60039 12.0004 3.60039ZM9.00039 5.40039C9.00039 4.60474 9.31646 3.84168 9.87907 3.27907C10.4417 2.71646 11.2047 2.40039 12.0004 2.40039C12.796 2.40039 13.5591 2.71646 14.1217 3.27907C14.6843 3.84168 15.0004 4.60474 15.0004 5.40039C15.0004 6.19604 14.6843 6.9591 14.1217 7.52171C13.5591 8.08432 12.796 8.40039 12.0004 8.40039C11.2047 8.40039 10.4417 8.08432 9.87907 7.52171C9.31646 6.9591 9.00039 6.19604 9.00039 5.40039ZM18.6004 4.80039C18.2821 4.80039 17.9769 4.92682 17.7519 5.15186C17.5268 5.37691 17.4004 5.68213 17.4004 6.00039C17.4004 6.31865 17.5268 6.62387 17.7519 6.84892C17.9769 7.07396 18.2821 7.20039 18.6004 7.20039C18.9186 7.20039 19.2239 7.07396 19.4489 6.84892C19.674 6.62387 19.8004 6.31865 19.8004 6.00039C19.8004 5.68213 19.674 5.37691 19.4489 5.15186C19.2239 4.92682 18.9186 4.80039 18.6004 4.80039ZM16.2004 6.00039C16.2004 5.36387 16.4532 4.75342 16.9033 4.30333C17.3534 3.85325 17.9639 3.60039 18.6004 3.60039C19.2369 3.60039 19.8474 3.85325 20.2974 4.30333C20.7475 4.75342 21.0004 5.36387 21.0004 6.00039C21.0004 6.63691 20.7475 7.24736 20.2974 7.69745C19.8474 8.14753 19.2369 8.40039 18.6004 8.40039C17.9639 8.40039 17.3534 8.14753 16.9033 7.69745C16.4532 7.24736 16.2004 6.63691 16.2004 6.00039ZM4.20039 6.00039C4.20039 5.68213 4.32682 5.37691 4.55186 5.15186C4.77691 4.92682 5.08213 4.80039 5.40039 4.80039C5.71865 4.80039 6.02387 4.92682 6.24892 5.15186C6.47396 5.37691 6.60039 5.68213 6.60039 6.00039C6.60039 6.31865 6.47396 6.62387 6.24892 6.84892C6.02387 7.07396 5.71865 7.20039 5.40039 7.20039C5.08213 7.20039 4.77691 7.07396 4.55186 6.84892C4.32682 6.62387 4.20039 6.31865 4.20039 6.00039ZM5.40039 3.60039C4.76387 3.60039 4.15342 3.85325 3.70333 4.30333C3.25325 4.75342 3.00039 5.36387 3.00039 6.00039C3.00039 6.63691 3.25325 7.24736 3.70333 7.69745C4.15342 8.14753 4.76387 8.40039 5.40039 8.40039C6.03691 8.40039 6.64736 8.14753 7.09745 7.69745C7.54753 7.24736 7.80039 6.63691 7.80039 6.00039C7.80039 5.36387 7.54753 4.75342 7.09745 4.30333C6.64736 3.85325 6.03691 3.60039 5.40039 3.60039ZM6.12039 17.998L6.00039 18.0004C5.36387 18.0004 4.75342 17.7475 4.30333 17.2974C3.85325 16.8474 3.60039 16.2369 3.60039 15.6004V11.1004C3.60039 11.0208 3.632 10.9445 3.68826 10.8883C3.74452 10.832 3.82083 10.8004 3.90039 10.8004H6.01719C6.06519 10.36 6.22119 9.95079 6.45519 9.60039H3.90039C3.07239 9.60039 2.40039 10.2724 2.40039 11.1004V15.6004C2.40033 16.1141 2.51024 16.6219 2.72271 17.0897C2.93519 17.5574 3.24532 17.9743 3.63226 18.3122C4.0192 18.6502 4.47399 18.9014 4.96607 19.049C5.45815 19.1966 5.97613 19.2372 6.48519 19.168C6.32397 18.7915 6.20174 18.3994 6.12039 17.998ZM17.5156 19.168C17.674 19.1896 17.8356 19.2004 18.0004 19.2004C18.9552 19.2004 19.8708 18.8211 20.546 18.146C21.2211 17.4708 21.6004 16.5552 21.6004 15.6004V11.1004C21.6004 10.2724 20.9284 9.60039 20.1004 9.60039H17.5456C17.7808 9.95079 17.9356 10.36 17.9836 10.8004H20.1004C20.18 10.8004 20.2563 10.832 20.3125 10.8883C20.3688 10.9445 20.4004 11.0208 20.4004 11.1004V15.6004C20.4005 15.9257 20.3344 16.2477 20.2062 16.5467C20.078 16.8457 19.8904 17.1155 19.6547 17.3397C19.419 17.564 19.1402 17.738 18.8352 17.8511C18.5301 17.9643 18.2053 18.0143 17.8804 17.998C17.799 18.3994 17.6768 18.7915 17.5156 19.168ZM8.70039 9.60039C7.87239 9.60039 7.20039 10.2724 7.20039 11.1004V16.8004C7.20039 18.0734 7.7061 19.2943 8.60628 20.1945C9.50645 21.0947 10.7274 21.6004 12.0004 21.6004C13.2734 21.6004 14.4943 21.0947 15.3945 20.1945C16.2947 19.2943 16.8004 18.0734 16.8004 16.8004V11.1004C16.8004 10.2724 16.1284 9.60039 15.3004 9.60039H8.70039ZM8.40039 11.1004C8.40039 11.0208 8.432 10.9445 8.48826 10.8883C8.54452 10.832 8.62083 10.8004 8.70039 10.8004H15.3004C15.38 10.8004 15.4563 10.832 15.5125 10.8883C15.5688 10.9445 15.6004 11.0208 15.6004 11.1004V16.8004C15.6004 17.7552 15.2211 18.6708 14.546 19.346C13.8708 20.0211 12.9552 20.4004 12.0004 20.4004C11.0456 20.4004 10.1299 20.0211 9.45481 19.346C8.77968 18.6708 8.40039 17.7552 8.40039 16.8004V11.1004Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          {{ "User Details" }}
+        </ng-template>
+        <p class="text-primary font-20 font-500">User List</p>
+
+        <div class="bordered-table-container mt-4">
+          <div class="row justify-content-between align-items-center">
+            <div class="col-md-7 col-xl-6">
+              <div class="row">
+                <div class="col-md-7">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Search By Value Drivers"
+                    class="form-input font-12 flex-grow-1"
+                  />
+                </div>
+                <div class="col-md-5">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Search By Value Drivers"
+                    class="form-input font-12 flex-grow-1"
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5 d-flex justify-content-end mt-md-0 mt-2">
+              <button nz-button type="button" nzType="primary">
+                + Add User
+              </button>
+            </div>
+          </div>
+        </div>
+        <nz-table
+          #usersTable
+          [nzData]="usersList"
+          [nzShowPagination]="false"
+          [nzScroll]="{ x: 'auto' }"
+          class="view-table"
+        >
+          <thead>
+            <tr>
+              <th nzWidth="96px">Sr. No.</th>
+              <th nzWidth="auto">User Name</th>
+              <th nzWidth="auto" class="text-center">
+                User Role
+              </th>
+              <th nzWidth="auto" class="text-center">Email ID</th>
+              <th nzWidth="112px" class="text-center">Contact No.</th>
+              <th nzWidth="112px" class="text-center">Status</th>
+              <th nzWidth="96px" class="text-center"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (data of usersTable?.data; track data; let i = $index) {
+              <tr
+                [class.colored-tr]="i % 2 !== 0"
+                [class.last-tr]="
+                  i === usersList.length - 1
+                "
+              >
+                <td>{{ i + 1 }}</td>
+                <td>
+                  {{ data?.user_name }}
+                </td>
+                <td class="text-center">{{ data?.user_role ?? "-" }}</td>
+                <td class="text-center">
+                  {{ data?.email ?? "-" }}
+                </td>
+                <td class="text-center">
+                  <span
+                    class="mr-1 cursor-pointer"
+                    nz-icon
+                  >
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M9.32634 18.5764L8.98145 17.9672L9.32634 18.5764C9.53028 18.4609 9.69283 18.2978 9.84955 18.1405C9.86196 18.128 9.87433 18.1156 9.88669 18.1033L17.0808 10.9092L17.1109 10.8791C17.4183 10.5717 17.6968 10.2933 17.8923 10.037C18.1065 9.75633 18.2858 9.4217 18.2858 9C18.2858 8.5783 18.1065 8.24367 17.8923 7.96296C17.6968 7.70673 17.4183 7.42829 17.1109 7.1209L17.0808 7.09081L16.9092 6.91924L16.4142 7.41421L16.9092 6.91924L16.8791 6.88914C16.5717 6.58169 16.2933 6.30319 16.037 6.1077C15.7563 5.89352 15.4217 5.71421 15 5.71421C14.5783 5.71421 14.2437 5.89352 13.963 6.1077C13.7067 6.30319 13.4283 6.58168 13.1209 6.88913C13.1109 6.89914 13.1009 6.90917 13.0908 6.91924L13.5858 7.41421L13.0908 6.91924L5.89674 14.1133C5.88438 14.1257 5.87197 14.138 5.85951 14.1505C5.70223 14.3072 5.53909 14.4697 5.42362 14.6737C5.30816 14.8776 5.2527 15.1011 5.19924 15.3166C5.195 15.3337 5.19078 15.3507 5.18654 15.3677L4.52301 18.0218C4.52046 18.032 4.51785 18.0424 4.51521 18.0529C4.47714 18.2047 4.43167 18.386 4.41641 18.5421C4.39924 18.7176 4.39868 19.055 4.67184 19.3282C4.945 19.6013 5.28242 19.6008 5.45793 19.5836C5.61398 19.5683 5.79527 19.5229 5.94709 19.4848C5.95762 19.4821 5.968 19.4795 5.97823 19.477L8.63235 18.8135C8.6493 18.8092 8.66632 18.805 8.68338 18.8008C8.89888 18.7473 9.1224 18.6918 9.32634 18.5764Z"
+                        stroke="#448A6D"
+                        stroke-width="1.4"
+                      />
+                      <path
+                        d="M12.5 7.5L15.5 5.5L18.5 8.5L16.5 11.5L12.5 7.5Z"
+                        fill="#448A6D"
+                      />
+                    </svg>
+                  </span>
+                  <span
+                    class="cursor-pointer"
+                    nz-icon
+                  >
+                    <svg
+                      width="25"
+                      height="24"
+                      viewBox="0 0 25 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M4.66211 7.00317H20.6621"
+                        stroke="#448A6D"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M10.6602 10.9967V16.9967"
+                        stroke="#448A6D"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M14.6523 10.9967V16.9967"
+                        stroke="#448A6D"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M5.65137 7.00317L6.65137 19.0032C6.65137 19.5336 6.86208 20.0423 7.23715 20.4174C7.61223 20.7925 8.12093 21.0032 8.65137 21.0032H16.6514C17.1818 21.0032 17.6905 20.7925 18.0656 20.4174C18.4407 20.0423 18.6514 19.5336 18.6514 19.0032L19.6514 7.00317"
+                        stroke="#448A6D"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M9.65723 7V4C9.65723 3.73478 9.76258 3.48043 9.95012 3.29289C10.1377 3.10536 10.392 3 10.6572 3H14.6572C14.9224 3 15.1768 3.10536 15.3643 3.29289C15.5519 3.48043 15.6572 3.73478 15.6572 4V7"
+                        stroke="#448A6D"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-tab>
+      <nz-tab [nzTitle]="valueDriversTabTemplate" [nzDisabled]="!isEdit">
+        <ng-template #valueDriversTabTemplate>
+          <span class="font-20" nz-icon>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g clip-path="url(#clip0_1204_6152)">
+                <path
+                  d="M14 5.53557V4.5V4H13.5H12H11.5V4.5V5.5H10.5C8.56936 5.5 7 7.06936 7 9V10.5C7 12.4306 8.56936 14 10.5 14H13.5C14.0515 14 14.5 14.4493 14.5 15V16.5C14.5 17.0507 14.0515 17.5 13.5 17.5H12H10.5C9.94847 17.5 9.5 17.0507 9.5 16.5V16H9H7.5H7V16.5C7 18.4306 8.56936 20 10.5 20H11.5V21V21.5H12H13.5H14V21V19.9644C15.6945 19.7213 17 18.2609 17 16.5V15C17 13.0694 15.4306 11.5 13.5 11.5H10.5C9.94847 11.5 9.5 11.0507 9.5 10.5V9C9.5 8.44932 9.94847 8 10.5 8H13.5C14.0515 8 14.5 8.44932 14.5 9V9.5H15H16.5H17V9C17 7.23909 15.6945 5.77873 14 5.53557ZM0.5 12C0.5 5.64914 5.64914 0.5 12 0.5C18.3509 0.5 23.5 5.64914 23.5 12C23.5 18.3509 18.3509 23.5 12 23.5C5.64914 23.5 0.5 18.3509 0.5 12Z"
+                  stroke="currentColor"
+                />
+              </g>
+              <defs>
+                <clipPath id="clip0_1204_6152">
+                  <rect width="24" height="24" fill="white" />
+                </clipPath>
+              </defs>
+            </svg>
+          </span>
+          {{ "Value Drivers" }}
+        </ng-template>
+      </nz-tab>
+      <nz-tab [nzTitle]="assumptionsTabTemplate" [nzDisabled]="!isEdit">
+        <ng-template #assumptionsTabTemplate>
+          <span class="font-20" nz-icon>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M9.879 7.519C11.05 6.494 12.95 6.494 14.121 7.519C15.293 8.544 15.293 10.206 14.121 11.231C13.918 11.41 13.691 11.557 13.451 11.673C12.706 12.034 12.001 12.672 12.001 13.5V14.25M21 12C21 13.1819 20.7672 14.3522 20.3149 15.4442C19.8626 16.5361 19.1997 17.5282 18.364 18.364C17.5282 19.1997 16.5361 19.8626 15.4442 20.3149C14.3522 20.7672 13.1819 21 12 21C10.8181 21 9.64778 20.7672 8.55585 20.3149C7.46392 19.8626 6.47177 19.1997 5.63604 18.364C4.80031 17.5282 4.13738 16.5361 3.68508 15.4442C3.23279 14.3522 3 13.1819 3 12C3 9.61305 3.94821 7.32387 5.63604 5.63604C7.32387 3.94821 9.61305 3 12 3C14.3869 3 16.6761 3.94821 18.364 5.63604C20.0518 7.32387 21 9.61305 21 12ZM12 17.25H12.008V17.258H12V17.25Z"
+                stroke="currentColor"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          {{ "Assumptions" }}
+        </ng-template>
+      </nz-tab>
+      <nz-tab [nzTitle]="documentsTabTemplate" [nzDisabled]="!isEdit">
+        <ng-template #documentsTabTemplate>
+          <span class="font-20" nz-icon>
+            <svg
+              viewBox="0 0 22 26"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M19.4118 26H2.58824C1.15888 26 0 24.9877 0 23.7391V2.26087C0 1.0123 1.15888 0 2.58824 0H14.8649C14.8662 0 14.8681 0 14.8694 0H14.8824C15.0894 0 15.2661 0.091 15.3845 0.223261L21.7444 5.77878C21.8965 5.88222 22 6.03652 22 6.21739V6.22926C22 6.23039 22 6.23096 22 6.23209V23.7391C22 24.9877 20.8411 26 19.4118 26ZM15.5294 1.911V5.65217H19.8123L15.5294 1.911ZM20.7059 6.78261H14.8824C14.5245 6.78261 14.2353 6.52939 14.2353 6.21739V1.13043H2.58824C1.87388 1.13043 1.29412 1.63687 1.29412 2.26087V23.7391C1.29412 24.3631 1.87388 24.8696 2.58824 24.8696H19.4118C20.1261 24.8696 20.7059 24.3631 20.7059 23.7391V6.78261ZM16.8235 21.4783H5.17647C4.81865 21.4783 4.52941 21.2256 4.52941 20.913C4.52941 20.601 4.81865 20.3478 5.17647 20.3478H16.8235C17.1814 20.3478 17.4706 20.601 17.4706 20.913C17.4706 21.2256 17.1814 21.4783 16.8235 21.4783ZM16.8235 16.9565H5.17647C4.81865 16.9565 4.52941 16.7039 4.52941 16.3913C4.52941 16.0793 4.81865 15.8261 5.17647 15.8261H16.8235C17.1814 15.8261 17.4706 16.0793 17.4706 16.3913C17.4706 16.7039 17.1814 16.9565 16.8235 16.9565ZM16.8235 12.4348H5.17647C4.81865 12.4348 4.52941 12.1821 4.52941 11.8696C4.52941 11.5576 4.81865 11.3043 5.17647 11.3043H16.8235C17.1814 11.3043 17.4706 11.5576 17.4706 11.8696C17.4706 12.1821 17.1814 12.4348 16.8235 12.4348Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          {{ "Documents" }}
+        </ng-template>
+      </nz-tab>
+    </nz-tabset>
+  </nz-card>
+</section>

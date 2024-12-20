@@ -4,18 +4,17 @@ import { CommonModule } from '@angular/common';
 import { ClientsRoutingModule } from './clients-routing.module';
 import { ClientListComponent } from './client-list/client-list.component';
 import { NgZorroAntdModule } from '../ng-zorro.module';
-import { AddClientComponent } from './client-list/add-client/add-client.component';
-
+import { AddEditClientComponent } from './add-edit-client/add-edit-client.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
-  declarations: [
-    ClientListComponent,
-    AddClientComponent
-  ],
+  declarations: [ClientListComponent, AddEditClientComponent],
   imports: [
     CommonModule,
     ClientsRoutingModule,
-    NgZorroAntdModule
-  ]
+    NgZorroAntdModule,
+    FormsModule,
+    ReactiveFormsModule,
+  ],
 })
-export class ClientsModule { }
+export class ClientsModule {}
