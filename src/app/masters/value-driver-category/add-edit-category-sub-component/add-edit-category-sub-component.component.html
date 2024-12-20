@@ -523,7 +523,7 @@
             <nz-form-control [nzErrorTip]="valueError">
               <input
                 nz-input
-                type="text"
+                type="number"
                 placeholder="Enter Value"
                 formControlName="improvementValue"
                 class="font-14"
@@ -790,13 +790,20 @@
           </td>
           <td>
             <div class="d-flex">
-              <input
-                nz-input
-                type="text"
-                class="flex-grow-1 font-14"
-                formControlName="title"
-                placeholder="Enter phasing subcomponent"
-              />
+              <nz-form-control [nzErrorTip]="phaseTitleError">
+                <input
+                  nz-input
+                  type="text"
+                  class="flex-grow-1 font-14"
+                  formControlName="title"
+                  placeholder="Enter phasing subcomponent"
+                />
+                <ng-template let-control #phaseTitleError>
+                  <ng-container *ngIf="control?.hasError('required')">
+                    Field is required
+                  </ng-container>
+                </ng-template>
+              </nz-form-control>
               <span
                 nz-icon
                 (click)="onRemovePhase(phaseIndex)"
@@ -870,7 +877,7 @@
             "
             formArrayName="values"
           >
-            <nz-form-control>
+            <nz-form-control [nzErrorTip]="phaseValueError">
               <input
                 nz-input
                 type="text"
@@ -878,6 +885,11 @@
                 [formControlName]="valueIndex"
                 class="font-14"
               />
+              <ng-template let-control #phaseValueError>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Field is required
+                </ng-container>
+              </ng-template>
             </nz-form-control>
           </td>
           @if(selectedPhase < 3) {
@@ -932,13 +944,20 @@
             formArrayName="annualBenefits"
             *ngFor="let value of annualBenefits.controls; index as i"
           >
-            <input
-              nz-input
-              class="table-input w-100 font-14 font-400"
-              type="text"
-              placeholder="Formula"
-              [formControlName]="i"
-            />
+            <nz-form-control [nzErrorTip]="annualBenefitValueError">
+              <input
+                nz-input
+                class="table-input w-100 font-14 font-400"
+                type="text"
+                placeholder="Formula"
+                [formControlName]="i"
+              />
+              <ng-template let-control #annualBenefitValueError>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Field is required
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
           </td>
           @if( selectedPhase < 3 ){
             @switch (selectedPhase) {

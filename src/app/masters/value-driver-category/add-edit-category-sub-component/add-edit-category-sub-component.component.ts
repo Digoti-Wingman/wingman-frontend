@@ -55,12 +55,15 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   ngOnInit() {
     this.addSubComponentForm = this.createForm();
+
+    // Checking for valid route params
     this.route.params.subscribe((route) => {
       this.categoryId = +route['category-id'];
 
       this.isEdit = !!route['sub-category-id'];
       this.subCategoryId = +route['sub-category-id'];
 
+      // Checking if in a wrong path
       if (
         isNaN(+route['category-id']) ||
         (route['sub-category-id'] && isNaN(+route['sub-category-id']))
@@ -73,6 +76,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         return;
       }
 
+      // Updating breadcrumbs
       this.gs.breadcrumbs = [
         {
           title: 'Value Driver Category',
@@ -83,6 +87,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
         },
       ];
+
       if (this.isEdit) {
         this.gs.breadcrumbs.push(
           {
@@ -94,19 +99,21 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           },
         );
 
+        // Fetching Category Component details to patch the form
         this.getCategoryComponentDetails();
       } else {
         this.gs.breadcrumbs.push({
           title: 'Add Value Driver Component',
         });
+
         this.onAddField('baseline');
-        // this.onAddField('phase');
-        // this.onAddField('benefit');
         this.onChangePhase(7);
       }
 
       this.gs.g_options = [];
     });
+
+    // Fetching Category Details
     this.getValueDriverCategoryDetails();
     this.getLists();
   }
@@ -201,12 +208,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       benefitUom: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      benefitValue: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      benefitFormulae: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
+      benefitValue: new FormControl<string | undefined>(undefined, []),
+      benefitFormulae: new FormControl<string | undefined>(undefined, []),
       benefitRemark: new FormControl<string | undefined>(undefined, []),
       phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(undefined, [
         Validators.required,
@@ -414,6 +417,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) {
     this.selectedPhase = phase;
+    this.addSubComponentForm.get('phase')?.patchValue(phase);
     this.selectedPhaseArray = [];
 
     const phaseConfigurationValues = this.phaseConfiguration.value;
@@ -451,6 +455,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   onSubmitForm() {
     if (this.addSubComponentForm.invalid) {
+      console.log(this.addSubComponentForm.controls);
       this.gs.markAllFieldsAsDirtyAndTouched(this.addSubComponentForm);
       this.message.error('Marked fields are mandatory');
       return;
@@ -468,7 +473,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       solution_benefit_label: formData.solutionHeading,
       // solution_benefit: formData.solutionDetails,
       solution_benefit: formData.solutionDetails?.ops[0]?.insert,
-      product: formData.product,
+      product_id: formData.product,
       industry: formData.industry,
       geography: formData.geography,
       vdcmc_subcomponents: [],
@@ -484,7 +489,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
             uom: baseline?.uom,
             value: baseline?.value,
           },
-          formula: baseline?.formulae ?? '',
+          formulae: baseline?.formulae ?? '',
           remarks: baseline?.remark ?? '',
         };
       },
@@ -574,6 +579,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     data?.vdcmc_subcomponents?.push(...phasingSubComponents);
 
+    console.log('formData', data);
     this.http
       .postApi(`${this.masterApiPaths.valueDriverCategoryComponent}/`, data)
       .subscribe({
