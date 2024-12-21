@@ -561,8 +561,15 @@
           @if (assumptionTabIndex === 0) {
             <div class="row">
               <div class="col-md-4 col-xl-3">
-                <nz-input-group nzPrefixIcon="search" class="filter-input-group">
-                  <input nz-input type="text" placeholder="Search Assumptions" />
+                <nz-input-group
+                  nzPrefixIcon="search"
+                  class="filter-input-group"
+                >
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Search Assumptions"
+                  />
                 </nz-input-group>
               </div>
               <div class="col-md-3 col-xl-2">
@@ -622,6 +629,121 @@
                 </button>
               </div>
             </div>
+
+            <nz-table
+              #assumptionTable
+              [nzData]="assumptionData"
+              [nzShowPagination]="false"
+              class="mt-3 view-table no-left-right-borders"
+            >
+              <thead>
+                <tr>
+                  <th
+                    [nzChecked]="assumptionChecked"
+                    [nzIndeterminate]="assumptionIndeterminate"
+                    nzLabel="Select all"
+                    (nzCheckedChange)="onAllAssumptionChecked($event)"
+                  ></th>
+                  <th>Sr. No.</th>
+                  <th>Assumptions</th>
+                  <th>Value</th>
+                  <th>Unit</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (
+                  data of assumptionTable.data;
+                  track data;
+                  let i = $index
+                ) {
+                  <tr [class.colored-tr]="i % 2 != 0">
+                    <td
+                      [nzChecked]="setOfCheckedId.has(data.id)"
+                      [nzDisabled]="data.disabled"
+                      [nzLabel]="data.name"
+                      (nzCheckedChange)="onItemChecked(data.id, $event)"
+                    ></td>
+                    <td>{{ i + 1 }}.</td>
+                    <td>{{ data?.name ?? "-" }}</td>
+                    <td>{{ data?.value ?? "-" }}</td>
+                    <td>{{ data?.unit ?? "-" }}</td>
+                    <td class="text-center">
+                      <!-- Edit Icon -->
+                      <span
+                        class="mr-1 cursor-pointer"
+                        nz-icon
+                        (click)="onOpenAddEditUserModal(data)"
+                      >
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M9.32634 18.5764L8.98145 17.9672L9.32634 18.5764C9.53028 18.4609 9.69283 18.2978 9.84955 18.1405C9.86196 18.128 9.87433 18.1156 9.88669 18.1033L17.0808 10.9092L17.1109 10.8791C17.4183 10.5717 17.6968 10.2933 17.8923 10.037C18.1065 9.75633 18.2858 9.4217 18.2858 9C18.2858 8.5783 18.1065 8.24367 17.8923 7.96296C17.6968 7.70673 17.4183 7.42829 17.1109 7.1209L17.0808 7.09081L16.9092 6.91924L16.4142 7.41421L16.9092 6.91924L16.8791 6.88914C16.5717 6.58169 16.2933 6.30319 16.037 6.1077C15.7563 5.89352 15.4217 5.71421 15 5.71421C14.5783 5.71421 14.2437 5.89352 13.963 6.1077C13.7067 6.30319 13.4283 6.58168 13.1209 6.88913C13.1109 6.89914 13.1009 6.90917 13.0908 6.91924L13.5858 7.41421L13.0908 6.91924L5.89674 14.1133C5.88438 14.1257 5.87197 14.138 5.85951 14.1505C5.70223 14.3072 5.53909 14.4697 5.42362 14.6737C5.30816 14.8776 5.2527 15.1011 5.19924 15.3166C5.195 15.3337 5.19078 15.3507 5.18654 15.3677L4.52301 18.0218C4.52046 18.032 4.51785 18.0424 4.51521 18.0529C4.47714 18.2047 4.43167 18.386 4.41641 18.5421C4.39924 18.7176 4.39868 19.055 4.67184 19.3282C4.945 19.6013 5.28242 19.6008 5.45793 19.5836C5.61398 19.5683 5.79527 19.5229 5.94709 19.4848C5.95762 19.4821 5.968 19.4795 5.97823 19.477L8.63235 18.8135C8.6493 18.8092 8.66632 18.805 8.68338 18.8008C8.89888 18.7473 9.1224 18.6918 9.32634 18.5764Z"
+                            stroke="#448A6D"
+                            stroke-width="1.4"
+                          />
+                          <path
+                            d="M12.5 7.5L15.5 5.5L18.5 8.5L16.5 11.5L12.5 7.5Z"
+                            fill="#448A6D"
+                          />
+                        </svg>
+                      </span>
+                      <!-- Delete Icon -->
+                      <span class="cursor-pointer" nz-icon>
+                        <svg
+                          width="25"
+                          height="24"
+                          viewBox="0 0 25 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M4.66211 7.00317H20.6621"
+                            stroke="#448A6D"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M10.6602 10.9967V16.9967"
+                            stroke="#448A6D"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M14.6523 10.9967V16.9967"
+                            stroke="#448A6D"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M5.65137 7.00317L6.65137 19.0032C6.65137 19.5336 6.86208 20.0423 7.23715 20.4174C7.61223 20.7925 8.12093 21.0032 8.65137 21.0032H16.6514C17.1818 21.0032 17.6905 20.7925 18.0656 20.4174C18.4407 20.0423 18.6514 19.5336 18.6514 19.0032L19.6514 7.00317"
+                            stroke="#448A6D"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M9.65723 7V4C9.65723 3.73478 9.76258 3.48043 9.95012 3.29289C10.1377 3.10536 10.392 3 10.6572 3H14.6572C14.9224 3 15.1768 3.10536 15.3643 3.29289C15.5519 3.48043 15.6572 3.73478 15.6572 4V7"
+                            stroke="#448A6D"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </nz-table>
           }
         </section>
       </nz-tab>
@@ -650,6 +772,115 @@
           </span>
           {{ "Value Drivers" }}
         </ng-template>
+
+        <p class="blue-note">
+          Based on the selected products in the general information, Value
+          drivers will be shown. You can select the value drivers and the value
+          driver components that you want the client to view.
+        </p>
+
+        <div class="green-tabs mt-4">
+          <button
+            nz-button
+            [class.active]="valueDriverTabIndex === 0"
+            (click)="valueDriverTabIndex = 0"
+          >
+            CRM
+          </button>
+          <button
+            nz-button
+            [class.active]="valueDriverTabIndex === 1"
+            (click)="valueDriverTabIndex = 1"
+          >
+            HRMS
+          </button>
+          <button
+            nz-button
+            [class.active]="valueDriverTabIndex === 2"
+            (click)="valueDriverTabIndex = 2"
+          >
+            INVENTORY
+          </button>
+          <button
+            nz-button
+            [class.active]="valueDriverTabIndex === 3"
+            (click)="valueDriverTabIndex = 3"
+          >
+            PAYROLL
+          </button>
+          <button
+            nz-button
+            [class.active]="valueDriverTabIndex === 4"
+            (click)="valueDriverTabIndex = 4"
+          >
+            BUSINESS CENTER
+          </button>
+        </div>
+
+        <section class="mt-4">
+          @if(valueDriverTabIndex === 0) {
+            <div class="row">
+              <div class="col-md-6">
+                <p class="font-16 font-400"> Industry <span class="text-danger">*</span> </p>
+                <p class="font-14 font-400"> {{ 'Fintech' }} </p>
+              </div>
+              <div class="col-md-6">
+                <p class="font-16 font-400"> Geography <span class="text-danger">*</span> </p>
+                <p class="font-14 font-400"> {{ 'Pune' }} </p>
+              </div>
+            </div>
+
+            <nz-collapse nzGhost id="collapsible-value-drivers" [nzExpandIconPosition]="'end'">
+              @for (data of valueDrivers; track data) {
+                <ng-template #collapseHeader>
+                  <label nz-checkbox [nzChecked]="data?.checked"> {{ data?.name }} </label>
+                </ng-template>
+                <nz-collapse-panel
+                  [nzHeader]="collapseHeader"
+                  [nzActive]="true"
+                  [nzDisabled]="data.disabled"
+                >
+                  <div class="bordered-table-container">
+                    <div class="row">
+                      <div class="col-md-4 col-xl-3">
+                        <input nz-input type="text" placeholder="Search by Value Drivers" class="form-input">
+                      </div>
+                    </div>
+                  </div>
+                  <nz-table
+                    #valueDriverComponentTable
+                    [nzData]="data?.components"
+                    [nzShowPagination]="false"
+                    class="view-table"
+                  >
+                    <thead>
+                      <tr>
+                        <th> Sr. No. </th>
+                        <th> Value Drivers Components </th>
+                        <th> Select </th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of valueDriverComponentTable.data; track item; let i = $index) {
+                        <tr [class.colored-tr]="i % 2 != 0" [class.last-tr]="i === data?.components?.length - 1">
+                          <td> {{ i + 1}} </td>
+                          <td> {{ item?.name ?? '-' }} </td>
+                          <td>
+                            <nz-switch [ngModel]="item?.is_deleted"></nz-switch>
+                          </td>
+                          <td>
+                            a
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </nz-table>
+                </nz-collapse-panel>
+              }
+            </nz-collapse>
+          }
+        </section>
       </nz-tab>
       <nz-tab [nzTitle]="documentsTabTemplate" [nzDisabled]="!isEdit">
         <ng-template #documentsTabTemplate>

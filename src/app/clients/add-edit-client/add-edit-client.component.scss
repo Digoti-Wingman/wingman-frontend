@@ -36,6 +36,7 @@
     flex-direction: row;
     column-gap: 1rem;
     overflow-x: scroll;
+    overflow-y: hidden;
     padding-top: 8px;
     padding-inline: 8px;
 
@@ -47,7 +48,7 @@
       justify-content: center;
       align-items: center;
       flex-shrink: 0;
-      min-width: 220px;
+      min-width: 200px;
       min-height: min-content;
       padding: 0.75rem 1.5rem;
       border-radius: 2rem;
@@ -88,5 +89,11 @@
         visibility: visible;
       }
     }
+  }
+}
+
+::ng-deep#collapsible-value-drivers {
+  .ant-collapse-header, .ant-collapse-content-box {
+    padding-inline: 0 !important;
   }
 }

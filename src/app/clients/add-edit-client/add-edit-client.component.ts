@@ -151,6 +151,80 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   assumptionTabIndex: number = 0;
+  assumptionData: any[] = [
+    {
+      id: 1,
+      name: 'Assumption 1',
+      value: 10000,
+      unit: 'Hours',
+    },
+    {
+      id: 2,
+      name: 'Assumption 2',
+      value: 20000,
+      unit: 'Rs.',
+    },
+  ];
+  assumptionChecked: boolean = false;
+  assumptionIndeterminate: boolean = false;
+  setOfCheckedId = new Set<number>();
+  updateCheckedSet(id: number, checked: boolean): void {
+    if (checked) {
+      this.setOfCheckedId.add(id);
+    } else {
+      this.setOfCheckedId.delete(id);
+    }
+  }
+
+  refreshCheckedStatus(): void {
+    const listOfEnabledData = this.assumptionData.filter(
+      ({ disabled }) => !disabled,
+    );
+    this.assumptionChecked = listOfEnabledData.every(({ id }) =>
+      this.setOfCheckedId.has(id),
+    );
+    this.assumptionIndeterminate =
+      listOfEnabledData.some(({ id }) => this.setOfCheckedId.has(id)) &&
+      !this.assumptionChecked;
+  }
+
+  onItemChecked(id: number, checked: boolean): void {
+    this.updateCheckedSet(id, checked);
+    this.refreshCheckedStatus();
+  }
+
+  onAllAssumptionChecked(checked: boolean): void {
+    this.assumptionData
+      .filter(({ disabled }) => !disabled)
+      .forEach(({ id }) => this.updateCheckedSet(id, checked));
+    this.refreshCheckedStatus();
+  }
+
+  valueDriverTabIndex: number = 0;
+  valueDrivers: any[] = [
+    {
+      id: 1,
+      name: 'Cost Takeout',
+      checked: true,
+      components: [
+        {
+          id: 1,
+          name: 'Components 1',
+          is_deleted: false,
+        },
+        {
+          id: 2,
+          name: 'Components 2',
+          is_deleted: false,
+        },
+        {
+          id: 3,
+          name: 'Components 3',
+          is_deleted: false,
+        },
+      ],
+    },
+  ];
 
   onModalClose() {
     this.isAddEditUserModalVisible = false;

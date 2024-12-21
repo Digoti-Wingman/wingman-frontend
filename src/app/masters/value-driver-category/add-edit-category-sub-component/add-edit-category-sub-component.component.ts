@@ -14,6 +14,7 @@ import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpService } from '../../../shared/services/http.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
+import { BehaviorSubject, debounceTime, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-add-edit-category-sub-component',
@@ -50,6 +51,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     { value: '1', label: '$' },
     { value: '2', label: '₹' },
   ];
+
+  inputAssumptions: any[] = [];
 
   constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
 
@@ -107,8 +110,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         });
 
         this.onAddField('baseline');
-        this.onChangePhase(7);
       }
+      this.onChangePhase(7);
 
       this.gs.g_options = [];
     });
@@ -116,6 +119,21 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     // Fetching Category Details
     this.getValueDriverCategoryDetails();
     this.getLists();
+
+    this.searchChange$
+      .pipe(
+        debounceTime(500),
+        switchMap((name) => this.onSearchInputAssumption(name)),
+      )
+      .subscribe({
+        next: (res: any) => {
+          // this.inputAssumptions = res?.data;
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   valueDriverDetails: any;
@@ -139,8 +157,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   }
 
   getLists() {
-    this.gs.getIndustryList();
     this.gs.getProductList();
+    this.gs.getIndustryList();
     this.gs.getGeographyList();
   }
 
@@ -258,9 +276,24 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       challengeDetails: { ops: [{ insert: data?.challenges }] },
       solutionHeading: data?.solution_benefit_label,
       solutionDetails: { ops: [{ insert: data?.solution_benefit }] },
-      industry: data?.industry,
-      geography: data?.geography,
-      product: data?.product,
+      product: data?.product?.product_id,
+    });
+
+    const industryList: any[] = this.valueDriverComponentDetails?.industry?.map(
+      (industry: any) => industry?.industry_id,
+    );
+
+    this.addSubComponentForm?.patchValue({
+      industry: industryList,
+    });
+
+    const geographyList: any[] =
+      this.valueDriverComponentDetails?.geography?.map(
+        (geography: any) => geography?.geography_id,
+      );
+
+    this.addSubComponentForm?.patchValue({
+      geography: geographyList,
     });
 
     const baselines = data?.vdcmc_subcomponents
@@ -489,8 +522,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
             uom: baseline?.uom,
             value: baseline?.value,
           },
-          formulae: baseline?.formulae ?? '',
-          remarks: baseline?.remark ?? '',
+          formulae: baseline?.formulae?.length > 0 ? baseline?.formulae : null,
+          remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
         };
       },
     );
@@ -504,16 +537,17 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       remarks: formData?.totalBaselineRemark,
     });
 
+    // console.log(formData?.improvementValue);
     data?.vdcmc_subcomponents?.push({
       section_heading: 'improvement',
       temporary_id: 'IM',
       name: formData?.improvementTitle,
       uom: 1,
-      value:
-        (formData?.improvementValue ?? 0) +
-        formData?.improvementValue?.toString().endsWith('%')
-          ? ''
-          : '%',
+      value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
+      // (formData?.improvementValue ?? 0) +
+      // formData?.improvementValue?.toString().endsWith('%')
+      //   ? ''
+      //   : '%',
       remarks: formData?.improvementRemark,
     });
 
@@ -564,7 +598,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           section_heading: 'phasing',
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
-          // uom: 1,
+          uom: phase?.uom,
           phasing: this.selectedPhase > 0,
           phasing_details: {
             financial_horizon_value: this.selectedPhase,
@@ -610,6 +644,20 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     { id: 5, value: '5', label: 'test 5' },
     { id: 6, value: '6', label: 'test 6' },
   ];
+
+  searchChange$ = new BehaviorSubject('');
+  onSearchInputAssumption(text: string) {
+    return this.http.getApi(`input-assumption/search/`, {
+      product_id: this.addSubComponentForm?.get('product')?.value,
+      industry: this.addSubComponentForm?.get('industry')?.value,
+      geography: this.addSubComponentForm?.get('geography')?.value,
+      name: text,
+    });
+  }
+
+  onSearch(value: string): void {
+    this.searchChange$.next(value);
+  }
 
   addItem(input: HTMLInputElement) {
     this.testBaselines.push({ value: input.value, label: input.value });

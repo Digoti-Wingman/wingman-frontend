@@ -254,8 +254,10 @@
                   [nzDropdownRender]="customBaseline"
                   nzPlaceHolder="Select Assumption"
                   formControlName="title"
+                  nzServerSearch
+                  (nzOnSearch)="onSearch($event)"
                 >
-                  @for (option of testBaselines; track option) {
+                  @for (option of inputAssumptions; track option) {
                     <nz-option
                       [nzValue]="option"
                       [nzLabel]="option.label"
