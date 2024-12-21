@@ -279,6 +279,17 @@ nz-select.filter-select {
   }
 }
 
+// Filter Buttons
+.filter-btn {
+  background-color: #EEF6FF;
+  border: 1px solid #0B70BF;
+  color: #4A90E2;
+  padding: 5.5px 12px;
+  height: auto;
+  border-radius: 6px;
+  width: 100%;
+}
+
 // Table Style
 .table-container:has(nz-table) {
   margin: 0 -24px !important;
@@ -532,6 +543,12 @@ nz-table.view-sub-table {
   }
 }
 
+// Table Filters
+nz-select.table-filter-select nz-select-top-control {
+  padding: 2px 12px;
+  border-radius: 6px;
+}
+
 // Popover
 div.table-popover {
   div.ant-popover-content {
@@ -646,6 +663,8 @@ quill-editor{
 // Form Select
 nz-form-control nz-select,
 nz-select.form-select {
+  width: 100%;
+
   nz-select-top-control {
     padding: 2px 12px !important;
     border-radius: 8px !important;
@@ -693,6 +712,63 @@ button[nz-button].ant-btn-primary,
   padding: 8px 36px !important;
 }
 
+button[nz-button].ant-btn-default,
+.form-default-btn {
+  background-color: #266149;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 40px;
+  height: auto;
+  color: #FFFFFF;
+
+  span {
+    text-wrap: auto;
+  }
+
+  &:disabled {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+}
+
+.form-default-btn{
+  padding: 8px 36px !important;
+}
+
+// Modal
+nz-modal-container {
+  .ant-modal {
+    border-radius: 12px !important;
+  }
+  div.ant-modal-content {
+    border-radius: 12px !important;
+    div.ant-modal-header {
+      padding: 12px 24px;
+      background-color: #266149;
+
+      border-radius: 12px 12px 0 0 !important;
+    }
+    button.ant-modal-close .ant-modal-close-x {
+      height: 47px;
+      color: #FFF;
+
+      .anticon {
+        vertical-align: inherit;
+      }
+    }
+
+    div.ant-modal-header .ant-modal-title {
+      color: #fff;
+    }
+  }
+}
+
+// Tabs
+nz-tabset.green-tabs {
+  &> .ant-tabs-nav::before{
+    border: none !important;
+  }
+}
+
 // Custom Classes
 .text-decoration {
   text-decoration: none;
@@ -733,6 +809,15 @@ button[nz-button].ant-btn-primary,
   border: 1px solid #CFCFCF !important;
   font-size: 50px !important;
   text-align: center;
+}
+
+.blue-note {
+  background-color: #0B70BF12;
+  padding: 20px;
+  border-radius: 12px 16px;
+  color: #0B70BF;
+  font-size: 16px;
+  font-weight: 400;
 }
 
 // button

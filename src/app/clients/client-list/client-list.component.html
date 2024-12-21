@@ -62,7 +62,10 @@
               <nz-dropdown-menu #menu="nzDropdownMenu">
                 <ul nz-menu class="table-dropdown-menu">
                   <li nz-menu-item>View</li>
-                  <li nz-menu-item>Edit</li>
+                  <li
+                    nz-menu-item
+                    [routerLink]="['/', g_route_path.clients, route_path.edit_client, data?.id]"
+                  >Edit</li>
                   <li nz-menu-item>Delete</li>
                 </ul>
               </nz-dropdown-menu>

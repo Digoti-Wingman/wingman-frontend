@@ -47,6 +47,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
 
     this.clients = [
       {
+        id: 1,
         company_id: 'CMP-001',
         company_name: 'Company 1',
         contact_no: '9999999999',
@@ -57,6 +58,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
         created_at: new Date(),
       },
       {
+        id: 2,
         company_id: 'CMP-002',
         company_name: 'Company 2',
         contact_no: '9999999988',
@@ -67,6 +69,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
         created_at: new Date(),
       },
       {
+        id: 3,
         company_id: 'CMP-003',
         company_name: 'Company 3',
         contact_no: '9339999999',
@@ -77,6 +80,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
         created_at: new Date(),
       },
       {
+        id: 4,
         company_id: 'CMP-004',
         company_name: 'Company 4',
         contact_no: '9944499999',

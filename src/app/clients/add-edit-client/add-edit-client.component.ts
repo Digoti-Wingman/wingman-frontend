@@ -38,7 +38,10 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     },
   ];
 
+  isAddEditUserModalVisible: boolean = false;
   generalInformationForm!: FormGroup;
+
+  addEditUserForm!: FormGroup;
 
   ngOnInit() {
     this.createForms();
@@ -87,6 +90,16 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
   }
 
+  getClientDetails() {
+    this.http.getApi(``).subscribe({
+      next: (res: any) => {},
+      error: (err: any) => {
+        console.log(err);
+        this.message.error(err?.error?.message ?? 'Something went wrong.');
+      },
+    });
+  }
+
   createForms() {
     this.createGeneralForm();
   }
@@ -107,18 +120,40 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
   }
 
-  getClientDetails() {
-    this.http.getApi(``).subscribe({
-      next: (res: any) => {},
-      error: (err: any) => {
-        console.log(err);
-        this.message.error(err?.error?.message ?? 'Something went wrong.');
-      },
-    });
-  }
-
   onSubmitGeneralForm() {
     this.tabIndex += 1;
+  }
+
+  currentUser: any;
+  isEditUser: boolean = false;
+  onOpenAddEditUserModal(data?: any) {
+    this.currentUser = data ? data : null;
+    this.isEditUser = !!data;
+
+    this.addEditUserForm = this.fb.group({
+      name: [data?.user_name ?? undefined, [Validators.required]],
+      role: [data?.user_role ?? undefined, [Validators.required]],
+      mobileNo: [data?.contact_no ?? undefined, []],
+      email: [data?.email ?? undefined, [Validators.required]],
+    });
+
+    this.isAddEditUserModalVisible = true;
+  }
+
+  onSubmitUserForm() {
+    if (this.addEditUserForm.invalid) {
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditUserForm);
+      this.message.error('Marked fields are mandatory');
+      return;
+    }
+
+    this.onModalClose();
+  }
+
+  assumptionTabIndex: number = 0;
+
+  onModalClose() {
+    this.isAddEditUserModalVisible = false;
   }
 
   onTabChange(index: number) {
