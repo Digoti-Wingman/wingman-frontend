@@ -96,4 +96,23 @@
   .ant-collapse-header, .ant-collapse-content-box {
     padding-inline: 0 !important;
   }
+
+  .ant-collapse-header{
+    align-items: center;
+
+    div:has(.ant-collapse-arrow) {
+      order: 1;
+      display: grid;
+      place-content: center;
+    }
+
+    .ant-collapse-header-text {
+      flex: none;
+    }
+  }
+
+  .value-driver-separator {
+    border-top: 2px dashed #D8D8D8;
+    margin-top: 1.5rem;
+  }
 }

@@ -8,19 +8,15 @@
 
   <p class="font-16 font-600 mt-4">
     Industry:
-    @for (industry of gs.industryList; track industry; let i = $index) {
-      @if(valueDriverComponentDetails?.industry?.includes(industry?.industry_id)) {
-        {{ industry?.name }},
-      }
+    @for (industry of valueDriverComponentDetails?.industry; track industry; let i = $index) {
+      {{ industry?.name }},
     }
   </p>
 
   <p class="font-16 font-600">
     Geography:
-    @for (geography of gs.geographyList; track geography; let i = $index) {
-      @if(valueDriverComponentDetails?.geography?.includes(geography?.geography_id)) {
-        {{ geography?.name }},
-      }
+    @for (geography of valueDriverComponentDetails?.geography; track geography; let i = $index) {
+      {{ geography?.name }},
     }
   </p>
 

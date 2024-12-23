@@ -224,7 +224,46 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         },
       ],
     },
+    {
+      id: 2,
+      name: 'Business Growth ',
+      checked: true,
+      components: [
+        {
+          id: 1,
+          name: 'Components 4',
+          is_deleted: true,
+        },
+        {
+          id: 2,
+          name: 'Components 5',
+          is_deleted: false,
+        },
+        {
+          id: 3,
+          name: 'Components 6',
+          is_deleted: false,
+        },
+      ],
+    },
   ];
+
+  documents: any[] = [
+    {
+      name: 'Doc 1',
+      products: [1, 3, 4],
+      collaborators: [1, 3, 4],
+      created_at: new Date(),
+    },
+    {
+      name: 'Doc 2',
+      products: [1, 3, 4],
+      collaborators: [1, 3, 4],
+      created_at: new Date(),
+    },
+  ];
+  documentSearch: string = '';
+  getDocuments() {}
 
   onModalClose() {
     this.isAddEditUserModalVisible = false;

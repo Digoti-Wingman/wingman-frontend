@@ -647,12 +647,18 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   searchChange$ = new BehaviorSubject('');
   onSearchInputAssumption(text: string) {
-    return this.http.getApi(`input-assumption/search/`, {
-      product_id: this.addSubComponentForm?.get('product')?.value,
-      industry: this.addSubComponentForm?.get('industry')?.value,
-      geography: this.addSubComponentForm?.get('geography')?.value,
-      name: text,
-    });
+    const data: any = {};
+    data['product'] = this.addSubComponentForm?.get('product')?.value;
+    this.addSubComponentForm?.get('industry')?.value
+      ? (data['industry[]'] = this.addSubComponentForm?.get('industry')?.value)
+      : null;
+    this.addSubComponentForm?.get('geography')?.value
+      ? (data['geography[]'] =
+          this.addSubComponentForm?.get('geography')?.value)
+      : null;
+    data['name'] = text;
+
+    return this.http.getApi(`input-assumption/search/`, data);
   }
 
   onSearch(value: string): void {
@@ -660,7 +666,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   }
 
   addItem(input: HTMLInputElement) {
-    this.testBaselines.push({ value: input.value, label: input.value });
+    this.inputAssumptions.push({ value: input.value, label: input.value });
   }
 
   // Formula Auto Complete Configs
