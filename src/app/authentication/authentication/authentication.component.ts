@@ -6,6 +6,7 @@ import { Location } from '@angular/common';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthenticationService } from '../shared/services/authentication.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-authentication',
@@ -16,6 +17,7 @@ import { AuthenticationService } from '../shared/services/authentication.service
 export class AuthenticationComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(AuthenticationService);
+  private message = inject(NzMessageService);
 
   show_pass: boolean = false;
   carousel_img = [
@@ -80,8 +82,12 @@ export class AuthenticationComponent implements OnInit {
     this.http.postLogin(data).subscribe({
       next: (res: any) => {
         localStorage.setItem('wingman_token', res?.access_token);
-
-        this.router.navigate(['/', 'dashboard']);
+        this.message.success('Logged in successfully');
+        this.router.navigate([
+          '/',
+          this.g_route_path.masters,
+          this.g_route_path.industry,
+        ]);
       },
       error: (err: any) => {
         console.log(err);

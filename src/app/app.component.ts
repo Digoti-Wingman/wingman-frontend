@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { RoutePaths } from './shared/RoutePaths';
 import { GlobalService } from './shared/services/global.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 interface SideNavItem {
   icon: string;
@@ -19,7 +20,8 @@ interface SideNavItem {
 export class AppComponent implements OnInit {
   protected readonly router = inject(Router);
   private readonly titleService = inject(Title);
-  protected readonly globalService = inject(GlobalService)
+  protected readonly globalService = inject(GlobalService);
+  protected readonly message = inject(NzMessageService);
   isCollapsed = false;
   title = 'Admin: Wingman';
 
@@ -28,12 +30,12 @@ export class AppComponent implements OnInit {
 
   // Side navigation structure
   sideNav: SideNavItem[] = [
-    {
-      icon: 'dashboard.svg',
-      title: 'Dashboard',
-      routerLink: this.routePath.dashboard,
-      submenu: [],
-    },
+    // {
+    //   icon: 'dashboard.svg',
+    //   title: 'Dashboard',
+    //   routerLink: this.routePath.dashboard,
+    //   submenu: [],
+    // },
     {
       icon: 'masters.svg',
       title: 'Master',
@@ -52,12 +54,12 @@ export class AppComponent implements OnInit {
       routerLink: this.routePath.teams,
       submenu: [],
     },
-    {
-      icon: 'globe.svg',
-      title: 'Change Language',
-      routerLink: this.routePath.change_language,
-      submenu: [],
-    },
+    // {
+    //   icon: 'globe.svg',
+    //   title: 'Change Language',
+    //   routerLink: this.routePath.change_language,
+    //   submenu: [],
+    // },
   ];
 
   ngOnInit() {
@@ -113,5 +115,11 @@ export class AppComponent implements OnInit {
       url.includes('/authentication') ||
       urlAfterRedirects.includes('/authentication')
     );
+  }
+
+  onLogout() {
+    localStorage.clear();
+    this.router.navigate(['/', this.routePath.authentication, 'login']);
+    this.message.success('Logged out successfully');
   }
 }
