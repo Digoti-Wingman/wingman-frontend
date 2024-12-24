@@ -127,7 +127,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          // this.inputAssumptions = res?.data;
+          this.inputAssumptions = res?.data;
         },
         error: (error: any) => {
           console.log(error);
@@ -296,14 +296,21 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       geography: geographyList,
     });
 
-    const baselines = data?.vdcmc_subcomponents
-      ?.filter((item: any) => item.section_heading === 'baseline')
+    // Patch Baselines
+    const baselines = data?.vdcmc_subcomponents?.filter(
+      (item: any) =>
+        item.section_heading === 'baseline' && item.temporary_id !== 'BLT',
+    );
+
+    baselines
       .map((baseline: any) => {
         const inputAssumption = {
-          label: baseline?.input_assumption_details?.name,
-          value: baseline?.input_assumption_details?.name,
+          id: baseline?.input_assumption_details?.id,
+          name: baseline?.input_assumption_details?.name,
+          value: baseline?.input_assumption_details?.value,
+          uom: baseline?.input_assumption_details?.uom,
         };
-        this.testBaselines.push(inputAssumption);
+        this.inputAssumptions.push(inputAssumption);
 
         return {
           title: inputAssumption,
@@ -317,6 +324,18 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         this.onAddField('baseline', baseline);
       });
 
+    // Patch Total Baseline
+    const totalBaseline = data?.vdcmc_subcomponents?.find(
+      (item: any) =>
+        item.section_heading === 'baseline' && item.temporary_id === 'BLT',
+    );
+    this.addSubComponentForm.patchValue({
+      totalBaselineUom: totalBaseline?.uom?.id,
+      totalBaselineFormula: totalBaseline?.formulae,
+      totalBaselineRemark: totalBaseline?.remarks,
+    });
+
+    // Patch Benefit
     const benefit =
       data?.vdcmc_subcomponents?.filter(
         (item: any) => item.section_heading === 'benefit',
@@ -328,26 +347,49 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       benefitRemark: benefit?.remarks,
     });
 
+    // Patch Improvement
     const improvement =
       data?.vdcmc_subcomponents?.filter(
         (item: any) => item.section_heading === 'improvement',
       )[0] ?? {};
     this.addSubComponentForm.patchValue({
       improvementTitle: improvement?.name,
-      improvementValue: improvement?.value,
+      improvementValue: +improvement?.value?.toString()?.replace('%', ''),
       improvementRemark: improvement?.remarks,
     });
 
-    const phaseConfiguration = data?.vdcmc_subcomponents?.find(
-      (item: any) =>
-        item.section_heading === 'phasing' && item.temporary_id === 'DP',
-    );
-
     this.addSubComponentForm.get('phase')?.patchValue(7);
 
+    // Patch Phasing Configuration
+    const phaseConfiguration = data?.vdcmc_subcomponents?.find(
+      (item: any) =>
+        item.section_heading === 'phasing' && item.temporary_id === 'PC',
+    );
     this.addSubComponentForm.patchValue({
       phaseConfiguration:
-        phaseConfiguration?.phasing_details[0]?.phasing_config,
+        phaseConfiguration?.phasing_details[0]?.phasing_config?.map(
+          (value: string) => +value.replace('%', ''),
+        ),
+    });
+
+    const phases = data?.vdcmc_subcomponents?.filter(
+      (item: any) =>
+        item.section_heading === 'phasing' &&
+        item.temporary_id !== 'PC' &&
+        item.temporary_id !== 'PAB',
+    );
+    phases.forEach((phase: any) => {
+      const values = phase?.phasing_details[0]?.formulae;
+      this.addPhase(phase?.name, values, phase?.uom?.id);
+    });
+
+    // Patch Phasing Annual Benefit
+    const annualBenefit = data?.vdcmc_subcomponents?.find(
+      (item: any) =>
+        item.section_heading === 'phasing' && item.temporary_id === 'PAB',
+    );
+    this.addSubComponentForm.patchValue({
+      annualBenefits: annualBenefit?.phasing_details[0]?.formulae,
     });
   }
 
@@ -366,10 +408,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     if (type === 'baseline') uom = 'inr';
     else uom = '%';
 
-    const titleControl = new FormControl<string | undefined>(
-      data?.title ?? undefined,
-      [Validators.required],
-    );
+    const titleControl = new FormControl<any>(data?.title ?? undefined, [
+      Validators.required,
+    ]);
 
     const uomControl = new FormControl<string | undefined>(
       data?.uom ?? undefined,
@@ -408,10 +449,14 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   }
 
   // Create a phase (a FormGroup with 'title' and 'values')
-  createPhase(title: string = '', values: number[] = []): FormGroup {
+  createPhase(
+    title: string = '',
+    values: number[] = [],
+    uom?: number,
+  ): FormGroup {
     return this.fb.group({
       title: [title, [Validators.required]],
-      uom: [title, [Validators.required]],
+      uom: [uom, [Validators.required]],
       values: this.fb.array(
         values.map((value) =>
           this.fb.control(value, [
@@ -425,7 +470,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   }
 
   // Add a new phase
-  addPhase(title: string = '', values: number[] = []): void {
+  addPhase(title: string = '', values: number[] = [], uom?: number): void {
     if (this.phases.length >= 1) {
       this.message.error('Cannot add more phases!');
       return;
@@ -437,9 +482,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         val.push(undefined);
       }
 
-      this.phases.push(this.createPhase(title, val));
+      this.phases.push(this.createPhase(title, val, uom));
     } else {
-      this.phases.push(this.createPhase(title, values));
+      this.phases.push(this.createPhase(title, values, uom));
     }
   }
 
@@ -563,7 +608,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
     data?.vdcmc_subcomponents?.push({
       section_heading: 'phasing',
-      temporary_id: 'DP',
+      temporary_id: 'PC',
       name: 'Phasing Configuration',
       phasing: this.selectedPhase > 0,
       phasing_details: {

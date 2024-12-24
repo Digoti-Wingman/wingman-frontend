@@ -55,7 +55,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
       },
       {
         title: this.categoryName,
-        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
+        routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
       },
       {
         title: 'Edit',

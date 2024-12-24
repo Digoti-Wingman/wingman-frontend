@@ -256,11 +256,12 @@
                   formControlName="title"
                   nzServerSearch
                   (nzOnSearch)="onSearch($event)"
+                  (ngModelChange)="baseline.at(j)?.get('value')?.patchValue(+$event?.value ?? undefined)"
                 >
                   @for (option of inputAssumptions; track option) {
                     <nz-option
                       [nzValue]="option"
-                      [nzLabel]="option.label"
+                      [nzLabel]="option.name"
                     ></nz-option>
                   }
                 </nz-select>

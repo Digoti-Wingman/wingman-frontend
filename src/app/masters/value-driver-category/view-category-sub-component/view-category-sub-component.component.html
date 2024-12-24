@@ -6,18 +6,14 @@
     Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp; {{ "10" }}%
   </p>
 
-  <p class="font-16 font-600 mt-4">
+  <p class="font-16 font-400 mt-4">
     Industry:
-    @for (industry of valueDriverComponentDetails?.industry; track industry; let i = $index) {
-      {{ industry?.name }},
-    }
+    <span class="font-600">{{ industries?.join(', ') }}</span>
   </p>
 
-  <p class="font-16 font-600">
+  <p class="font-16 font-400">
     Geography:
-    @for (geography of valueDriverComponentDetails?.geography; track geography; let i = $index) {
-      {{ geography?.name }},
-    }
+    <span class="font-600">{{ geographies?.join(', ') }}</span>
   </p>
 
   <hr class="dashed-hr" />
@@ -32,11 +28,6 @@
         <p class="font-16 font-400">
           {{ valueDriverComponentDetails?.challenges ?? "-" }}
         </p>
-        <!--        <ol type="i" class="">-->
-        <!--          @for (value of customerChallenges; track value) {-->
-        <!--            <li>{{ value }}</li>-->
-        <!--          }-->
-        <!--        </ol>-->
       </div>
     </div>
 
@@ -98,13 +89,13 @@
             >
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ item?.input_assumption_details?.name ?? "-" }}
+            {{ (item?.temporary_id !== 'BLT' ? item?.input_assumption_details?.name : item?.name) ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{ item?.uom?.name ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ item?.input_assumption_details?.value ?? "-" }}
+            {{ ((item?.temporary_id !== 'BLT' ? item?.input_assumption_details?.value : item?.value) | number:'1.2-2') ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -184,7 +175,7 @@
             {{ item?.uom?.name ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ item?.value ?? "-" }}
+            {{ (item?.value | number: '1.2-2') ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -252,10 +243,10 @@
             >
           </td>
           <td> {{ phase?.name ?? '-' }} </td>
-          <td></td>
+          <td> {{ phase?.uom?.name ?? '-' }}</td>
           <td></td>
           <ng-container *ngFor="let x of selectedPhaseArray.concat([1]); index as j">
-            <td>{{ phase?.phasing_details[0]?.formulae[j] ?? '-' }}</td>
+            <td> {{ phase?.phasing_details[0]?.phasing_config[j] ?? '-' }} </td>
           </ng-container>
         </tr>
       }
@@ -273,9 +264,9 @@
           <span class="font-16 font-600 text-primary">Annual Benefit</span>
         </td>
         <td>{{ annualBenefit?.uom?.name ?? '-' }}</td>
-        <td>{{ annualBenefit?.value ?? '-' }}</td>
+        <td>{{ (annualBenefit?.value | number:'1.2-2') ?? '-' }}</td>
         <ng-container *ngFor="let phase of selectedPhaseArray.concat([1]); index as i">
-          <td>{{ annualBenefit?.phasing_details[0]?.phasing_config[i] ?? '-' }}</td>
+          <td>{{ (annualBenefit?.phasing_details[0]?.phasing_config[i] | number: '1.2-2') ?? '-' }}</td>
         </ng-container>
       </tr>
     </tbody>

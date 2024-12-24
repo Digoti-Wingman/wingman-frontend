@@ -76,15 +76,15 @@ export class ViewCategorySubComponentComponent implements OnInit {
       this.gs.breadcrumbs = [
         {
           title: 'Value Driver Category',
-          routerLink: '/masters/value-driver-category',
+          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
         },
         {
           title: this.categoryName,
-          routerLink: '/masters/value-driver-category/view/1',
+          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
         },
         {
           title: this.subCategoryName,
-          routerLink: `/masters/value-driver-category/${this.categoryId}/view/${this.subCategoryId}`,
+          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.subCategoryId}`,
         },
         {
           title: 'View',
@@ -100,10 +100,13 @@ export class ViewCategorySubComponentComponent implements OnInit {
       ];
     });
 
-    this.getLists();
+    // this.getLists();
+    this.onChangePhase(7);
   }
 
   valueDriverComponentDetails: any;
+  industries: any[] = [];
+  geographies: any[] = [];
   baselineAssumptions: any[] = [];
   improvementAssumptions: any[] = [];
   benefitAssumptions: any[] = [];
@@ -121,8 +124,18 @@ export class ViewCategorySubComponentComponent implements OnInit {
           this.valueDriverComponentDetails = res?.data;
           this.gs.breadcrumbs[2].title = res?.data?.name;
 
-          this.baselineAssumptions = res?.data?.vdcmc_subcomponents?.filter(
-            (assumption: any) => assumption?.section_heading == 'baseline',
+          this.industries = res?.data?.industry?.map(
+            (industry: any) => industry?.name,
+          );
+
+          this.geographies = res?.data?.geography?.map(
+            (geography: any) => geography?.name,
+          );
+
+          this.baselineAssumptions = this.sortByName(
+            res?.data?.vdcmc_subcomponents?.filter(
+              (assumption: any) => assumption?.section_heading == 'baseline',
+            ),
           );
 
           this.improvementAssumptions = res?.data?.vdcmc_subcomponents?.filter(
@@ -137,13 +150,14 @@ export class ViewCategorySubComponentComponent implements OnInit {
             (assumption: any) => assumption?.section_heading === 'phasing',
           );
 
-          this.onChangePhase(7);
-
-          this.phasingConfiguration = this.phasingAssumptions?.find(
+          const configIndex = this.phasingAssumptions?.findIndex(
             (phasing: any) => {
-              return phasing?.temporary_id == 'DP';
+              return phasing?.temporary_id == 'PC';
             },
           );
+
+          this.phasingConfiguration = this.phasingAssumptions[configIndex];
+          this.phasingAssumptions.splice(configIndex, 1);
 
           this.annualBenefit = this.phasingAssumptions?.find((phasing: any) => {
             return phasing?.temporary_id == 'PAB';
@@ -151,7 +165,7 @@ export class ViewCategorySubComponentComponent implements OnInit {
 
           this.phases = this.phasingAssumptions?.filter((phasing: any) => {
             return (
-              phasing?.temporary_id != 'DP' && phasing?.temporary_id != 'PAB'
+              phasing?.temporary_id != 'PC' && phasing?.temporary_id != 'PAB'
             );
           });
 
@@ -196,6 +210,17 @@ export class ViewCategorySubComponentComponent implements OnInit {
     for (let i = 0; i < phase - 1; i++) {
       this.selectedPhaseArray.push(i);
     }
+  }
+
+  sortByName(objects: any[]): any[] {
+    return objects.sort((a, b) => {
+      const nameA = a.temporary_id.toLowerCase();
+      const nameB = b.temporary_id.toLowerCase();
+
+      if (nameA < nameB) return -1; // a comes before b
+      if (nameA > nameB) return 1; // a comes after b
+      return 0; // names are equal
+    });
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
