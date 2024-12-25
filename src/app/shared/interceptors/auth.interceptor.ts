@@ -3,19 +3,21 @@ import { catchError, throwError } from 'rxjs';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthenticationAPIPaths } from '../../authentication/shared/AuthenticationAPIPaths';
+import { AuthService } from '../services/auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
-  const auth_api_path = new AuthenticationAPIPaths()
-  // console.log('intercepted');
+  const auth = inject(AuthService);
+
+  const authApiPath = new AuthenticationAPIPaths();
+
   if (
-    req.url.includes(auth_api_path.post_register_user) ||
-    req.url.includes(auth_api_path.post_login)
+    req.url.includes(authApiPath.post_register_user) ||
+    req.url.includes(authApiPath.post_login)
   ) {
     return next(req);
   }
 
-  const authToken = localStorage.getItem('wingman_token');
+  const authToken = auth.getAuthToken();
 
   // Clone the request to add the access token in the Authorization header
   const clonedReq = req.clone({
@@ -33,6 +35,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   );
 
   function handle401Error() {
-    router.navigate(['/', 'authentication', 'login']);
+    auth.logout('Session expired. Please login again.');
   }
 };

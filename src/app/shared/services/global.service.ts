@@ -12,7 +12,7 @@ export class GlobalService {
 
   constructor() {}
 
-  isAuth: boolean = true;
+  isAuthPage: boolean = true;
   breadcrumbs: Array<{ title: string; routerLink?: string }> = [
     // {
     //     title: 'Value Driver Category',
