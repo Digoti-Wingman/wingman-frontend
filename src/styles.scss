@@ -753,9 +753,14 @@ nz-select.form-select {
 }
 
 // Form Buttons
+button{
+  outline: none !important;
+}
+
 button[nz-button].ant-btn-primary,
 .form-primary-btn {
   background-color: #0b70bf;
+  color: #fff;
   padding-top: 6px;
   padding-bottom: 6px;
   border-radius: 40px;
@@ -801,6 +806,8 @@ button.secondary-btn, button[nz-button].secondary-btn {
   color: #0b70bf;
   background-color: white;
   border-radius: 40px;
+  padding-block: 6px;
+  height: auto;
 }
 
 // Modal

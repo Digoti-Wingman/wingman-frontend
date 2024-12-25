@@ -139,6 +139,15 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
       });
   }
 
+  removeIndustry(index: number) {
+    const industry = this.inputForm.get('industry')?.value;
+    industry.splice(index, 1);
+
+    this.inputForm.patchValue({
+      industry,
+    });
+  }
+
   onSubmit(): void {
     if (this.inputForm.invalid) {
       this.gs.markAllFieldsAsDirtyAndTouched(this.inputForm);

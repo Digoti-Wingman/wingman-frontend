@@ -15,7 +15,7 @@
           nz-input
           placeholder="Search by Industry"
           [(ngModel)]="filterSearch"
-          (ngModelChange)="onFilterSearch()"
+          (ngModelChange)="onFilter(filterSearch)"
         />
       </nz-input-group>
       <ng-template #suffixIconSearch>
@@ -24,57 +24,57 @@
     </div>
     <div class="col-md-2">
       <nz-select
+        nzMode="multiple"
+        [nzMaxTagCount]="1"
         class="filter-select w-100"
         nzPlaceHolder="Product"
-        [(ngModel)]="statusFilter"
-        (ngModelChange)="onFilterStatus()"
+        [(ngModel)]="filterProduct"
+        (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
       >
-        <!-- <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option> -->
         <nz-option
-          *ngFor="let unit of products"
-          [nzValue]="unit"
-          [nzLabel]="unit"
+          *ngFor="let product of gs.productList"
+          [nzValue]="product?.product_id"
+          [nzLabel]="product?.name"
         >
         </nz-option>
       </nz-select>
     </div>
     <div class="col-md-2">
       <nz-select
+        nzMode="multiple"
+        [nzMaxTagCount]="1"
         class="filter-select w-100"
         nzPlaceHolder="Industry"
-        [(ngModel)]="statusFilter"
-        (ngModelChange)="onFilterStatus()"
+        [(ngModel)]="filterIndustry"
+        (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
       >
-        <!-- <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option> -->
         <nz-option
-          *ngFor="let unit of industrie"
-          [nzValue]="unit"
-          [nzLabel]="unit"
+          *ngFor="let industry of gs.industryList"
+          [nzValue]="industry?.industry_id"
+          [nzLabel]="industry?.name"
         >
         </nz-option>
       </nz-select>
     </div>
     <div class="col-md-2">
       <nz-select
+        nzMode="multiple"
+        [nzMaxTagCount]="1"
         class="filter-select w-100"
-        nzPlaceHolder="Focus Geography"
-        [(ngModel)]="statusFilter"
-        (ngModelChange)="onFilterStatus()"
+        nzPlaceHolder="Geography"
+        [(ngModel)]="filterGeography"
+        (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
       >
-        <!-- <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option> -->
         <nz-option
-          *ngFor="let unit of geographies"
-          [nzValue]="unit"
-          [nzLabel]="unit"
+          *ngFor="let geography of gs.geographyList"
+          [nzValue]="geography?.geography_id"
+          [nzLabel]="geography?.name"
         >
         </nz-option>
       </nz-select>
@@ -83,32 +83,28 @@
       <nz-select
         class="filter-select w-100"
         nzPlaceHolder="Filter by Status"
-        [(ngModel)]="statusFilter"
-        (ngModelChange)="onFilterStatus()"
+        [(ngModel)]="filterStatus"
+        (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
       >
-        <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-        <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+        <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+        <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
       </nz-select>
     </div>
   </div>
 
   <div class="table-container">
     <nz-table
-      [nzData]="inputAssumptions"
-      [nzFrontPagination]="false"
-      [nzPageIndex]="pageIndex"
-      [nzPageSize]="pageSize"
-      [nzTotal]="totalCount"
-      [nzShowSizeChanger]="false"
+      #inputAssumptionsTable
+      [nzData]="displayList"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
       [nzScroll]="{ x: 'auto' }"
     >
       <thead>
         <tr>
-          <th>Sr.No.</th>
+          <th>Sr. No.</th>
           <th>ID</th>
           <th>Name</th>
           <th>UoM</th>
@@ -123,13 +119,13 @@
       </thead>
       <tbody>
         <tr
-          *ngFor="let data of inputAssumptions; let i = index"
+          *ngFor="let data of inputAssumptionsTable.data; let i = index"
           [class.colored-tr]="i % 2 == 0"
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
           <td>{{ data?.id || "-" }}</td>
           <td>{{ data?.name || "-" }}</td>
-          <td>{{ data?.uom || "-" }}</td>
+          <td>{{ (data?.uom?.name | titlecase) ?? "-" }}</td>
           <td>{{ data?.value || "-" }}</td>
           <td
             [ngClass]="{ 'text-underline': data?.product_details?.length > 0 }"
@@ -181,8 +177,8 @@
           </td>
           <td>
             <nz-switch
-              [ngModel]="data?.is_deleted"
-              (ngModelChange)="onChangeStatus(data, $event)"
+              [ngModel]="!data?.is_deleted"
+              (ngModelChange)="onStatusChange(data?.id, $event)"
             ></nz-switch>
           </td>
           <td>
@@ -195,19 +191,9 @@
               >
                 <span nz-icon nzType="ellipsis" class="font-20"></span>
               </a>
-              <!-- <nz-dropdown-menu #menu="nzDropdownMenu">
-                              <div nz-menu class="custom-dropdown-menu">
-                                          <button nz-button nzType="default" style="color: black;" (click)="viewActivity(data)">View</button>
-                                        <button nz-button nzType="default" style="color: black;" (click)="openDeleteConfirmationModal(data.id)">Delete Account</button>
-                                    </div>
-                          </nz-dropdown-menu> -->
               <nz-dropdown-menu #menu="nzDropdownMenu">
                 <ul nz-menu class="table-dropdown-menu">
-                  <li
-                    nz-menu-item
-                  >
-                    View
-                  </li>
+                  <li nz-menu-item (click)="onOpenModal('view', data)">View</li>
                   <li
                     nz-menu-item
                     [routerLink]="[
@@ -217,8 +203,10 @@
                       'edit',
                       data?.id,
                     ]"
-                  >Edit</li>
-                  <li nz-menu-item>Delete</li>
+                  >
+                    Edit
+                  </li>
+                  <li nz-menu-item (click)="onOpenModal('delete', data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
             </span>
@@ -227,10 +215,13 @@
       </tbody>
     </nz-table>
     <nz-pagination
+      [nzResponsive]="true"
       [nzPageIndex]="pageIndex"
       [nzPageSize]="pageSize"
       [nzTotal]="totalCount"
       [nzItemRender]="renderItemTemplate"
+      (nzPageIndexChange)="onPageChange($event)"
+      (nzPageSizeChange)="onPageSizeChange($event)"
     ></nz-pagination>
     <ng-template #renderItemTemplate let-type let-page="page">
       @switch (type) {
@@ -257,3 +248,90 @@
     </ng-template>
   </div>
 </nz-card>
+
+<nz-modal
+  [(nzVisible)]="isViewModalVisible"
+  (nzOnCancel)="onModalClose()"
+  [nzWidth]="450"
+  [nzFooter]="null"
+  nzTitle="View Input Assumption"
+  nzMaskClosable
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <div class="row">
+      <div class="col-12">
+        <p class="font-14 font-400">Input Assumption Name:</p>
+        <p class="font-16 font-600 mt-0">{{ viewData?.name ?? "-" }}</p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">UoM:</p>
+        <p class="font-16 font-600 mt-0">{{ viewData?.uom?.name ?? "-" }}</p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Value:</p>
+        <p class="font-16 font-600 mt-0">{{ viewData?.value ?? "-" }}</p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Status:</p>
+        <p class="font-16 font-600 mt-0">
+          {{ !viewData?.is_deleted ? "Active" : "Inactive" }}
+        </p>
+      </div>
+
+      <div class="col-12 mt-3">
+        <p class="font-14 font-400">Product:</p>
+        <p class="font-16 font-600 mt-0">
+          {{
+            viewData?.product?.length > 0 ? viewData?.product?.join(", ") : "-"
+          }}
+        </p>
+      </div>
+
+      <div class="col-12 mt-3">
+        <p class="font-14 font-400">Industry:</p>
+        <p class="font-16 font-600 mt-0">
+          {{
+            viewData?.industry?.length > 0
+              ? viewData?.industry?.join(", ")
+              : "-"
+          }}
+        </p>
+      </div>
+
+      <div class="col-12 mt-3">
+        <p class="font-14 font-400">Geography:</p>
+        <p class="font-16 font-600 mt-0">
+          {{
+            viewData?.geography?.length > 0
+              ? viewData?.geography?.join(", ")
+              : "-"
+          }}
+        </p>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<!-- Delete Confirmation Modal -->
+<nz-modal
+  [(nzVisible)]="isDeleteModalVisible"
+  (nzOnCancel)="onModalClose()"
+  [nzWidth]="450"
+  [nzFooter]="null"
+  [nzMaskClosable]="true"
+  nzTitle="Confirmation"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <p class="font-16 font-400">Are you sure you want to delete this Input Assumption?</p>
+
+    <div class="d-flex justify-content-end mt-4">
+      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
+      <button nz-button nzType="primary" (click)="onDelete(deleteData)">Delete</button>
+    </div>
+  </ng-container>
+</nz-modal>

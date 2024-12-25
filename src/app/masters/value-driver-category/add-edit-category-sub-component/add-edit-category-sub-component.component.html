@@ -343,10 +343,10 @@
           <td>
             <nz-form-control [nzErrorTip]="baselineUomError">
               <nz-select nzPlaceHolder="Select" formControlName="uom" nzShowArrow>
-                @for (option of uomOptions; track option) {
+                @for (option of gs.units; track option) {
                   <nz-option
-                    [nzValue]="option.value"
-                    [nzLabel]="option.label"
+                    [nzValue]="+option.id"
+                    [nzLabel]="option.name | titlecase"
                   ></nz-option>
                 }
               </nz-select>
@@ -428,10 +428,10 @@
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="baselineUomError">
                 <nz-select nzPlaceHolder="Select" formControlName="totalBaselineUom" nzShowArrow>
-                  @for (option of uomOptions; track option) {
+                  @for (option of gs.units; track option) {
                     <nz-option
-                      [nzValue]="option.value"
-                      [nzLabel]="option.label"
+                      [nzValue]="+option.id"
+                      [nzLabel]="option.name | titlecase"
                     ></nz-option>
                   }
                 </nz-select>
@@ -593,10 +593,10 @@
                 formControlName="benefitUom"
                 (ngModelChange)="addSubComponentForm.get('annualBenefitUom')?.patchValue($event)"
               >
-                @for (option of uomOptions; track option) {
+                @for (option of gs.units; track option) {
                   <nz-option
-                    [nzValue]="option.value"
-                    [nzLabel]="option.label"
+                    [nzValue]="+option.id"
+                    [nzLabel]="option.name | titlecase"
                   ></nz-option>
                 }
               </nz-select>
@@ -857,17 +857,17 @@
             </div>
           </td>
           <td>
-            <nz-form-control [nzErrorTip]="baselineUomError">
+            <nz-form-control [nzErrorTip]="phaseUomError">
               <nz-select nzPlaceHolder="Select" formControlName="uom" nzShowArrow>
-                @for (option of uomOptions; track option) {
+                @for (option of gs.units; track option) {
                   <nz-option
-                    [nzValue]="option.value"
-                    [nzLabel]="option.label"
+                    [nzValue]="+option.id"
+                    [nzLabel]="option.name | titlecase"
                   ></nz-option>
                 }
               </nz-select>
             </nz-form-control>
-            <ng-template #baselineUomError let-control>
+            <ng-template #phaseUomError let-control>
               <ng-container *ngIf="control?.hasError('required')">
                 UoM is required.
               </ng-container>
@@ -929,10 +929,10 @@
                 nzDisabled
                 formControlName="annualBenefitUom"
               >
-                @for (option of uomOptions; track option) {
+                @for (option of gs.units; track option) {
                   <nz-option
-                    [nzValue]="option.value"
-                    [nzLabel]="option.label"
+                    [nzValue]="+option.id"
+                    [nzLabel]="option.name | titlecase"
                   ></nz-option>
                 }
               </nz-select>
