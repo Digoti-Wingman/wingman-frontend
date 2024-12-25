@@ -52,4 +52,9 @@ export class AuthService {
       this.authRoutePath.login,
     ]);
   }
+
+  // Failed login function
+  failedLogin(message: string) {
+    this.message.error(message);
+  }
 }

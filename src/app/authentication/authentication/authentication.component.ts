@@ -76,7 +76,10 @@ export class AuthenticationComponent implements OnInit {
 
   onLogin() {
     const data: any = {};
-    data['email'] = this.loginForm.get('email')?.value;
+    data['email'] = this.loginForm
+      .get('email')
+      ?.value?.toString()
+      ?.toLowerCase();
     data['password'] = this.loginForm.get('password')?.value;
 
     this.http.postLogin(data).subscribe({
@@ -85,6 +88,7 @@ export class AuthenticationComponent implements OnInit {
       },
       error: (err: any) => {
         console.log(err);
+        this.auth.failedLogin(err?.error?.detail ?? 'Login failed');
       },
     });
   }

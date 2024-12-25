@@ -7,77 +7,61 @@
   <form [formGroup]="inputForm" (ngSubmit)="onSubmit()">
     <div class="row">
       <div class="col-md-6">
-        <nz-form-label nzNoColon> ID Number </nz-form-label>
-        <nz-form-item>
-          <nz-form-control [nzErrorTip]="idError">
-
-            <input nz-input type="text" placeholder="#ID" class="form-input" formControlName="id" />
-          </nz-form-control>
-          <ng-template #idError let-control>
-            <ng-container *ngIf="control?.hasError('required')">
-              ID is required.
-            </ng-container>
-          </ng-template>
-        </nz-form-item>
-      </div>
-
-      <div class="col-md-6">
-        <nz-form-label nzNoColon> Assumption Name <span class="text-danger">*</span>
+        <nz-form-label nzNoColon>
+          Assumption Name <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <input nz-input type="text" placeholder="Enter Name" class="form-input" formControlName="name" />
+            <input
+              nz-input
+              type="text"
+              placeholder="Enter Name"
+              class="form-input"
+              formControlName="name"
+            />
           </nz-form-control>
         </nz-form-item>
       </div>
 
       <div class="col-md-6">
-        <nz-form-label nzNoColon> UoM <span class="text-danger">*</span>
+        <nz-form-label nzNoColon>
+          UoM <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <nz-select  nzShowSearch nzAllowClear nzPlaceHolder="Select UoM" class="form-select">
-              <nz-option *ngFor="let unit of uomOptions" [nzValue]="unit" [nzLabel]="unit"></nz-option>
+            <nz-select
+              nzShowSearch
+              nzAllowClear
+              nzPlaceHolder="Select UoM"
+              class="form-select"
+              formControlName="uom"
+            >
+              @for(unit of gs.units; track unit) {
+                <nz-option
+                  [nzValue]="unit?.id"
+                  [nzLabel]="unit?.name | titlecase"
+                ></nz-option>
+              }
             </nz-select>
           </nz-form-control>
         </nz-form-item>
       </div>
       <div class="col-md-6">
-        <nz-form-label nzNoColon> Value <span class="text-danger">*</span>
+        <nz-form-label nzNoColon>
+          Value <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <input nz-input type="number" placeholder="Enter Value" class="form-input" formControlName="name" />
+            <input
+              nz-input
+              type="number"
+              placeholder="Enter Value"
+              class="form-input"
+              formControlName="value"
+            />
           </nz-form-control>
         </nz-form-item>
       </div>
-
-      <!-- <div class="col-md-6">
-        <nz-form-label nzNoColon> Choose Industry<span class="text-danger">*</span>
-             </nz-form-label>
-        <nz-form-item>
-          <nz-form-control>
-            <nz-select
-      formControlName="uom"
-      nzShowSearch
-      nzAllowClear
-      nzPlaceHolder="Choose Industry"
-     class="form-select"
-    >
-      <nz-option *ngFor="let unit of industries" [nzValue]="unit" [nzLabel]="unit"></nz-option>
-    </nz-select>
-    <button
-        nz-button
-        nzType="link"
-        class="add-industry-button"
-        (click)="onAddIndustry()"
-      >
-        + Add Industry  
-      </button>
-          </nz-form-control>
-        </nz-form-item>
-      </div>
-      -->
 
       <div class="col-md-6">
         <nz-form-label nzNoColon>
@@ -86,70 +70,119 @@
         <nz-form-item>
           <nz-form-control>
             <nz-select
-             
+              nzMode="multiple"
+              [nzMaxTagCount]="0"
               nzShowSearch
               nzAllowClear
               nzPlaceHolder="Choose Industry"
               class="form-select"
-            
+              formControlName="industry"
               (nzOpenChange)="handleDropdownOpen($event)"
-              [nzDropdownRender]="dropdownRender">
-              <nz-option
-                *ngFor="let unit of industries"
-                [nzValue]="unit"
-                [nzLabel]="unit">
-              </nz-option>
+              [nzDropdownRender]="dropdownRender"
+            >
+              @for(industry of gs.industryList; track industry) {
+                <nz-option
+                  [nzValue]="industry?.industry_id"
+                  [nzLabel]="industry?.name"
+                ></nz-option>
+              }
             </nz-select>
             <ng-template #dropdownRender>
               <div class="dropdown-add-industry">
                 <div *ngIf="!showAddIndustryInput">
-                  <button nz-button nzType="link" (click)="toggleAddIndustryInput()">+ Add Industry</button>
+                  <button
+                    nz-button
+                    nzType="link"
+                    (click)="toggleAddIndustryInput()"
+                  >
+                    + Add Industry
+                  </button>
                 </div>
-                <div *ngIf="showAddIndustryInput" class="add-industry-form">
+                <div *ngIf="showAddIndustryInput" class="add-industry-form px-2 py-2">
                   <input
                     nz-input
                     [value]="newIndustry"
                     (input)="onIndustryInputChange($event)"
                     placeholder="Enter new industry"
-                    class="new-industry-input" />
-                  <button nz-button nzType="primary" (click)="addIndustry()">Add</button>
-                  <button nz-button nzType="default" (click)="cancelAddIndustry()">Cancel</button>
+                    class="new-industry-input"
+                  />
+                  <div class="">
+                    <button nz-button nzType="primary" (click)="addIndustry()">
+                      Add
+                    </button>
+                    <button
+                      nz-button
+                      (click)="cancelAddIndustry()"
+                      class="ml-2 secondary-btn"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               </div>
             </ng-template>
           </nz-form-control>
+
+<!--          <nz-tag>-->
+
+<!--          </nz-tag>-->
         </nz-form-item>
       </div>
-      
 
       <div class="col-md-6">
-        <nz-form-label nzNoColon>Choose Product <span class="text-danger">*</span>
+        <nz-form-label nzNoColon
+          >Choose Product <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <nz-select  nzShowSearch nzAllowClear nzPlaceHolder="Choose Product"
-              class="form-select">
-              <nz-option *ngFor="let unit of products" [nzValue]="unit" [nzLabel]="unit"></nz-option>
+            <nz-select
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
+              nzShowSearch
+              nzAllowClear
+              nzPlaceHolder="Choose Product"
+              class="form-select"
+              formControlName="product"
+            >
+              @for(product of gs.productList; track product) {
+                <nz-option
+                  [nzValue]="product?.product_id"
+                  [nzLabel]="product?.name"
+                ></nz-option>
+              }
             </nz-select>
           </nz-form-control>
         </nz-form-item>
       </div>
 
       <div class="col-md-6">
-        <nz-form-label nzNoColon>Geography <span class="text-danger">*</span>
+        <nz-form-label nzNoColon
+          >Geography <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control>
-            <nz-select  nzShowSearch nzAllowClear nzPlaceHolder="Choose Geography "
-              class="form-select">
-              <nz-option *ngFor="let unit of uomOptions" [nzValue]="unit" [nzLabel]="unit"></nz-option>
+            <nz-select
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
+              nzShowSearch
+              nzAllowClear
+              nzPlaceHolder="Choose Geography"
+              class="form-select"
+              formControlName="geography"
+            >
+              @for(geography of gs.geographyList; track geography) {
+                <nz-option
+                  [nzValue]="geography?.geography_id"
+                  [nzLabel]="geography?.name"
+                ></nz-option>
+              }
             </nz-select>
           </nz-form-control>
         </nz-form-item>
       </div>
     </div>
     <div class="d-flex justify-content-end mt-5">
-      <button nz-button class="breadcrumb-btn">Create</button>
+      <button nz-button class="breadcrumb-btn">{{ !isEdit ? 'Create' : 'Save' }}</button>
     </div>
   </form>
 </nz-card>
