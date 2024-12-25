@@ -5,27 +5,43 @@ import { GlobalService } from '../../shared/services/global.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { productRoute } from '../shared/MastersRoutePaths';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { HttpService } from '../../shared/services/http.service';
 
 @Component({
   selector: 'app-product',
   templateUrl: './product.component.html',
-  styleUrl: './product.component.scss'
+  styleUrl: './product.component.scss',
 })
-export class ProductComponent implements OnInit{
-  private readonly http = inject(MastersService);
+export class ProductComponent implements OnInit {
+  private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
   private readonly gs = inject(GlobalService);
-  private readonly masterService=inject(MastersService)
+  private readonly fb = inject(FormBuilder);
   protected readonly globalRoutes = new RoutePaths();
+
   protected readonly productRoute = productRoute;
-  r_api=new MastersApiPaths()
+  r_api = new MastersApiPaths();
+
   products: any;
+  displayProduct: any;
   totalCount = 0;
   pageIndex = 1;
-  pageSize = 2;
+  pageSize = 10;
   isLoading = false;
   filterSearch: string = '';
-  statusFilter: any;
+  filterStatus: any;
+
+  isViewModalVisible = false;
+  viewData: any = {};
+
+  isAddEditModalVisible = false;
+  isEdit = false;
+  addEditForm!: FormGroup;
+  addEditData: any = {};
+
+  isDeleteModalVisible = false;
+  deleteData: any = {};
 
   ngOnInit() {
     this.gs.breadcrumbs = [
@@ -41,44 +57,176 @@ export class ProductComponent implements OnInit{
         title: 'Import/Export',
         icon: 'upload',
         function: () => null,
-        routerLink: '/masters/product',
+        // routerLink: `/${this.globalRoutes.masters}/${productRoute}`,
       },
       {
         type: 'button',
         title: '+  Create Product',
-        //routerLink: '/masters/value-driver-category/add',
+        function: () => this.onOpenModal('add', null),
       },
     ];
 
- 
-  this.getProductList();
-   }
-//get product list
-  getProductList(){
-    this.http.getApi(this.r_api.get_products).subscribe((res: any) => {
-    if (res) {
-        this.products = res;
-        this.totalCount=res.length;
-       } else {
-        this.message.error(res?.error)
-      }
-    }, (error: any) => {
-      
-      this.message.error('Something went wrong')
-    })
-  
+    this.getProductList();
   }
 
-  onFilterSearch() {}
+  //get product list
+  getProductList() {
+    this.http.getApi(this.r_api.get_products).subscribe(
+      (res: any) => {
+        if (res) {
+          this.products = res;
+          this.onFilter();
+        } else {
+          this.message.error(res?.error);
+        }
+      },
+      (error: any) => {
+        this.message.error('Something went wrong');
+      },
+    );
+  }
 
-  onFilterStatus() {}
+  onFilterSearch() {
+    this.onFilter();
+  }
 
-  editIndustry(industry: any) {}
+  onFilter() {
+    let filterProduct = this.products;
 
-  onChangeStatus(industry: any, status: boolean) {}
+    if (this.filterStatus) {
+      filterProduct = filterProduct.filter(
+        (product: any) =>
+          product.is_deleted === (this.filterStatus !== 'active'),
+      );
+    }
+
+    if (this.filterSearch) {
+      filterProduct = filterProduct.filter((product: any) =>
+        product.name.toLowerCase().includes(this.filterSearch.toLowerCase()),
+      );
+    }
+
+    this.totalCount = filterProduct.length;
+    this.displayProduct = filterProduct.slice(
+      (this.pageIndex - 1) * this.pageSize,
+      this.pageIndex * this.pageSize,
+    );
+  }
+
+  onOpenModal(type: string, data: any) {
+    if (type === 'view') {
+      this.viewData = data;
+
+      this.isViewModalVisible = true;
+    } else if (type === 'add') {
+      this.isEdit = false;
+      this.addEditForm = this.createForm();
+      this.isAddEditModalVisible = true;
+    } else if (type === 'edit') {
+      this.isEdit = true;
+      this.addEditData = data;
+      this.addEditForm = this.createForm(data);
+      this.isAddEditModalVisible = true;
+    } else if (type === 'delete') {
+      this.deleteData = data;
+      this.isDeleteModalVisible = true;
+    } else {
+      this.message.error('Invalid action');
+    }
+  }
+
+  createForm(data?: any) {
+    return this.fb.group({
+      name: [data?.name ?? undefined, [Validators.required]],
+      status: [!data?.is_deleted ?? true],
+    });
+  }
+
+  onSubmitForm() {
+    if (this.addEditForm.invalid) {
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditForm);
+      this.message.error('Marked fields are mandatory');
+      return;
+    }
+
+    const data: any = this.addEditForm.value;
+    data['is_deleted'] = !data.status;
+    delete data.status;
+
+    if (this.isEdit) {
+      this.http
+        .putApi(
+          `${this.r_api.get_products}${this.addEditData.id}/update/`,
+          data,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Edited successfully');
+            this.getProductList();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            this.message.error('Something went wrong');
+          },
+        });
+    } else {
+      this.http.postApi(this.r_api.get_products, data).subscribe({
+        next: (res: any) => {
+          this.message.success('Created successfully');
+          this.getProductList();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          this.message.error('Something went wrong');
+        },
+      });
+    }
+  }
+
+  onDelete(product: any) {
+    this.http
+      .deleteApi(`${this.r_api.get_products}${product.id}/delete/`)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.getProductList();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onModalClose() {
+    this.isViewModalVisible = false;
+    this.viewData = {};
+    this.isAddEditModalVisible = false;
+    this.addEditData = {};
+    this.isEdit = false;
+    this.deleteData = {};
+    this.isDeleteModalVisible = false;
+  }
+
+  onChangeStatus(product: any, status: boolean) {
+    this.http
+      .postApi(
+        `${this.r_api.get_products}${product.id}/${status ? 'active' : 'inactive'}/`,
+        {},
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Status updated successfully');
+          this.getProductList();
+        },
+        error: (error: any) => {
+          this.message.error('Something went wrong');
+        },
+      });
+  }
+
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options=[];
-  
-   }
+    this.gs.g_options = [];
+  }
 }

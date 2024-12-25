@@ -160,6 +160,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     this.gs.getProductList();
     this.gs.getIndustryList();
     this.gs.getGeographyList();
+    this.gs.getUnits();
   }
 
   valueDriverComponentDetails: any;

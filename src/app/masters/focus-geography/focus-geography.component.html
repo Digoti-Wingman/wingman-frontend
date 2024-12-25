@@ -2,10 +2,10 @@
     <nz-breadcrumb-item> Geography</nz-breadcrumb-item>
   </nz-breadcrumb>
   <div class="breadcrumb-buttons">
-    
+
     <button nz-button class="breadcrumb-btn">+ Create Product</button>
   </div> -->
-  
+
   <nz-card nzBorderless nzHoverable>
     <div class="row align-items-center mb-3">
       <div class="col-md-4">
@@ -26,20 +26,21 @@
         <nz-select
           class="filter-select w-100"
           nzPlaceHolder="Filter by Status"
-          [(ngModel)]="statusFilter"
-          (ngModelChange)="onFilterStatus()"
+          [(ngModel)]="filterStatus"
+          (ngModelChange)="onFilter()"
           nzAllowClear
           nzShowSearch
         >
-          <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+          <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+          <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
         </nz-select>
       </div>
     </div>
-  
+
     <div class="table-container">
       <nz-table
-        [nzData]="focusGeography"
+        #focusGeographyTable
+        [nzData]="displayGeography"
         [nzFrontPagination]="false"
         [nzPageIndex]="pageIndex"
         [nzPageSize]="pageSize"
@@ -60,20 +61,20 @@
         </thead>
         <tbody>
           <tr
-            *ngFor="let focusGeography of focusGeography; let i = index"
+            *ngFor="let data of focusGeographyTable.data; let i = index"
             [class.colored-tr]="i % 2 == 0"
           >
             <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-            <td>{{ focusGeography?.id }}</td>
-            <td>{{ focusGeography?.name }}</td>
+            <td>{{ data?.geography_id }}</td>
+            <td>{{ data?.name }}</td>
             <td>
-              <p>{{ focusGeography?.created_at | date: "dd/MM/yyyy" }}</p>
-              <p>{{ focusGeography?.created_by }}</p>
+              <p>{{ data?.created_at | date: "dd/MM/yyyy" }}</p>
+              <p>{{ data?.created_by }}</p>
             </td>
             <td>
               <nz-switch
-                [ngModel]="focusGeography?.status"
-                (ngModelChange)="onChangeStatus(focusGeography, $event)"
+                [ngModel]="!data?.is_deleted"
+                (ngModelChange)="onChangeStatus(data, $event)"
               ></nz-switch>
             </td>
             <td>
@@ -86,17 +87,11 @@
                 >
                   <span nz-icon nzType="ellipsis" class="font-20"></span>
                 </a>
-                <!-- <nz-dropdown-menu #menu="nzDropdownMenu">
-                              <div nz-menu class="custom-dropdown-menu">
-                                          <button nz-button nzType="default" style="color: black;" (click)="viewActivity(data)">View</button>
-                                        <button nz-button nzType="default" style="color: black;" (click)="openDeleteConfirmationModal(data.id)">Delete Account</button>
-                                    </div>
-                          </nz-dropdown-menu> -->
                 <nz-dropdown-menu #menu="nzDropdownMenu">
                   <ul nz-menu class="table-dropdown-menu">
-                    <li nz-menu-item>View</li>
-                    <li nz-menu-item>Edit</li>
-                    <li nz-menu-item>Delete</li>
+                    <li nz-menu-item (click)="onOpenModal('view', data)">View</li>
+                  <li nz-menu-item (click)="onOpenModal('edit', data)">Edit</li>
+                  <li nz-menu-item (click)="onOpenModal('delete', data)">Delete</li>
                   </ul>
                 </nz-dropdown-menu>
               </span>
@@ -109,6 +104,8 @@
         [nzPageSize]="pageSize"
         [nzTotal]="totalCount"
         [nzItemRender]="renderItemTemplate"
+        (nzPageSizeChange)="pageSize = $event; onFilter()"
+        (nzPageIndexChange)="pageIndex = $event; onFilter()"
       ></nz-pagination>
       <ng-template #renderItemTemplate let-type let-page="page">
         @switch (type) {
@@ -131,4 +128,109 @@
       </ng-template>
     </div>
   </nz-card>
-  
+
+<!-- View Modal -->
+<nz-modal
+  [(nzVisible)]="isViewModalVisible"
+  (nzOnCancel)="onModalClose()"
+  [nzWidth]="450"
+  [nzFooter]="null"
+  nzTitle="View Geography"
+  nzMaskClosable
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <div class="row">
+      <div class="col-12">
+        <p class="font-14 font-400">Geography Name:</p>
+        <p class="font-16 font-600 mt-0">{{ viewData?.name ?? "-" }}</p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Geography ID:</p>
+        <p class="font-16 font-600 mt-0">{{ viewData?.geography_id ?? "-" }}</p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Status:</p>
+        <p class="font-16 font-600 mt-0">
+          {{ !viewData?.is_deleted ? "Active" : "Inactive" }}
+        </p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Created By:</p>
+        <p class="font-16 font-600 mt-0">{{ viewData?.created_by ?? "-" }}</p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Created At:</p>
+        <p class="font-16 font-600 mt-0">{{ (viewData?.created_at | date: 'dd/MM/yyyy') ?? "-" }}</p>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<!-- Add Edit Modal -->
+<nz-modal
+  [(nzVisible)]="isAddEditModalVisible"
+  (nzOnCancel)="onModalClose()"
+  [nzWidth]="450"
+  [nzFooter]="null"
+  [nzTitle]="isEdit ? 'Edit Geography' : 'Create Geography'"
+  [nzMaskClosable]="false"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="addEditForm">
+      <div class="row">
+        <div class="col-12">
+          <nz-form-label nzNoColon> Geography Name </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="nameError">
+              <input nz-input class="form-input" type="text" placeholder="Enter Name" formControlName="name">
+            </nz-form-control>
+            <ng-template #nameError let-control>
+              <ng-container *ngIf="control.hasError('required')">
+                Geography Name is required
+              </ng-container>
+            </ng-template>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label nzNoColon> Status </nz-form-label>
+          <nz-form-item>
+            <nz-form-control>
+              <nz-switch formControlName="status"></nz-switch>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </form>
+
+    <div class="d-flex justify-content-end">
+      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
+      <button nz-button nzType="primary" (click)="onSubmitForm()">Submit</button>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<!-- Delete Confirmation Modal -->
+<nz-modal
+  [(nzVisible)]="isDeleteModalVisible"
+  (nzOnCancel)="onModalClose()"
+  [nzWidth]="450"
+  [nzFooter]="null"
+  [nzMaskClosable]="true"
+  nzTitle="Confirmation"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <p class="font-16 font-400">Are you sure you want to delete this Geography?</p>
+
+    <div class="d-flex justify-content-end mt-4">
+      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
+      <button nz-button nzType="primary" (click)="onDelete(deleteData)">Delete</button>
+    </div>
+  </ng-container>
+</nz-modal>

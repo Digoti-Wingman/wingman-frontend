@@ -28,6 +28,9 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
   filterSearch: string = '';
   statusFilter: any;
 
+  isDeleteModalVisible = false;
+  deleteData: any = {};
+
   ngOnInit() {
     this.gs.breadcrumbs = [
       {
@@ -97,6 +100,15 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
       });
   }
 
+  onOpenModal(type: string, data: any) {
+    if (type === 'delete') {
+      this.deleteData = data;
+      this.isDeleteModalVisible = true;
+    } else {
+      this.message.error('Invalid action');
+    }
+  }
+
   // Delete Value Driver Category
   onDelete(valueDriverCategory: any) {
     this.http
@@ -107,12 +119,17 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.message.success('Deleted successfully.');
           this.getValueDrivers();
-          console.log(res);
+          this.onModalClose();
         },
         error: (error: any) => {
           console.log(error);
         },
       });
+  }
+
+  onModalClose() {
+    this.deleteData = {};
+    this.isDeleteModalVisible = false;
   }
 
   ngOnDestroy() {

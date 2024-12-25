@@ -5,6 +5,8 @@ import { GlobalService } from '../../shared/services/global.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { industryRoute } from '../shared/MastersRoutePaths';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { HttpService } from '../../shared/services/http.service';
 
 @Component({
   selector: 'app-industry',
@@ -12,29 +14,43 @@ import { industryRoute } from '../shared/MastersRoutePaths';
   styleUrl: './industry.component.scss',
 })
 export class IndustryComponent implements OnInit {
-  private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
+  private readonly http = inject(HttpService);
   private readonly gs = inject(GlobalService);
-  private readonly masterService=inject(MastersService)
+  private readonly fb = inject(FormBuilder);
+
   protected readonly globalRoutes = new RoutePaths();
   protected readonly industryRoute = industryRoute;
-  r_api=new MastersApiPaths()
+
+  r_api = new MastersApiPaths();
+
   industries: any;
+  displayIndustry: any;
   totalCount = 0;
   pageIndex = 1;
-  pageSize = 2;
+  pageSize = 10;
   isLoading = false;
   filterSearch: string = '';
-  statusFilter: any;
+  filterStatus: any;
+
+  isViewModalVisible = false;
+  viewData: any = {};
+
+  isAddEditModalVisible = false;
+  isEdit = false;
+  addEditForm!: FormGroup;
+  addEditData: any = {};
+
+  isDeleteModalVisible = false;
+  deleteData: any = {};
 
   ngOnInit() {
     this.gs.breadcrumbs = [
       {
         title: 'Industry',
-        routerLink:  `/${this.globalRoutes.masters}/${industryRoute}`,
+        routerLink: `/${this.globalRoutes.masters}/${industryRoute}`,
       },
     ];
-
     this.gs.g_options = [
       {
         type: 'link',
@@ -46,38 +62,171 @@ export class IndustryComponent implements OnInit {
       {
         type: 'button',
         title: '+ Create Industry ',
-        routerLink: `/${this.globalRoutes.masters}/${industryRoute}/add`,
-      
+        function: () => this.onOpenModal('add', null),
       },
     ];
 
     this.getIndustryList();
   }
 
-  getIndustryList(){
-    this.http.getApi(this.r_api.get_industry).subscribe((res: any) => {
-    if (res) {
-        this.industries = res;
-        this.totalCount=res.length;
-       } else {
-        this.message.error(res?.error)
-      }
-    }, (error: any) => {
-      
-      this.message.error('Something went wrong')
-    })
-  
+  getIndustryList() {
+    this.http.getApi(this.r_api.get_industry).subscribe(
+      (res: any) => {
+        if (res) {
+          this.industries = res;
+
+          this.onFilter();
+        } else {
+          this.message.error(res?.error);
+        }
+      },
+      (error: any) => {
+        this.message.error('Something went wrong');
+      },
+    );
   }
-  onFilterSearch() {}
 
-  onFilterStatus() {}
+  onFilterSearch() {
+    this.onFilter();
+  }
 
-  editIndustry(industry: any) {}
+  onFilter() {
+    let filterIndustry = this.industries;
 
-  onChangeStatus(industry: any, status: boolean) {}
+    if (this.filterStatus) {
+      filterIndustry = filterIndustry.filter(
+        (industry: any) =>
+          industry.is_deleted === (this.filterStatus !== 'active'),
+      );
+    }
+
+    if (this.filterSearch) {
+      filterIndustry = filterIndustry.filter((industry: any) =>
+        industry.name.toLowerCase().includes(this.filterSearch.toLowerCase()),
+      );
+    }
+
+    this.totalCount = filterIndustry.length;
+    this.displayIndustry = filterIndustry.slice(
+      (this.pageIndex - 1) * this.pageSize,
+      this.pageIndex * this.pageSize,
+    );
+  }
+
+  onOpenModal(type: string, data: any) {
+    if (type === 'view') {
+      this.viewData = data;
+
+      this.isViewModalVisible = true;
+    } else if (type === 'add') {
+      this.isEdit = false;
+      this.addEditForm = this.createForm();
+      this.isAddEditModalVisible = true;
+    } else if (type === 'edit') {
+      this.isEdit = true;
+      this.addEditData = data;
+      this.addEditForm = this.createForm(data);
+      this.isAddEditModalVisible = true;
+    } else if (type === 'delete') {
+      this.deleteData = data;
+      this.isDeleteModalVisible = true;
+    } else {
+      this.message.error('Invalid action');
+    }
+  }
+
+  createForm(data?: any) {
+    return this.fb.group({
+      name: [data?.name ?? undefined, [Validators.required]],
+      status: [!data?.is_deleted ?? true],
+    });
+  }
+
+  onSubmitForm() {
+    if (this.addEditForm.invalid) {
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditForm);
+      this.message.error('Marked fields are mandatory');
+      return;
+    }
+
+    const data: any = this.addEditForm.value;
+    data['is_deleted'] = !data.status;
+    delete data.status;
+
+    if (this.isEdit) {
+      this.http
+        .putApi(
+          `${this.r_api.get_industry}${this.addEditData.id}/update/`,
+          data,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Edited successfully');
+            this.getIndustryList();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            this.message.error('Something went wrong');
+          },
+        });
+    } else {
+      this.http.postApi(this.r_api.get_industry, data).subscribe({
+        next: (res: any) => {
+          this.message.success('Created successfully');
+          this.getIndustryList();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          this.message.error('Something went wrong');
+        },
+      });
+    }
+  }
+
+  onDelete(industry: any) {
+    this.http
+      .deleteApi(`${this.r_api.get_industry}${industry.id}/delete/`)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.getIndustryList();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onModalClose() {
+    this.isViewModalVisible = false;
+    this.viewData = {};
+    this.isAddEditModalVisible = false;
+    this.addEditData = {};
+    this.isEdit = false;
+    this.deleteData = {};
+    this.isDeleteModalVisible = false;
+  }
+
+  onChangeStatus(industry: any, status: boolean) {
+    this.http
+      .postApi(
+        `${this.r_api.get_industry}${industry.id}/${status ? 'active' : 'inactive'}/`,
+        {},
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Status updated successfully');
+          this.getIndustryList();
+        },
+        error: (error: any) => {
+          this.message.error('Something went wrong');
+        },
+      });
+  }
+
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options=[];
-  
-   }
+    this.gs.g_options = [];
+  }
 }

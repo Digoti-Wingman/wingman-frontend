@@ -5,26 +5,43 @@ import { GlobalService } from '../../shared/services/global.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { focusGeographyRoute } from '../shared/MastersRoutePaths';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { HttpService } from '../../shared/services/http.service';
 
 @Component({
   selector: 'app-focus-geography',
   templateUrl: './focus-geography.component.html',
-  styleUrl: './focus-geography.component.scss'
+  styleUrl: './focus-geography.component.scss',
 })
 export class FocusGeographyComponent implements OnInit {
-  private readonly http = inject(MastersService);
+  private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
   private readonly gs = inject(GlobalService);
+  private readonly fb = inject(FormBuilder);
+
   protected readonly globalRoutes = new RoutePaths();
   protected readonly focusGeographyRoute = focusGeographyRoute;
-  r_api=new MastersApiPaths()
+  r_api = new MastersApiPaths();
+
   focusGeography: any;
+  displayGeography: any;
   totalCount = 0;
   pageIndex = 1;
-  pageSize = 2;
+  pageSize = 10;
   isLoading = false;
   filterSearch: string = '';
-  statusFilter: any;
+  filterStatus: any;
+
+  isViewModalVisible = false;
+  viewData: any = {};
+
+  isAddEditModalVisible = false;
+  isEdit = false;
+  addEditForm!: FormGroup;
+  addEditData: any = {};
+
+  isDeleteModalVisible = false;
+  deleteData: any = {};
 
   ngOnInit() {
     this.gs.breadcrumbs = [
@@ -45,38 +62,170 @@ export class FocusGeographyComponent implements OnInit {
       {
         type: 'button',
         title: '+ Create ',
-       // routerLink: '/masters/focus-geography/add',
+        function: () => this.onOpenModal('add', {}),
       },
     ];
     this.getFocusGeographyList();
   }
 
   //focus geography get api
-  getFocusGeographyList(){
-    this.http.getApi(this.r_api.get_focus_geography).subscribe((res: any) => {
-    if (res) {
-        this.focusGeography = res;
-        this.totalCount=res.length;
-       } else {
-        this.message.error(res?.error)
-      }
-    }, (error: any) => {
-      
-      this.message.error('Something went wrong')
-    })
-  
+  getFocusGeographyList() {
+    this.http.getApi(this.r_api.get_focus_geography).subscribe(
+      (res: any) => {
+        if (res) {
+          this.focusGeography = res;
+          this.onFilter();
+        } else {
+          this.message.error(res?.error);
+        }
+      },
+      (error: any) => {
+        this.message.error('Something went wrong');
+      },
+    );
   }
 
-  onFilterSearch() {}
+  onFilterSearch() {
+    this.onFilter();
+  }
 
-  onFilterStatus() {}
+  onFilter() {
+    let filterGeography = this.focusGeography;
 
-  editIndustry(industry: any) {}
+    if (this.filterStatus) {
+      filterGeography = filterGeography.filter(
+        (industry: any) =>
+          industry.is_deleted === (this.filterStatus !== 'active'),
+      );
+    }
 
-  onChangeStatus(industry: any, status: boolean) {}
+    if (this.filterSearch) {
+      filterGeography = filterGeography.filter((industry: any) =>
+        industry.name.toLowerCase().includes(this.filterSearch.toLowerCase()),
+      );
+    }
+
+    this.totalCount = filterGeography.length;
+    this.displayGeography = filterGeography.slice(
+      (this.pageIndex - 1) * this.pageSize,
+      this.pageIndex * this.pageSize,
+    );
+  }
+
+  onOpenModal(type: string, data: any) {
+    if (type === 'view') {
+      this.viewData = data;
+
+      this.isViewModalVisible = true;
+    } else if (type === 'add') {
+      this.isEdit = false;
+      this.addEditForm = this.createForm();
+      this.isAddEditModalVisible = true;
+    } else if (type === 'edit') {
+      this.isEdit = true;
+      this.addEditData = data;
+      this.addEditForm = this.createForm(data);
+      this.isAddEditModalVisible = true;
+    } else if (type === 'delete') {
+      this.deleteData = data;
+      this.isDeleteModalVisible = true;
+    } else {
+      this.message.error('Invalid action');
+    }
+  }
+
+  createForm(data?: any) {
+    return this.fb.group({
+      name: [data?.name ?? undefined, [Validators.required]],
+      status: [!data?.is_deleted ?? true],
+    });
+  }
+
+  onSubmitForm() {
+    if (this.addEditForm.invalid) {
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditForm);
+      this.message.error('Marked fields are mandatory');
+      return;
+    }
+
+    const data: any = this.addEditForm.value;
+    data['is_deleted'] = !data.status;
+    delete data.status;
+
+    if (this.isEdit) {
+      this.http
+        .putApi(
+          `${this.r_api.get_focus_geography}${this.addEditData.id}/update/`,
+          data,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Edited successfully');
+            this.getFocusGeographyList();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            this.message.error('Something went wrong');
+          },
+        });
+    } else {
+      this.http.postApi(this.r_api.get_focus_geography, data).subscribe({
+        next: (res: any) => {
+          this.message.success('Created successfully');
+          this.getFocusGeographyList();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          this.message.error('Something went wrong');
+        },
+      });
+    }
+  }
+
+  onDelete(geography: any) {
+    this.http
+      .deleteApi(`${this.r_api.get_focus_geography}${geography.id}/delete/`)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.getFocusGeographyList();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onModalClose() {
+    this.isViewModalVisible = false;
+    this.viewData = {};
+    this.isAddEditModalVisible = false;
+    this.addEditData = {};
+    this.isEdit = false;
+    this.deleteData = {};
+    this.isDeleteModalVisible = false;
+  }
+
+  onChangeStatus(industry: any, status: boolean) {
+    this.http
+      .postApi(
+        `${this.r_api.get_focus_geography}${industry.id}/${status ? 'active' : 'inactive'}/`,
+        {},
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Status updated successfully');
+          this.getFocusGeographyList();
+        },
+        error: (error: any) => {
+          this.message.error('Something went wrong');
+        },
+      });
+  }
+
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options=[];
-  
-   }
+    this.gs.g_options = [];
+  }
 }

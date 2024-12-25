@@ -46,6 +46,7 @@
           </nz-form-control>
         </nz-form-item>
       </div>
+
       <div class="col-md-6">
         <nz-form-label nzNoColon>
           Value <span class="text-danger">*</span>
@@ -71,7 +72,7 @@
           <nz-form-control>
             <nz-select
               nzMode="multiple"
-              [nzMaxTagCount]="0"
+              [nzMaxTagCount]="1"
               nzShowSearch
               nzAllowClear
               nzPlaceHolder="Choose Industry"
@@ -122,10 +123,6 @@
               </div>
             </ng-template>
           </nz-form-control>
-
-<!--          <nz-tag>-->
-
-<!--          </nz-tag>-->
         </nz-form-item>
       </div>
 
@@ -181,8 +178,9 @@
         </nz-form-item>
       </div>
     </div>
+
     <div class="d-flex justify-content-end mt-5">
-      <button nz-button class="breadcrumb-btn">{{ !isEdit ? 'Create' : 'Save' }}</button>
+      <button nz-button class="form-primary-btn">{{ !isEdit ? 'Create' : 'Save' }}</button>
     </div>
   </form>
 </nz-card>
