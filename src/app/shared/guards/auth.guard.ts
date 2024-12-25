@@ -1,13 +1,13 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { RoutePaths } from '../RoutePaths';
+import { AuthService } from '../services/auth.service';
 
 export const authGuard: CanActivateFn = (route, state) => {
-  const router = inject(Router);
-  const route_path = new RoutePaths();
+  const auth = inject(AuthService);
+
   // Implement your authentication logic here
-  if (!localStorage.getItem('wingman_token')) {
-    router.navigate(['/', route_path.authentication, 'login']);
+  if (!auth.getLoginStatus()) {
+    auth.logout();
     return false;
   }
 

@@ -28,8 +28,8 @@
         <!-- first time login and login -->
         <nz-card
           *ngIf="
-            this.router_url.includes(route_path.first_time_login) ||
-            this.router_url.includes(route_path.login)
+            this.router_url.includes(authRoutePath.first_time_login) ||
+            this.router_url.includes(authRoutePath.login)
           "
           class="p-4"
         >
@@ -67,7 +67,7 @@
             </nz-form-item>
             <div class="lable mt-3">
               {{
-                this.router_url.includes(route_path.first_time_login)
+                this.router_url.includes(authRoutePath.first_time_login)
                   ? "Set"
                   : ""
               }}
@@ -113,10 +113,10 @@
               </nz-form-control>
             </nz-form-item>
             <div
-              *ngIf="this.router_url.includes(route_path.login)"
+              *ngIf="this.router_url.includes(authRoutePath.login)"
               [routerLink]="[
-                '/' + g_route_path.authentication,
-                route_path.forgot_password,
+                '/' + globalRoutePath.authentication,
+                authRoutePath.forgot_password,
               ]"
               class="mt-3 text-end cursor-pointer text-secondary font-weight-500"
             >
@@ -139,7 +139,7 @@
 
         <!-- fogot password -->
         <nz-card
-          *ngIf="this.router_url.includes(route_path.forgot_password)"
+          *ngIf="this.router_url.includes(authRoutePath.forgot_password)"
           class="p-4"
         >
           <div class="header">
@@ -208,7 +208,7 @@
 
         <!-- reset password -->
         <nz-card
-          *ngIf="this.router_url.includes(route_path.reset_password)"
+          *ngIf="this.router_url.includes(authRoutePath.reset_password)"
           class="p-4"
         >
           <div class="header">
@@ -390,7 +390,7 @@
 
         <!-- reset password success -->
         <nz-card
-          *ngIf="this.router_url.includes(route_path.reset_password_success)"
+          *ngIf="this.router_url.includes(authRoutePath.reset_password_success)"
           class="p-4"
         >
           <div class="header">
@@ -415,8 +415,8 @@
             <div class="mt-5">
               <button
                 [routerLink]="[
-                  '/' + g_route_path.authentication,
-                  route_path.login,
+                  '/' + globalRoutePath.authentication,
+                  authRoutePath.login,
                 ]"
                 nz-button
                 class="bg-secondary common-btn text-white w-100"

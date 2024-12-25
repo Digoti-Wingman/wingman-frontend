@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { RoutePaths } from './shared/RoutePaths';
 import { GlobalService } from './shared/services/global.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { AuthService } from './shared/services/auth.service';
 
 interface SideNavItem {
   icon: string;
@@ -21,7 +22,8 @@ export class AppComponent implements OnInit {
   protected readonly router = inject(Router);
   private readonly titleService = inject(Title);
   protected readonly globalService = inject(GlobalService);
-  protected readonly message = inject(NzMessageService);
+  protected readonly auth = inject(AuthService);
+
   isCollapsed = false;
   title = 'Admin: Wingman';
 
@@ -66,8 +68,8 @@ export class AppComponent implements OnInit {
     this.titleService.setTitle(this.title);
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.globalService.isAuth = this.checkAuthentication(event);
-        console.log(event);
+        this.globalService.isAuthPage = this.checkAuthenticationPage(event);
+        // console.log(event);
       }
     });
   }
@@ -109,7 +111,7 @@ export class AppComponent implements OnInit {
   }
 
   // Helper method to check authentication
-  private checkAuthentication(event: NavigationEnd): boolean {
+  private checkAuthenticationPage(event: NavigationEnd): boolean {
     const { url, urlAfterRedirects } = event;
     return (
       url.includes('/authentication') ||
@@ -118,8 +120,6 @@ export class AppComponent implements OnInit {
   }
 
   onLogout() {
-    localStorage.clear();
-    this.router.navigate(['/', this.routePath.authentication, 'login']);
-    this.message.success('Logged out successfully');
+    this.auth.logout('Logged out successfully');
   }
 }

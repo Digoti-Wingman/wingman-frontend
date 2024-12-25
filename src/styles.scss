@@ -737,6 +737,19 @@ nz-select.form-select {
     border-color: #aaaaaa!important;
     box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06) !important;
   }
+
+  &.ant-select-multiple {
+    nz-select-top-control {
+      padding: 2px 8px !important;
+
+      .ant-select-selection-item {
+        border: 1px solid #20DF7F;
+        border-radius: 6px;
+        background-color: #20DF7F1A;
+        color: #20DF7F;
+      }
+    }
+  }
 }
 
 // Form Buttons
@@ -781,6 +794,13 @@ button[nz-button].ant-btn-default,
 
 .form-default-btn{
   padding: 8px 36px !important;
+}
+
+button.secondary-btn, button[nz-button].secondary-btn {
+  border: 1px solid #0b70bf;
+  color: #0b70bf;
+  background-color: white;
+  border-radius: 40px;
 }
 
 // Modal

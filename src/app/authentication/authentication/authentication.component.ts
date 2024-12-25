@@ -7,6 +7,7 @@ import { RoutePaths } from '../../shared/RoutePaths';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthenticationService } from '../shared/services/authentication.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
   selector: 'app-authentication',
@@ -17,7 +18,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 export class AuthenticationComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(AuthenticationService);
-  private message = inject(NzMessageService);
+  private auth = inject(AuthService);
 
   show_pass: boolean = false;
   carousel_img = [
@@ -28,9 +29,8 @@ export class AuthenticationComponent implements OnInit {
 
   activeIndex = 0;
   router_url: any;
-  g_route_path = new RoutePaths();
-  route_path = new AuthenticationRoutePaths();
-  global_function = new GlobalFunctions();
+  globalRoutePath = new RoutePaths();
+  authRoutePath = new AuthenticationRoutePaths();
 
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required]],
@@ -76,21 +76,19 @@ export class AuthenticationComponent implements OnInit {
 
   onLogin() {
     const data: any = {};
-    data['email'] = this.loginForm.get('email')?.value;
+    data['email'] = this.loginForm
+      .get('email')
+      ?.value?.toString()
+      ?.toLowerCase();
     data['password'] = this.loginForm.get('password')?.value;
 
     this.http.postLogin(data).subscribe({
       next: (res: any) => {
-        localStorage.setItem('wingman_token', res?.access_token);
-        this.message.success('Logged in successfully');
-        this.router.navigate([
-          '/',
-          this.g_route_path.masters,
-          this.g_route_path.industry,
-        ]);
+        this.auth.login(res?.access_token);
       },
       error: (err: any) => {
         console.log(err);
+        this.auth.failedLogin(err?.error?.detail ?? 'Login failed');
       },
     });
   }

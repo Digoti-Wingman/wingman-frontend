@@ -12,17 +12,8 @@ export class GlobalService {
 
   constructor() {}
 
-  isAuth: boolean = true;
-  breadcrumbs: Array<{ title: string; routerLink?: string }> = [
-    // {
-    //     title: 'Value Driver Category',
-    //     routerLink: '/masters/value-driver-category',
-    // },
-    // {
-    //     title: 'Create',
-    //     routerLink: '/masters/value-driver-category/add',
-    // }
-  ];
+  isAuthPage: boolean = true;
+  breadcrumbs: Array<{ title: string; routerLink?: string }> = [];
   g_options: Array<{
     type: 'link' | 'button';
     title: string;
@@ -30,22 +21,7 @@ export class GlobalService {
     icon?: string | null;
     routerLink?: string | null;
     function?: () => any;
-  }> = [
-    // {
-    //     title: 'Import',
-    //     routerLink: '/masters/value-driver-category',
-    //     type: 'link',
-    //     icon: 'upload',
-    //     function: this.defaultFunction.bind(this)
-    // },
-    // {
-    //     title: 'Button',
-    //     routerLink: '/masters/value-driver-category',
-    //     type: 'button',
-    //     icon: null,
-    //     function: this.defaultFunction.bind(this)
-    // },
-  ];
+  }> = [];
 
   defaultFunction() {
     console.log('Hi');
@@ -54,6 +30,18 @@ export class GlobalService {
   industryList: any[] = [];
   productList: any[] = [];
   geographyList: any[] = [];
+  units: any[] = [];
+
+  getUnits() {
+    this.http.getApi(`units/`).subscribe({
+      next: (res: any) => {
+        this.units = res;
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
+  }
 
   getIndustryList() {
     this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
