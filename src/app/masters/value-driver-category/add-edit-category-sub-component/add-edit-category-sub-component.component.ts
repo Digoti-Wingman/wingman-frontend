@@ -54,6 +54,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   inputAssumptions: any[] = [];
 
+  isAddEditAssumptionModalVisible: boolean = false;
+  assumptionForm!: FormGroup;
+
   constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
 
   ngOnInit() {
@@ -210,6 +213,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         Validators.required,
       ]),
       baseline: this.fb.array([]),
+      totalBaselineId: new FormControl(undefined, []),
       totalBaselineUom: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
@@ -217,6 +221,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         Validators.required,
       ]),
       totalBaselineRemark: new FormControl<string | undefined>(undefined, []),
+      improvementId: new FormControl<string | undefined>(undefined, []),
       improvementTitle: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
@@ -224,6 +229,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         Validators.required,
       ]),
       improvementRemark: new FormControl<string | undefined>(undefined, []),
+      benefitId: new FormControl<string | undefined>(undefined, []),
       benefitUom: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
@@ -233,8 +239,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(undefined, [
         Validators.required,
       ]),
+      phaseConfigurationId: new FormControl(undefined, []),
       phaseConfiguration: this.fb.array([]),
       phases: this.fb.array([]),
+      annualBenefitId: new FormControl(undefined, []),
       annualBenefitUom: new FormControl<string | undefined>(
         { value: undefined, disabled: true },
         [Validators.required],
@@ -314,6 +322,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         this.inputAssumptions.push(inputAssumption);
 
         return {
+          id: baseline?.id,
           title: inputAssumption,
           uom: baseline?.uom?.id,
           value: baseline?.value,
@@ -331,6 +340,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         item.section_heading === 'baseline' && item.temporary_id === 'BLT',
     );
     this.addSubComponentForm.patchValue({
+      totalBaselineId: totalBaseline?.id,
       totalBaselineUom: totalBaseline?.uom?.id,
       totalBaselineFormula: totalBaseline?.formulae,
       totalBaselineRemark: totalBaseline?.remarks,
@@ -342,6 +352,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         (item: any) => item.section_heading === 'benefit',
       )[0] ?? {};
     this.addSubComponentForm.patchValue({
+      benefitId: benefit?.id,
       benefitUom: benefit?.uom?.id,
       benefitValue: benefit?.value,
       benefitFormulae: benefit?.formulae,
@@ -354,6 +365,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         (item: any) => item.section_heading === 'improvement',
       )[0] ?? {};
     this.addSubComponentForm.patchValue({
+      improvementId: improvement?.id,
       improvementTitle: improvement?.name,
       improvementValue: +improvement?.value?.toString()?.replace('%', ''),
       improvementRemark: improvement?.remarks,
@@ -367,6 +379,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         item.section_heading === 'phasing' && item.temporary_id === 'PC',
     );
     this.addSubComponentForm.patchValue({
+      phaseConfigurationId: phaseConfiguration?.id,
       phaseConfiguration:
         phaseConfiguration?.phasing_details[0]?.phasing_config?.map(
           (value: string) => +value.replace('%', ''),
@@ -381,7 +394,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     phases.forEach((phase: any) => {
       const values = phase?.phasing_details[0]?.formulae;
-      this.addPhase(phase?.name, values, phase?.uom?.id);
+      this.addPhase(phase?.name, values, phase?.uom?.id, phase?.id);
     });
 
     // Patch Phasing Annual Benefit
@@ -390,6 +403,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         item.section_heading === 'phasing' && item.temporary_id === 'PAB',
     );
     this.addSubComponentForm.patchValue({
+      annualBenefitId: annualBenefit?.id,
+      annualBenefitUom: annualBenefit?.uom?.id,
       annualBenefits: annualBenefit?.phasing_details[0]?.formulae,
     });
   }
@@ -403,11 +418,14 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       value?: string;
       formulae?: string;
       remark?: string;
+      id?: number;
     },
   ) {
     let uom: string;
     if (type === 'baseline') uom = 'inr';
     else uom = '%';
+
+    const idControl = new FormControl<any>(data?.id ?? undefined, []);
 
     const titleControl = new FormControl<any>(data?.title ?? undefined, [
       Validators.required,
@@ -434,6 +452,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
 
     const control = this.fb.group({
+      id: idControl,
       title: titleControl,
       uom: uomControl,
       value: valueControl,
@@ -454,24 +473,25 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     title: string = '',
     values: number[] = [],
     uom?: number,
+    id?: number,
   ): FormGroup {
     return this.fb.group({
+      id: [id, []],
       title: [title, [Validators.required]],
       uom: [uom, [Validators.required]],
       values: this.fb.array(
-        values.map((value) =>
-          this.fb.control(value, [
-            Validators.required,
-            Validators.min(0),
-            Validators.max(100),
-          ]),
-        ),
+        values.map((value) => this.fb.control(value, [Validators.required])),
       ),
     });
   }
 
   // Add a new phase
-  addPhase(title: string = '', values: number[] = [], uom?: number): void {
+  addPhase(
+    title: string = '',
+    values: number[] = [],
+    uom?: number,
+    id?: number,
+  ): void {
     if (this.phases.length >= 1) {
       this.message.error('Cannot add more phases!');
       return;
@@ -483,9 +503,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         val.push(undefined);
       }
 
-      this.phases.push(this.createPhase(title, val, uom));
+      this.phases.push(this.createPhase(title, val, uom, id));
     } else {
-      this.phases.push(this.createPhase(title, values, uom));
+      this.phases.push(this.createPhase(title, values, uom, id));
     }
   }
 
@@ -547,10 +567,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         this.valueDriverDetails?.value_driver_category_master_id,
       name: formData.name,
       challenges_label: formData.challengeHeading,
-      // challenges: formData.challengeDetails,
       challenges: formData.challengeDetails?.ops[0]?.insert,
       solution_benefit_label: formData.solutionHeading,
-      // solution_benefit: formData.solutionDetails,
       solution_benefit: formData.solutionDetails?.ops[0]?.insert,
       product_id: formData.product,
       industry: formData.industry,
@@ -558,138 +576,247 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       vdcmc_subcomponents: [],
     };
 
-    const baselineSubComponents = formData?.baseline?.map(
-      (baseline: any, index: number) => {
-        return {
-          section_heading: 'baseline',
-          temporary_id: 'BL' + (index + 1),
-          input_assumption: {
-            name: baseline?.title?.label,
-            uom: baseline?.uom,
+    if (this.isEdit) {
+      const baselineSubComponents = formData?.baseline?.map(
+        (baseline: any, index: number) => {
+          return {
+            id: baseline?.id,
+            section_heading: 'baseline',
+            temporary_id: 'BL' + (index + 1),
+            input_assumption: baseline?.title?.id,
+            formulae:
+              baseline?.formulae?.length > 0 ? baseline?.formulae : null,
+            remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
             value: baseline?.value,
-          },
-          formulae: baseline?.formulae?.length > 0 ? baseline?.formulae : null,
-          remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
-        };
-      },
-    );
-    data?.vdcmc_subcomponents?.push(...baselineSubComponents);
-    data?.vdcmc_subcomponents?.push({
-      section_heading: 'baseline',
-      temporary_id: 'BLT',
-      name: 'Total Baseline Value',
-      uom: formData?.totalBaselineUom,
-      formulae: formData?.totalBaselineFormula,
-      remarks: formData?.totalBaselineRemark,
-    });
-
-    // console.log(formData?.improvementValue);
-    data?.vdcmc_subcomponents?.push({
-      section_heading: 'improvement',
-      temporary_id: 'IM',
-      name: formData?.improvementTitle,
-      uom: 1,
-      value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
-      // (formData?.improvementValue ?? 0) +
-      // formData?.improvementValue?.toString().endsWith('%')
-      //   ? ''
-      //   : '%',
-      remarks: formData?.improvementRemark,
-    });
-
-    data?.vdcmc_subcomponents?.push({
-      section_heading: 'benefit',
-      temporary_id: 'AB',
-      name: 'Annual Benefit',
-      uom: formData?.benefitUom,
-      value: formData?.benefitValue,
-      formulae: formData?.benefitFormulae,
-      remarks: formData?.benefitRemark,
-    });
-
-    data?.vdcmc_subcomponents?.push({
-      section_heading: 'phasing',
-      temporary_id: 'PC',
-      name: 'Phasing Configuration',
-      phasing: this.selectedPhase > 0,
-      phasing_details: {
-        financial_horizon_value: this.selectedPhase,
-        financial_horizon_unit: 'Years',
-        phasing_config: formData?.phaseConfiguration?.map((value: any) =>
-          value?.toString()?.endsWith('%') ? value : value + '%',
-        ),
-      },
-    });
-
-    data?.vdcmc_subcomponents?.push({
-      section_heading: 'phasing',
-      temporary_id: 'PAB',
-      name: 'Annual Benefit',
-      uom: formData?.benefitUom,
-      phasing: this.selectedPhase > 0,
-      phasing_details: {
-        financial_horizon_value: this.selectedPhase,
-        financial_horizon_unit: 'Years',
-        // "phasing_config": ["100000", "400000", "6000000000", "80000", "1000000"]
-        formulae: formData?.annualBenefits,
-        // ?.map((value: any) =>
-        //   value?.toString()?.endsWith('%') ? value : value + '%',
-        // ),
-      },
-    });
-
-    const phasingSubComponents = formData?.phases?.map(
-      (phase: any, index: number) => {
-        return {
-          section_heading: 'phasing',
-          temporary_id: 'PH' + (index + 1),
-          name: phase?.title,
-          uom: phase?.uom,
-          phasing: this.selectedPhase > 0,
-          phasing_details: {
-            financial_horizon_value: this.selectedPhase,
-            financial_horizon_unit: 'Years',
-            formulae: phase?.values,
-            // ?.map((value: any) =>
-            //   value?.toString()?.endsWith('%') ? value : value + '%',
-            // ),
-          },
-        };
-      },
-    );
-    data?.vdcmc_subcomponents?.push(...phasingSubComponents);
-
-    console.log('formData', data);
-    this.http
-      .postApi(`${this.masterApiPaths.valueDriverCategoryComponent}/`, data)
-      .subscribe({
-        next: (res: any) => {
-          this.message.success(
-            `Successfully ${this.isEdit ? 'edited' : 'created'} category component.`,
-          );
-          this.router.navigate([
-            '/',
-            this.globalRoutes.masters,
-            valueDriverCategoryRoute,
-            'view',
-            this.categoryId,
-          ]);
+            uom: baseline?.uom,
+          };
         },
-        error: (err: any) => {
-          console.log(err);
-          this.message.error(err?.error?.message ?? 'Something went wrong.');
+      );
+      data?.vdcmc_subcomponents?.push(...baselineSubComponents);
+      data?.vdcmc_subcomponents?.push({
+        id: formData?.totalBaselineId,
+        section_heading: 'baseline',
+        temporary_id: 'BLT',
+        name: 'Total Baseline Value',
+        uom: formData?.totalBaselineUom,
+        formulae: formData?.totalBaselineFormula,
+        remarks: formData?.totalBaselineRemark,
+        input_assumption: null,
+      });
+
+      // Improvement
+      data?.vdcmc_subcomponents?.push({
+        id: formData?.improvementId,
+        section_heading: 'improvement',
+        temporary_id: 'IM',
+        name: formData?.improvementTitle,
+        uom: 1,
+        value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
+        remarks: formData?.improvementRemark,
+        input_assumption: null,
+      });
+
+      data?.vdcmc_subcomponents?.push({
+        id: formData?.benefitId,
+        section_heading: 'benefit',
+        temporary_id: 'AB',
+        name: 'Annual Benefit',
+        uom: formData?.benefitUom,
+        value: formData?.benefitValue,
+        formulae: formData?.benefitFormulae,
+        remarks: formData?.benefitRemark,
+        input_assumption: null,
+      });
+
+      data?.vdcmc_subcomponents?.push({
+        id: formData?.phaseConfigurationId,
+        section_heading: 'phasing',
+        temporary_id: 'PC',
+        name: 'Phasing Configuration',
+        phasing: this.selectedPhase > 0,
+        phasing_details: {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          phasing_config: formData?.phaseConfiguration?.map((value: any) =>
+            value?.toString()?.endsWith('%') ? value : value + '%',
+          ),
         },
       });
-  }
 
-  testBaselines: any[] = [
-    { id: 1, value: '1', label: 'test 1' },
-    { id: 2, value: '2', label: 'test 2' },
-    { id: 3, value: '3', label: 'test 3' },
-    { id: 4, value: '4', label: 'test 4' },
-    { id: 5, value: '5', label: 'test 5' },
-    { id: 6, value: '6', label: 'test 6' },
-  ];
+      data?.vdcmc_subcomponents?.push({
+        id: formData?.annualBenefitId,
+        section_heading: 'phasing',
+        temporary_id: 'PAB',
+        name: 'Annual Benefit',
+        uom: formData?.benefitUom,
+        phasing: this.selectedPhase > 0,
+        phasing_details: {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          formulae: formData?.annualBenefits,
+        },
+      });
+
+      const phasingSubComponents = formData?.phases?.map(
+        (phase: any, index: number) => {
+          return {
+            id: phase?.id,
+            section_heading: 'phasing',
+            temporary_id: 'PH' + (index + 1),
+            name: phase?.title,
+            uom: phase?.uom,
+            phasing: this.selectedPhase > 0,
+            phasing_details: {
+              financial_horizon_value: this.selectedPhase,
+              financial_horizon_unit: 'Years',
+              formulae: phase?.values,
+            },
+          };
+        },
+      );
+      data?.vdcmc_subcomponents?.push(...phasingSubComponents);
+
+      console.log('data', data);
+
+      this.http
+        .putApi(
+          `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/update/`,
+          data,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success(`Successfully edited category component.`);
+            this.router.navigate([
+              '/',
+              this.globalRoutes.masters,
+              valueDriverCategoryRoute,
+              'view',
+              this.categoryId,
+            ]);
+          },
+          error: (err: any) => {
+            console.log(err);
+            this.message.error(err?.error?.message ?? 'Something went wrong.');
+          },
+        });
+    } else {
+      const baselineSubComponents = formData?.baseline?.map(
+        (baseline: any, index: number) => {
+          return {
+            section_heading: 'baseline',
+            temporary_id: 'BL' + (index + 1),
+            input_assumption: {
+              name: baseline?.title?.label,
+              uom: baseline?.uom,
+              value: baseline?.value,
+            },
+            formulae:
+              baseline?.formulae?.length > 0 ? baseline?.formulae : null,
+            remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
+          };
+        },
+      );
+      data?.vdcmc_subcomponents?.push(...baselineSubComponents);
+      data?.vdcmc_subcomponents?.push({
+        section_heading: 'baseline',
+        temporary_id: 'BLT',
+        name: 'Total Baseline Value',
+        uom: formData?.totalBaselineUom,
+        formulae: formData?.totalBaselineFormula,
+        remarks: formData?.totalBaselineRemark,
+      });
+
+      // console.log(formData?.improvementValue);
+      data?.vdcmc_subcomponents?.push({
+        section_heading: 'improvement',
+        temporary_id: 'IM',
+        name: formData?.improvementTitle,
+        uom: 1,
+        value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
+        // (formData?.improvementValue ?? 0) +
+        // formData?.improvementValue?.toString().endsWith('%')
+        //   ? ''
+        //   : '%',
+        remarks: formData?.improvementRemark,
+      });
+
+      data?.vdcmc_subcomponents?.push({
+        section_heading: 'benefit',
+        temporary_id: 'AB',
+        name: 'Annual Benefit',
+        uom: formData?.benefitUom,
+        value: formData?.benefitValue,
+        formulae: formData?.benefitFormulae,
+        remarks: formData?.benefitRemark,
+      });
+
+      data?.vdcmc_subcomponents?.push({
+        section_heading: 'phasing',
+        temporary_id: 'PC',
+        name: 'Phasing Configuration',
+        phasing: this.selectedPhase > 0,
+        phasing_details: {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          phasing_config: formData?.phaseConfiguration?.map((value: any) =>
+            value?.toString()?.endsWith('%') ? value : value + '%',
+          ),
+        },
+      });
+
+      data?.vdcmc_subcomponents?.push({
+        section_heading: 'phasing',
+        temporary_id: 'PAB',
+        name: 'Annual Benefit',
+        uom: formData?.benefitUom,
+        phasing: this.selectedPhase > 0,
+        phasing_details: {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          formulae: formData?.annualBenefits,
+        },
+      });
+
+      const phasingSubComponents = formData?.phases?.map(
+        (phase: any, index: number) => {
+          return {
+            section_heading: 'phasing',
+            temporary_id: 'PH' + (index + 1),
+            name: phase?.title,
+            uom: phase?.uom,
+            phasing: this.selectedPhase > 0,
+            phasing_details: {
+              financial_horizon_value: this.selectedPhase,
+              financial_horizon_unit: 'Years',
+              formulae: phase?.values,
+            },
+          };
+        },
+      );
+      data?.vdcmc_subcomponents?.push(...phasingSubComponents);
+
+      this.http
+        .postApi(`${this.masterApiPaths.valueDriverCategoryComponent}/`, data)
+        .subscribe({
+          next: (res: any) => {
+            this.message.success(
+              `Successfully ${this.isEdit ? 'edited' : 'created'} category component.`,
+            );
+            this.router.navigate([
+              '/',
+              this.globalRoutes.masters,
+              valueDriverCategoryRoute,
+              'view',
+              this.categoryId,
+            ]);
+          },
+          error: (err: any) => {
+            console.log(err);
+            this.message.error(err?.error?.message ?? 'Something went wrong.');
+          },
+        });
+    }
+  }
 
   searchChange$ = new BehaviorSubject('');
   onSearchInputAssumption(text: string) {
@@ -704,59 +831,56 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       : null;
     data['name'] = text;
 
-    return this.http.getApi(`input-assumption/search/`, data);
+    return this.http.getApi(
+      `${this.masterApiPaths.search_input_assumptions}`,
+      data,
+    );
   }
 
   onSearch(value: string): void {
     this.searchChange$.next(value);
   }
 
-  addItem(input: HTMLInputElement) {
-    this.inputAssumptions.push({ value: input.value, label: input.value });
+  onClickAddAssumption() {
+    this.assumptionForm = this.createAssumptionForm();
+    this.isAddEditAssumptionModalVisible = true;
   }
 
-  // Formula Auto Complete Configs
-  variables = ['A1', 'B1', 'C2', 'D3', 'E5', 'F6']; // List of variables
-  filteredVariables: string[] = [];
-  formula: string = ''; // Current input value
-  showSuggestions: boolean = false;
-
-  onInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value;
-    this.formula = input;
-
-    // Get the current token being typed
-    const match = input.match(/[\w]+$/);
-    const currentToken = match ? match[0] : '';
-
-    // Show suggestions for the current token
-    if (currentToken) {
-      this.filteredVariables = this.variables.filter((v) =>
-        v.toLowerCase().startsWith(currentToken.toLowerCase()),
-      );
-      this.showSuggestions = this.filteredVariables.length > 0;
-    } else {
-      this.showSuggestions = false;
-    }
+  createAssumptionForm(data?: any) {
+    return this.fb.group({
+      name: [undefined, [Validators.required]],
+      value: [undefined, [Validators.required]],
+      uom: [undefined, [Validators.required]],
+      industry: [undefined, [Validators.required]],
+      geography: [undefined, [Validators.required]],
+      product: [undefined, [Validators.required]],
+    });
   }
 
-  selectVariable(formControl: any, variable: string): void {
-    let formula = formControl?.value;
-
-    // Replace the current token with the selected variable
-    const match = formula.match(/[\w]+$/);
-
-    console.log('match', match);
-    if (match?.index >= 0) {
-      formula =
-        formula.slice(0, match.index) +
-        variable +
-        formula?.slice(match.index + match[0].length);
-    } else {
-      formula += variable; // Add to the end if no specific token is matched
+  onAddAssumption() {
+    if (this.assumptionForm.invalid) {
+      this.gs.markAllFieldsAsDirtyAndTouched(this.assumptionForm);
+      this.message.error('Marked fields are mandatory');
+      return;
     }
 
-    formControl?.patchValue(formula);
-    this.showSuggestions = false;
+    const data = this.assumptionForm.value;
+
+    this.http
+      .postApi(`${this.masterApiPaths.get_input_assumptions}`, data)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Input Assumption created successfully');
+          this.isAddEditAssumptionModalVisible = false;
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onModalClose() {
+    this.isAddEditAssumptionModalVisible = false;
   }
 }

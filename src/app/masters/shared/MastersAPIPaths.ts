@@ -10,6 +10,7 @@ export class MastersApiPaths {
 
   //input assumptions
   get_input_assumptions = `input-assumptions/`;
+  search_input_assumptions = `input-assumption/search/`;
 
   // Value Driver Category
   valueDriverCategory = 'value-driver-categories';

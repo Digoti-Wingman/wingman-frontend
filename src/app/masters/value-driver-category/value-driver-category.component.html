@@ -18,20 +18,21 @@
       <nz-select
         class="filter-select w-100"
         nzPlaceHolder="Filter by Status"
-        [(ngModel)]="statusFilter"
-        (ngModelChange)="onFilterStatus()"
+        [(ngModel)]="filterStatus"
+        (ngModelChange)="onFilter()"
         nzAllowClear
         nzShowSearch
       >
-        <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-        <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+        <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+        <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
       </nz-select>
     </div>
   </div>
 
   <div class="table-container">
     <nz-table
-      [nzData]="valueDrivers"
+      #valueDriverCategoryTable
+      [nzData]="displayCategories"
       [nzFrontPagination]="false"
       [nzPageIndex]="pageIndex"
       [nzPageSize]="pageSize"
@@ -39,6 +40,7 @@
       [nzShowSizeChanger]="false"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
+      [nzScroll]="{ x: 'auto'}"
     >
       <thead>
         <tr>
@@ -54,7 +56,7 @@
       <tbody>
         <tr
           *ngFor="
-            let valueDriverCategory of valueDrivers;
+            let valueDriverCategory of valueDriverCategoryTable.data;
             let i = index
           "
           [class.colored-tr]="i % 2 == 0"
@@ -131,7 +133,7 @@
                   >
                     Edit
                   </li>
-                  <li nz-menu-item (click)="onOpenModal('delete', valueDriverCategory)">Delete</li>
+                  <li nz-menu-item (click)="onClickDelete(valueDriverCategory)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
             </span>
@@ -144,6 +146,8 @@
       [nzPageSize]="pageSize"
       [nzTotal]="totalCount"
       [nzItemRender]="renderItemTemplate"
+      (nzPageSizeChange)="pageSize = $event; onFilter()"
+      (nzPageIndexChange)="pageIndex = $event; onFilter()"
     ></nz-pagination>
     <ng-template #renderItemTemplate let-type let-page="page">
       @switch (type) {
@@ -182,7 +186,7 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <p class="font-16 font-400">Are you sure you want to delete this Value Driver?</p>
+    <p class="font-16 font-400">Are you sure you want to delete this Value Driver Category?</p>
 
     <div class="d-flex justify-content-end mt-4">
       <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
