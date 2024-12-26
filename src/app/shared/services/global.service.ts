@@ -78,7 +78,7 @@ export class GlobalService {
 
   userDetails: any;
   verifyUser() {
-    this.http.getApi(`verify-user`).subscribe({
+    this.http.getApi(`verify-user/`).subscribe({
       next: (res: any) => {
         this.userDetails = res;
         console.log(res);
