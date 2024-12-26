@@ -7,6 +7,8 @@ import { RoutePaths } from '../../shared/RoutePaths';
 import { industryRoute } from '../shared/MastersRoutePaths';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpService } from '../../shared/services/http.service';
+import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-industry',
@@ -15,6 +17,7 @@ import { HttpService } from '../../shared/services/http.service';
 })
 export class IndustryComponent implements OnInit {
   private readonly message = inject(NzMessageService);
+  private readonly modal = inject(NzModalService);
   private readonly http = inject(HttpService);
   private readonly gs = inject(GlobalService);
   private readonly fb = inject(FormBuilder);
@@ -70,8 +73,10 @@ export class IndustryComponent implements OnInit {
   }
 
   getIndustryList() {
+    this.isLoading = true;
     this.http.getApi(this.r_api.get_industry).subscribe(
       (res: any) => {
+        this.isLoading = false;
         if (res) {
           this.industries = res;
 
@@ -81,6 +86,7 @@ export class IndustryComponent implements OnInit {
         }
       },
       (error: any) => {
+        this.isLoading = false;
         this.message.error('Something went wrong');
       },
     );
@@ -183,6 +189,24 @@ export class IndustryComponent implements OnInit {
     }
   }
 
+  onClickDelete(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Industry',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
   onDelete(industry: any) {
     this.http
       .deleteApi(`${this.r_api.get_industry}${industry.id}/delete/`)
@@ -190,7 +214,7 @@ export class IndustryComponent implements OnInit {
         next: (res: any) => {
           this.message.success('Deleted successfully');
           this.getIndustryList();
-          this.onModalClose();
+          this.modal.closeAll();
         },
         error: (error: any) => {
           this.message.error(error?.error?.message ?? 'Something went wrong');

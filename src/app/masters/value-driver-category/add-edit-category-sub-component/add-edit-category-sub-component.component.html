@@ -256,7 +256,16 @@
                   formControlName="title"
                   nzServerSearch
                   (nzOnSearch)="onSearch($event)"
-                  (ngModelChange)="baseline.at(j)?.get('value')?.patchValue(+$event?.value ?? undefined)"
+                  (ngModelChange)="
+                    baseline
+                      .at(j)
+                      ?.get('value')
+                      ?.patchValue(+$event?.value ?? undefined);
+                      baseline
+                      .at(j)
+                      ?.get('uom')
+                      ?.patchValue(+$event?.uom ?? undefined);
+                  "
                 >
                   @for (option of inputAssumptions; track option) {
                     <nz-option
@@ -266,24 +275,13 @@
                   }
                 </nz-select>
                 <ng-template #customBaseline>
-                  <hr />
-                  <div class="px-3">
-                    <input
-                      #inputElement
-                      type="text"
-                      nz-input
-                      class="w-100 form-input"
-                      placeholder="Enter assumption"
-                    />
-                    <button
-                      nz-button
-                      class="w-100 br-8 mt-2 mb-3"
-                      (click)="addItem(inputElement)"
-                    >
-                      <span nz-icon nzType="plus"></span>
-                      Add item
-                    </button>
-                  </div>
+                  <button
+                    nz-button
+                    nzType="link"
+                    (click)="onClickAddAssumption()"
+                  >
+                    + Add Input Assumption
+                  </button>
                 </ng-template>
               </nz-form-control>
               <ng-template #titleError let-control>
@@ -342,7 +340,11 @@
           </td>
           <td>
             <nz-form-control [nzErrorTip]="baselineUomError">
-              <nz-select nzPlaceHolder="Select" formControlName="uom" nzShowArrow>
+              <nz-select
+                nzPlaceHolder="Select"
+                formControlName="uom"
+                nzShowArrow
+              >
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
@@ -382,7 +384,6 @@
                   type="text"
                   formControlName="formulae"
                   placeholder="Enter formulae"
-                  (input)="onInput($event)"
                   class="font-14"
                 />
               </nz-form-control>
@@ -393,7 +394,7 @@
               </ng-template>
             }
           </td>
-          <td >
+          <td>
             <nz-form-control [nzErrorTip]="remarkError">
               <input
                 nz-input
@@ -417,17 +418,21 @@
 
       <!-- Total Baseline -->
       <tbody class="border-top-tbody">
-        @if(baseline.controls.length > 0) {
+        @if (baseline.controls.length > 0) {
           <tr>
             <td class="pb-5">
               <span class="font-16 font-600 text-primary"
-              >#{{ "BLT" | uppercase }}</span
+                >#{{ "BLT" | uppercase }}</span
               >
             </td>
-            <td class="pb-5"> Total Baseline </td>
+            <td class="pb-5">Total Baseline</td>
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="baselineUomError">
-                <nz-select nzPlaceHolder="Select" formControlName="totalBaselineUom" nzShowArrow>
+                <nz-select
+                  nzPlaceHolder="Select"
+                  formControlName="totalBaselineUom"
+                  nzShowArrow
+                >
                   @for (option of gs.units; track option) {
                     <nz-option
                       [nzValue]="+option.id"
@@ -591,7 +596,11 @@
                 nzPlaceHolder="Select"
                 nzShowArrow
                 formControlName="benefitUom"
-                (ngModelChange)="addSubComponentForm.get('annualBenefitUom')?.patchValue($event)"
+                (ngModelChange)="
+                  addSubComponentForm
+                    .get('annualBenefitUom')
+                    ?.patchValue($event)
+                "
               >
                 @for (option of gs.units; track option) {
                   <nz-option
@@ -674,21 +683,21 @@
           <td>
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-<!--              <nz-select-->
-<!--                nzPlaceHolder="Select"-->
-<!--                class="table-select flex-grow-1"-->
-<!--                nzAllowClear-->
-<!--                formControlName="phase"-->
-<!--                (ngModelChange)="onChangePhase($event)"-->
-<!--              >-->
-<!--                <ng-container *ngFor="let phase of phaseOptions; index as i">-->
-<!--                  <nz-option-->
-<!--                    [nzValue]="phase"-->
-<!--                    [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
-<!--                  ></nz-option>-->
-<!--                </ng-container>-->
-<!--              </nz-select>-->
-              @if(phases.length < 1) {
+              <!--              <nz-select-->
+              <!--                nzPlaceHolder="Select"-->
+              <!--                class="table-select flex-grow-1"-->
+              <!--                nzAllowClear-->
+              <!--                formControlName="phase"-->
+              <!--                (ngModelChange)="onChangePhase($event)"-->
+              <!--              >-->
+              <!--                <ng-container *ngFor="let phase of phaseOptions; index as i">-->
+              <!--                  <nz-option-->
+              <!--                    [nzValue]="phase"-->
+              <!--                    [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
+              <!--                  ></nz-option>-->
+              <!--                </ng-container>-->
+              <!--              </nz-select>-->
+              @if (phases.length < 1) {
                 <span
                   nz-icon
                   nzType="plus-circle"
@@ -700,21 +709,21 @@
             </div>
           </td>
           <td></td>
-          @if(selectedPhase >= 1){
+          @if (selectedPhase >= 1) {
             <td>
               <span class="font-16 font-600 text-primary">Year 1 (Y1)</span>
             </td>
           } @else {
             <td></td>
           }
-          @if(selectedPhase >= 2){
+          @if (selectedPhase >= 2) {
             <td>
               <span class="font-16 font-600 text-primary">Year 2 (Y2)</span>
             </td>
           } @else {
             <td></td>
           }
-          @if(selectedPhase >= 3){
+          @if (selectedPhase >= 3) {
             <td>
               <span class="font-16 font-600 text-primary">Year 3 (Y3)</span>
             </td>
@@ -744,9 +753,6 @@
                 type="number"
                 placeholder="Enter %"
                 [formControlName]="j"
-                max="100"
-                min="0"
-                maxlength="3"
                 class="font-14"
               />
             </nz-form-control>
@@ -761,7 +767,7 @@
               </ng-container>
             </ng-template>
           </td>
-          @if(selectedPhase < 3) {
+          @if (selectedPhase < 3) {
             @switch (selectedPhase) {
               @case (2) {
                 <td></td>
@@ -858,7 +864,11 @@
           </td>
           <td>
             <nz-form-control [nzErrorTip]="phaseUomError">
-              <nz-select nzPlaceHolder="Select" formControlName="uom" nzShowArrow>
+              <nz-select
+                nzPlaceHolder="Select"
+                formControlName="uom"
+                nzShowArrow
+              >
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
@@ -895,7 +905,7 @@
               </ng-template>
             </nz-form-control>
           </td>
-          @if(selectedPhase < 3) {
+          @if (selectedPhase < 3) {
             @switch (selectedPhase) {
               @case (2) {
                 <td></td>
@@ -962,11 +972,12 @@
               </ng-template>
             </nz-form-control>
           </td>
-          @if( selectedPhase < 3 ){
+          @if (selectedPhase < 3) {
             @switch (selectedPhase) {
-              @case(2) {
+              @case (2) {
                 <td></td>
-              } @case (1) {
+              }
+              @case (1) {
                 <td></td>
                 <td></td>
               }
@@ -983,13 +994,180 @@
 
     <!-- Form Buttons -->
     <div class="d-flex justify-content-end mt-4">
-      <button
-        nz-button
-        nzType="primary"
-        class="form-primary-btn"
-      >
-        Save
-      </button>
+      <button nz-button nzType="primary" class="form-primary-btn">Save</button>
     </div>
   </form>
 </nz-card>
+
+<nz-modal
+  [(nzVisible)]="isAddEditAssumptionModalVisible"
+  [nzMaskClosable]="false"
+  [nzFooter]="null"
+  [nzWidth]="450"
+  (nzOnCancel)="onModalClose()"
+  nzTitle="Add Input Assumption"
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="assumptionForm" (ngSubmit)="onAddAssumption()">
+      <div class="row">
+        <div class="col-12">
+          <nz-form-label nzNoColon> Input Assumption Name </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="nameError">
+              <input
+                nz-input
+                type="text"
+                placeholder="Enter assumption"
+                formControlName="name"
+                class="form-input"
+              />
+              <ng-template #nameError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Name is required.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label nzNoColon> Uom </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="uomError">
+              <nz-select
+                nzPlaceHolder="Select UoM"
+                class="form-select"
+                formControlName="uom"
+                nzShowArrow
+              >
+                <nz-option
+                  *ngFor="let uom of gs.units"
+                  [nzLabel]="uom.name | titlecase"
+                  [nzValue]="uom.id"
+                ></nz-option>
+              </nz-select>
+              <ng-template #uomError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  UoM is required.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label nzNoColon> Value </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="valueError">
+              <input
+                nz-input
+                type="text"
+                placeholder="Enter value"
+                formControlName="value"
+                class="form-input"
+              />
+              <ng-template #valueError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Value is required.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <div class="col-12">
+          <nz-form-label nzNoColon> Industry </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="industryError">
+              <nz-select
+                nzMode="multiple"
+                [nzMaxTagCount]="1"
+                nzPlaceHolder="Select Industry"
+                class="form-select"
+                formControlName="industry"
+                nzShowArrow
+                nzShowSearch
+              >
+                <nz-option
+                  *ngFor="let industry of gs.industryList"
+                  [nzLabel]="industry.name"
+                  [nzValue]="industry.industry_id"
+                ></nz-option>
+              </nz-select>
+              <ng-template #industryError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Industry is required.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label nzNoColon> Product </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="productError">
+              <nz-select
+                nzMode="multiple"
+                [nzMaxTagCount]="1"
+                nzPlaceHolder="Select Product"
+                class="form-select"
+                formControlName="product"
+                nzShowArrow
+                nzShowSearch
+              >
+                <nz-option
+                  *ngFor="let product of gs.productList"
+                  [nzLabel]="product.name"
+                  [nzValue]="product.product_id"
+                ></nz-option>
+              </nz-select>
+              <ng-template #productError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Product is required.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label nzNoColon> Geography </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="geographyError">
+              <nz-select
+                nzMode="multiple"
+                [nzMaxTagCount]="1"
+                nzPlaceHolder="Select Geography"
+                class="form-select"
+                formControlName="geography"
+                nzShowArrow
+                nzShowSearch
+              >
+                <nz-option
+                  *ngFor="let geography of gs.geographyList"
+                  [nzLabel]="geography.name"
+                  [nzValue]="geography.geography_id"
+                ></nz-option>
+              </nz-select>
+              <ng-template #geographyError let-control>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Geography is required.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-4">
+        <button
+          nz-button
+          nzType="default"
+          type="button"
+          class="secondary-btn px-4 mr-2"
+          (click)="onModalClose()"
+        >
+          Cancel
+        </button>
+        <button nz-button nzType="primary" class="px-4">Create</button>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

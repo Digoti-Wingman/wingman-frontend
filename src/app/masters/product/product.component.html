@@ -48,6 +48,7 @@
       [nzShowSizeChanger]="false"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
+      [nzScroll]="{ x: 'auto'}"
     >
       <thead>
         <tr>
@@ -91,7 +92,7 @@
                 <ul nz-menu class="table-dropdown-menu">
                   <li nz-menu-item (click)="onOpenModal('view', data)">View</li>
                   <li nz-menu-item (click)="onOpenModal('edit', data)">Edit</li>
-                  <li nz-menu-item (click)="onOpenModal('delete', data)">Delete</li>
+                  <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
             </span>

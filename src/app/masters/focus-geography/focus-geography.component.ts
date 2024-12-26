@@ -7,6 +7,8 @@ import { RoutePaths } from '../../shared/RoutePaths';
 import { focusGeographyRoute } from '../shared/MastersRoutePaths';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpService } from '../../shared/services/http.service';
+import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-focus-geography',
@@ -16,6 +18,7 @@ import { HttpService } from '../../shared/services/http.service';
 export class FocusGeographyComponent implements OnInit {
   private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
+  private readonly modal = inject(NzModalService);
   private readonly gs = inject(GlobalService);
   private readonly fb = inject(FormBuilder);
 
@@ -70,8 +73,10 @@ export class FocusGeographyComponent implements OnInit {
 
   //focus geography get api
   getFocusGeographyList() {
-    this.http.getApi(this.r_api.get_focus_geography).subscribe(
-      (res: any) => {
+    this.isLoading = true;
+    this.http.getApi(this.r_api.get_focus_geography).subscribe({
+      next: (res: any) => {
+        this.isLoading = false;
         if (res) {
           this.focusGeography = res;
           this.onFilter();
@@ -79,10 +84,11 @@ export class FocusGeographyComponent implements OnInit {
           this.message.error(res?.error);
         }
       },
-      (error: any) => {
+      error: (error: any) => {
+        this.isLoading = false;
         this.message.error('Something went wrong');
       },
-    );
+    });
   }
 
   onFilterSearch() {
@@ -182,6 +188,24 @@ export class FocusGeographyComponent implements OnInit {
     }
   }
 
+  onClickDelete(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Geography',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
   onDelete(geography: any) {
     this.http
       .deleteApi(`${this.r_api.get_focus_geography}${geography.id}/delete/`)
@@ -189,7 +213,7 @@ export class FocusGeographyComponent implements OnInit {
         next: (res: any) => {
           this.message.success('Deleted successfully');
           this.getFocusGeographyList();
-          this.onModalClose();
+          this.modal.closeAll();
         },
         error: (error: any) => {
           this.message.error(error?.error?.message ?? 'Something went wrong');

@@ -6,128 +6,133 @@
     <button nz-button class="breadcrumb-btn">+ Create Product</button>
   </div> -->
 
-  <nz-card nzBorderless nzHoverable>
-    <div class="row align-items-center mb-3">
-      <div class="col-md-4">
-        <nz-input-group [nzPrefix]="suffixIconSearch" class="filter-input-group">
-          <input
-            type="text"
-            nz-input
-            placeholder="Search by Geography"
-            [(ngModel)]="filterSearch"
-            (ngModelChange)="onFilterSearch()"
-          />
-        </nz-input-group>
-        <ng-template #suffixIconSearch>
-          <span nz-icon nzType="search"></span>
-        </ng-template>
-      </div>
-      <div class="col-md-3">
-        <nz-select
-          class="filter-select w-100"
-          nzPlaceHolder="Filter by Status"
-          [(ngModel)]="filterStatus"
-          (ngModelChange)="onFilter()"
-          nzAllowClear
-          nzShowSearch
-        >
-          <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
-          <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
-        </nz-select>
-      </div>
-    </div>
-
-    <div class="table-container">
-      <nz-table
-        #focusGeographyTable
-        [nzData]="displayGeography"
-        [nzFrontPagination]="false"
-        [nzPageIndex]="pageIndex"
-        [nzPageSize]="pageSize"
-        [nzTotal]="totalCount"
-        [nzShowSizeChanger]="false"
-        [nzLoading]="isLoading"
-        [nzShowPagination]="false"
-      >
-        <thead>
-          <tr>
-            <th>Sr. No.</th>
-            <th>Geography ID</th>
-            <th>Focus Geography Name</th>
-            <th>Created At/By</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            *ngFor="let data of focusGeographyTable.data; let i = index"
-            [class.colored-tr]="i % 2 == 0"
-          >
-            <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-            <td>{{ data?.geography_id }}</td>
-            <td>{{ data?.name }}</td>
-            <td>
-              <p>{{ data?.created_at | date: "dd/MM/yyyy" }}</p>
-              <p>{{ data?.created_by }}</p>
-            </td>
-            <td>
-              <nz-switch
-                [ngModel]="!data?.is_deleted"
-                (ngModelChange)="onChangeStatus(data, $event)"
-              ></nz-switch>
-            </td>
-            <td>
-              <span class="table-operation">
-                <a
-                  nz-dropdown
-                  nzTrigger="click"
-                  class="operation"
-                  [nzDropdownMenu]="menu"
-                >
-                  <span nz-icon nzType="ellipsis" class="font-20"></span>
-                </a>
-                <nz-dropdown-menu #menu="nzDropdownMenu">
-                  <ul nz-menu class="table-dropdown-menu">
-                    <li nz-menu-item (click)="onOpenModal('view', data)">View</li>
-                  <li nz-menu-item (click)="onOpenModal('edit', data)">Edit</li>
-                  <li nz-menu-item (click)="onOpenModal('delete', data)">Delete</li>
-                  </ul>
-                </nz-dropdown-menu>
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </nz-table>
-      <nz-pagination
-        [nzPageIndex]="pageIndex"
-        [nzPageSize]="pageSize"
-        [nzTotal]="totalCount"
-        [nzItemRender]="renderItemTemplate"
-        (nzPageSizeChange)="pageSize = $event; onFilter()"
-        (nzPageIndexChange)="pageIndex = $event; onFilter()"
-      ></nz-pagination>
-      <ng-template #renderItemTemplate let-type let-page="page">
-        @switch (type) {
-          @case ("page") {
-            <a class="font-12 font-400">{{ page }}</a>
-          }
-          @case ("prev") {
-            <a class="font-12 font-400"><span class="font-14" nz-icon nzType="left"></span> Previous</a>
-          }
-          @case ("next") {
-            <a class="font-12 font-400">Next <span class="font-14" nz-icon nzType="right"></span></a>
-          }
-          @case ("prev_5") {
-            <a class="font-12 font-400"><<</a>
-          }
-          @case ("next_5") {
-            <a class="font-12 font-400">>></a>
-          }
-        }
+<nz-card nzBorderless nzHoverable>
+  <div class="row align-items-center mb-3">
+    <div class="col-md-4">
+      <nz-input-group [nzPrefix]="suffixIconSearch" class="filter-input-group">
+        <input
+          type="text"
+          nz-input
+          placeholder="Search by Geography"
+          [(ngModel)]="filterSearch"
+          (ngModelChange)="onFilterSearch()"
+        />
+      </nz-input-group>
+      <ng-template #suffixIconSearch>
+        <span nz-icon nzType="search"></span>
       </ng-template>
     </div>
-  </nz-card>
+    <div class="col-md-3">
+      <nz-select
+        class="filter-select w-100"
+        nzPlaceHolder="Filter by Status"
+        [(ngModel)]="filterStatus"
+        (ngModelChange)="onFilter()"
+        nzAllowClear
+        nzShowSearch
+      >
+        <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+        <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
+      </nz-select>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <nz-table
+      #focusGeographyTable
+      [nzData]="displayGeography"
+      [nzFrontPagination]="false"
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzShowSizeChanger]="false"
+      [nzLoading]="isLoading"
+      [nzShowPagination]="false"
+      [nzScroll]="{ x: 'auto'}"
+    >
+      <thead>
+        <tr>
+          <th>Sr. No.</th>
+          <th>Geography ID</th>
+          <th>Focus Geography Name</th>
+          <th>Created At/By</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let data of focusGeographyTable.data; let i = index"
+          [class.colored-tr]="i % 2 == 0"
+        >
+          <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+          <td>{{ data?.geography_id }}</td>
+          <td>{{ data?.name }}</td>
+          <td>
+            <p>{{ data?.created_at | date: "dd/MM/yyyy" }}</p>
+            <p>{{ data?.created_by }}</p>
+          </td>
+          <td>
+            <nz-switch
+              [ngModel]="!data?.is_deleted"
+              (ngModelChange)="onChangeStatus(data, $event)"
+            ></nz-switch>
+          </td>
+          <td>
+            <span class="table-operation">
+              <a
+                nz-dropdown
+                nzTrigger="click"
+                class="operation"
+                [nzDropdownMenu]="menu"
+              >
+                <span nz-icon nzType="ellipsis" class="font-20"></span>
+              </a>
+              <nz-dropdown-menu #menu="nzDropdownMenu">
+                <ul nz-menu class="table-dropdown-menu">
+                  <li nz-menu-item (click)="onOpenModal('view', data)">View</li>
+                  <li nz-menu-item (click)="onOpenModal('edit', data)">Edit</li>
+                  <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
+                </ul>
+              </nz-dropdown-menu>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <nz-pagination
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzItemRender]="renderItemTemplate"
+      (nzPageSizeChange)="pageSize = $event; onFilter()"
+      (nzPageIndexChange)="pageIndex = $event; onFilter()"
+    ></nz-pagination>
+    <ng-template #renderItemTemplate let-type let-page="page">
+      @switch (type) {
+        @case ("page") {
+          <a class="font-12 font-400">{{ page }}</a>
+        }
+        @case ("prev") {
+          <a class="font-12 font-400"
+            ><span class="font-14" nz-icon nzType="left"></span> Previous</a
+          >
+        }
+        @case ("next") {
+          <a class="font-12 font-400"
+            >Next <span class="font-14" nz-icon nzType="right"></span
+          ></a>
+        }
+        @case ("prev_5") {
+          <a class="font-12 font-400"><<</a>
+        }
+        @case ("next_5") {
+          <a class="font-12 font-400">>></a>
+        }
+      }
+    </ng-template>
+  </div>
+</nz-card>
 
 <!-- View Modal -->
 <nz-modal
@@ -165,7 +170,9 @@
 
       <div class="col-6 mt-3">
         <p class="font-14 font-400">Created At:</p>
-        <p class="font-16 font-600 mt-0">{{ (viewData?.created_at | date: 'dd/MM/yyyy') ?? "-" }}</p>
+        <p class="font-16 font-600 mt-0">
+          {{ (viewData?.created_at | date: "dd/MM/yyyy") ?? "-" }}
+        </p>
       </div>
     </div>
   </ng-container>
@@ -188,7 +195,13 @@
           <nz-form-label nzNoColon> Geography Name </nz-form-label>
           <nz-form-item>
             <nz-form-control [nzErrorTip]="nameError">
-              <input nz-input class="form-input" type="text" placeholder="Enter Name" formControlName="name">
+              <input
+                nz-input
+                class="form-input"
+                type="text"
+                placeholder="Enter Name"
+                formControlName="name"
+              />
             </nz-form-control>
             <ng-template #nameError let-control>
               <ng-container *ngIf="control.hasError('required')">
@@ -209,8 +222,12 @@
     </form>
 
     <div class="d-flex justify-content-end">
-      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
-      <button nz-button nzType="primary" (click)="onSubmitForm()">Submit</button>
+      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">
+        Cancel
+      </button>
+      <button nz-button nzType="primary" (click)="onSubmitForm()">
+        Submit
+      </button>
     </div>
   </ng-container>
 </nz-modal>
@@ -226,11 +243,17 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <p class="font-16 font-400">Are you sure you want to delete this Geography?</p>
+    <p class="font-16 font-400">
+      Are you sure you want to delete this Geography?
+    </p>
 
     <div class="d-flex justify-content-end mt-4">
-      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
-      <button nz-button nzType="primary" (click)="onDelete(deleteData)">Delete</button>
+      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">
+        Cancel
+      </button>
+      <button nz-button nzType="primary" (click)="onDelete(deleteData)">
+        Delete
+      </button>
     </div>
   </ng-container>
 </nz-modal>

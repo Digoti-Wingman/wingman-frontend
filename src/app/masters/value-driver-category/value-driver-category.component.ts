@@ -6,6 +6,8 @@ import { valueDriverCategoryRoute } from '../shared/MastersRoutePaths';
 import { GlobalService } from '../../shared/services/global.service';
 import { HttpService } from '../../shared/services/http.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
+import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-value-driver-category',
@@ -16,17 +18,19 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpService);
   private readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
+  private readonly modal = inject(NzModalService);
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly masterApiPaths = new MastersApiPaths();
 
   valueDriverCategories: any;
+  displayCategories: any[] = [];
   totalCount = 0;
   pageIndex = 1;
-  pageSize = 2;
+  pageSize = 10;
   isLoading = false;
   filterSearch: string = '';
-  statusFilter: any;
+  filterStatus: any;
 
   isDeleteModalVisible = false;
   deleteData: any = {};
@@ -60,26 +64,55 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
   // Get Value Drivers
   valueDrivers: any;
   getValueDrivers() {
+    this.isLoading = true;
     this.http.getApi(`${this.masterApiPaths.valueDriverCategory}`).subscribe({
       next: (res: any) => {
+        this.isLoading = false;
         this.valueDrivers = res;
         this.valueDrivers.forEach((category: any) => {
           category.components = category?.components?.map(
             (component: any) => component.name,
           );
         });
+
+        this.onFilter();
         this.totalCount = res?.length;
       },
       error: (error: any) => {
+        this.isLoading = false;
         console.log(error);
         this.message.error(error?.error?.message ?? 'Something went wrong');
       },
     });
   }
 
-  onFilterSearch() {}
+  onFilterSearch() {
+    this.filterSearch = this.filterSearch.trim();
+    this.onFilter();
+  }
 
-  onFilterStatus() {}
+  onFilter() {
+    let filterCategories = this.valueDrivers;
+
+    if (this.filterStatus) {
+      filterCategories = filterCategories.filter(
+        (category: any) =>
+          category.is_deleted === (this.filterStatus !== 'active'),
+      );
+    }
+
+    if (this.filterSearch) {
+      filterCategories = filterCategories.filter((category: any) =>
+        category.name.toLowerCase().includes(this.filterSearch.toLowerCase()),
+      );
+    }
+
+    this.totalCount = filterCategories.length;
+    this.displayCategories = filterCategories.slice(
+      (this.pageIndex - 1) * this.pageSize,
+      this.pageIndex * this.pageSize,
+    );
+  }
 
   editValueDriverCategory(valueDriverCategory: any) {}
 
@@ -109,6 +142,24 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
     }
   }
 
+  onClickDelete(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Value Driver Category',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
   // Delete Value Driver Category
   onDelete(valueDriverCategory: any) {
     this.http
@@ -119,7 +170,7 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.message.success('Deleted successfully.');
           this.getValueDrivers();
-          this.onModalClose();
+          this.modal.closeAll();
         },
         error: (error: any) => {
           console.log(error);

@@ -6,6 +6,8 @@ import { inputAssumptionsRoute } from '../shared/MastersRoutePaths';
 import { GlobalService } from '../../shared/services/global.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { BehaviorSubject, debounceTime, switchMap } from 'rxjs';
+import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-input-assumptions',
@@ -15,9 +17,11 @@ import { BehaviorSubject, debounceTime, switchMap } from 'rxjs';
 export class InputAssumptionsComponent implements OnInit {
   private readonly http = inject(MastersService);
   private readonly message = inject(NzMessageService);
+  private readonly modal = inject(NzModalService);
+  protected readonly gs = inject(GlobalService);
+
   protected readonly globalRoutes = new RoutePaths();
   protected readonly inputAssumptionsRoute = inputAssumptionsRoute;
-  protected readonly gs = inject(GlobalService);
 
   mastersApiPaths = new MastersApiPaths();
 
@@ -91,8 +95,10 @@ export class InputAssumptionsComponent implements OnInit {
 
   //get input assumption list
   getInputAssumptionsList() {
+    this.isLoading = true;
     this.http.getApi(this.mastersApiPaths.get_input_assumptions).subscribe(
       (res: any) => {
+        this.isLoading = false;
         if (res) {
           this.inputAssumptions = res;
           this.onFilter();
@@ -101,6 +107,7 @@ export class InputAssumptionsComponent implements OnInit {
         }
       },
       (error: any) => {
+        this.isLoading = false;
         this.message.error('Something went wrong');
       },
     );
@@ -114,7 +121,7 @@ export class InputAssumptionsComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          this.message.success(res?.message);
+          this.message.success('Status updated successfully');
           this.getInputAssumptionsList();
         },
         error: (error: any) => {
@@ -233,6 +240,24 @@ export class InputAssumptionsComponent implements OnInit {
     }
   }
 
+  onClickDelete(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Input Assumption',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
   onDelete(data: any) {
     this.http
       .deleteApi(
@@ -242,7 +267,7 @@ export class InputAssumptionsComponent implements OnInit {
         next: (res: any) => {
           this.message.success('Deleted successfully');
           this.getInputAssumptionsList();
-          this.onModalClose();
+          this.modal.closeAll();
         },
         error: (error: any) => {
           this.message.error(error?.error?.message ?? 'Something went wrong');
