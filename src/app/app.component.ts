@@ -69,6 +69,11 @@ export class AppComponent implements OnInit {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.globalService.isAuthPage = this.checkAuthenticationPage(event);
+        if (!this.globalService.isAuthPage) {
+          this.globalService.verifyUser();
+        } else {
+          this.globalService.userDetails = null;
+        }
         // console.log(event);
       }
     });

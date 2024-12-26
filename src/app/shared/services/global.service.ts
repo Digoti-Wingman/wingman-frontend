@@ -76,6 +76,19 @@ export class GlobalService {
     });
   }
 
+  userDetails: any;
+  verifyUser() {
+    this.http.getApi(`current-user`).subscribe({
+      next: (res: any) => {
+        this.userDetails = res;
+        console.log(res);
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
+  }
+
   markAllFieldsAsDirtyAndTouched(control: AbstractControl): void {
     if (control instanceof FormGroup) {
       // Iterate over each control in the FormGroup

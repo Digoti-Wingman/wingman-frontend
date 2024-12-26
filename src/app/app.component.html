@@ -117,9 +117,9 @@
           <div
             class="line-height-normal"
           >
-            <p class="font-16 font-500 text-dark-primary"> Allen Walker </p>
+            <p class="font-16 font-500 text-dark-primary"> {{ globalService.userDetails?.username ?? '-' }} </p>
             <p class="font-12 font-300 text-grey">
-              allenwalker&#64;gmail.com
+              {{ globalService.userDetails?.email ?? '-' }}
             </p>
           </div>
         </div>
