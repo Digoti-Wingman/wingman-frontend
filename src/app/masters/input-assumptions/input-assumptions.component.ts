@@ -1,5 +1,4 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { inputAssumptionsRoute } from '../shared/MastersRoutePaths';
@@ -8,6 +7,7 @@ import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { BehaviorSubject, debounceTime, switchMap } from 'rxjs';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { HttpService } from '../../shared/services/http.service';
 
 @Component({
   selector: 'app-input-assumptions',
@@ -15,7 +15,7 @@ import { NzModalService } from 'ng-zorro-antd/modal';
   styleUrl: './input-assumptions.component.scss',
 })
 export class InputAssumptionsComponent implements OnInit {
-  private readonly http = inject(MastersService);
+  private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
   protected readonly gs = inject(GlobalService);

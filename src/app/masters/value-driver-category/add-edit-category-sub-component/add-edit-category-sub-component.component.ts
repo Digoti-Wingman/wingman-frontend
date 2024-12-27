@@ -576,108 +576,139 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       vdcmc_subcomponents: [],
     };
 
+    const baselineSubComponents = formData?.baseline?.map(
+      (baseline: any, index: number) => {
+        const baselineEntry: any = {
+          section_heading: 'baseline',
+          temporary_id: 'BL' + (index + 1),
+          input_assumption: baseline?.title?.id,
+          formulae: baseline?.formulae?.length > 0 ? baseline?.formulae : null,
+          remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
+          value: baseline?.value,
+          uom: baseline?.uom,
+        };
+
+        if (this.isEdit) {
+          baselineEntry.id = baseline?.id;
+        }
+        return baselineEntry;
+      },
+    );
+    data?.vdcmc_subcomponents?.push(...baselineSubComponents);
+
+    const totalBaseline: any = {
+      section_heading: 'baseline',
+      temporary_id: 'BLT',
+      name: 'Total Baseline Value',
+      uom: formData?.totalBaselineUom,
+      formulae: formData?.totalBaselineFormula,
+      remarks: formData?.totalBaselineRemark,
+      input_assumption: null,
+    };
+
     if (this.isEdit) {
-      const baselineSubComponents = formData?.baseline?.map(
-        (baseline: any, index: number) => {
-          return {
-            id: baseline?.id,
-            section_heading: 'baseline',
-            temporary_id: 'BL' + (index + 1),
-            input_assumption: baseline?.title?.id,
-            formulae:
-              baseline?.formulae?.length > 0 ? baseline?.formulae : null,
-            remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
-            value: baseline?.value,
-            uom: baseline?.uom,
-          };
-        },
-      );
-      data?.vdcmc_subcomponents?.push(...baselineSubComponents);
-      data?.vdcmc_subcomponents?.push({
-        id: formData?.totalBaselineId,
-        section_heading: 'baseline',
-        temporary_id: 'BLT',
-        name: 'Total Baseline Value',
-        uom: formData?.totalBaselineUom,
-        formulae: formData?.totalBaselineFormula,
-        remarks: formData?.totalBaselineRemark,
-        input_assumption: null,
-      });
+      totalBaseline.id = formData?.totalBaselineId;
+    }
+    data?.vdcmc_subcomponents?.push(totalBaseline);
 
-      // Improvement
-      data?.vdcmc_subcomponents?.push({
-        id: formData?.improvementId,
-        section_heading: 'improvement',
-        temporary_id: 'IM',
-        name: formData?.improvementTitle,
-        uom: 1,
-        value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
-        remarks: formData?.improvementRemark,
-        input_assumption: null,
-      });
+    // Improvement
+    const improvement: any = {
+      section_heading: 'improvement',
+      temporary_id: 'IM',
+      name: formData?.improvementTitle,
+      uom: 1,
+      value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
+      remarks: formData?.improvementRemark,
+      input_assumption: null,
+    };
+    improvement.id = formData?.improvementId;
+    data?.vdcmc_subcomponents?.push(improvement);
 
-      data?.vdcmc_subcomponents?.push({
-        id: formData?.benefitId,
-        section_heading: 'benefit',
-        temporary_id: 'AB',
-        name: 'Annual Benefit',
-        uom: formData?.benefitUom,
-        value: formData?.benefitValue,
-        formulae: formData?.benefitFormulae,
-        remarks: formData?.benefitRemark,
-        input_assumption: null,
-      });
+    // Benefit
+    const benefit: any = {
+      section_heading: 'benefit',
+      temporary_id: 'AB',
+      name: 'Annual Benefit',
+      uom: formData?.benefitUom,
+      value: formData?.benefitValue,
+      formulae: formData?.benefitFormulae,
+      remarks: formData?.benefitRemark,
+      input_assumption: null,
+    };
+    if (this.isEdit) {
+      benefit.id = formData?.benefitId;
+    }
+    data?.vdcmc_subcomponents?.push(benefit);
 
-      data?.vdcmc_subcomponents?.push({
-        id: formData?.phaseConfigurationId,
-        section_heading: 'phasing',
-        temporary_id: 'PC',
-        name: 'Phasing Configuration',
-        phasing: this.selectedPhase > 0,
-        phasing_details: {
+    const phasingConfig: any = {
+      section_heading: 'phasing',
+      temporary_id: 'PC',
+      name: 'Phasing Configuration',
+      phasing: this.selectedPhase > 0,
+      phasing_details: [
+        {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
           phasing_config: formData?.phaseConfiguration?.map((value: any) =>
             value?.toString()?.endsWith('%') ? value : value + '%',
           ),
         },
-      });
+      ],
+    };
+    if (this.isEdit) {
+      phasingConfig.id = formData?.phaseConfigurationId;
+    }
+    data?.vdcmc_subcomponents?.push(phasingConfig);
 
-      data?.vdcmc_subcomponents?.push({
-        id: formData?.annualBenefitId,
-        section_heading: 'phasing',
-        temporary_id: 'PAB',
-        name: 'Annual Benefit',
-        uom: formData?.benefitUom,
-        phasing: this.selectedPhase > 0,
-        phasing_details: {
+    // Annual Benefit
+    const annualBenefit: any = {
+      section_heading: 'phasing',
+      temporary_id: 'PAB',
+      name: 'Annual Benefit',
+      uom: formData?.benefitUom,
+      phasing: this.selectedPhase > 0,
+      phasing_details: [
+        {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
           formulae: formData?.annualBenefits,
         },
-      });
+      ],
+    };
+    if (this.isEdit) {
+      annualBenefit.id = formData?.annualBenefitId;
+    }
+    data?.vdcmc_subcomponents?.push(annualBenefit);
 
-      const phasingSubComponents = formData?.phases?.map(
-        (phase: any, index: number) => {
-          return {
-            id: phase?.id,
-            section_heading: 'phasing',
-            temporary_id: 'PH' + (index + 1),
-            name: phase?.title,
-            uom: phase?.uom,
-            phasing: this.selectedPhase > 0,
-            phasing_details: {
+    const phasingSubComponents = formData?.phases?.map(
+      (phase: any, index: number) => {
+        const phaseEntry: any = {
+          section_heading: 'phasing',
+          temporary_id: 'PH' + (index + 1),
+          name: phase?.title,
+          uom: phase?.uom,
+          phasing: this.selectedPhase > 0,
+          phasing_details: [
+            {
               financial_horizon_value: this.selectedPhase,
               financial_horizon_unit: 'Years',
               formulae: phase?.values,
             },
-          };
-        },
-      );
-      data?.vdcmc_subcomponents?.push(...phasingSubComponents);
+          ],
+        };
 
-      console.log('data', data);
+        if (this.isEdit) {
+          phaseEntry.id = phase?.id;
+        }
 
+        return phaseEntry;
+      },
+    );
+    data?.vdcmc_subcomponents?.push(...phasingSubComponents);
+
+    console.log('data', data);
+
+    if (this.isEdit) {
       this.http
         .putApi(
           `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/update/`,
@@ -700,101 +731,6 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           },
         });
     } else {
-      const baselineSubComponents = formData?.baseline?.map(
-        (baseline: any, index: number) => {
-          return {
-            section_heading: 'baseline',
-            temporary_id: 'BL' + (index + 1),
-            input_assumption: {
-              name: baseline?.title?.label,
-              uom: baseline?.uom,
-              value: baseline?.value,
-            },
-            formulae:
-              baseline?.formulae?.length > 0 ? baseline?.formulae : null,
-            remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
-          };
-        },
-      );
-      data?.vdcmc_subcomponents?.push(...baselineSubComponents);
-      data?.vdcmc_subcomponents?.push({
-        section_heading: 'baseline',
-        temporary_id: 'BLT',
-        name: 'Total Baseline Value',
-        uom: formData?.totalBaselineUom,
-        formulae: formData?.totalBaselineFormula,
-        remarks: formData?.totalBaselineRemark,
-      });
-
-      // console.log(formData?.improvementValue);
-      data?.vdcmc_subcomponents?.push({
-        section_heading: 'improvement',
-        temporary_id: 'IM',
-        name: formData?.improvementTitle,
-        uom: 1,
-        value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
-        // (formData?.improvementValue ?? 0) +
-        // formData?.improvementValue?.toString().endsWith('%')
-        //   ? ''
-        //   : '%',
-        remarks: formData?.improvementRemark,
-      });
-
-      data?.vdcmc_subcomponents?.push({
-        section_heading: 'benefit',
-        temporary_id: 'AB',
-        name: 'Annual Benefit',
-        uom: formData?.benefitUom,
-        value: formData?.benefitValue,
-        formulae: formData?.benefitFormulae,
-        remarks: formData?.benefitRemark,
-      });
-
-      data?.vdcmc_subcomponents?.push({
-        section_heading: 'phasing',
-        temporary_id: 'PC',
-        name: 'Phasing Configuration',
-        phasing: this.selectedPhase > 0,
-        phasing_details: {
-          financial_horizon_value: this.selectedPhase,
-          financial_horizon_unit: 'Years',
-          phasing_config: formData?.phaseConfiguration?.map((value: any) =>
-            value?.toString()?.endsWith('%') ? value : value + '%',
-          ),
-        },
-      });
-
-      data?.vdcmc_subcomponents?.push({
-        section_heading: 'phasing',
-        temporary_id: 'PAB',
-        name: 'Annual Benefit',
-        uom: formData?.benefitUom,
-        phasing: this.selectedPhase > 0,
-        phasing_details: {
-          financial_horizon_value: this.selectedPhase,
-          financial_horizon_unit: 'Years',
-          formulae: formData?.annualBenefits,
-        },
-      });
-
-      const phasingSubComponents = formData?.phases?.map(
-        (phase: any, index: number) => {
-          return {
-            section_heading: 'phasing',
-            temporary_id: 'PH' + (index + 1),
-            name: phase?.title,
-            uom: phase?.uom,
-            phasing: this.selectedPhase > 0,
-            phasing_details: {
-              financial_horizon_value: this.selectedPhase,
-              financial_horizon_unit: 'Years',
-              formulae: phase?.values,
-            },
-          };
-        },
-      );
-      data?.vdcmc_subcomponents?.push(...phasingSubComponents);
-
       this.http
         .postApi(`${this.masterApiPaths.valueDriverCategoryComponent}/`, data)
         .subscribe({

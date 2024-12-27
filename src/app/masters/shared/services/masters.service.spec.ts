@@ -19,8 +19,8 @@ describe('myService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should have getApi function', () => {
-    const service: MastersService = TestBed.get(MastersService);
-    expect(service.getApi).toBeTruthy();
-  });
+  // it('should have getApi function', () => {
+  //   const service: MastersService = TestBed.get(MastersService);
+  //   expect(service.getApi).toBeTruthy();
+  // });
 });

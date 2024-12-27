@@ -6,7 +6,7 @@ import { authGuard } from './shared/guards/auth.guard';
 
 const route_path = new RoutePaths();
 const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: route_path.dashboard },
+  { path: '', pathMatch: 'full', redirectTo: route_path.masters },
   {
     path: route_path.authentication,
     loadChildren: () =>
