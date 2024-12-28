@@ -810,6 +810,22 @@ button.secondary-btn, button[nz-button].secondary-btn {
   height: auto;
 }
 
+// Switch
+.ant-switch {
+  min-width: 38px;
+
+  .ant-switch-handle {
+    top: 3px;
+    left: 3px;
+    height: 16px;
+    width: 16px;
+  }
+
+  &.ant-switch-checked .ant-switch-handle{
+    left: calc(100% - 19px);
+  }
+}
+
 // Modal
 nz-modal-container {
   .ant-modal {

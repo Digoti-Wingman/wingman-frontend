@@ -7,6 +7,14 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { HttpService } from '../../shared/services/http.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { valueDriverCategoryRoute } from '../../masters/shared/MastersRoutePaths';
+import {
+  clients,
+  clientUser,
+  masterInputAssumptions,
+} from '../shared/ClientApiPaths';
+import { phonePattern, websitePattern } from '../../shared/global.variables';
+import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -18,6 +26,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   router = inject(Router);
   fb = inject(FormBuilder);
   message = inject(NzMessageService);
+  modal = inject(NzModalService);
   gs = inject(GlobalService);
   http = inject(HttpService);
 
@@ -59,7 +68,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     if (this.router.url?.includes(this.route_path.edit_client)) {
       this.gs.breadcrumbs.push(
         {
-          title: 'CMP-001',
+          title: '-',
         },
         {
           title: 'Edit',
@@ -77,6 +86,10 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
         this.isEdit = true;
         this.editId = id;
+
+        this.getClientDetails();
+        this.getClientUsers();
+        this.getClientInputAssumptions();
       });
     } else {
       this.gs.breadcrumbs.push({
@@ -90,9 +103,42 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
   }
 
+  createForms() {
+    this.createGeneralForm();
+  }
+
+  createGeneralForm(data?: any) {
+    this.generalInformationForm = this.fb.group({
+      name: [undefined, [Validators.required]],
+      contactNo: [
+        undefined,
+        [Validators.required, Validators.pattern(phonePattern)],
+      ],
+      email: [undefined, [Validators.email]],
+      website: [undefined, [Validators.pattern(websitePattern)]],
+      companySize: [undefined, []],
+      address: [undefined, []],
+      country: [undefined, []],
+      product: [undefined, [Validators.required]],
+    });
+  }
+
   getClientDetails() {
-    this.http.getApi(``).subscribe({
-      next: (res: any) => {},
+    this.http.getApi(`${clients}/${this.editId}`).subscribe({
+      next: (res: any) => {
+        this.generalInformationForm.patchValue({
+          name: res?.company_name,
+          contactNo: res?.contact_no,
+          email: res?.email_id,
+          website: res?.website_link,
+          companySize: res?.company_size,
+          address: res?.address,
+          country: res?.country,
+          product: res?.product?.map((product: any) => product.id),
+        });
+
+        this.gs.breadcrumbs[1].title = res?.company_name;
+      },
       error: (err: any) => {
         console.log(err);
         this.message.error(err?.error?.message ?? 'Something went wrong.');
@@ -100,28 +146,68 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
   }
 
-  createForms() {
-    this.createGeneralForm();
-  }
-
-  createGeneralForm(data?: any) {
-    this.generalInformationForm = this.fb.group({
-      name: [data?.name ?? undefined, [Validators.required]],
-      contactNo: [data?.contact_no ?? undefined, [Validators.required]],
-      email: [data?.email ?? undefined, [Validators.email]],
-      website: [data?.website ?? undefined, []],
-      companySize: [data?.company_size ?? undefined, []],
-      address: [data?.address ?? undefined, []],
-      state: [data?.state ?? undefined, []],
-      city: [data?.city ?? undefined, []],
-      pincode: [data?.pincode ?? undefined, []],
-      industry: [data?.industry ?? undefined, [Validators.required]],
-      product: [data?.product ?? undefined, [Validators.required]],
-    });
-  }
-
   onSubmitGeneralForm() {
-    this.tabIndex += 1;
+    if (this.generalInformationForm.invalid) {
+      this.gs.markAllFieldsAsDirtyAndTouched(this.generalInformationForm);
+      this.message.error('Marked fields are mandatory');
+      return;
+    }
+
+    const formValue = this.generalInformationForm.value;
+    const data = {
+      company_name: formValue.name,
+      contact_no: formValue.contactNo,
+      email_id: formValue.email,
+      website_link: formValue.website,
+      company_size: formValue.companySize,
+      address: formValue.address,
+      country: formValue.country,
+      product: formValue.product,
+    };
+
+    if (this.isEdit) {
+      this.http.putApi(`${clients}/${this.editId}/update/`, data).subscribe({
+        next: (res: any) => {
+          this.message.success('Saved successfully');
+          this.tabIndex += 1;
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong.');
+        },
+      });
+    } else {
+      this.http.postApi(`${clients}/`, data).subscribe({
+        next: (res: any) => {
+          this.message.success('Client created successfully');
+          this.router.navigate(
+            [
+              '/',
+              this.g_route_path.clients,
+              this.route_path.edit_client,
+              res?.id,
+            ],
+            { queryParams: { tab: 0 } },
+          );
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong.');
+        },
+      });
+    }
+  }
+
+  getClientUsers() {
+    this.http.getApi(`${clientUser}/list/`).subscribe({
+      next: (res: any) => {
+        this.usersList = res;
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.message.error(err?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   currentUser: any;
@@ -131,13 +217,37 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     this.isEditUser = !!data;
 
     this.addEditUserForm = this.fb.group({
-      name: [data?.user_name ?? undefined, [Validators.required]],
-      role: [data?.user_role ?? undefined, [Validators.required]],
-      mobileNo: [data?.contact_no ?? undefined, []],
-      email: [data?.email ?? undefined, [Validators.required]],
+      name: [data?.client_username ?? undefined, [Validators.required]],
+      role: [data?.client_user_role ?? undefined, [Validators.required]],
+      mobileNo: [
+        data?.client_mobile_no ?? undefined,
+        [Validators.pattern(phonePattern)],
+      ],
+      email: [
+        data?.client_email_id ?? undefined,
+        [Validators.required, Validators.email],
+      ],
     });
 
     this.isAddEditUserModalVisible = true;
+  }
+
+  onUserStatusChange(user: any, status: boolean) {
+    this.http
+      .postApi(
+        `${clientUser}/${user?.id}/${status ? 'active' : 'inactive'}/`,
+        {},
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Status updated');
+          this.getClientUsers();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   onSubmitUserForm() {
@@ -147,7 +257,87 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.onModalClose();
+    const formValue = this.addEditUserForm.value;
+    const data: any = {
+      client: this.editId,
+      client_username: formValue.name,
+      client_user_role: formValue.role,
+      client_mobile_no: formValue.mobileNo,
+      client_email_id: formValue.email,
+      is_deleted: false,
+    };
+
+    if (this.isEditUser) {
+      this.http
+        .putApi(`${clientUser}/${this.currentUser?.id}/update/`, data)
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('User updated successfully');
+            this.getClientUsers();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    } else {
+      this.http.postApi(`${clientUser}/`, data).subscribe({
+        next: (res: any) => {
+          this.message.success('User created successfully');
+          this.getClientUsers();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+    }
+    // this.onModalClose();
+  }
+
+  onClickDeleteUser(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'User',
+        onConfirm: () => this.onDeleteUser(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+    const a = {
+      product: 1,
+      input_assumption: [],
+    };
+  }
+
+  onDeleteUser(data: any) {
+    this.http.deleteApi(`${clientUser}/${data.id}/delete/`).subscribe({
+      next: (res: any) => {
+        this.message.success('Deleted successfully');
+        this.getClientUsers();
+        this.modal.closeAll();
+      },
+      error: (error: any) => {
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
+  }
+
+  onSaveUserTab() {
+    this.message.success('Saved successfully');
+
+    this.router.navigate([], {
+      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+    });
   }
 
   assumptionTabIndex: number = 0;
@@ -167,36 +357,72 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   ];
   assumptionChecked: boolean = false;
   assumptionIndeterminate: boolean = false;
-  setOfCheckedId = new Set<number>();
-  updateCheckedSet(id: number, checked: boolean): void {
+  setOfCheckedId: Array<Set<number>> = [];
+  getClientInputAssumptions() {
+    this.http
+      .getApi(`${clients}/${this.editId}/${masterInputAssumptions}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.assumptionData = res;
+          this.formatAssumptions();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong.');
+        },
+      });
+  }
+
+  formatAssumptions() {
+    this.assumptionData?.forEach((data: any) => {
+      data.checked = false;
+      data.indeterminate = false;
+      this.setOfCheckedId.push(new Set<number>());
+
+      data?.input_assumptions?.forEach((item: any) => {
+        item.checked = item?.input_assumption_id?.startsWith('CIA');
+
+        item.industry = item?.industry?.map((industry: any) => industry?.name);
+        item.geography = item?.geography?.map(
+          (geography: any) => geography?.name,
+        );
+      });
+    });
+  }
+
+  updateCheckedSet(index: number, id: number, checked: boolean): void {
     if (checked) {
-      this.setOfCheckedId.add(id);
+      this.setOfCheckedId[index].add(id);
     } else {
-      this.setOfCheckedId.delete(id);
+      this.setOfCheckedId[index].delete(id);
     }
   }
 
   refreshCheckedStatus(): void {
-    const listOfEnabledData = this.assumptionData.filter(
-      ({ disabled }) => !disabled,
-    );
-    this.assumptionChecked = listOfEnabledData.every(({ id }) =>
-      this.setOfCheckedId.has(id),
-    );
-    this.assumptionIndeterminate =
-      listOfEnabledData.some(({ id }) => this.setOfCheckedId.has(id)) &&
-      !this.assumptionChecked;
+    this.assumptionData?.forEach((data: any, index: number) => {
+      data.checked = data?.input_assumptions?.every((item: any) =>
+        this.setOfCheckedId[index].has(item?.id),
+      );
+    });
+
+    this.assumptionData?.forEach((data: any, index: number) => {
+      data.indeterminate = data?.input_assumptions?.some(
+        (item: any) =>
+          this.setOfCheckedId[index].has(item?.id) && !data.checked,
+      );
+    });
   }
 
-  onItemChecked(id: number, checked: boolean): void {
-    this.updateCheckedSet(id, checked);
+  onItemChecked(index: number, id: number, checked: boolean): void {
+    this.updateCheckedSet(index, id, checked);
     this.refreshCheckedStatus();
   }
 
-  onAllAssumptionChecked(checked: boolean): void {
-    this.assumptionData
-      .filter(({ disabled }) => !disabled)
-      .forEach(({ id }) => this.updateCheckedSet(id, checked));
+  onAllAssumptionChecked(index: number, checked: boolean): void {
+    this.assumptionData[index]?.input_assumptions?.forEach((item: any) => {
+      this.updateCheckedSet(index, item?.id, checked);
+    });
+
     this.refreshCheckedStatus();
   }
 

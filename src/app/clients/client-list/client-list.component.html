@@ -1,7 +1,32 @@
 <nz-card nzBorderless nzHoverable>
   <div class="row align-items-center mb-3">
-    <div class="col-md-4"></div>
-    <div class="col-md-3"></div>
+    <div class="col-md-4">
+      <nz-input-group [nzPrefix]="suffixIconSearch" class="filter-input-group">
+        <input
+          type="text"
+          nz-input
+          placeholder="Search by Industry"
+          [(ngModel)]="filterSearch"
+          (ngModelChange)="onFilterSearch()"
+        />
+      </nz-input-group>
+      <ng-template #suffixIconSearch>
+        <span nz-icon nzType="search"></span>
+      </ng-template>
+    </div>
+    <div class="col-md-3">
+      <nz-select
+        class="filter-select w-100"
+        nzPlaceHolder="Filter by Status"
+        [(ngModel)]="filterStatus"
+        (ngModelChange)="onFilter()"
+        nzAllowClear
+        nzShowSearch
+      >
+        <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+        <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
+      </nz-select>
+    </div>
   </div>
 
   <div class="table-container">
@@ -19,14 +44,14 @@
     >
       <thead>
         <tr>
-          <th>Sr. No.</th>
-          <th>Company ID</th>
-          <th>Company Name</th>
-          <th>Contact No.</th>
+          <th nzWidth="92px">Sr. No.</th>
+          <th nzWidth="160px">Company ID</th>
+          <th nzWidth="240px">Company Name</th>
+          <th nzWidth="160px">Contact No.</th>
           <th>Email ID</th>
           <th>Users</th>
           <th>Status</th>
-          <th>Created At/By</th>
+          <th nzWidth="160px">Created At/By</th>
           <th></th>
         </tr>
       </thead>
@@ -39,9 +64,9 @@
             {{ (pageIndex - 1) * pageSize + i + 1 }}
           </td>
           <td>{{ data?.company_id ?? '-' }}</td>
-          <td>{{ data?.company_name }}</td>
+          <td>{{ data?.company_name ?? '-' }}</td>
           <td>{{ data?.contact_no ?? '-' }}</td>
-          <td>{{ data?.email ?? '-' }}</td>
+          <td>{{ data?.email_id ?? '-' }}</td>
           <td>{{ data?.users_count ?? '-' }}</td>
           <td>
             <nz-switch [ngModel]="!data?.is_deleted" (ngModelChange)="onStatusChange(data, $event)"></nz-switch>
@@ -65,9 +90,9 @@
                   <li nz-menu-item>View</li>
                   <li
                     nz-menu-item
-                    [routerLink]="['/', g_route_path.clients, route_path.edit_client, data?.id]"
+                    [routerLink]="['/', globalRoutePaths.clients, routePaths.edit_client, data?.id]"
                   >Edit</li>
-                  <li nz-menu-item>Delete</li>
+                  <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
             </span>

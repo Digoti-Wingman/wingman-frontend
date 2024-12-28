@@ -92,7 +92,7 @@
             {{ (item?.temporary_id !== 'BLT' ? item?.input_assumption_details?.name : item?.name) ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ item?.uom?.name ?? "-" }}
+            {{ item?.input_assumption_details?.uom?.name ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{ ((item?.temporary_id !== 'BLT' ? item?.input_assumption_details?.value : item?.value) | number:'1.2-2') ?? "-" }}

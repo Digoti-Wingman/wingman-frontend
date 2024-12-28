@@ -324,7 +324,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         return {
           id: baseline?.id,
           title: inputAssumption,
-          uom: baseline?.uom?.id,
+          uom: baseline?.uom,
           value: baseline?.value,
           formulae: baseline?.formulae,
           remark: baseline?.remarks,
@@ -341,7 +341,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     this.addSubComponentForm.patchValue({
       totalBaselineId: totalBaseline?.id,
-      totalBaselineUom: totalBaseline?.uom?.id,
+      totalBaselineUom: totalBaseline?.uom,
       totalBaselineFormula: totalBaseline?.formulae,
       totalBaselineRemark: totalBaseline?.remarks,
     });
@@ -353,7 +353,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       )[0] ?? {};
     this.addSubComponentForm.patchValue({
       benefitId: benefit?.id,
-      benefitUom: benefit?.uom?.id,
+      benefitUom: benefit?.uom,
       benefitValue: benefit?.value,
       benefitFormulae: benefit?.formulae,
       benefitRemark: benefit?.remarks,
@@ -394,7 +394,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     phases.forEach((phase: any) => {
       const values = phase?.phasing_details[0]?.formulae;
-      this.addPhase(phase?.name, values, phase?.uom?.id, phase?.id);
+      this.addPhase(phase?.name, values, phase?.uom, phase?.id);
     });
 
     // Patch Phasing Annual Benefit
@@ -404,7 +404,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     this.addSubComponentForm.patchValue({
       annualBenefitId: annualBenefit?.id,
-      annualBenefitUom: annualBenefit?.uom?.id,
+      annualBenefitUom: annualBenefit?.uom,
       annualBenefits: annualBenefit?.phasing_details[0]?.formulae,
     });
   }
