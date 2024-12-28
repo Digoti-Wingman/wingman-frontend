@@ -2,6 +2,11 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { GlobalService } from '../../shared/services/global.service';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { ClientRoutePaths } from '../shared/ClientRoutePaths';
+import { HttpService } from '../../shared/services/http.service';
+import { clients } from '../shared/ClientApiPaths';
+import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-client-list',
@@ -9,15 +14,23 @@ import { ClientRoutePaths } from '../shared/ClientRoutePaths';
   styleUrl: './client-list.component.scss',
 })
 export class ClientListComponent implements OnInit, OnDestroy {
+  gs = inject(GlobalService);
+  http = inject(HttpService);
+  modal = inject(NzModalService);
+  message = inject(NzMessageService);
+
+  routePaths = new ClientRoutePaths();
+  globalRoutePaths = new RoutePaths();
+
   pageIndex: number = 1;
-  pageSize: number = 30;
+  pageSize: number = 10;
   totalCount: number = 0;
   isLoading: boolean = false;
   clients: any[] = [];
+  displayedClients: any[] = [];
 
-  gs = inject(GlobalService);
-  route_path = new ClientRoutePaths();
-  g_route_path = new RoutePaths();
+  filterSearch: string = '';
+  filterStatus: any;
 
   constructor() {}
 
@@ -25,76 +38,114 @@ export class ClientListComponent implements OnInit, OnDestroy {
     this.gs.breadcrumbs = [
       {
         title: 'Clients',
-        routerLink: this.g_route_path.clients,
+        routerLink: this.globalRoutePaths.clients,
       },
     ];
-
     this.gs.g_options = [
       {
         type: 'link',
         title: 'Import/Export',
         icon: 'upload',
         function: () => null,
-        routerLink: this.route_path.add_client,
+        routerLink: this.routePaths.add_client,
       },
       {
         type: 'button',
         title: '+ Add New Client ',
         routerLink:
-          this.g_route_path.clients + '/' + this.route_path.add_client,
+          this.globalRoutePaths.clients + '/' + this.routePaths.add_client,
       },
     ];
 
-    this.clients = [
-      {
-        id: 1,
-        company_id: 'CMP-001',
-        company_name: 'Company 1',
-        contact_no: '9999999999',
-        email: 'cmp1@example.com',
-        users_count: 20,
-        is_deleted: true,
-        created_by: 'Admin 1',
-        created_at: new Date(),
+    this.getClients();
+  }
+
+  getClients() {
+    this.isLoading = true;
+    this.http.getApi(`${clients}/`).subscribe({
+      next: (data: any) => {
+        this.clients = data;
+        this.isLoading = false;
+        this.onFilter();
       },
-      {
-        id: 2,
-        company_id: 'CMP-002',
-        company_name: 'Company 2',
-        contact_no: '9999999988',
-        email: 'cmp2@example.com',
-        users_count: 20,
-        is_deleted: false,
-        created_by: 'Admin 2',
-        created_at: new Date(),
+      error: (error: any) => {
+        this.isLoading = false;
       },
-      {
-        id: 3,
-        company_id: 'CMP-003',
-        company_name: 'Company 3',
-        contact_no: '9339999999',
-        email: 'cmp3@example.com',
-        users_count: 20,
-        is_deleted: false,
-        created_by: 'Admin 3',
-        created_at: new Date(),
-      },
-      {
-        id: 4,
-        company_id: 'CMP-004',
-        company_name: 'Company 4',
-        contact_no: '9944499999',
-        email: 'cmp4@example.com',
-        users_count: 20,
-        is_deleted: true,
-        created_by: 'Admin 4',
-        created_at: new Date(),
-      },
-    ];
+    });
   }
 
   onStatusChange(client: any, status: boolean) {
-    console.log(client, status);
+    this.http
+      .postApi(
+        `${clients}/${client?.id}/${status ? 'active' : 'inactive'}/`,
+        {},
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Status updated');
+          this.getClients();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onFilterSearch() {}
+
+  onFilter() {
+    let filterClients = this.clients;
+
+    if (this.filterStatus) {
+      filterClients = filterClients.filter(
+        (industry: any) =>
+          industry.is_deleted === (this.filterStatus !== 'active'),
+      );
+    }
+
+    if (this.filterSearch) {
+      filterClients = filterClients.filter((client: any) =>
+        client.name.toLowerCase().includes(this.filterSearch.toLowerCase()),
+      );
+    }
+
+    this.totalCount = filterClients.length;
+    this.displayedClients = filterClients.slice(
+      (this.pageIndex - 1) * this.pageSize,
+      this.pageIndex * this.pageSize,
+    );
+  }
+
+  onClickDelete(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Client',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
+  onDelete(data: any) {
+    this.http.deleteApi(`${clients}/${data.id}/delete/`).subscribe({
+      next: (res: any) => {
+        this.message.success('Deleted successfully');
+        this.getClients();
+        this.modal.closeAll();
+      },
+      error: (error: any) => {
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   ngOnDestroy(): void {
