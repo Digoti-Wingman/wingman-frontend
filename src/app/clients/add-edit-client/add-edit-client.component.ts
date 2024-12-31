@@ -457,7 +457,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
 
     this.http
-      .putApi(`${clients}/${this.editId}/${inputAssumptions}/update/`, ids)
+      .putApi(`${clientInputAssumptions}/${this.editId}/update/`, ids)
       .subscribe({
         next: (res: any) => {
           this.message.success('Saved successfully');
