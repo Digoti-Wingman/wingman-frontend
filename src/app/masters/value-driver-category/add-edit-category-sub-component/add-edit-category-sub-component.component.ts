@@ -324,9 +324,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         return {
           id: baseline?.id,
           title: inputAssumption,
-          uom: baseline?.uom,
+          uom: baseline?.uom?.id,
           value: baseline?.value,
-          formulae: baseline?.formulae,
+          formulae: null,
           remark: baseline?.remarks,
         };
       })
@@ -341,7 +341,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     this.addSubComponentForm.patchValue({
       totalBaselineId: totalBaseline?.id,
-      totalBaselineUom: totalBaseline?.uom,
+      totalBaselineUom: totalBaseline?.uom?.id,
       totalBaselineFormula: totalBaseline?.formulae,
       totalBaselineRemark: totalBaseline?.remarks,
     });
@@ -353,7 +353,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       )[0] ?? {};
     this.addSubComponentForm.patchValue({
       benefitId: benefit?.id,
-      benefitUom: benefit?.uom,
+      benefitUom: benefit?.uom?.id,
       benefitValue: benefit?.value,
       benefitFormulae: benefit?.formulae,
       benefitRemark: benefit?.remarks,
@@ -394,7 +394,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     phases.forEach((phase: any) => {
       const values = phase?.phasing_details[0]?.formulae;
-      this.addPhase(phase?.name, values, phase?.uom, phase?.id);
+      this.addPhase(phase?.name, values, phase?.uom?.id, phase?.id);
     });
 
     // Patch Phasing Annual Benefit
@@ -404,7 +404,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     this.addSubComponentForm.patchValue({
       annualBenefitId: annualBenefit?.id,
-      annualBenefitUom: annualBenefit?.uom,
+      annualBenefitUom: annualBenefit?.uom?.id,
       annualBenefits: annualBenefit?.phasing_details[0]?.formulae,
     });
   }
@@ -617,7 +617,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       temporary_id: 'IM',
       name: formData?.improvementTitle,
       uom: 1,
-      value: `${formData?.improvementValue}${formData?.improvementValue?.toString().endsWith('%') ? '' : '%'}`,
+      value: `${formData?.improvementValue}`,
       remarks: formData?.improvementRemark,
       input_assumption: null,
     };
@@ -649,8 +649,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
-          phasing_config: formData?.phaseConfiguration?.map((value: any) =>
-            value?.toString()?.endsWith('%') ? value : value + '%',
+          phasing_config: formData?.phaseConfiguration?.map(
+            (value: any) => value,
           ),
         },
       ],

@@ -8,8 +8,10 @@ import { HttpService } from '../../shared/services/http.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { valueDriverCategoryRoute } from '../../masters/shared/MastersRoutePaths';
 import {
+  clientInputAssumptions,
   clients,
   clientUser,
+  inputAssumptions,
   masterInputAssumptions,
 } from '../shared/ClientApiPaths';
 import { phonePattern, websitePattern } from '../../shared/global.variables';
@@ -341,49 +343,43 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   assumptionTabIndex: number = 0;
-  assumptionData: any[] = [
-    {
-      id: 1,
-      name: 'Assumption 1',
-      value: 10000,
-      unit: 'Hours',
-    },
-    {
-      id: 2,
-      name: 'Assumption 2',
-      value: 20000,
-      unit: 'Rs.',
-    },
-  ];
-  assumptionChecked: boolean = false;
-  assumptionIndeterminate: boolean = false;
+  assumptionData: any[] = [];
+  viewAssumptionData: any[] = [];
   setOfCheckedId: Array<Set<number>> = [];
+  filterAssumptionSearch: string = '';
+  filterAssumptionIndustry: any;
+  filterAssumptionGeography: any;
   getClientInputAssumptions() {
-    this.http
-      .getApi(`${clients}/${this.editId}/${masterInputAssumptions}/`)
-      .subscribe({
-        next: (res: any) => {
-          this.assumptionData = res;
-          this.formatAssumptions();
-        },
-        error: (error: any) => {
-          console.log(error);
-          this.message.error(error?.error?.message ?? 'Something went wrong.');
-        },
-      });
+    this.http.getApi(`${clientInputAssumptions}/${this.editId}/`).subscribe({
+      next: (res: any) => {
+        this.assumptionData = res;
+        this.viewAssumptionData = res;
+        this.formatAssumptions();
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong.');
+      },
+    });
   }
 
   formatAssumptions() {
-    this.assumptionData?.forEach((data: any) => {
+    this.assumptionData?.forEach((data: any, index: number) => {
       data.checked = false;
       data.indeterminate = false;
       this.setOfCheckedId.push(new Set<number>());
 
       data?.input_assumptions?.forEach((item: any) => {
-        item.checked = item?.input_assumption_id?.startsWith('CIA');
+        if (item?.input_assumption_id?.startsWith('CIA')) {
+          item.checked = true;
 
-        item.industry = item?.industry?.map((industry: any) => industry?.name);
-        item.geography = item?.geography?.map(
+          this.onItemChecked(index, item?.id, true);
+        }
+
+        item.industryNames = item?.industry?.map(
+          (industry: any) => industry?.name,
+        );
+        item.geographyNames = item?.geography?.map(
           (geography: any) => geography?.name,
         );
       });
@@ -392,23 +388,23 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
   updateCheckedSet(index: number, id: number, checked: boolean): void {
     if (checked) {
-      this.setOfCheckedId[index].add(id);
+      this.setOfCheckedId[index]?.add(id);
     } else {
-      this.setOfCheckedId[index].delete(id);
+      this.setOfCheckedId[index]?.delete(id);
     }
   }
 
   refreshCheckedStatus(): void {
     this.assumptionData?.forEach((data: any, index: number) => {
       data.checked = data?.input_assumptions?.every((item: any) =>
-        this.setOfCheckedId[index].has(item?.id),
+        this.setOfCheckedId[index]?.has(item?.id),
       );
     });
 
     this.assumptionData?.forEach((data: any, index: number) => {
       data.indeterminate = data?.input_assumptions?.some(
         (item: any) =>
-          this.setOfCheckedId[index].has(item?.id) && !data.checked,
+          this.setOfCheckedId[index]?.has(item?.id) && !data.checked,
       );
     });
   }
@@ -424,6 +420,57 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
 
     this.refreshCheckedStatus();
+  }
+
+  filterAssumptions() {
+    const filterData = this.assumptionData;
+
+    filterData.forEach((data: any) => {
+      data?.input_assumptions
+        ?.filter((item: any) =>
+          item?.name
+            ?.toLowerCase()
+            ?.includes(this.filterAssumptionSearch?.toLowerCase()),
+        )
+        ?.filter((item: any) => {
+          if (this.filterAssumptionIndustry?.length === 0) return true;
+          return item.industry?.every((industry: any) =>
+            this.filterAssumptionIndustry?.includes(industry?.id),
+          );
+        })
+        ?.filter((item: any) => {
+          if (this.filterAssumptionGeography?.length === 0) return true;
+          return item.geography?.every((geography: any) =>
+            this.filterAssumptionGeography?.includes(geography?.id),
+          );
+        });
+    });
+  }
+
+  saveAssumptions() {
+    const ids: any[] = [];
+
+    this.setOfCheckedId.forEach((data: Set<number>) => {
+      for (let item of data.values()) {
+        ids.push({ id: item });
+      }
+    });
+
+    this.http
+      .putApi(`${clients}/${this.editId}/${inputAssumptions}/update/`, ids)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Saved successfully');
+
+          this.router.navigate([], {
+            queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+          });
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   valueDriverTabIndex: number = 0;

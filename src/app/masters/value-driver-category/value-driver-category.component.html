@@ -89,7 +89,7 @@
           </td>
           <td>
             <p>{{ (valueDriverCategory?.created_at | date: "dd/MM/yyyy") ?? '-' }}</p>
-            <p>{{ valueDriverCategory?.created_by ?? '-' }}</p>
+            <p>{{ valueDriverCategory?.created_by?.username ?? '-' }}</p>
           </td>
           <td>
             <nz-switch
