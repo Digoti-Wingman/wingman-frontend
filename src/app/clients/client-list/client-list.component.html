@@ -73,7 +73,7 @@
           </td>
           <td>
             <p>{{ (data?.created_at | date: 'dd/MM/yyyy') ?? '-' }}</p>
-            <p>{{ (data?.created_by) ?? '-' }}</p>
+            <p>{{ (data?.created_by?.username) ?? '-' }}</p>
           </td>
           <td>
             <span class="table-operation">

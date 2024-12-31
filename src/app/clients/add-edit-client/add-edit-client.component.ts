@@ -8,6 +8,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { valueDriverCategoryRoute } from '../../masters/shared/MastersRoutePaths';
 import {
+  clientInputAssumptions,
   clients,
   clientUser,
   inputAssumptions,
@@ -349,19 +350,17 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   filterAssumptionIndustry: any;
   filterAssumptionGeography: any;
   getClientInputAssumptions() {
-    this.http
-      .getApi(`${clients}/${this.editId}/${masterInputAssumptions}/`)
-      .subscribe({
-        next: (res: any) => {
-          this.assumptionData = res;
-          this.viewAssumptionData = res;
-          this.formatAssumptions();
-        },
-        error: (error: any) => {
-          console.log(error);
-          this.message.error(error?.error?.message ?? 'Something went wrong.');
-        },
-      });
+    this.http.getApi(`${clientInputAssumptions}/${this.editId}/`).subscribe({
+      next: (res: any) => {
+        this.assumptionData = res;
+        this.viewAssumptionData = res;
+        this.formatAssumptions();
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong.');
+      },
+    });
   }
 
   formatAssumptions() {
@@ -389,9 +388,9 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
   updateCheckedSet(index: number, id: number, checked: boolean): void {
     if (checked) {
-      this.setOfCheckedId[index].add(id);
+      this.setOfCheckedId[index]?.add(id);
     } else {
-      this.setOfCheckedId[index].delete(id);
+      this.setOfCheckedId[index]?.delete(id);
     }
   }
 
