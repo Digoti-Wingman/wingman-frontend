@@ -92,7 +92,9 @@ export class ClientListComponent implements OnInit, OnDestroy {
       });
   }
 
-  onFilterSearch() {}
+  onFilterSearch() {
+    this.onFilter();
+  }
 
   onFilter() {
     let filterClients = this.clients;
@@ -106,7 +108,9 @@ export class ClientListComponent implements OnInit, OnDestroy {
 
     if (this.filterSearch) {
       filterClients = filterClients.filter((client: any) =>
-        client.name.toLowerCase().includes(this.filterSearch.toLowerCase()),
+        client.company_name
+          .toLowerCase()
+          .includes(this.filterSearch.toLowerCase()),
       );
     }
 

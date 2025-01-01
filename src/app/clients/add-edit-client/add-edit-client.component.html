@@ -473,9 +473,13 @@
                   <nz-select
                     nzMode="multiple"
                     [nzMaxTagCount]="1"
-                    nzPlaceHolder="Search By Industry"
                     [(ngModel)]="filterAssumptionIndustry"
                     (ngModelChange)="filterAssumptions()"
+                    nzPlaceHolder="Search By Industry"
+                    nzAllowClear
+                    nzShowSearch
+                    nzShowArrow
+                    class="filter-select"
                   >
                     @for(industry of gs.industryList; track industry){
                       <nz-option [nzLabel]="industry?.name" [nzValue]="industry?.id"></nz-option>
@@ -543,8 +547,9 @@
 
               <nz-table
                 #assumptionTable
-                [nzData]="data?.input_assumptions"
+                [nzData]="displayAssumptionData[i]?.input_assumptions"
                 [nzShowPagination]="false"
+                [nzScroll]="{x: 'auto'}"
                 class="mt-3 view-table no-left-right-borders"
               >
                 <thead>
@@ -566,7 +571,7 @@
                 </thead>
                 <tbody>
                   @for (
-                    item of data?.input_assumptions;
+                    item of displayAssumptionData[i]?.input_assumptions;
                     track item;
                     let j = $index
                   ) {
@@ -581,7 +586,7 @@
                       <td>{{ item?.geographyNames?.length > 0 ? (item?.geographyNames?.join(', ')) : "-" }}</td>
                       <td>{{ item?.name ?? "-" }}</td>
                       <td>{{ item?.value ?? "-" }}</td>
-                      <td>{{ item?.uom?.name ?? "-" }}</td>
+                      <td>{{ (item?.uom?.name | titlecase) ?? "-" }}</td>
                     </tr>
                   }
                 </tbody>
@@ -589,7 +594,7 @@
             }
           }
 
-          <div class="d-flex justify-content-end">
+          <div class="d-flex justify-content-end mt-4">
             <button nz-button nzType="primary" (click)="saveAssumptions()"> Save </button>
           </div>
         </section>

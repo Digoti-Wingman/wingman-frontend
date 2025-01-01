@@ -17,6 +17,7 @@ import {
 import { phonePattern, websitePattern } from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -344,17 +345,19 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
   assumptionTabIndex: number = 0;
   assumptionData: any[] = [];
+  displayAssumptionData: any[] = [];
   viewAssumptionData: any[] = [];
   setOfCheckedId: Array<Set<number>> = [];
   filterAssumptionSearch: string = '';
-  filterAssumptionIndustry: any;
-  filterAssumptionGeography: any;
+  filterAssumptionIndustry: any[] = [];
+  filterAssumptionGeography: any[] = [];
   getClientInputAssumptions() {
     this.http.getApi(`${clientInputAssumptions}/${this.editId}/`).subscribe({
       next: (res: any) => {
         this.assumptionData = res;
         this.viewAssumptionData = res;
         this.formatAssumptions();
+        this.filterAssumptions();
       },
       error: (error: any) => {
         console.log(error);
@@ -372,7 +375,6 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       data?.input_assumptions?.forEach((item: any) => {
         if (item?.input_assumption_id?.startsWith('CIA')) {
           item.checked = true;
-
           this.onItemChecked(index, item?.id, true);
         }
 
@@ -423,28 +425,35 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   filterAssumptions() {
-    const filterData = this.assumptionData;
+    const filterData = JSON.parse(JSON.stringify(this.assumptionData));
 
-    filterData.forEach((data: any) => {
-      data?.input_assumptions
+    for (let i = 0; i < filterData.length; i++) {
+      const data = filterData[i];
+
+      data.input_assumptions = data?.input_assumptions
         ?.filter((item: any) =>
           item?.name
             ?.toLowerCase()
             ?.includes(this.filterAssumptionSearch?.toLowerCase()),
         )
         ?.filter((item: any) => {
-          if (this.filterAssumptionIndustry?.length === 0) return true;
-          return item.industry?.every((industry: any) =>
-            this.filterAssumptionIndustry?.includes(industry?.id),
+          if (this.filterAssumptionIndustry.length === 0) return true;
+          const itemIndustry = item.industry?.map(
+            (industry: any) => industry?.id,
+          );
+          return this.filterAssumptionIndustry?.every((industry: any) =>
+            itemIndustry.includes(industry),
           );
         })
         ?.filter((item: any) => {
-          if (this.filterAssumptionGeography?.length === 0) return true;
+          if (this.filterAssumptionGeography.length === 0) return true;
           return item.geography?.every((geography: any) =>
-            this.filterAssumptionGeography?.includes(geography?.id),
+            this.filterAssumptionGeography.includes(geography?.id),
           );
         });
-    });
+    }
+
+    this.displayAssumptionData = filterData;
   }
 
   saveAssumptions() {
