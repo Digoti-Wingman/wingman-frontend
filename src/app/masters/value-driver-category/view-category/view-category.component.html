@@ -1,5 +1,7 @@
 <nz-card nzHoverable nzBorderless>
-  <p class="font-18 font-500">{{ "#GGG" }}</p>
+  <p class="font-18 font-500">
+    {{ "#" + (valueDriverDetails?.value_driver_category_master_id ?? "-") }}
+  </p>
 
   <hr class="solid-hr" />
 
@@ -37,7 +39,11 @@
       </tr>
     </thead>
     <tbody>
-      @for (component of valueDriverDetails?.components; track component; let i = $index) {
+      @for (
+        component of valueDriverDetails?.components;
+        track component;
+        let i = $index
+      ) {
         <tr
           [class.colored-tr]="i % 2 !== 0"
           [class.last-tr]="i === valueDriverDetails?.components?.length - 1"
@@ -72,8 +78,19 @@
               </svg>
             </span>
           </td>
-          <td class="text-center">₹ {{ component?.monetary_benefit ?? '-' }}</td>
-          <td class="text-center">₹ {{ component?.operational_benefit ?? '-' }}</td>
+          <td class="text-center">
+            {{ component?.annual_benefit?.uom?.name ?? "-" }}
+            {{ component?.annual_benefit?.value ?? "-" }}
+          </td>
+          <td class="text-center">
+            {{
+              component?.improvement?.value
+                ? component?.improvement?.value?.endsWith("%")
+                  ? component?.improvement?.value
+                  : component?.improvement?.value + "%"
+                : "-"
+            }}
+          </td>
         </tr>
       }
     </tbody>

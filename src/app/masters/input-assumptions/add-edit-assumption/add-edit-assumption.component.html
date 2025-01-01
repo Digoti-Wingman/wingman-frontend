@@ -11,7 +11,7 @@
           Assumption Name <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="nameError">
             <input
               nz-input
               type="text"
@@ -20,6 +20,11 @@
               formControlName="name"
             />
           </nz-form-control>
+          <ng-template #nameError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Name is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -28,7 +33,7 @@
           UoM <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="uomError">
             <nz-select
               nzShowSearch
               nzAllowClear
@@ -44,6 +49,11 @@
               }
             </nz-select>
           </nz-form-control>
+          <ng-template #uomError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              UoM is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -52,7 +62,7 @@
           Value <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="valueError">
             <input
               nz-input
               type="number"
@@ -61,6 +71,11 @@
               formControlName="value"
             />
           </nz-form-control>
+          <ng-template #valueError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Value is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -69,7 +84,7 @@
           Choose Industry<span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="industryError">
             <nz-select
               nzMode="multiple"
               [nzMaxTagCount]="1"
@@ -123,6 +138,11 @@
               </div>
             </ng-template>
           </nz-form-control>
+          <ng-template #industryError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Industry is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -131,7 +151,7 @@
           >Choose Product <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="productError">
             <nz-select
               nzMode="multiple"
               [nzMaxTagCount]="1"
@@ -149,6 +169,11 @@
               }
             </nz-select>
           </nz-form-control>
+          <ng-template #productError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Product is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -157,7 +182,7 @@
           >Geography <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="geographyError">
             <nz-select
               nzMode="multiple"
               [nzMaxTagCount]="1"
@@ -175,6 +200,11 @@
               }
             </nz-select>
           </nz-form-control>
+          <ng-template #geographyError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Geography is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
     </div>

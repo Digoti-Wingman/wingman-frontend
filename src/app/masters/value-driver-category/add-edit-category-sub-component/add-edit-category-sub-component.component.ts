@@ -112,7 +112,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           title: 'Add Value Driver Component',
         });
 
-        this.onAddField('baseline');
+        this.onAddBaselineField();
       }
       this.onChangePhase(7);
 
@@ -282,9 +282,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     this.addSubComponentForm.patchValue({
       name: data?.name,
       challengeHeading: data?.challenges_label,
-      challengeDetails: { ops: [{ insert: data?.challenges }] },
+      challengeDetails: data?.challenges,
       solutionHeading: data?.solution_benefit_label,
-      solutionDetails: { ops: [{ insert: data?.solution_benefit }] },
+      solutionDetails: data?.solution_benefit,
       product: data?.product?.product_id,
     });
 
@@ -331,7 +331,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         };
       })
       .forEach((baseline: any) => {
-        this.onAddField('baseline', baseline);
+        this.onAddBaselineField(baseline);
       });
 
     // Patch Total Baseline
@@ -410,57 +410,24 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   }
 
   // On Add Baseline point
-  onAddField(
-    type: 'baseline' | 'phase' | 'benefit',
-    data?: {
-      title: any;
-      uom: string;
-      value?: string;
-      formulae?: string;
-      remark?: string;
-      id?: number;
-    },
-  ) {
-    let uom: string;
-    if (type === 'baseline') uom = 'inr';
-    else uom = '%';
-
-    const idControl = new FormControl<any>(data?.id ?? undefined, []);
-
-    const titleControl = new FormControl<any>(data?.title ?? undefined, [
-      Validators.required,
-    ]);
-
-    const uomControl = new FormControl<string | undefined>(
-      data?.uom ?? undefined,
-      [Validators.required],
-    );
-
-    const valueControl = new FormControl<string | undefined>(
-      data?.value ?? undefined,
-      [],
-    );
-
-    const formulaControl = new FormControl<string | undefined>(
-      data?.formulae ?? undefined,
-      [],
-    );
-
-    const remarkControl = new FormControl<string | undefined>(
-      data?.remark ?? undefined,
-      [],
-    );
-
+  onAddBaselineField(data?: {
+    title: any;
+    uom: string;
+    value?: string;
+    formulae?: string;
+    remark?: string;
+    id?: number;
+  }) {
     const control = this.fb.group({
-      id: idControl,
-      title: titleControl,
-      uom: uomControl,
-      value: valueControl,
-      formulae: formulaControl,
-      remark: remarkControl,
+      id: [data?.id ?? undefined, []],
+      title: [data?.title ?? undefined, [Validators.required]],
+      uom: [data?.uom ?? undefined, [Validators.required]],
+      value: [data?.value ?? undefined, []],
+      formulae: [data?.formulae ?? undefined, []],
+      remark: [data?.remark ?? undefined, []],
     });
 
-    if (type === 'baseline') this.baseline.push(control);
+    this.baseline.push(control);
   }
 
   // On Remove Baseline point
@@ -567,9 +534,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         this.valueDriverDetails?.value_driver_category_master_id,
       name: formData.name,
       challenges_label: formData.challengeHeading,
-      challenges: formData.challengeDetails?.ops[0]?.insert,
+      challenges: formData.challengeDetails,
       solution_benefit_label: formData.solutionHeading,
-      solution_benefit: formData.solutionDetails?.ops[0]?.insert,
+      solution_benefit: formData.solutionDetails,
       product_id: formData.product,
       industry: formData.industry,
       geography: formData.geography,

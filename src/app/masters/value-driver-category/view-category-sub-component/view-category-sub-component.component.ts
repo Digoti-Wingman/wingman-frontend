@@ -1,11 +1,14 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import Quill from 'quill';
+
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { GlobalService } from '../../../shared/services/global.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { HttpService } from '../../../shared/services/http.service';
-import { NzMessageService } from 'ng-zorro-antd/message';
+import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
+import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
 
 interface Metric {
   id: string;
@@ -33,24 +36,6 @@ export class ViewCategorySubComponentComponent implements OnInit {
   subCategoryName: string = '';
   subCategoryId!: number;
 
-  metrics: Metric[] = [
-    {
-      id: 'b',
-      name: 'Baseline',
-      values: [
-        { title: 'Average revenue per upsell', uom: '₹', value: 1000 },
-        { title: 'Average revenue per upsell', uom: '₹', value: 1000 },
-      ],
-    },
-    {
-      id: 'i',
-      name: 'Improvement',
-      values: [
-        { title: 'Reduction in Existing Costs', uom: '%', value: 25 },
-        { title: 'Reduction in Existing Costs', uom: '%', value: 22 },
-      ],
-    },
-  ];
   selectedPhase!: number;
   selectedPhaseArray: any[] = [];
 
@@ -123,6 +108,12 @@ export class ViewCategorySubComponentComponent implements OnInit {
         next: (res: any) => {
           this.valueDriverComponentDetails = res?.data;
           this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.valueDriverComponentDetails.challenge_details =
+            this.convertDeltaToHtml(res?.data?.challenges);
+
+          this.valueDriverComponentDetails.solution_details =
+            this.convertDeltaToHtml(res?.data?.solution_benefit);
 
           this.industries = res?.data?.industry?.map(
             (industry: any) => industry?.name,
@@ -221,6 +212,13 @@ export class ViewCategorySubComponentComponent implements OnInit {
       if (nameA > nameB) return 1; // a comes after b
       return 0; // names are equal
     });
+  }
+
+  convertDeltaToHtml(delta: any): string {
+    const converter = new QuillDeltaToHtmlConverter(delta.ops, {
+      inlineStyles: true, // Optional: Use inline styles if needed
+    });
+    return converter.convert();
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;

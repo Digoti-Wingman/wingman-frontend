@@ -61,7 +61,7 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
           this.router.navigate([
             '/',
             this.globalRoutes.masters,
-            this.globalRoutes.industry,
+            this.globalRoutes.input_assumptions,
           ]);
           return;
         }
@@ -69,7 +69,7 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
         this.gs.breadcrumbs.push(
           {
             title: '',
-            routerLink: `/${this.globalRoutes.masters}/view/${params['id']}`,
+            routerLink: `/${this.globalRoutes.masters}/${this.globalRoutes.input_assumptions}`,
           },
           {
             title: 'Edit',
@@ -112,7 +112,7 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
   patchForm(data: any): void {
     this.inputForm.patchValue({
       name: data?.name,
-      uom: data?.uom,
+      uom: data?.uom?.id,
       value: data?.value,
       product: data?.product_details?.map((product: any) => product.product_id),
       industry: data?.industry_details?.map(

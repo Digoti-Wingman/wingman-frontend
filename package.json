@@ -21,6 +21,7 @@
     "@angular/router": "^18.2.0",
     "ng-zorro-antd": "^18.2.1",
     "ngx-quill": "^26.0.10",
+    "quill-delta-to-html": "^0.12.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "wingman-frontend": "file:",

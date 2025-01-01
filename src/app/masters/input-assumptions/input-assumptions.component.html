@@ -123,10 +123,10 @@
           [class.colored-tr]="i % 2 == 0"
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-          <td>{{ data?.id || "-" }}</td>
-          <td>{{ data?.name || "-" }}</td>
+          <td>{{ data?.input_assumption_id ?? "-" }}</td>
+          <td>{{ data?.name ?? "-" }}</td>
           <td>{{ (data?.uom?.name | titlecase) ?? "-" }}</td>
-          <td>{{ data?.value || "-" }}</td>
+          <td>{{ data?.value ?? "-" }}</td>
           <td
             [ngClass]="{ 'text-underline': data?.product_details?.length > 0 }"
           >
@@ -275,14 +275,26 @@
         <p class="font-16 font-600 mt-0">{{ viewData?.value ?? "-" }}</p>
       </div>
 
-      <div class="col-6 mt-3">
+      <div class="col-12 mt-3">
         <p class="font-14 font-400">Status:</p>
         <p class="font-16 font-600 mt-0">
           {{ !viewData?.is_deleted ? "Active" : "Inactive" }}
         </p>
       </div>
 
-      <div class="col-12 mt-3">
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Created By:</p>
+        <p class="font-16 font-600 mt-0">
+          {{ viewData?.created_by?.username ?? '-' }}
+        </p>
+      </div>
+
+      <div class="col-6 mt-3">
+        <p class="font-14 font-400">Created At:</p>
+        <p class="font-16 font-600 mt-0">{{ (viewData?.created_at | date: 'dd/MM/yyyy') ?? "-" }}</p>
+      </div>
+
+      <div class="col-6 mt-3">
         <p class="font-14 font-400">Product:</p>
         <p class="font-16 font-600 mt-0">
           {{

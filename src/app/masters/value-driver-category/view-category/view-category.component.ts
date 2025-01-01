@@ -13,44 +13,16 @@ import { MastersApiPaths } from '../../shared/MastersAPIPaths';
   styleUrl: './view-category.component.scss',
 })
 export class ViewCategoryComponent implements OnInit, OnDestroy {
-  protected readonly globalRoutes = new RoutePaths();
-  protected readonly masterApiPaths = new MastersApiPaths();
-
   protected readonly route = inject(ActivatedRoute);
   protected readonly router = inject(Router);
   protected readonly message = inject(NzMessageService);
   protected readonly gs = inject(GlobalService);
   protected readonly http = inject(HttpService);
 
-  categoryName: string = 'Operational Efficiency';
-  categoryId!: number;
+  protected readonly globalRoutes = new RoutePaths();
+  protected readonly masterApiPaths = new MastersApiPaths();
 
-  valueDrivers: any = [
-    {
-      id: 1,
-      name: 'test 1',
-      monetary_benefit: 1000,
-      operational_benefit: 1500,
-    },
-    {
-      id: 2,
-      name: 'test 2',
-      monetary_benefit: 1100,
-      operational_benefit: 1600,
-    },
-    {
-      id: 3,
-      name: 'test 3',
-      monetary_benefit: 1500,
-      operational_benefit: 1900,
-    },
-    {
-      id: 4,
-      name: 'test 4',
-      monetary_benefit: 1200,
-      operational_benefit: 1800,
-    },
-  ];
+  categoryId!: number;
 
   ngOnInit() {
     const id = this.route.snapshot.params['category-id'];
@@ -115,7 +87,17 @@ export class ViewCategoryComponent implements OnInit, OnDestroy {
           this.valueDriverDetails.products = res?.data?.product_details
             ? res?.data?.product_details?.map((product: any) => product.name)
             : [];
-          // console.log(res);
+
+          this.valueDriverDetails?.components?.forEach((component: any) => {
+            component.annual_benefit =
+              component?.vdcmc_subcomponents?.filter(
+                (subcomponent: any) => subcomponent?.temporary_id === 'PAB',
+              )[0] ?? undefined;
+            component.improvement =
+              component?.vdcmc_subcomponents?.filter(
+                (subcomponent: any) => subcomponent?.temporary_id === 'IM',
+              )[0] ?? undefined;
+          });
         },
         error: (error: any) => {
           console.log(error);

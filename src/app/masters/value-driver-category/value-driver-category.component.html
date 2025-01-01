@@ -62,8 +62,8 @@
           [class.colored-tr]="i % 2 == 0"
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-          <td>{{ valueDriverCategory?.id }}</td>
-          <td>{{ valueDriverCategory?.name }}</td>
+          <td>{{ valueDriverCategory?.value_driver_category_master_id ?? '-' }}</td>
+          <td>{{ valueDriverCategory?.name ?? '-' }}</td>
           <td class="text-underline">
             @if (valueDriverCategory?.components?.length > 0) {
               <span
@@ -72,10 +72,10 @@
                 [nzPopoverOverlayClassName]="'table-popover'"
                 nzPopoverPlacement="rightTop"
                 class="cursor-pointer"
-                >{{ valueDriverCategory?.components?.length }}</span
+                >{{ valueDriverCategory?.components?.length ?? '-' }}</span
               >
               <ng-template #contentTemplate>
-                {{ valueDriverCategory?.components?.join(", ") }}
+                {{ valueDriverCategory?.components?.length > 0 ? valueDriverCategory?.components?.join(", ") : '-' }}
               </ng-template>
             } @else {
               <span

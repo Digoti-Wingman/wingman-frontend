@@ -1,19 +1,19 @@
 <nz-card nzHoverable nzBorderless>
   <p class="font-16 font-500 mb-2">
-    Total Monetary Benefits = &nbsp; ₹ {{ "10,30,000" }}
+    Total Monetary Benefits = &nbsp; {{ annualBenefit?.uom?.name ?? '-' }} {{ annualBenefit?.value ?? '-' }}
   </p>
   <p class="font-16 font-500">
-    Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp; {{ "10" }}%
+    Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp; {{ improvementAssumptions[0]?.value ?? '-' }}%
   </p>
 
   <p class="font-16 font-400 mt-4">
     Industry:
-    <span class="font-600">{{ industries.join(', ') }}</span>
+    <span class="font-600">{{ industries.length > 0 ? industries.join(", ") : '-' }}</span>
   </p>
 
   <p class="font-16 font-400">
     Geography:
-    <span class="font-600">{{ geographies.join(', ') }}</span>
+    <span class="font-600">{{ geographies.length > 0 ? geographies.join(", ") : '-' }}</span>
   </p>
 
   <hr class="dashed-hr" />
@@ -25,9 +25,10 @@
           {{ valueDriverComponentDetails?.challenges_label ?? "-" }}:
         </p>
 
-        <p class="font-16 font-400">
-          {{ valueDriverComponentDetails?.challenges ?? "-" }}
-        </p>
+        <div
+          class=""
+          [innerHTML]="this.valueDriverComponentDetails?.challenge_details"
+        ></div>
       </div>
     </div>
 
@@ -37,20 +38,16 @@
           {{ valueDriverComponentDetails?.solution_benefit_label ?? "-" }}:
         </p>
 
-        <p class="font-16 font-400">
-          {{ valueDriverComponentDetails?.solution_benefit ?? "-" }}
-        </p>
-        <!--        <ol type="i" class="">-->
-        <!--          @for (value of saleEfficiency; track value) {-->
-        <!--            <li>{{ value }}</li>-->
-        <!--          }-->
-        <!--        </ol> -->
+        <div
+          class=""
+          [innerHTML]="this.valueDriverComponentDetails?.solution_details"
+        ></div>
       </div>
     </div>
   </div>
 
   <nz-table
-    [nzData]="metrics"
+    [nzData]="[{}]"
     [nzShowPagination]="false"
     [nzScroll]="{ x: 'auto' }"
     class="view-sub-table view-table"
@@ -89,13 +86,22 @@
             >
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ (item?.temporary_id !== 'BLT' ? item?.input_assumption_details?.name : item?.name) ?? "-" }}
+            {{
+              (item?.temporary_id !== "BLT"
+                ? item?.input_assumption_details?.name
+                : item?.name) ?? "-"
+            }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{ item?.input_assumption_details?.uom?.name ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ ((item?.temporary_id !== 'BLT' ? item?.input_assumption_details?.value : item?.value) | number:'1.2-2') ?? "-" }}
+            {{
+              ((item?.temporary_id !== "BLT"
+                ? item?.input_assumption_details?.value
+                : item?.value
+              ) | number: "1.2-2") ?? "-"
+            }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -123,9 +129,7 @@
         <tr>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
             <span class="font-16 font-600 text-primary"
-              >#{{
-                item?.temporary_id | uppercase
-              }}</span
+              >#{{ item?.temporary_id | uppercase }}</span
             >
           </td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
@@ -163,9 +167,7 @@
         <tr>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
             <span class="font-16 font-600 text-primary"
-              >#{{
-                item?.temporary_id | uppercase
-              }}</span
+              >#{{ item?.temporary_id | uppercase }}</span
             >
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
@@ -175,7 +177,7 @@
             {{ item?.uom?.name ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ (item?.value | number: '1.2-2') ?? "-" }}
+            {{ (item?.value | number: "1.2-2") ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -212,41 +214,55 @@
         </td>
         <td></td>
         <td></td>
-        <ng-container *ngFor="let phase of selectedPhaseArray.concat([1]); index as i">
-          <td> <span class="font-16 font-600 text-primary mr-2"> Year {{ i+1 }} (Y{{i+1}}) </span> </td>
+        <ng-container
+          *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
+        >
+          <td>
+            <span class="font-16 font-600 text-primary mr-2">
+              Year {{ i + 1 }} (Y{{ i + 1 }})
+            </span>
+          </td>
         </ng-container>
       </tr>
       <tr>
         <td>
           <span class="font-16 font-600 text-primary"
-          >#{{
-              phasingConfiguration?.temporary_id | uppercase
-            }}</span
+            >#{{ phasingConfiguration?.temporary_id | uppercase }}</span
           >
         </td>
-        <td><span class="font-16 font-600 text-primary">Phasing Configuration </span></td>
+        <td>
+          <span class="font-16 font-600 text-primary"
+            >Phasing Configuration
+          </span>
+        </td>
         <td></td>
         <td></td>
-        <ng-container *ngFor="let phase of selectedPhaseArray.concat([1]); index as i">
-          <td>{{ phasingConfiguration?.phasing_details[0]?.phasing_config[i] ?? '-' }}</td>
+        <ng-container
+          *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
+        >
+          <td>
+            {{
+              phasingConfiguration?.phasing_details[0]?.phasing_config[i] ?? "-"
+            }}
+          </td>
         </ng-container>
       </tr>
 
       <!-- Phases -->
-      @for(phase of phases; track phase; let i = $index) {
+      @for (phase of phases; track phase; let i = $index) {
         <tr>
           <td>
             <span class="font-16 font-600 text-primary"
-            >#{{
-                phase?.temporary_id | uppercase
-              }}</span
+              >#{{ phase?.temporary_id | uppercase }}</span
             >
           </td>
-          <td> {{ phase?.name ?? '-' }} </td>
-          <td> {{ phase?.uom?.name ?? '-' }}</td>
+          <td>{{ phase?.name ?? "-" }}</td>
+          <td>{{ phase?.uom?.name ?? "-" }}</td>
           <td></td>
-          <ng-container *ngFor="let x of selectedPhaseArray.concat([1]); index as j">
-            <td> {{ phase?.phasing_details[0]?.phasing_config[j] ?? '-' }} </td>
+          <ng-container
+            *ngFor="let x of selectedPhaseArray.concat([1]); index as j"
+          >
+            <td>{{ phase?.phasing_details[0]?.phasing_config[j] ?? "-" }}</td>
           </ng-container>
         </tr>
       }
@@ -255,18 +271,23 @@
       <tr class="last-tr">
         <td>
           <span class="font-16 font-600 text-primary"
-          >#{{
-              annualBenefit?.temporary_id | uppercase
-            }}</span
+            >#{{ annualBenefit?.temporary_id | uppercase }}</span
           >
         </td>
         <td>
           <span class="font-16 font-600 text-primary">Annual Benefit</span>
         </td>
-        <td>{{ annualBenefit?.uom?.name ?? '-' }}</td>
-        <td>{{ (annualBenefit?.value | number:'1.2-2') ?? '-' }}</td>
-        <ng-container *ngFor="let phase of selectedPhaseArray.concat([1]); index as i">
-          <td>{{ (annualBenefit?.phasing_details[0]?.phasing_config[i] | number: '1.2-2') ?? '-' }}</td>
+        <td>{{ annualBenefit?.uom?.name ?? "-" }}</td>
+        <td>{{ (annualBenefit?.value | number: "1.2-2") ?? "-" }}</td>
+        <ng-container
+          *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
+        >
+          <td>
+            {{
+              (annualBenefit?.phasing_details[0]?.phasing_config[i]
+                | number: "1.2-2") ?? "-"
+            }}
+          </td>
         </ng-container>
       </tr>
     </tbody>
