@@ -12,9 +12,13 @@
         {{ !valueDriverDetails?.is_deleted ? "Active" : "Inactive" }}
       </p>
     </div>
-    <div class="">
+    <div class="flex-shrink-0">
       <p class="font-14 font-400">Value Driver Category</p>
       <p class="font-16 font-500">{{ valueDriverDetails?.name ?? "-" }}</p>
+    </div>
+    <div class="flex-shrink-0">
+      <p class="font-14 font-400">Product</p>
+      <p class="font-16 font-500"> {{ valueDriverDetails?.product_name ?? "-" }}</p>
     </div>
     <div class="">
       <p class="font-14 font-400">Total Value</p>

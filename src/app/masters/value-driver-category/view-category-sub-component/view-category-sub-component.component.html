@@ -1,19 +1,25 @@
 <nz-card nzHoverable nzBorderless>
   <p class="font-16 font-500 mb-2">
-    Total Monetary Benefits = &nbsp; {{ annualBenefit?.uom?.name ?? '-' }} {{ annualBenefit?.value ?? '-' }}
+    Total Monetary Benefits = &nbsp; {{ annualBenefit?.uom?.name ?? "-" }}
+    {{ annualBenefit?.value ?? "-" }}
   </p>
   <p class="font-16 font-500">
-    Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp; {{ improvementAssumptions[0]?.value ?? '-' }}%
+    Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp;
+    {{ improvementAssumptions[0]?.value ?? "-" }}%
   </p>
 
   <p class="font-16 font-400 mt-4">
     Industry:
-    <span class="font-600">{{ industries.length > 0 ? industries.join(", ") : '-' }}</span>
+    <span class="font-600">{{
+      industries.length > 0 ? industries.join(", ") : "-"
+    }}</span>
   </p>
 
   <p class="font-16 font-400">
     Geography:
-    <span class="font-600">{{ geographies.length > 0 ? geographies.join(", ") : '-' }}</span>
+    <span class="font-600">{{
+      geographies.length > 0 ? geographies.join(", ") : "-"
+    }}</span>
   </p>
 
   <hr class="dashed-hr" />
@@ -93,7 +99,7 @@
             }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ item?.input_assumption_details?.uom?.name ?? "-" }}
+            {{ item?.uom?.name ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{
@@ -135,9 +141,7 @@
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
             {{ item?.name ?? "-" }}
           </td>
-          <td [class.pb-5]="improvementAssumptions.length - 1 === i">
-            {{ item?.uom?.name ?? "-" }}
-          </td>
+          <td [class.pb-5]="improvementAssumptions.length - 1 === i">%</td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
             {{ item?.value ?? "-" }}
           </td>

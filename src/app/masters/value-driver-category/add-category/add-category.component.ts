@@ -44,15 +44,7 @@ export class AddCategoryComponent implements OnInit {
         title: 'Create New',
       },
     ];
-    this.gs.g_options = [
-      {
-        type: 'button',
-        title: 'Add Value Driver Component Sub',
-        // isEditIcon: true,
-        // routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/add-sub-category`,
-        function: this.onClickAddComponent,
-      },
-    ];
+    this.gs.g_options = [];
 
     this.getLists();
   }

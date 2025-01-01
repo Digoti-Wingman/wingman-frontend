@@ -583,7 +583,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       section_heading: 'improvement',
       temporary_id: 'IM',
       name: formData?.improvementTitle,
-      uom: 1,
+      uom: this.gs.units?.find((unit: any) => unit?.name?.toLowerCase() === '%')
+        ?.id,
       value: `${formData?.improvementValue}`,
       remarks: formData?.improvementRemark,
       input_assumption: null,
