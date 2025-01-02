@@ -149,9 +149,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
           this.gs.breadcrumbs[1].title = res?.data?.name;
 
-          this.addSubComponentForm
-            ?.get('product')
-            ?.patchValue(res?.data?.category_product_id);
+          // this.addSubComponentForm
+          //   ?.get('product')
+          //   ?.patchValue(res?.data?.category_product_id);
         },
         error: (error: any) => {
           console.log(error);
@@ -240,9 +240,11 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         Validators.required,
       ]),
       phaseConfigurationId: new FormControl(undefined, []),
+      phaseConfigurationSubId: new FormControl(undefined, []),
       phaseConfiguration: this.fb.array([]),
       phases: this.fb.array([]),
       annualBenefitId: new FormControl(undefined, []),
+      annualBenefitSubId: new FormControl(undefined, []),
       annualBenefitUom: new FormControl<string | undefined>(
         { value: undefined, disabled: true },
         [Validators.required],
@@ -285,7 +287,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       challengeDetails: data?.challenges,
       solutionHeading: data?.solution_benefit_label,
       solutionDetails: data?.solution_benefit,
-      product: data?.product?.product_id,
+      product: data?.product[0]?.product_id,
     });
 
     const industryList: any[] = this.valueDriverComponentDetails?.industry?.map(
@@ -306,10 +308,12 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     });
 
     // Patch Baselines
-    const baselines = data?.vdcmc_subcomponents?.filter(
+    let baselines = data?.vdcmc_subcomponents?.filter(
       (item: any) =>
         item.section_heading === 'baseline' && item.temporary_id !== 'BLT',
     );
+
+    baselines = this.sortByName(baselines);
 
     baselines
       .map((baseline: any) => {
@@ -380,6 +384,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     this.addSubComponentForm.patchValue({
       phaseConfigurationId: phaseConfiguration?.id,
+      phaseConfigurationSubId: phaseConfiguration?.phasing_details[0]?.id,
       phaseConfiguration:
         phaseConfiguration?.phasing_details[0]?.phasing_config,
     });
@@ -392,7 +397,13 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     phases.forEach((phase: any) => {
       const values = phase?.phasing_details[0]?.formulae;
-      this.addPhase(phase?.name, values, phase?.uom?.id, phase?.id);
+      this.addPhase(
+        phase?.name,
+        values,
+        phase?.uom?.id,
+        phase?.id,
+        phase?.phasing_details[0]?.id,
+      );
     });
 
     // Patch Phasing Annual Benefit
@@ -402,8 +413,20 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     this.addSubComponentForm.patchValue({
       annualBenefitId: annualBenefit?.id,
+      annualBenefitSubId: annualBenefit?.phasing_details[0]?.id,
       annualBenefitUom: annualBenefit?.uom?.id,
       annualBenefits: annualBenefit?.phasing_details[0]?.formulae,
+    });
+  }
+
+  sortByName(objects: any[]): any[] {
+    return objects.sort((a, b) => {
+      const nameA = a.temporary_id.toLowerCase();
+      const nameB = b.temporary_id.toLowerCase();
+
+      if (nameA < nameB) return -1; // a comes before b
+      if (nameA > nameB) return 1; // a comes after b
+      return 0; // names are equal
     });
   }
 
@@ -439,6 +462,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     values: number[] = [],
     uom?: number,
     id?: number,
+    subId?: number,
   ): FormGroup {
     return this.fb.group({
       id: [id, []],
@@ -447,6 +471,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       values: this.fb.array(
         values.map((value) => this.fb.control(value, [Validators.required])),
       ),
+      subId: [subId, []],
     });
   }
 
@@ -456,6 +481,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     values: number[] = [],
     uom?: number,
     id?: number,
+    subId?: number,
   ): void {
     if (this.phases.length >= 1) {
       this.message.error('Cannot add more phases!');
@@ -468,9 +494,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         val.push(undefined);
       }
 
-      this.phases.push(this.createPhase(title, val, uom, id));
+      this.phases.push(this.createPhase(title, val, uom, id, subId));
     } else {
-      this.phases.push(this.createPhase(title, values, uom, id));
+      this.phases.push(this.createPhase(title, values, uom, id, subId));
     }
   }
 
@@ -616,13 +642,16 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
           phasing_config: formData?.phaseConfiguration?.map(
-            (value: any) => value,
+            (value: any) => value?.toString() + '%',
           ),
         },
       ],
     };
     if (this.isEdit) {
       phasingConfig.id = formData?.phaseConfigurationId;
+      phasingConfig.phasing_details[0].vdcm_phasing =
+        formData?.phaseConfigurationId;
+      phasingConfig.phasing_details[0].id = formData?.phaseConfigurationSubId;
     }
     data?.vdcmc_subcomponents?.push(phasingConfig);
 
@@ -643,6 +672,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     };
     if (this.isEdit) {
       annualBenefit.id = formData?.annualBenefitId;
+      annualBenefit.phasing_details[0].id = formData?.annualBenefitSubId;
+      annualBenefit.phasing_details[0].vdcm_phasing = formData?.annualBenefitId;
     }
     data?.vdcmc_subcomponents?.push(annualBenefit);
 
@@ -665,6 +696,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
         if (this.isEdit) {
           phaseEntry.id = phase?.id;
+          phaseEntry.phasing_details[0].id = phase?.subId;
+          phaseEntry.phasing_details[0].vdcm_phasing = phase?.id;
         }
 
         return phaseEntry;
