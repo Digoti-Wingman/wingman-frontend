@@ -15,3 +15,6 @@ export const ipAddressPattern = /^([0-9]{1,3}\.){3}[0-9]{1,3}$/g;
 export const hexColorPattern = /^#?([a-f0-9]{6}|[a-f0-9]{3})$/g;
 export const hexPattern = /^#?([a-f0-9]{6}|[a-f0-9]{3})$/g;
 export const slugPattern = /^[a-z0-9-]+$/g;
+
+export const importDataApiPath = 'import-data/';
+export const exportDataApiPath = 'export-data/';

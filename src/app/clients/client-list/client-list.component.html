@@ -87,10 +87,13 @@
               </a>
               <nz-dropdown-menu #menu="nzDropdownMenu">
                 <ul nz-menu class="table-dropdown-menu">
-                  <li nz-menu-item>View</li>
                   <li
                     nz-menu-item
-                    [routerLink]="['/', globalRoutePaths.clients, routePaths.edit_client, data?.id]"
+                    [routerLink]="['/', globalRoutePaths.clients, routePaths.viewClient, data?.id]"
+                  >View</li>
+                  <li
+                    nz-menu-item
+                    [routerLink]="['/', globalRoutePaths.clients, routePaths.editClient, data?.id]"
                   >Edit</li>
                   <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>

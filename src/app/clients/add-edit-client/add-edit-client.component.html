@@ -239,7 +239,7 @@
       </nz-tab>
 
       <!-- Users Tab -->
-      <nz-tab [nzTitle]="userTabTemplate" [nzDisabled]="!isEdit">
+      <nz-tab [nzTitle]="userTabTemplate" [nzDisabled]="!(isEdit || isView)">
         <ng-template #userTabTemplate>
           <span class="font-20" nz-icon>
             <svg
@@ -265,8 +265,8 @@
                   <input
                     nz-input
                     type="text"
-                    placeholder="Search By Value Drivers"
-                    class="form-input font-12 flex-grow-1"
+                    placeholder="Search By Name"
+                    class="form-input font-14 flex-grow-1"
                   />
                 </div>
                 <div class="col-md-5">
@@ -287,6 +287,7 @@
                 type="button"
                 nzType="primary"
                 (click)="onOpenAddEditUserModal()"
+                [disabled]="isView"
               >
                 + Add User
               </button>
@@ -409,12 +410,12 @@
         </nz-table>
 
         <div class="d-flex justify-content-end mt-3">
-          <button nz-button nzType="primary" (click)="onSaveUserTab();"> Save </button>
+          <button nz-button nzType="primary" (click)="onSaveUserTab();"> {{ !isView ? 'Save' : 'Next' }} </button>
         </div>
       </nz-tab>
 
       <!-- Assumptions Tab -->
-      <nz-tab [nzTitle]="assumptionsTabTemplate" [nzDisabled]="!isEdit">
+      <nz-tab [nzTitle]="assumptionsTabTemplate" [nzDisabled]="!(isEdit || isView)">
         <ng-template #assumptionsTabTemplate>
           <span class="font-20" nz-icon>
             <svg
@@ -559,6 +560,7 @@
                       [nzIndeterminate]="data.indeterminate"
                       nzLabel="Select all"
                       (nzCheckedChange)="onAllAssumptionChecked(i, $event)"
+                      [nzDisabled]="isView"
                     ></th>
                     <th>Sr. No.</th>
                     <th>Industry</th>
@@ -580,6 +582,7 @@
                         [nzChecked]="setOfCheckedId[i].has(item.id)"
                         [nzLabel]="item.name"
                         (nzCheckedChange)="onItemChecked(i, item.id, $event)"
+                        [nzDisabled]="isView"
                       ></td>
                       <td>{{ j + 1 }}.</td>
                       <td>{{ item?.industryNames?.length > 0 ? (item?.industryNames?.join(', ')) : "-" }}</td>
@@ -595,13 +598,13 @@
           }
 
           <div class="d-flex justify-content-end mt-4">
-            <button nz-button nzType="primary" (click)="saveAssumptions()"> Save </button>
+            <button nz-button nzType="primary" (click)="saveAssumptions()"> {{ !isView ? 'Save' : 'Next' }} </button>
           </div>
         </section>
       </nz-tab>
 
       <!-- Value Drivers Tab -->
-      <nz-tab [nzTitle]="valueDriversTabTemplate" [nzDisabled]="!isEdit">
+      <nz-tab [nzTitle]="valueDriversTabTemplate" [nzDisabled]="!(isEdit || isView)">
         <ng-template #valueDriversTabTemplate>
           <span class="font-20" nz-icon>
             <svg
@@ -762,7 +765,7 @@
                                     nz-menu-item
                                     [routerLink]="[
                                       '/',
-                                      g_route_path.masters,
+                                      globalRoutes.masters,
                                       valueDriverCategoryRoute,
                                       'view',
                                       item?.id,
@@ -790,7 +793,7 @@
       </nz-tab>
 
       <!-- Documents Tab -->
-      <nz-tab [nzTitle]="documentsTabTemplate" [nzDisabled]="!isEdit">
+      <nz-tab [nzTitle]="documentsTabTemplate" [nzDisabled]="!(isEdit || isView)">
         <ng-template #documentsTabTemplate>
           <span class="font-20" nz-icon>
             <svg

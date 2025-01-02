@@ -47,13 +47,13 @@ export class ClientListComponent implements OnInit, OnDestroy {
         title: 'Import/Export',
         icon: 'upload',
         function: () => null,
-        routerLink: this.routePaths.add_client,
+        routerLink: this.routePaths.addClient,
       },
       {
         type: 'button',
         title: '+ Add New Client ',
         routerLink:
-          this.globalRoutePaths.clients + '/' + this.routePaths.add_client,
+          this.globalRoutePaths.clients + '/' + this.routePaths.addClient,
       },
     ];
 

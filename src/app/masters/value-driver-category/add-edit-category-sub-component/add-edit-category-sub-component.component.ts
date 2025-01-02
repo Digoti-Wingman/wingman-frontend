@@ -381,9 +381,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     this.addSubComponentForm.patchValue({
       phaseConfigurationId: phaseConfiguration?.id,
       phaseConfiguration:
-        phaseConfiguration?.phasing_details[0]?.phasing_config?.map(
-          (value: string) => +value.replace('%', ''),
-        ),
+        phaseConfiguration?.phasing_details[0]?.phasing_config,
     });
 
     const phases = data?.vdcmc_subcomponents?.filter(

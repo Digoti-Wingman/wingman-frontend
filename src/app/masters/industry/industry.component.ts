@@ -10,6 +10,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
+import { importDataApiPath } from '../../shared/global.variables';
 
 @Component({
   selector: 'app-industry',
@@ -24,9 +25,8 @@ export class IndustryComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   protected readonly globalRoutes = new RoutePaths();
-  protected readonly industryRoute = industryRoute;
 
-  r_api = new MastersApiPaths();
+  masterApiPaths = new MastersApiPaths();
 
   industries: any;
   displayIndustry: any;
@@ -74,7 +74,7 @@ export class IndustryComponent implements OnInit {
 
   getIndustryList() {
     this.isLoading = true;
-    this.http.getApi(this.r_api.get_industry).subscribe(
+    this.http.getApi(this.masterApiPaths.get_industry).subscribe(
       (res: any) => {
         this.isLoading = false;
         if (res) {
@@ -162,7 +162,7 @@ export class IndustryComponent implements OnInit {
     if (this.isEdit) {
       this.http
         .putApi(
-          `${this.r_api.get_industry}${this.addEditData.id}/update/`,
+          `${this.masterApiPaths.get_industry}${this.addEditData.id}/update/`,
           data,
         )
         .subscribe({
@@ -176,7 +176,7 @@ export class IndustryComponent implements OnInit {
           },
         });
     } else {
-      this.http.postApi(this.r_api.get_industry, data).subscribe({
+      this.http.postApi(this.masterApiPaths.get_industry, data).subscribe({
         next: (res: any) => {
           this.message.success('Created successfully');
           this.getIndustryList();
@@ -209,7 +209,7 @@ export class IndustryComponent implements OnInit {
 
   onDelete(industry: any) {
     this.http
-      .deleteApi(`${this.r_api.get_industry}${industry.id}/delete/`)
+      .deleteApi(`${this.masterApiPaths.get_industry}${industry.id}/delete/`)
       .subscribe({
         next: (res: any) => {
           this.message.success('Deleted successfully');
@@ -238,10 +238,11 @@ export class IndustryComponent implements OnInit {
       nzFooter: null,
       nzData: {
         title: '',
-        onImport: () => this.onImport(),
+        onImport: (file: File) => this.onImport(file),
         onExport: () => this.onExport(),
         onDownloadTemplate: () => this.onDownloadTemplate(),
         onClose: () => modal.destroy(),
+        isExport: true,
       },
       nzClosable: true,
       nzCentered: true,
@@ -252,16 +253,20 @@ export class IndustryComponent implements OnInit {
     });
   }
 
-  onImport() {}
+  onImport(file: File) {
+    this.gs.postImportData(file, 'industry');
+  }
 
-  onExport() {}
+  onExport() {
+    this.gs.getExportData('industry');
+  }
 
   onDownloadTemplate() {}
 
   onChangeStatus(industry: any, status: boolean) {
     this.http
       .postApi(
-        `${this.r_api.get_industry}${industry.id}/${status ? 'active' : 'inactive'}/`,
+        `${this.masterApiPaths.get_industry}${industry.id}/${status ? 'active' : 'inactive'}/`,
         {},
       )
       .subscribe({

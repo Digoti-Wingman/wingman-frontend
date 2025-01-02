@@ -33,11 +33,12 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   gs = inject(GlobalService);
   http = inject(HttpService);
 
-  route_path = new ClientRoutePaths();
-  g_route_path = new RoutePaths();
+  clientRoutes = new ClientRoutePaths();
+  globalRoutes = new RoutePaths();
 
   isEdit: boolean = false;
-  editId!: number;
+  isView: boolean = false;
+  editViewId!: number;
 
   tabIndex = 0;
   usersList: any[] = [
@@ -63,32 +64,44 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     this.gs.breadcrumbs = [
       {
         title: 'Clients',
-        routerLink: this.g_route_path.clients,
+        routerLink: this.globalRoutes.clients,
       },
     ];
     this.gs.g_options = [];
 
-    if (this.router.url?.includes(this.route_path.edit_client)) {
-      this.gs.breadcrumbs.push(
-        {
-          title: '-',
-        },
-        {
-          title: 'Edit',
-        },
-      );
+    if (
+      this.router.url?.includes(this.clientRoutes.editClient) ||
+      this.router.url?.includes(this.clientRoutes.viewClient)
+    ) {
+      this.gs.breadcrumbs.push({
+        title: '-',
+      });
 
       this.route.params.subscribe((route: any) => {
         const id = +route['id'];
 
         if (isNaN(id)) {
-          this.router.navigateByUrl(`/${this.g_route_path.clients}`);
+          this.router.navigateByUrl(`/${this.globalRoutes.clients}`);
           this.message.error('Invalid id');
           return;
         }
 
-        this.isEdit = true;
-        this.editId = id;
+        if (this.router.url?.includes(this.clientRoutes.editClient)) {
+          this.isEdit = true;
+
+          this.gs.breadcrumbs.push({
+            title: 'Edit',
+          });
+        } else {
+          this.isView = true;
+
+          this.gs.breadcrumbs.push({
+            title: 'View',
+          });
+          this.disableForms();
+        }
+
+        this.editViewId = id;
 
         this.getClientDetails();
         this.getClientUsers();
@@ -110,6 +123,10 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     this.createGeneralForm();
   }
 
+  disableForms() {
+    this.generalInformationForm.disable();
+  }
+
   createGeneralForm(data?: any) {
     this.generalInformationForm = this.fb.group({
       name: [undefined, [Validators.required]],
@@ -127,7 +144,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   getClientDetails() {
-    this.http.getApi(`${clients}/${this.editId}`).subscribe({
+    this.http.getApi(`${clients}/${this.editViewId}`).subscribe({
       next: (res: any) => {
         this.generalInformationForm.patchValue({
           name: res?.company_name,
@@ -169,16 +186,18 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     };
 
     if (this.isEdit) {
-      this.http.putApi(`${clients}/${this.editId}/update/`, data).subscribe({
-        next: (res: any) => {
-          this.message.success('Saved successfully');
-          this.tabIndex += 1;
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.message.error(err?.error?.message ?? 'Something went wrong.');
-        },
-      });
+      this.http
+        .putApi(`${clients}/${this.editViewId}/update/`, data)
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Saved successfully');
+            this.tabIndex += 1;
+          },
+          error: (err: any) => {
+            console.log(err);
+            this.message.error(err?.error?.message ?? 'Something went wrong.');
+          },
+        });
     } else {
       this.http.postApi(`${clients}/`, data).subscribe({
         next: (res: any) => {
@@ -186,8 +205,8 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
           this.router.navigate(
             [
               '/',
-              this.g_route_path.clients,
-              this.route_path.edit_client,
+              this.globalRoutes.clients,
+              this.clientRoutes.editClient,
               res?.id,
             ],
             { queryParams: { tab: 0 } },
@@ -262,7 +281,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
     const formValue = this.addEditUserForm.value;
     const data: any = {
-      client: this.editId,
+      client: this.editViewId,
       client_username: formValue.name,
       client_user_role: formValue.role,
       client_mobile_no: formValue.mobileNo,
@@ -336,7 +355,9 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   onSaveUserTab() {
-    this.message.success('Saved successfully');
+    if (!this.isView) {
+      this.message.success('Saved successfully');
+    }
 
     this.router.navigate([], {
       queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
@@ -352,18 +373,20 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   filterAssumptionIndustry: any[] = [];
   filterAssumptionGeography: any[] = [];
   getClientInputAssumptions() {
-    this.http.getApi(`${clientInputAssumptions}/${this.editId}/`).subscribe({
-      next: (res: any) => {
-        this.assumptionData = res;
-        this.viewAssumptionData = res;
-        this.formatAssumptions();
-        this.filterAssumptions();
-      },
-      error: (error: any) => {
-        console.log(error);
-        this.message.error(error?.error?.message ?? 'Something went wrong.');
-      },
-    });
+    this.http
+      .getApi(`${clientInputAssumptions}/${this.editViewId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.assumptionData = res;
+          this.viewAssumptionData = res;
+          this.formatAssumptions();
+          this.filterAssumptions();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong.');
+        },
+      });
   }
 
   formatAssumptions() {
@@ -457,6 +480,14 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   saveAssumptions() {
+    if (this.isView) {
+      this.router.navigate([], {
+        queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+      });
+
+      return;
+    }
+
     const ids: any[] = [];
 
     this.setOfCheckedId.forEach((data: Set<number>) => {
@@ -466,7 +497,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
 
     this.http
-      .putApi(`${clientInputAssumptions}/${this.editId}/update/`, ids)
+      .putApi(`${clientInputAssumptions}/${this.editViewId}/update/`, ids)
       .subscribe({
         next: (res: any) => {
           this.message.success('Saved successfully');

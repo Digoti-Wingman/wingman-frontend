@@ -4,7 +4,7 @@ import { ClientRoutePaths } from './shared/ClientRoutePaths';
 import { ClientListComponent } from './client-list/client-list.component';
 import { AddEditClientComponent } from './add-edit-client/add-edit-client.component';
 
-const route_path = new ClientRoutePaths();
+const routePaths = new ClientRoutePaths();
 
 const routes: Routes = [
   {
@@ -30,11 +30,15 @@ const routes: Routes = [
     },
     children: [
       {
-        path: route_path.add_client,
+        path: routePaths.addClient,
         component: AddEditClientComponent,
       },
       {
-        path: route_path.edit_client + '/:id',
+        path: routePaths.editClient + '/:id',
+        component: AddEditClientComponent,
+      },
+      {
+        path: routePaths.viewClient + '/:id',
         component: AddEditClientComponent,
       },
     ],

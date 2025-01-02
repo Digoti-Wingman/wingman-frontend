@@ -1,4 +1,5 @@
 export class ClientRoutePaths {
-  add_client = 'add-client';
-  edit_client = 'edit-client';
+  addClient = 'add-client';
+  editClient = 'edit-client';
+  viewClient = 'view-client';
 }

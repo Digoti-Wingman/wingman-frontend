@@ -657,8 +657,13 @@ input.form-input {
   }
 
   &:disabled {
-    border: 1px solid #a7a7a7;
-    background-color: #d6d6d6;
+    border: 1px solid #d9d9d9;
+    background-color: #f5f5f5;
+    color: #0000003F;
+
+    &:hover {
+      border-color: #aaaaaa !important;
+    }
   }
 }
 
@@ -948,6 +953,7 @@ nz-tabset.green-tabs {
 .dot.active {
   background-color: #197a56;
 }
+
 hr.solid-hr {
   margin: 1.5rem -24px;
   color: #a0a0a0;
@@ -965,3 +971,71 @@ hr.solid-hr {
 ul, ol {
   list-style-position: inside;
 }
+
+$breakpoints: (
+  sm: 420px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1600px
+);
+
+@mixin generate-border-classes($size) {
+  @for $i from 0 through $size {
+    .b-#{$i} {
+      border: #{$i}px solid #c1c1c1;
+    }
+
+    .bl-#{$i} {
+      border-left: #{$i}px solid #c1c1c1;
+    }
+
+    .br-#{$i} {
+      border-right: #{$i}px solid #c1c1c1;
+    }
+
+    .bt-#{$i} {
+      border-top: #{$i}px solid #c1c1c1;
+    }
+
+    .bb-#{$i} {
+      border-bottom: #{$i}px solid #c1c1c1;
+    }
+  }
+
+  @each $screen, $width in $breakpoints {
+    @for $i from 0 through $size {
+      .b-#{$screen}-#{$i} {
+        @media (min-width: $width) {
+          border: #{$i}px solid #c1c1c1;
+        }
+      }
+
+      .bl-#{$screen}-#{$i} {
+        @media (min-width: $width) {
+          border-left: #{$i}px solid #c1c1c1;
+        }
+      }
+
+      .br-#{$screen}-#{$i} {
+        @media (min-width: $width) {
+          border-right: #{$i}px solid #c1c1c1;
+        }
+      }
+
+      .bt-#{$screen}-#{$i} {
+        @media (min-width: $width) {
+          border-top: #{$i}px solid #c1c1c1;
+        }
+      }
+
+      .bb-#{$screen}-#{$i} {
+        @media (min-width: $width) {
+          border-bottom: #{$i}px solid #c1c1c1;
+        }
+      }
+    }
+  }
+}
+
+@include generate-border-classes(16);

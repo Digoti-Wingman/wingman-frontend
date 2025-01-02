@@ -8,7 +8,6 @@
 
   .ant-tabs-tab:not(.ant-tabs-tab-active) .ant-tabs-tab-btn {
     font-weight: 300;
-    color: #c8c6c6;
   }
 
   .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
@@ -17,6 +16,7 @@
 
   .ant-tabs-tab.ant-tabs-tab-disabled .ant-tabs-tab-btn {
     cursor: not-allowed;
+    color: #c8c6c6;
   }
 
   .bordered-table-container {
@@ -25,8 +25,8 @@
     border: 1px solid #c1c1c1;
     border-bottom: none !important;
 
-    input {
-      padding: 8px 12px;
+    input.search-input {
+      padding: 6px 12px;
     }
   }
 

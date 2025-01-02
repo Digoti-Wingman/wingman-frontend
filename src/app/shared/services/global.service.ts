@@ -2,12 +2,16 @@ import { inject, Injectable } from '@angular/core';
 import { HttpService } from './http.service';
 import { MastersApiPaths } from '../../masters/shared/MastersAPIPaths';
 import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
+import { exportDataApiPath, importDataApiPath } from '../global.variables';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GlobalService {
   private http = inject(HttpService);
+  private message = inject(NzMessageService);
+
   masterApiPaths = new MastersApiPaths();
 
   constructor() {}
@@ -39,6 +43,9 @@ export class GlobalService {
       },
       error: (err: any) => {
         console.log(err);
+        this.message.error(
+          err?.error?.message ?? 'Something went wrong while fetching units',
+        );
       },
     });
   }
@@ -50,6 +57,10 @@ export class GlobalService {
       },
       error: (err: any) => {
         console.log(err);
+        this.message.error(
+          err?.error?.message ??
+            'Something went wrong while fetching industry list',
+        );
       },
     });
   }
@@ -61,6 +72,10 @@ export class GlobalService {
       },
       error: (err: any) => {
         console.log(err);
+        this.message.error(
+          err?.error?.message ??
+            'Something went wrong while fetching product list',
+        );
       },
     });
   }
@@ -72,6 +87,10 @@ export class GlobalService {
       },
       error: (err: any) => {
         console.log(err);
+        this.message.error(
+          err?.error?.message ??
+            'Something went wrong while fetching geography list',
+        );
       },
     });
   }
@@ -85,6 +104,32 @@ export class GlobalService {
       },
       error: (err: any) => {
         console.log(err);
+        this.message.error(err?.error?.message ?? 'Could not verify user');
+      },
+    });
+  }
+
+  postImportData(file: File, table_name: string) {
+    this.http.postApi(importDataApiPath, { file, table_name }).subscribe({
+      next: (res: any) => {
+        this.message.success('Imported successfully');
+        this.getIndustryList();
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
+  }
+
+  getExportData(table_name: string) {
+    this.http.getApi(exportDataApiPath, { model: table_name }).subscribe({
+      next: (res: any) => {
+        console.log(res);
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
       },
     });
   }
