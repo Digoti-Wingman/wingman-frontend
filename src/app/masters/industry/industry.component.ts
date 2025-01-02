@@ -9,6 +9,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpService } from '../../shared/services/http.service';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
 
 @Component({
   selector: 'app-industry',
@@ -59,8 +60,7 @@ export class IndustryComponent implements OnInit {
         type: 'link',
         title: 'Import/Export',
         icon: 'upload',
-        function: () => null,
-        routerLink: `/${this.globalRoutes.masters}/${industryRoute}`,
+        function: () => this.onClickImportExport(),
       },
       {
         type: 'button',
@@ -231,6 +231,32 @@ export class IndustryComponent implements OnInit {
     this.deleteData = {};
     this.isDeleteModalVisible = false;
   }
+
+  onClickImportExport() {
+    const modal = this.modal.create({
+      nzContent: ImportExportComponent,
+      nzFooter: null,
+      nzData: {
+        title: '',
+        onImport: () => this.onImport(),
+        onExport: () => this.onExport(),
+        onDownloadTemplate: () => this.onDownloadTemplate(),
+        onClose: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Import/Export Industry',
+      nzWidth: 720,
+      nzMaskClosable: false,
+    });
+  }
+
+  onImport() {}
+
+  onExport() {}
+
+  onDownloadTemplate() {}
 
   onChangeStatus(industry: any, status: boolean) {
     this.http

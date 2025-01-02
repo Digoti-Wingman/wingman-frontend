@@ -5,7 +5,7 @@
       <div class="col-md-6 col-xl-4">
         <nz-form-label nzNoColon> Value Driver Component </nz-form-label>
         <nz-form-item>
-          <nz-form-control>
+          <nz-form-control [nzErrorTip]="nameError">
             <input
               nz-input
               type="text"
@@ -14,6 +14,11 @@
               formControlName="name"
             />
           </nz-form-control>
+          <ng-template #nameError let-control>
+            <ng-container *ngIf="control?.hasError('required')">
+              Component name is required.
+            </ng-container>
+          </ng-template>
         </nz-form-item>
       </div>
 
@@ -116,7 +121,7 @@
       <!-- Challenge Heading -->
       <div class="col-md-6 col-xl-4">
         <!--        <nz-form-label nzNoColon> Heading 1 </nz-form-label>-->
-        <nz-form-item class="mb-3">
+        <nz-form-item class="">
           <nz-form-control [nzErrorTip]="challengeHeadingError">
             <input
               nz-input
@@ -127,7 +132,9 @@
             />
           </nz-form-control>
           <ng-template #challengeHeadingError let-control>
-            <ng-container *ngIf="control?.hasError('required')"></ng-container>
+            <ng-container *ngIf="control?.hasError('required')">
+              Challenge heading is required.
+            </ng-container>
           </ng-template>
         </nz-form-item>
       </div>
@@ -135,7 +142,7 @@
       <div class="col-12"></div>
 
       <!-- Heading 1 Details -->
-      <div class="col-xl-7">
+      <div class="col-xl-7 mb-3">
         <nz-form-item>
           <nz-form-control [nzErrorTip]="headingDetailsError">
             <quill-editor
@@ -146,7 +153,9 @@
             ></quill-editor>
           </nz-form-control>
           <ng-template #headingDetailsError let-control>
-            <ng-container *ngIf="control?.hasError('required')"></ng-container>
+            <ng-container *ngIf="control?.hasError('required')">
+              Challenge details is required.
+            </ng-container>
           </ng-template>
         </nz-form-item>
       </div>
@@ -156,7 +165,7 @@
       <!-- Solution Heading -->
       <div class="col-md-6 col-xl-4">
         <!--        <nz-form-label nzNoColon> Heading 2 </nz-form-label>-->
-        <nz-form-item class="mb-3">
+        <nz-form-item class="">
           <nz-form-control [nzErrorTip]="solutionHeadingError">
             <input
               nz-input
@@ -167,7 +176,9 @@
             />
           </nz-form-control>
           <ng-template #solutionHeadingError let-control>
-            <ng-container *ngIf="control?.hasError('required')"></ng-container>
+            <ng-container *ngIf="control?.hasError('required')">
+              Solution heading is required.
+            </ng-container>
           </ng-template>
         </nz-form-item>
       </div>
@@ -175,7 +186,7 @@
       <div class="col-12"></div>
 
       <!-- Heading 2 Details -->
-      <div class="col-xl-7">
+      <div class="col-xl-7 mb-3">
         <nz-form-item>
           <nz-form-control [nzErrorTip]="solutionDetailsError">
             <quill-editor
@@ -186,7 +197,9 @@
             ></quill-editor>
           </nz-form-control>
           <ng-template #solutionDetailsError let-control>
-            <ng-container *ngIf="control?.hasError('required')"></ng-container>
+            <ng-container *ngIf="control?.hasError('required')">
+              Solution details is required.
+            </ng-container>
           </ng-template>
         </nz-form-item>
       </div>
@@ -203,11 +216,11 @@
           <th nzWidth="96px">ID</th>
           <th nzWidth="360px">Metrics</th>
           <th nzWidth="160px" class="text-center">UoM</th>
-          <th nzWidth="160px" class="text-center">Value</th>
-          <th nzWidth="160px" class="text-center">Formulae</th>
-          <th nzWidth="160px" class="text-center">Remarks</th>
+          <th nzWidth="180px" class="text-center">Value</th>
+          <th nzWidth="180px" class="text-center">Formulae</th>
+          <th nzWidth="180px" class="text-center">Remarks</th>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <th nzWidth="160px"></th>
+            <th nzWidth="180px"></th>
           </ng-container>
         </tr>
       </thead>
@@ -240,12 +253,12 @@
           *ngFor="let item of baseline.controls; let j = index"
           [formGroupName]="j"
         >
-          <td>
+          <td class="pb-4">
             <span class="font-16 font-600 text-primary"
               >#{{ "bl" | uppercase }}{{ j + 1 }}</span
             >
           </td>
-          <td class="">
+          <td class="pb-4">
             <div class="d-flex">
               <nz-form-control [nzErrorTip]="titleError">
                 <nz-select
@@ -338,7 +351,7 @@
               </span>
             </div>
           </td>
-          <td>
+          <td class="pb-4">
             <nz-form-control [nzErrorTip]="baselineUomError">
               <nz-select
                 nzPlaceHolder="Select"
@@ -359,7 +372,7 @@
               </ng-container>
             </ng-template>
           </td>
-          <td>
+          <td class="pb-4">
             <nz-form-control [nzErrorTip]="valueError">
               <input
                 nz-input
@@ -375,7 +388,7 @@
               </ng-container>
             </ng-template>
           </td>
-          <td>
+          <td class="pb-4">
             @if (!baseline.at(j).get("title")?.value?.id) {
               <nz-form-control [nzErrorTip]="valueError">
                 <input
@@ -383,7 +396,7 @@
                   nz-input
                   type="text"
                   formControlName="formulae"
-                  placeholder="Enter formulae"
+                  placeholder="Enter Formula"
                   class="font-14"
                 />
               </nz-form-control>
@@ -394,7 +407,7 @@
               </ng-template>
             }
           </td>
-          <td>
+          <td class="pb-4">
             <nz-form-control [nzErrorTip]="remarkError">
               <input
                 nz-input
@@ -411,7 +424,7 @@
             </ng-template>
           </td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td></td>
+            <td class="pb-4"></td>
           </ng-container>
         </tr>
       </tbody>
@@ -460,7 +473,7 @@
               </nz-form-control>
               <ng-template #totalBaselineError let-control>
                 <ng-container *ngIf="control?.hasError('required')">
-                  Formula is required.
+                  Field is required.
                 </ng-container>
               </ng-template>
             </td>
@@ -643,7 +656,7 @@
               <input
                 nz-input
                 type="text"
-                placeholder="Enter formulae"
+                placeholder="Enter Formula"
                 formControlName="benefitFormulae"
                 class="font-14"
               />
@@ -927,11 +940,11 @@
       <!-- Phasing -> Annual Benefit -->
       <tbody>
         <tr class="last-tr">
-          <td><span class="font-16 font-600 text-primary mr-2">#PAB</span></td>
-          <td>
+          <td class="pb-4"><span class="font-16 font-600 text-primary mr-2">#PAB</span></td>
+          <td class="pb-4">
             <span class="font-16 font-600 text-primary">Annual Benefit</span>
           </td>
-          <td>
+          <td class="pb-4">
             <nz-form-control [nzErrorTip]="annualBenefitUomError">
               <nz-select
                 nzPlaceHolder="Select"
@@ -954,6 +967,7 @@
             </ng-template>
           </td>
           <td
+            class="pb-4"
             formArrayName="annualBenefits"
             *ngFor="let value of annualBenefits.controls; index as i"
           >
@@ -975,16 +989,16 @@
           @if (selectedPhase < 3) {
             @switch (selectedPhase) {
               @case (2) {
-                <td></td>
+                <td class="pb-4"></td>
               }
               @case (1) {
-                <td></td>
-                <td></td>
+                <td class="pb-4"></td>
+                <td class="pb-4"></td>
               }
               @default {
-                <td></td>
-                <td></td>
-                <td></td>
+                <td class="pb-4"></td>
+                <td class="pb-4"></td>
+                <td class="pb-4"></td>
               }
             }
           }
