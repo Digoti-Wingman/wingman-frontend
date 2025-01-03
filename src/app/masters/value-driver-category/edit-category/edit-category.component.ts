@@ -34,6 +34,8 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
   categoryName: string = '-';
   categoryId!: number;
 
+  filterSearch: string = '';
+
   ngOnInit() {
     const id = this.route.snapshot.params['category-id'];
     if (isNaN(+id)) {
@@ -77,6 +79,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
   }
 
   valueDriverDetails: any;
+  displayData: any;
   getValueDriverCategoryDetails() {
     this.http
       .getApi(`${this.masterApiPaths.valueDriverCategory}/${this.categoryId}/`)
@@ -86,11 +89,45 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
           this.patchForm(res?.data);
 
           this.gs.breadcrumbs[1].title = res?.data?.name;
+
+          this.valueDriverDetails?.components?.forEach((component: any) => {
+            component.annual_benefit =
+              component?.vdcmc_subcomponents?.filter(
+                (subcomponent: any) => subcomponent?.temporary_id === 'PAB',
+              )[0] ?? undefined;
+            component.improvement =
+              component?.vdcmc_subcomponents?.filter(
+                (subcomponent: any) => subcomponent?.temporary_id === 'IM',
+              )[0] ?? undefined;
+          });
+
+          this.onFilter();
         },
         error: (error: any) => {
           console.log(error);
         },
       });
+  }
+
+  onFilter() {
+    const filteredData = JSON.parse(JSON.stringify(this.valueDriverDetails));
+
+    if (this.filterSearch) {
+      filteredData.components = filteredData.components.filter(
+        (component: any) => {
+          return (
+            component?.name
+              ?.toLowerCase()
+              .includes(this.filterSearch.toLowerCase()) ||
+            component?.description
+              ?.toLowerCase()
+              .includes(this.filterSearch.toLowerCase())
+          );
+        },
+      );
+    }
+
+    this.displayData = filteredData;
   }
 
   onDeleteComponent(component: any) {
