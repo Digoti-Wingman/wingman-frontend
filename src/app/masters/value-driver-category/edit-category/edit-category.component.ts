@@ -12,6 +12,8 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../../shared/services/global.service';
 import { HttpService } from '../../../shared/services/http.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
+import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-edit-category',
@@ -24,6 +26,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
   protected readonly route = inject(ActivatedRoute);
   protected readonly router = inject(Router);
   protected readonly message = inject(NzMessageService);
+  protected readonly modal = inject(NzModalService);
   protected readonly gs = inject(GlobalService);
 
   protected readonly globalRoutes = new RoutePaths();
@@ -130,7 +133,25 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
     this.displayData = filteredData;
   }
 
-  onDeleteComponent(component: any) {
+  onClickDeleteComponent(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Value Driver Category Component',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
+  onDelete(component: any) {
     this.http
       .deleteApi(
         `${this.masterApiPaths.valueDriverCategoryComponent}/${component?.id}/delete/`,
