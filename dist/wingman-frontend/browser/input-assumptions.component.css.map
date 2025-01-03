@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/masters/input-assumptions/input-assumptions.component.scss"],
+  "sourcesContent": ["th,td {\r\n    white-space: nowrap; /* Prevents text wrapping */\r\n    text-overflow: ellipsis; /* Adds ellipsis if the text overflows */\r\n    overflow: hidden; /* Ensures content doesn't overflow the table cell */\r\n  }\r\n  \r\n  table {\r\n    table-layout: auto; /* Adjust table layout to allow flexible column widths */\r\n    width: 100%; /* Ensure the table takes up the full width of the container */\r\n  }\r\n  "],
+  "mappings": ";AAAA;AAAA;AACI,eAAA;AACA,iBAAA;AACA,YAAA;;AAGF;AACE,gBAAA;AACA,SAAA;;",
+  "names": []
+}

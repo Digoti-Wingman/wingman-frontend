@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/masters/value-driver-category/view-category-sub-component/view-category-sub-component.component.scss"],
+  "sourcesContent": [".breadcrumb-buttons {\r\n  position: relative;\r\n}\r\n\r\nhr.dashed-hr {\r\n  margin: 1.5rem -24px;\r\n  color: #A0A0A0;\r\n  width: calc(100% + 48px);\r\n  border-top-width: 1px;\r\n  border-top-color: #000000;\r\n  border-top-style: dashed;\r\n}\r\n\r\n.customer-challenges {\r\n  border-radius: 10px;\r\n  border: 1px solid #c1c1c1;\r\n  padding: 16px 20px;\r\n}\r\n\r\nol {\r\n  margin-bottom: 0;\r\n  list-style-position: inside;\r\n}\r\n"],
+  "mappings": ";AAAA,CAAA;AACE,YAAA;;AAGF,EAAA,CAAA;AACE,UAAA,OAAA;AACA,SAAA;AACA,SAAA,KAAA,KAAA,EAAA;AACA,oBAAA;AACA,oBAAA;AACA,oBAAA;;AAGF,CAAA;AACE,iBAAA;AACA,UAAA,IAAA,MAAA;AACA,WAAA,KAAA;;AAGF;AACE,iBAAA;AACA,uBAAA;;",
+  "names": []
+}

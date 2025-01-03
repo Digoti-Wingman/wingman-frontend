@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/masters/value-driver-category/add-edit-category-sub-component/add-edit-category-sub-component.component.scss"],
+  "sourcesContent": [".formula-input-container {\r\n  position: relative;\r\n  width: 100%;\r\n}\r\n\r\n.formula-input {\r\n  width: 100%;\r\n  padding: 8px;\r\n  font-size: 14px;\r\n  border: 1px solid #d9d9d9;\r\n  border-radius: 4px;\r\n  box-sizing: border-box;\r\n}\r\n\r\n.autocomplete-list {\r\n  position: absolute;\r\n  top: 100%;\r\n  left: 0;\r\n  right: 0;\r\n  border: 1px solid #d9d9d9;\r\n  border-radius: 4px;\r\n  background-color: #fff;\r\n  list-style: none;\r\n  margin: 0;\r\n  padding: 0;\r\n  z-index: 1000;\r\n  max-height: 150px;\r\n  overflow-y: auto;\r\n}\r\n\r\n.autocomplete-list li {\r\n  padding: 8px;\r\n  cursor: pointer;\r\n}\r\n\r\n.autocomplete-list li:hover {\r\n  background-color: #f5f5f5;\r\n}\r\n"],
+  "mappings": ";AAAA,CAAA;AACE,YAAA;AACA,SAAA;;AAGF,CAAA;AACE,SAAA;AACA,WAAA;AACA,aAAA;AACA,UAAA,IAAA,MAAA;AACA,iBAAA;AACA,cAAA;;AAGF,CAAA;AACE,YAAA;AACA,OAAA;AACA,QAAA;AACA,SAAA;AACA,UAAA,IAAA,MAAA;AACA,iBAAA;AACA,oBAAA;AACA,cAAA;AACA,UAAA;AACA,WAAA;AACA,WAAA;AACA,cAAA;AACA,cAAA;;AAGF,CAhBA,kBAgBA;AACE,WAAA;AACA,UAAA;;AAGF,CArBA,kBAqBA,EAAA;AACE,oBAAA;;",
+  "names": []
+}
