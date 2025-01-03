@@ -18,7 +18,11 @@ import { Subscription } from 'rxjs';
           class="d-flex flex-wrap col-gap-16 justify-content-between align-items-center"
         >
           <p class="font-20 font-500 mb-2">Import</p>
-          <button nz-button class="download-template-btn">
+          <button
+            nz-button
+            class="download-template-btn"
+            (click)="onDownloadTemplate()"
+          >
             Download Template
           </button>
         </div>

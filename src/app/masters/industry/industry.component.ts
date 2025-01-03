@@ -261,7 +261,9 @@ export class IndustryComponent implements OnInit {
     this.gs.getExportData('industry');
   }
 
-  onDownloadTemplate() {}
+  onDownloadTemplate() {
+    this.gs.createTemplateCSV('industry', ['Name']);
+  }
 
   onChangeStatus(industry: any, status: boolean) {
     this.http

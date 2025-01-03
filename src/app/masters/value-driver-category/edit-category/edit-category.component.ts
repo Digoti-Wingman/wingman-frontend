@@ -209,7 +209,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
 
     data = {
       name: formData?.name,
-      // status: true ?? false,
+      is_deleted: !formData?.status,
       product_id: formData?.product, // List of Product IDs (product_id)
       // industry: [...formData?.industry], // List of Industry IDs (industry_id)
       // geography: [...formData?.geography], // List of Geography IDs (geography_id)

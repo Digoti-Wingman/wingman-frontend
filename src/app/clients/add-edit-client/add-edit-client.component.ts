@@ -533,7 +533,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         {
           id: 3,
           name: 'Components 3',
-          is_deleted: false,
+          is_deleted: true,
         },
       ],
     },
