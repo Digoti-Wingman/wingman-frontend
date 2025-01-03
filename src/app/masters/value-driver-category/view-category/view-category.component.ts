@@ -101,6 +101,7 @@ export class ViewCategoryComponent implements OnInit, OnDestroy {
         },
         error: (error: any) => {
           console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong.');
         },
       });
   }

@@ -427,6 +427,12 @@ nz-pagination {
     padding: 0 24px !important;
   }
 
+  li.ant-pagination-total-text {
+    position: absolute;
+    left: 0;
+    padding: 0 24px;
+  }
+
   li[nz-pagination-item] {
     display: flex;
     justify-content: center;
@@ -620,6 +626,10 @@ div.table-popover {
       }
     }
   }
+}
+
+.ant-upload.ant-upload-drag {
+  border-radius: 12px;
 }
 
 // Form Styles

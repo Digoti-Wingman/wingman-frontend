@@ -27,10 +27,6 @@ export class GlobalService {
     function?: () => any;
   }> = [];
 
-  defaultFunction() {
-    console.log('Hi');
-  }
-
   industryList: any[] = [];
   productList: any[] = [];
   geographyList: any[] = [];
@@ -100,7 +96,7 @@ export class GlobalService {
     this.http.getApi(`verify-user/`).subscribe({
       next: (res: any) => {
         this.userDetails = res;
-        console.log(res);
+        // console.log(res);
       },
       error: (err: any) => {
         console.log(err);
@@ -110,7 +106,11 @@ export class GlobalService {
   }
 
   postImportData(file: File, table_name: string) {
-    this.http.postApi(importDataApiPath, { file, table_name }).subscribe({
+    const formData: FormData = new FormData();
+    formData.append('file', file);
+    formData.append('table_name', table_name);
+
+    this.http.postApi(importDataApiPath, formData).subscribe({
       next: (res: any) => {
         this.message.success('Imported successfully');
         this.getIndustryList();
@@ -123,31 +123,59 @@ export class GlobalService {
   }
 
   getExportData(table_name: string) {
-    this.http.getApi(exportDataApiPath, { model: table_name }).subscribe({
-      next: (res: any) => {
-        console.log(res);
-      },
-      error: (error: any) => {
-        console.log(error);
-        this.message.error(error?.error?.message ?? 'Something went wrong');
-      },
-    });
+    this.http
+      .getApi(exportDataApiPath, { model: table_name }, 'blob')
+      .subscribe({
+        next: (res: any) => {
+          const url = window.URL.createObjectURL(res);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${table_name}_export.xlsx`;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
-  markAllFieldsAsDirtyAndTouched(control: AbstractControl): void {
+  createTemplateCSV(modelName: string, headers: string[]) {
+    const csvContent = headers.join(',') + '\n';
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${modelName}_template.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  markAllFieldsAsDirtyAndTouched(
+    control: AbstractControl,
+    parentKey: string = '',
+  ): void {
     if (control instanceof FormGroup) {
       // Iterate over each control in the FormGroup
-      Object.values(control.controls).forEach((childControl) => {
-        this.markAllFieldsAsDirtyAndTouched(childControl);
+      Object.entries(control.controls).forEach(([key, childControl]) => {
+        this.markAllFieldsAsDirtyAndTouched(childControl, key);
       });
     } else if (control instanceof FormArray) {
       // Iterate over each control in the FormArray
-      control.controls.forEach((childControl) => {
-        this.markAllFieldsAsDirtyAndTouched(childControl);
+      control.controls.forEach((childControl, index) => {
+        this.markAllFieldsAsDirtyAndTouched(
+          childControl,
+          `${parentKey}[${index}]`,
+        );
       });
     } else {
       if (control.invalid) {
-        console.log('Invalid Control: ', control);
+        console.log('Invalid Control:', parentKey || 'Unnamed Control');
       }
       // Mark individual FormControl as dirty and touched
       control.markAsDirty();
