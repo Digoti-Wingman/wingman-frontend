@@ -1,3 +1,5 @@
+import { environment } from '../../environments/environment';
+
 export class ApiPaths {
-    base_url = 'https://wingmanapi.cdzn.in/api/'
+  base_url = environment.baseUrl;
 }
