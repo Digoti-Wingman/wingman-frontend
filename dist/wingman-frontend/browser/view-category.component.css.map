@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/masters/value-driver-category/view-category/view-category.component.scss"],
-  "sourcesContent": [".breadcrumb-buttons {\r\n  position: relative;\r\n}\r\n"],
-  "mappings": ";AAAA,CAAA;AACE,YAAA;;",
-  "names": []
-}

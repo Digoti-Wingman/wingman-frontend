@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/masters/value-driver-category/edit-category/edit-category.component.scss"],
-  "sourcesContent": [".bordered-table-container{\r\n  padding: 1rem;\r\n  border-radius: 10px 10px 0 0;\r\n  border: 1px solid #C1C1C1;\r\n  border-bottom: none !important;\r\n\r\n  input {\r\n    padding: 8px 12px;\r\n  }\r\n}\r\n"],
-  "mappings": ";AAAA,CAAA;AACE,WAAA;AACA,iBAAA,KAAA,KAAA,EAAA;AACA,UAAA,IAAA,MAAA;AACA,iBAAA;;AAEA,CANF,yBAME;AACE,WAAA,IAAA;;",
-  "names": []
-}

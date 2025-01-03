@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["delete-confirmation.component.ts"],
-  "sourcesContent": ["\n      button[nz-button].cancel-btn,\n      button[nz-button].delete-btn {\n        height: auto;\n        padding: 4px 12px;\n        border-radius: 10rem;\n        box-sizing: border-box;\n        border: 1px solid #327e5f;\n      }\n\n      button[nz-button].cancel-btn {\n        color: #327e5f;\n        background-color: #fff;\n      }\n\n      button[nz-button].delete-btn {\n        color: #fff;\n        background-color: #327e5f;\n      }\n    "],
-  "mappings": ";AACM,MAAA,CAAA,UAAA,CAAA;AAAA,MAAA,CAAA,UAAA,CAAA;AAEE,UAAA;AACA,WAAA,IAAA;AACA,iBAAA;AACA,cAAA;AACA,UAAA,IAAA,MAAA;;AAGF,MAAA,CAAA,UAAA,CATA;AAUE,SAAA;AACA,oBAAA;;AAGF,MAAA,CAAA,UAAA,CAdA;AAeE,SAAA;AACA,oBAAA;;",
-  "names": []
-}

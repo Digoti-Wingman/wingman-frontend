@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/masters/input-assumptions/add-edit-assumption/add-edit-assumption.component.scss"],
-  "sourcesContent": ["button.breadcrumb-btn {\r\n    padding: 8px 20px;\r\n    color: #fff;\r\n    background-color: #327E5F;\r\n    border-radius: 40px;\r\n    height: auto;\r\n    font-size: 14px;\r\n    font-weight: 500;\r\n    width:188px\r\n  }\r\n  .add-industry-option {\r\n    color: #007aff;\r\n    font-weight: bold;\r\n    cursor: pointer;\r\n  }\r\n  \r\n  .dropdown-add-industry {\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 8px;\r\n  }\r\n  \r\n  .new-industry-input {\r\n    width: 100%;\r\n    margin-bottom: 8px;\r\n  }\r\n  "],
-  "mappings": ";AAAA,MAAA,CAAA;AACI,WAAA,IAAA;AACA,SAAA;AACA,oBAAA;AACA,iBAAA;AACA,UAAA;AACA,aAAA;AACA,eAAA;AACA,SAAA;;AAEF,CAAA;AACE,SAAA;AACA,eAAA;AACA,UAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;;AAGF,CAAA;AACE,SAAA;AACA,iBAAA;;",
-  "names": []
-}

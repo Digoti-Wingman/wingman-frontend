@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/shared/components/breadcrumbs/breadcrumbs.component.scss"],
-  "sourcesContent": [".anticon {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    color: inherit;\r\n    font-style: normal;\r\n    font-size: 20px !important;\r\n    line-height: 0;\r\n    text-align: center;\r\n    text-transform: none;\r\n    vertical-align: -.125em;\r\n}\r\n\r\n.font-size-22px {\r\n    font-size: 22px !important;\r\n}"],
-  "mappings": ";AAAA,CAAA;AACI,WAAA;AACA,eAAA;AACA,SAAA;AACA,cAAA;AACA,aAAA;AACA,eAAA;AACA,cAAA;AACA,kBAAA;AACA,kBAAA;;AAGJ,CAAA;AACI,aAAA;;",
-  "names": []
-}
