@@ -83,7 +83,7 @@
             </span>
           </td>
           <td class="text-center">
-            {{ component?.annual_benefit?.uom?.name ?? "-" }}
+            {{ (component?.annual_benefit?.uom?.name | titlecase) ?? "-" }}
             {{ component?.annual_benefit?.value ?? "-" }}
           </td>
           <td class="text-center">

@@ -149,9 +149,11 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
           this.gs.breadcrumbs[1].title = res?.data?.name;
 
-          // this.addSubComponentForm
-          //   ?.get('product')
-          //   ?.patchValue(res?.data?.category_product_id);
+          if (!this.isEdit) {
+            this.addSubComponentForm
+              ?.get('product')
+              ?.patchValue(res?.data?.category_product_id);
+          }
         },
         error: (error: any) => {
           console.log(error);
@@ -188,6 +190,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   // Form Setup
   createForm(): FormGroup {
     return this.fb.group({
+      componentId: new FormControl<string | undefined>(undefined, []),
       name: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
@@ -282,6 +285,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   // Patch Form
   patchForm(data: any) {
     this.addSubComponentForm.patchValue({
+      componentId: data?.vdcmc_id,
       name: data?.name,
       challengeHeading: data?.challenges_label,
       challengeDetails: data?.challenges,
@@ -386,7 +390,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       phaseConfigurationId: phaseConfiguration?.id,
       phaseConfigurationSubId: phaseConfiguration?.phasing_details[0]?.id,
       phaseConfiguration:
-        phaseConfiguration?.phasing_details[0]?.phasing_config,
+        phaseConfiguration?.phasing_details[0]?.phasing_config?.map(
+          (value: string | number) =>
+            value ? value?.toString().replace('%', '') : undefined,
+        ),
     });
 
     const phases = data?.vdcmc_subcomponents?.filter(
@@ -708,6 +715,8 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     console.log('data', data);
 
     if (this.isEdit) {
+      data.vdcmc_id = formData?.componentId;
+
       this.http
         .putApi(
           `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/update/`,

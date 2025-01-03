@@ -37,6 +37,7 @@
               nzShowSearch
               nzShowArrow
               nzDisabled
+              (ngModelChange)="this.onSearch('')"
             >
               @for (product of gs.productList; track product) {
                 <nz-option
@@ -68,6 +69,7 @@
               nzAllowClear
               nzShowSearch
               nzShowArrow
+              (ngModelChange)="this.onSearch('')"
             >
               @for (industry of gs.industryList; track industry) {
                 <nz-option
@@ -99,6 +101,7 @@
               nzAllowClear
               nzShowSearch
               nzShowArrow
+              (ngModelChange)="this.onSearch('')"
             >
               @for (geography of gs.geographyList; track geography) {
                 <nz-option
