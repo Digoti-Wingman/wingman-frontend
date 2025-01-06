@@ -82,6 +82,11 @@ $colors: (
   @each $name, $value in $colors {
     .text-#{$name} {
       color: #{$value} !important;
+      transition: color 0.4s;
+    }
+
+    .text-hover-#{$name}:hover {
+      color: #{$value} !important;
     }
   }
 
@@ -646,7 +651,7 @@ nz-form-label label,
 }
 
 nz-form-control:not(:has(nz-select)) input,
-input.form-input {
+input.form-input, textarea, textarea[nz-input] {
   font-size: 14px;
   padding: 6px 12px;
   width: 100%;
@@ -675,6 +680,10 @@ input.form-input {
       border-color: #aaaaaa !important;
     }
   }
+}
+
+nz-form-control:not(:has(nz-select)) textarea, textarea[nz-input]{
+  resize: block;
 }
 
 // Quill Editor

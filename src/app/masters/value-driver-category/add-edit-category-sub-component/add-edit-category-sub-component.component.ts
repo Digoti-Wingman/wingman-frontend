@@ -29,7 +29,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  private readonly globalRoutes = new RoutePaths();
+  protected readonly globalRoutes = new RoutePaths();
   private readonly masterApiPaths = new MastersApiPaths();
 
   categoryName: string = 'Operational Efficiency';
@@ -40,22 +40,19 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   subCategoryName: string = 'Rationalize Existing Systems';
 
   addSubComponentForm!: FormGroup;
-  heading1PointList: string[] = [];
-  heading2PointList: string[] = [];
 
   selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 3;
   selectedPhaseArray: any[] = [null, null, null];
-  phaseOptions = [1, 2, 3, 4, 5, 6, 7];
-
-  uomOptions: Array<{ label: string; value: string }> = [
-    { value: '1', label: '$' },
-    { value: '2', label: '₹' },
-  ];
 
   inputAssumptions: any[] = [];
 
   isAddEditAssumptionModalVisible: boolean = false;
   assumptionForm!: FormGroup;
+
+  isRemarkModalVisible: boolean = false;
+  remark: string = '';
+  // To store the form control current editable remark
+  selectedRemarkControl: any;
 
   constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
 
@@ -597,7 +594,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     const totalBaseline: any = {
       section_heading: 'baseline',
       temporary_id: 'BLT',
-      name: 'Total Baseline Value',
+      name: 'Baseline Value',
       uom: formData?.totalBaselineUom,
       formulae: formData?.totalBaselineFormula,
       remarks: formData?.totalBaselineRemark,
@@ -712,7 +709,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     );
     data?.vdcmc_subcomponents?.push(...phasingSubComponents);
 
-    console.log('data', data);
+    // console.log('data', data);
 
     if (this.isEdit) {
       data.vdcmc_id = formData?.componentId;
@@ -797,7 +794,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       uom: [undefined, [Validators.required]],
       industry: [undefined, [Validators.required]],
       geography: [undefined, [Validators.required]],
-      product: [undefined, [Validators.required]],
+      product: [
+        { value: this.valueDriverDetails?.category_product_id, disabled: true },
+        [Validators.required],
+      ],
     });
   }
 
@@ -826,5 +826,36 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   onModalClose() {
     this.isAddEditAssumptionModalVisible = false;
+    this.isRemarkModalVisible = false;
+    this.remark = '';
+    this.selectedRemarkControl = undefined;
+  }
+
+  onClickRemark(
+    type: 'baseline' | 'totalBaseline' | 'improvement' | 'benefit',
+    index: number = 0,
+  ) {
+    if (type === 'baseline') {
+      this.selectedRemarkControl = this.baseline.at(index)?.get('remark');
+    } else if (type === 'totalBaseline') {
+      this.selectedRemarkControl = this.addSubComponentForm.get(
+        'totalBaselineRemark',
+      );
+    } else if (type === 'improvement') {
+      this.selectedRemarkControl =
+        this.addSubComponentForm.get('improvementRemark');
+    } else {
+      this.selectedRemarkControl =
+        this.addSubComponentForm.get('benefitRemark');
+    }
+
+    this.remark = this.selectedRemarkControl?.value;
+
+    this.isRemarkModalVisible = true;
+  }
+
+  onSaveRemark() {
+    this.selectedRemarkControl?.patchValue(this.remark);
+    this.onModalClose();
   }
 }

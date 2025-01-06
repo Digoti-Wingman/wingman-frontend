@@ -4,6 +4,14 @@
 <!-- <app-breadcrumbs></app-breadcrumbs> -->
 
 <nz-card nzHoverable nzBorderless>
+  <p
+    class="font-16 font-500 mb-3 text-be text-hover-dark cursor-pointer d-inline-block"
+    [routerLink]="['/', globalRoutes.masters, globalRoutes.input_assumptions]"
+  >
+    <span nz-icon nzType="arrow-left" class="font-14"></span>
+    Go Back
+  </p>
+
   <form [formGroup]="inputForm" (ngSubmit)="onSubmit()">
     <div class="row">
       <div class="col-md-6">
@@ -94,7 +102,7 @@
               nzPlaceHolder="Choose Industry"
               class="form-select"
               formControlName="industry"
-              (nzOpenChange)="handleDropdownOpen($event)"
+              (nzOpenChange)="showAddIndustryInput = false"
               [nzDropdownRender]="dropdownRender"
             >
               @for(industry of gs.industryList; track industry) {
@@ -106,36 +114,39 @@
             </nz-select>
             <ng-template #dropdownRender>
               <div class="dropdown-add-industry">
-                <div *ngIf="!showAddIndustryInput">
-                  <button
-                    nz-button
-                    nzType="link"
-                    (click)="toggleAddIndustryInput()"
-                  >
-                    + Add Industry
-                  </button>
-                </div>
-                <div *ngIf="showAddIndustryInput" class="add-industry-form px-2 py-2">
-                  <input
-                    nz-input
-                    [value]="newIndustry"
-                    (input)="onIndustryInputChange($event)"
-                    placeholder="Enter new industry"
-                    class="new-industry-input"
-                  />
-                  <div class="">
-                    <button nz-button nzType="primary" (click)="addIndustry()">
-                      Add
-                    </button>
+                @if(!showAddIndustryInput) {
+                  <div>
                     <button
                       nz-button
-                      (click)="cancelAddIndustry()"
-                      class="ml-2 secondary-btn"
+                      nzType="link"
+                      (click)="showAddIndustryInput = true"
                     >
-                      Cancel
+                      + Add Industry
                     </button>
                   </div>
-                </div>
+                } @else {
+                  <div class="add-industry-form px-2 py-2">
+                    <input
+                      nz-input
+                      [value]="newIndustry"
+                      (input)="onIndustryInputChange($event)"
+                      placeholder="Enter new industry"
+                      class="new-industry-input"
+                    />
+                    <div class="">
+                      <button nz-button nzType="primary" (click)="postAddIndustry()">
+                        Add
+                      </button>
+                      <button
+                        nz-button
+                        (click)="showAddIndustryInput = false; newIndustry = ''"
+                        class="ml-2 secondary-btn"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                }
               </div>
             </ng-template>
           </nz-form-control>
@@ -194,6 +205,8 @@
               nzPlaceHolder="Choose Geography"
               class="form-select"
               formControlName="geography"
+              (nzOpenChange)="showAddGeographyInput = false"
+              [nzDropdownRender]="geographyDropdownRender"
             >
               @for(geography of gs.geographyList; track geography) {
                 <nz-option
@@ -202,6 +215,43 @@
                 ></nz-option>
               }
             </nz-select>
+            <ng-template #geographyDropdownRender>
+              <div class="dropdown-add-industry">
+                @if(!showAddGeographyInput) {
+                  <div>
+                    <button
+                      nz-button
+                      nzType="link"
+                      (click)="showAddGeographyInput = true"
+                    >
+                      + Add Geography
+                    </button>
+                  </div>
+                } @else {
+                  <div class="add-industry-form px-2 py-2">
+                    <input
+                      nz-input
+                      [value]="newGeography"
+                      (input)="onGeographyInputChange($event)"
+                      placeholder="Enter new geography"
+                      class="new-industry-input"
+                    />
+                    <div class="">
+                      <button nz-button nzType="primary" (click)="postAddGeography()">
+                        Add
+                      </button>
+                      <button
+                        nz-button
+                        (click)="showAddGeographyInput = false; newGeography = ''"
+                        class="ml-2 secondary-btn"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </ng-template>
           </nz-form-control>
           <ng-template #geographyError let-control>
             <ng-container *ngIf="control?.hasError('required')">

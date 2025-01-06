@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { inputAssumptionsRoute } from '../shared/MastersRoutePaths';
@@ -8,13 +8,14 @@ import { BehaviorSubject, debounceTime, switchMap } from 'rxjs';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { HttpService } from '../../shared/services/http.service';
+import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
 
 @Component({
   selector: 'app-input-assumptions',
   templateUrl: './input-assumptions.component.html',
   styleUrl: './input-assumptions.component.scss',
 })
-export class InputAssumptionsComponent implements OnInit {
+export class InputAssumptionsComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
@@ -59,8 +60,7 @@ export class InputAssumptionsComponent implements OnInit {
         type: 'link',
         title: 'Import/Export',
         icon: 'upload',
-        function: () => null,
-        routerLink: `/${this.globalRoutes.masters}/${inputAssumptionsRoute}`,
+        function: () => this.onClickImportExport(),
       },
       {
         type: 'button',
@@ -280,6 +280,48 @@ export class InputAssumptionsComponent implements OnInit {
     this.viewData = {};
     this.isDeleteModalVisible = false;
     this.deleteData = {};
+  }
+
+  onClickImportExport() {
+    const modal = this.modal.create({
+      nzContent: ImportExportComponent,
+      nzFooter: null,
+      nzData: {
+        title: '',
+        onImport: (file: File) => this.onImport(file),
+        onExport: () => this.onExport(),
+        onDownloadTemplate: () => this.onDownloadTemplate(),
+        onClose: () => modal.destroy(),
+        isExport: true,
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Import/Export Input Assumptions',
+      nzWidth: 720,
+      nzMaskClosable: false,
+    });
+  }
+
+  onImport(file: File) {
+    this.gs.postImportData(file, 'inputassumptionmaster', () =>
+      this.getInputAssumptionsList(),
+    );
+  }
+
+  onExport() {
+    this.gs.getExportData('inputassumptionmaster');
+  }
+
+  onDownloadTemplate() {
+    this.gs.createTemplateCSV('input_assumptions', [
+      'Name',
+      'UOM',
+      'Value',
+      'Industry',
+      'Product',
+      'Geography',
+    ]);
   }
 
   ngOnDestroy(): void {

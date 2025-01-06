@@ -8,6 +8,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
 
 @Component({
   selector: 'app-value-driver-category',
@@ -47,12 +48,11 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
         type: 'link',
         title: 'Import/Export',
         icon: 'upload',
-        function: () => null,
-        routerLink: undefined,
+        function: () => this.onClickImportExport(),
       },
       {
         type: 'button',
-        title: '+ Create Value Driver',
+        title: '+ Create Category',
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/add`,
       },
     ];
@@ -114,8 +114,6 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
     );
   }
 
-  editValueDriverCategory(valueDriverCategory: any) {}
-
   // Change Status
   onChangeStatus(valueDriverCategory: any, status: boolean) {
     this.http
@@ -131,15 +129,6 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
           console.log(error);
         },
       });
-  }
-
-  onOpenModal(type: string, data: any) {
-    if (type === 'delete') {
-      this.deleteData = data;
-      this.isDeleteModalVisible = true;
-    } else {
-      this.message.error('Invalid action');
-    }
   }
 
   onClickDelete(data: any) {
@@ -181,6 +170,41 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
   onModalClose() {
     this.deleteData = {};
     this.isDeleteModalVisible = false;
+  }
+
+  onClickImportExport() {
+    const modal = this.modal.create({
+      nzContent: ImportExportComponent,
+      nzFooter: null,
+      nzData: {
+        title: '',
+        onImport: (file: File) => this.onImport(file),
+        onExport: () => this.onExport(),
+        onDownloadTemplate: () => this.onDownloadTemplate(),
+        onClose: () => modal.destroy(),
+        isExport: true,
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Import/Export Value Driver Category',
+      nzWidth: 720,
+      nzMaskClosable: false,
+    });
+  }
+
+  onImport(file: File) {
+    this.gs.postImportData(file, 'valuedrivercategorymaster', () =>
+      this.getValueDrivers(),
+    );
+  }
+
+  onExport() {
+    this.gs.getExportData('valuedrivercategorymaster');
+  }
+
+  onDownloadTemplate() {
+    this.gs.createTemplateCSV('value_driver_category', ['Name', 'Product']);
   }
 
   ngOnDestroy() {

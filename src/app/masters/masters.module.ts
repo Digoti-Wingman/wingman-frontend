@@ -19,6 +19,10 @@ import { AddCategoryComponent } from './value-driver-category/add-category/add-c
 import { EditCategoryComponent } from './value-driver-category/edit-category/edit-category.component';
 import { provideQuillConfig, QuillConfig, QuillModule } from 'ngx-quill';
 import Quill from 'quill';
+import {
+  DeleteIconComponent,
+  EditIconComponent,
+} from '../shared/components/icon/icon.component';
 
 Quill.register(
   {
@@ -90,6 +94,8 @@ const modules: QuillConfig = {
       },
       theme: 'snow',
     }),
+    EditIconComponent,
+    DeleteIconComponent,
   ],
   providers: [provideHttpClient()],
 })

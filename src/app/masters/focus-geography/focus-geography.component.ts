@@ -9,6 +9,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpService } from '../../shared/services/http.service';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
 
 @Component({
   selector: 'app-focus-geography',
@@ -24,7 +25,7 @@ export class FocusGeographyComponent implements OnInit {
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly focusGeographyRoute = focusGeographyRoute;
-  r_api = new MastersApiPaths();
+  masterApiPaths = new MastersApiPaths();
 
   focusGeography: any;
   displayGeography: any;
@@ -59,7 +60,7 @@ export class FocusGeographyComponent implements OnInit {
         type: 'link',
         title: 'Import/Export',
         icon: 'upload',
-        function: () => null,
+        function: () => this.onClickImportExport(),
         routerLink: `/${this.globalRoutes.masters}/${focusGeographyRoute}`,
       },
       {
@@ -74,7 +75,7 @@ export class FocusGeographyComponent implements OnInit {
   //focus geography get api
   getFocusGeographyList() {
     this.isLoading = true;
-    this.http.getApi(this.r_api.get_focus_geography).subscribe({
+    this.http.getApi(this.masterApiPaths.get_focus_geography).subscribe({
       next: (res: any) => {
         this.isLoading = false;
         if (res) {
@@ -161,7 +162,7 @@ export class FocusGeographyComponent implements OnInit {
     if (this.isEdit) {
       this.http
         .putApi(
-          `${this.r_api.get_focus_geography}${this.addEditData.id}/update/`,
+          `${this.masterApiPaths.get_focus_geography}${this.addEditData.id}/update/`,
           data,
         )
         .subscribe({
@@ -175,16 +176,18 @@ export class FocusGeographyComponent implements OnInit {
           },
         });
     } else {
-      this.http.postApi(this.r_api.get_focus_geography, data).subscribe({
-        next: (res: any) => {
-          this.message.success('Created successfully');
-          this.getFocusGeographyList();
-          this.onModalClose();
-        },
-        error: (error: any) => {
-          this.message.error('Something went wrong');
-        },
-      });
+      this.http
+        .postApi(this.masterApiPaths.get_focus_geography, data)
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Created successfully');
+            this.getFocusGeographyList();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            this.message.error('Something went wrong');
+          },
+        });
     }
   }
 
@@ -208,7 +211,9 @@ export class FocusGeographyComponent implements OnInit {
 
   onDelete(geography: any) {
     this.http
-      .deleteApi(`${this.r_api.get_focus_geography}${geography.id}/delete/`)
+      .deleteApi(
+        `${this.masterApiPaths.get_focus_geography}${geography.id}/delete/`,
+      )
       .subscribe({
         next: (res: any) => {
           this.message.success('Deleted successfully');
@@ -231,10 +236,43 @@ export class FocusGeographyComponent implements OnInit {
     this.isDeleteModalVisible = false;
   }
 
+  onClickImportExport() {
+    const modal = this.modal.create({
+      nzContent: ImportExportComponent,
+      nzFooter: null,
+      nzData: {
+        title: '',
+        onImport: (file: File) => this.onImport(file),
+        onExport: () => this.onExport(),
+        onDownloadTemplate: () => this.onDownloadTemplate(),
+        onClose: () => modal.destroy(),
+        isExport: true,
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Import/Export Geography',
+      nzWidth: 720,
+      nzMaskClosable: false,
+    });
+  }
+
+  onImport(file: File) {
+    this.gs.postImportData(file, 'geography');
+  }
+
+  onExport() {
+    this.gs.getExportData('geography');
+  }
+
+  onDownloadTemplate() {
+    this.gs.createTemplateCSV('geography', ['Name']);
+  }
+
   onChangeStatus(industry: any, status: boolean) {
     this.http
       .postApi(
-        `${this.r_api.get_focus_geography}${industry.id}/${status ? 'active' : 'inactive'}/`,
+        `${this.masterApiPaths.get_focus_geography}${industry.id}/${status ? 'active' : 'inactive'}/`,
         {},
       )
       .subscribe({
