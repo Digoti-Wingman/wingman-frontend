@@ -4,6 +4,7 @@ import { MastersApiPaths } from '../../masters/shared/MastersAPIPaths';
 import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { exportDataApiPath, importDataApiPath } from '../global.variables';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +12,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 export class GlobalService {
   private http = inject(HttpService);
   private message = inject(NzMessageService);
+  private modal = inject(NzModalService);
 
   masterApiPaths = new MastersApiPaths();
 
@@ -105,7 +107,7 @@ export class GlobalService {
     });
   }
 
-  postImportData(file: File, table_name: string) {
+  postImportData(file: File, table_name: string, fn?: () => any) {
     const formData: FormData = new FormData();
     formData.append('file', file);
     formData.append('table_name', table_name);
@@ -114,6 +116,13 @@ export class GlobalService {
       next: (res: any) => {
         this.message.success('Imported successfully');
         this.getIndustryList();
+        this.getProductList();
+        this.getGeographyList();
+        this.modal.closeAll();
+
+        if (fn) {
+          fn();
+        }
       },
       error: (error: any) => {
         console.log(error);

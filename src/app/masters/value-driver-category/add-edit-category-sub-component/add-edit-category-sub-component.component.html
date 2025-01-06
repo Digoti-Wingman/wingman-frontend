@@ -1,4 +1,18 @@
 <nz-card nzHoverable nzBorderless>
+  <p
+    class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
+    [routerLink]="[
+      '/',
+      globalRoutes.masters,
+      globalRoutes.value_driver_category,
+      'view',
+      categoryId,
+    ]"
+  >
+    <span nz-icon nzType="arrow-left" class="font-14"></span>
+    Go Back
+  </p>
+
   <form [formGroup]="addSubComponentForm" (ngSubmit)="onSubmitForm()">
     <div class="row">
       <!-- Name -->
@@ -262,7 +276,7 @@
             >
           </td>
           <td class="pb-4">
-            <div class="d-flex">
+            <div class="d-flex align-items-center">
               <nz-form-control [nzErrorTip]="titleError">
                 <nz-select
                   nzAllowClear
@@ -277,10 +291,10 @@
                       .at(j)
                       ?.get('value')
                       ?.patchValue(+$event?.value ?? undefined);
-                      baseline
+                    baseline
                       .at(j)
                       ?.get('uom')
-                      ?.patchValue(+$event?.uom ?? undefined);
+                      ?.patchValue(+$event?.uom ?? undefined)
                   "
                 >
                   @for (option of inputAssumptions; track option) {
@@ -305,53 +319,12 @@
                   Title is required.
                 </ng-container>
               </ng-template>
-              <span
-                nz-icon
+              <delete-icon
+                color="#448A6D"
                 (click)="onRemoveField('baseline', j)"
-                class="font-20 ml-2"
+                class="ml-2"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M4.00586 7.00317H20.0059"
-                    stroke="#448A6D"
-                    stroke-width="1.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M10.0039 10.9967V16.9967"
-                    stroke="#448A6D"
-                    stroke-width="1.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M13.9961 10.9967V16.9967"
-                    stroke="#448A6D"
-                    stroke-width="1.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M4.99512 7.00317L5.99512 19.0032C5.99512 19.5336 6.20583 20.0423 6.5809 20.4174C6.95598 20.7925 7.46468 21.0032 7.99512 21.0032H15.9951C16.5256 21.0032 17.0343 20.7925 17.4093 20.4174C17.7844 20.0423 17.9951 19.5336 17.9951 19.0032L18.9951 7.00317"
-                    stroke="#448A6D"
-                    stroke-width="1.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M9.00098 7V4C9.00098 3.73478 9.10633 3.48043 9.29387 3.29289C9.48141 3.10536 9.73576 3 10.001 3H14.001C14.2662 3 14.5205 3.10536 14.7081 3.29289C14.8956 3.48043 15.001 3.73478 15.001 4V7"
-                    stroke="#448A6D"
-                    stroke-width="1.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
+              </delete-icon>
             </div>
           </td>
           <td class="pb-4">
@@ -411,20 +384,17 @@
             }
           </td>
           <td class="pb-4">
-            <nz-form-control [nzErrorTip]="remarkError">
-              <input
-                nz-input
-                type="text"
-                formControlName="remark"
-                placeholder="Enter remark"
-                class="font-14"
-              />
-            </nz-form-control>
-            <ng-template #remarkError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                Remark is required.
-              </ng-container>
-            </ng-template>
+            <div class="d-flex justify-content-center">
+              <span
+                nz-icon
+                nzType="exclamation-circle"
+                nzTheme="outline"
+                class="font-20 text-primary mr-2"
+                nz-tooltip
+                [nzTooltipTitle]="baseline.at(j)?.get('remark')?.value ?? '-'"
+              ></span>
+              <edit-icon (click)="onClickRemark('baseline', j)"></edit-icon>
+            </div>
           </td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
             <td class="pb-4"></td>
@@ -441,7 +411,7 @@
                 >#{{ "BLT" | uppercase }}</span
               >
             </td>
-            <td class="pb-5">Total Baseline</td>
+            <td class="pb-5">Baseline Value</td>
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="baselineUomError">
                 <nz-select
@@ -481,20 +451,20 @@
               </ng-template>
             </td>
             <td class="pb-5">
-              <nz-form-control [nzErrorTip]="totalBaselineRemarkError">
-                <input
-                  nz-input
-                  type="text"
-                  formControlName="totalBaselineRemark"
-                  placeholder="Enter remarks"
-                  class="font-14"
-                />
-              </nz-form-control>
-              <ng-template #totalBaselineRemarkError let-control>
-                <ng-container *ngIf="control?.hasError('required')">
-                  Remark is required.
-                </ng-container>
-              </ng-template>
+              <div class="d-flex justify-content-center">
+                <span
+                  nz-icon
+                  nzType="exclamation-circle"
+                  nzTheme="outline"
+                  class="font-20 text-primary mr-2"
+                  nz-tooltip
+                  [nzTooltipTitle]="
+                    addSubComponentForm?.get('totalBaselineRemark')?.value ??
+                    '-'
+                  "
+                ></span>
+                <edit-icon (click)="onClickRemark('totalBaseline')"></edit-icon>
+              </div>
             </td>
             <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
               <td></td>
@@ -561,20 +531,19 @@
           </td>
           <td class="pb-5"></td>
           <td class="pb-5">
-            <nz-form-control [nzErrorTip]="improvementRemarkError">
-              <input
-                nz-input
-                type="text"
-                placeholder="Enter remark"
-                formControlName="improvementRemark"
-                class="font-14"
-              />
-            </nz-form-control>
-            <ng-template #improvementRemarkError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                Remark is required.
-              </ng-container>
-            </ng-template>
+            <div class="d-flex justify-content-center">
+              <span
+                nz-icon
+                nzType="exclamation-circle"
+                nzTheme="outline"
+                class="font-20 text-primary mr-2"
+                nz-tooltip
+                [nzTooltipTitle]="
+                  addSubComponentForm?.get('improvementRemark')?.value ?? '-'
+                "
+              ></span>
+              <edit-icon (click)="onClickRemark('improvement')"></edit-icon>
+            </div>
           </td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
             <td></td>
@@ -671,20 +640,19 @@
             </ng-template>
           </td>
           <td class="pb-5">
-            <nz-form-control [nzErrorTip]="benefitRemarkError">
-              <input
-                nz-input
-                type="text"
-                placeholder="Enter remark"
-                formControlName="benefitRemark"
-                class="font-14"
-              />
-            </nz-form-control>
-            <ng-template #benefitRemarkError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                Remark is required.
-              </ng-container>
-            </ng-template>
+            <div class="d-flex justify-content-center">
+              <span
+                nz-icon
+                nzType="exclamation-circle"
+                nzTheme="outline"
+                class="font-20 text-primary mr-2"
+                nz-tooltip
+                [nzTooltipTitle]="
+                  addSubComponentForm?.get('benefitRemark')?.value ?? '-'
+                "
+              ></span>
+              <edit-icon (click)="onClickRemark('benefit')"></edit-icon>
+            </div>
           </td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
             <td></td>
@@ -943,7 +911,9 @@
       <!-- Phasing -> Annual Benefit -->
       <tbody>
         <tr class="last-tr">
-          <td class="pb-4"><span class="font-16 font-600 text-primary mr-2">#PAB</span></td>
+          <td class="pb-4">
+            <span class="font-16 font-600 text-primary mr-2">#PAB</span>
+          </td>
           <td class="pb-4">
             <span class="font-16 font-600 text-primary">Annual Benefit</span>
           </td>
@@ -1047,7 +1017,7 @@
           </nz-form-item>
         </div>
         <div class="col-12">
-          <nz-form-label nzNoColon> Uom </nz-form-label>
+          <nz-form-label nzNoColon> UoM </nz-form-label>
           <nz-form-item>
             <nz-form-control [nzErrorTip]="uomError">
               <nz-select
@@ -1122,8 +1092,6 @@
           <nz-form-item>
             <nz-form-control [nzErrorTip]="productError">
               <nz-select
-                nzMode="multiple"
-                [nzMaxTagCount]="1"
                 nzPlaceHolder="Select Product"
                 class="form-select"
                 formControlName="product"
@@ -1186,5 +1154,39 @@
         <button nz-button nzType="primary" class="px-4">Create</button>
       </div>
     </form>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [(nzVisible)]="isRemarkModalVisible"
+  [nzFooter]="null"
+  (nzOnCancel)="onModalClose()"
+  nzTitle="Add Remark"
+  nzCentered
+  nzClosable
+  nzMaskClosable
+>
+  <ng-container *nzModalContent>
+    <div class="row">
+      <div class="col-12">
+        <nz-form-label nzNoColon> Remark: </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <textarea
+              nz-input
+              class="remark-input form-input"
+              rows="4"
+              [(ngModel)]="remark"
+              placeholder="Enter Remark"
+            ></textarea>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end align-items-center">
+      <button nz-button class="form-primary-btn" (click)="onSaveRemark()">
+        Save
+      </button>
+    </div>
   </ng-container>
 </nz-modal>

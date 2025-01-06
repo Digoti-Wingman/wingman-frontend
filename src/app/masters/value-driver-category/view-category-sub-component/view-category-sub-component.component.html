@@ -1,4 +1,18 @@
 <nz-card nzHoverable nzBorderless>
+  <p
+    class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
+    [routerLink]="[
+      '/',
+      globalRoutes.masters,
+      globalRoutes.value_driver_category,
+      'view',
+      categoryId
+    ]"
+  >
+    <span nz-icon nzType="arrow-left" class="font-14"></span>
+    Go Back
+  </p>
+
   <p class="font-16 font-500 mb-2">
     Total Monetary Benefits = &nbsp; {{ annualBenefit?.uom?.name ?? "-" }}
     {{ annualBenefit?.value ?? "-" }}

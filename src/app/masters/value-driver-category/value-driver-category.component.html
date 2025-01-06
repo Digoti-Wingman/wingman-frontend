@@ -40,17 +40,18 @@
       [nzShowSizeChanger]="false"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
-      [nzScroll]="{ x: 'auto'}"
+      [nzScroll]="{ x: '1200px'}"
     >
       <thead>
         <tr>
-          <th> Sr. No. </th>
-          <th> ID </th>
+          <th nzWidth="96px"> Sr. No. </th>
+          <th nzWidth="108px"> ID </th>
           <th> Value Driver Name </th>
-          <th> Components </th>
-          <th> Created At/By </th>
-          <th> Status </th>
-          <th></th>
+          <th nzWidth="160px"> Product </th>
+          <th nzWidth="160px"> Components </th>
+          <th nzWidth="160px"> Created On/By </th>
+          <th nzWidth="108px"> Status </th>
+          <th nzWidth="72px"></th>
         </tr>
       </thead>
       <tbody>
@@ -64,6 +65,7 @@
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
           <td>{{ valueDriverCategory?.value_driver_category_master_id ?? '-' }}</td>
           <td>{{ valueDriverCategory?.name ?? '-' }}</td>
+          <td>{{ valueDriverCategory?.product_name ?? '-' }}</td>
           <td class="text-underline">
             @if (valueDriverCategory?.components?.length > 0) {
               <span

@@ -25,7 +25,9 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
   inputForm!: FormGroup;
   selectedIndustry: string | null = null;
   showAddIndustryInput: boolean = false;
+  showAddGeographyInput: boolean = false;
   newIndustry: string = '';
+  newGeography: string = '';
 
   readonly globalRoutes = new RoutePaths();
   readonly mastersApiPaths = new MastersApiPaths();
@@ -205,27 +207,21 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleAddIndustryInput(): void {
-    this.showAddIndustryInput = true;
-  }
-
   onIndustryInputChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.newIndustry = input.value; // Update the newIndustry variable
   }
 
-  addIndustry(): void {
-    if (this.newIndustry.trim()) {
-      this.postAddIndustry(this.newIndustry.trim());
+  postAddIndustry(): void {
+    if (this.newIndustry.trim().length === 0) {
+      this.message.error('Please provide a name');
       this.newIndustry = '';
-      this.showAddIndustryInput = false;
+      return;
     }
-  }
 
-  postAddIndustry(name: string): void {
     this.http
       .postApi(`${this.mastersApiPaths.get_industry}`, {
-        name,
+        name: this.newIndustry.trim(),
         is_deleted: false,
       })
       .subscribe({
@@ -234,21 +230,39 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
         },
         error: (error: any) => {
           console.error('Error adding industry', error);
-          this.message.error(error?.error?.message ?? 'Error adding industry');
+          this.message.error(error?.error?.message ?? 'Something went wrong');
         },
       }); // Add the new industry to the database
   }
 
-  cancelAddIndustry(): void {
-    this.newIndustry = '';
-    this.showAddIndustryInput = false;
+  onGeographyInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.newGeography = input.value; // Update the newGeography variable
   }
 
-  handleDropdownOpen(isOpen: boolean): void {
-    if (this.showAddIndustryInput) {
-      // Prevent the dropdown from automatically closing when the input field is open
-      this.showAddIndustryInput = false;
+  postAddGeography() {
+    if (this.newGeography.trim().length === 0) {
+      this.message.error('Please provide a name');
+      this.newGeography = '';
+      return;
     }
+
+    this.http
+      .postApi(`${this.mastersApiPaths.get_focus_geography}`, {
+        name: this.newGeography.trim(),
+        is_deleted: false,
+      })
+      .subscribe({
+        next: (response: any) => {
+          this.gs.getGeographyList();
+          this.newGeography = '';
+          this.showAddGeographyInput = false;
+        },
+        error: (error: any) => {
+          console.error(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      }); // Add the new geography to the database
   }
 
   ngOnDestroy(): void {

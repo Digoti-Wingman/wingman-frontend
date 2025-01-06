@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../shared/services/global.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
@@ -8,13 +8,14 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpService } from '../../shared/services/http.service';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
 
 @Component({
   selector: 'app-product',
   templateUrl: './product.component.html',
   styleUrl: './product.component.scss',
 })
-export class ProductComponent implements OnInit {
+export class ProductComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
@@ -23,7 +24,7 @@ export class ProductComponent implements OnInit {
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly productRoute = productRoute;
-  r_api = new MastersApiPaths();
+  masterApiPaths = new MastersApiPaths();
 
   products: any;
   displayProduct: any;
@@ -58,7 +59,7 @@ export class ProductComponent implements OnInit {
         type: 'link',
         title: 'Import/Export',
         icon: 'upload',
-        function: () => null,
+        function: () => this.onClickImportExport(),
         // routerLink: `/${this.globalRoutes.masters}/${productRoute}`,
       },
       {
@@ -74,7 +75,7 @@ export class ProductComponent implements OnInit {
   //get product list
   getProductList() {
     this.isLoading = true;
-    this.http.getApi(this.r_api.get_products).subscribe({
+    this.http.getApi(this.masterApiPaths.get_products).subscribe({
       next: (res: any) => {
         this.isLoading = false;
         if (res) {
@@ -161,7 +162,7 @@ export class ProductComponent implements OnInit {
     if (this.isEdit) {
       this.http
         .putApi(
-          `${this.r_api.get_products}${this.addEditData.id}/update/`,
+          `${this.masterApiPaths.get_products}${this.addEditData.id}/update/`,
           data,
         )
         .subscribe({
@@ -175,7 +176,7 @@ export class ProductComponent implements OnInit {
           },
         });
     } else {
-      this.http.postApi(this.r_api.get_products, data).subscribe({
+      this.http.postApi(this.masterApiPaths.get_products, data).subscribe({
         next: (res: any) => {
           this.message.success('Created successfully');
           this.getProductList();
@@ -208,7 +209,7 @@ export class ProductComponent implements OnInit {
 
   onDelete(product: any) {
     this.http
-      .deleteApi(`${this.r_api.get_products}${product.id}/delete/`)
+      .deleteApi(`${this.masterApiPaths.get_products}${product.id}/delete/`)
       .subscribe({
         next: (res: any) => {
           this.message.success('Deleted successfully');
@@ -231,10 +232,43 @@ export class ProductComponent implements OnInit {
     this.isDeleteModalVisible = false;
   }
 
+  onClickImportExport() {
+    const modal = this.modal.create({
+      nzContent: ImportExportComponent,
+      nzFooter: null,
+      nzData: {
+        title: '',
+        onImport: (file: File) => this.onImport(file),
+        onExport: () => this.onExport(),
+        onDownloadTemplate: () => this.onDownloadTemplate(),
+        onClose: () => modal.destroy(),
+        isExport: true,
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Import/Export Product',
+      nzWidth: 720,
+      nzMaskClosable: false,
+    });
+  }
+
+  onImport(file: File) {
+    this.gs.postImportData(file, 'product');
+  }
+
+  onExport() {
+    this.gs.getExportData('product');
+  }
+
+  onDownloadTemplate() {
+    this.gs.createTemplateCSV('product', ['Name']);
+  }
+
   onChangeStatus(product: any, status: boolean) {
     this.http
       .postApi(
-        `${this.r_api.get_products}${product.id}/${status ? 'active' : 'inactive'}/`,
+        `${this.masterApiPaths.get_products}${product.id}/${status ? 'active' : 'inactive'}/`,
         {},
       )
       .subscribe({

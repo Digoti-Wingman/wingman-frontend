@@ -13,7 +13,7 @@
         <input
           type="text"
           nz-input
-          placeholder="Search by Industry"
+          placeholder="Search by Assumption"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter(filterSearch)"
         />
@@ -112,7 +112,7 @@
           <th>Products</th>
           <th>Industry</th>
           <th>Focus Geography</th>
-          <th>Created At/By</th>
+          <th>Created On/By</th>
           <th>Status</th>
           <th></th>
         </tr>
@@ -126,7 +126,7 @@
           <td>{{ data?.input_assumption_id ?? "-" }}</td>
           <td>{{ data?.name ?? "-" }}</td>
           <td>{{ (data?.uom?.name | titlecase) ?? "-" }}</td>
-          <td>{{ data?.value ?? "-" }}</td>
+          <td>{{ (data?.value + (data?.uom?.name === '%' ? '%' : '')) ?? "-" }}</td>
           <td
             [ngClass]="{ 'text-underline': data?.product_details?.length > 0 }"
           >

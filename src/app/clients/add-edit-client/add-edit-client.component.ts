@@ -11,8 +11,10 @@ import {
   clientInputAssumptions,
   clients,
   clientUser,
+  clientValueDrivers,
   inputAssumptions,
   masterInputAssumptions,
+  saveClientValueDriverComponent,
 } from '../shared/ClientApiPaths';
 import { phonePattern, websitePattern } from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
@@ -106,6 +108,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         this.getClientDetails();
         this.getClientUsers();
         this.getClientInputAssumptions();
+        this.getClientValueDrivers();
       });
     } else {
       this.gs.breadcrumbs.push({
@@ -514,52 +517,144 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   valueDriverTabIndex: number = 0;
-  valueDrivers: any[] = [
-    {
-      id: 1,
-      name: 'Cost Takeout',
-      checked: true,
-      components: [
-        {
-          id: 1,
-          name: 'Components 1',
-          is_deleted: false,
+  valueDrivers: any;
+  displayValueDrivers: any;
+  filterValueDriverSearch: string = '';
+  filterValueDriverIndustry: any;
+  filterValueDriverGeography: any;
+  getClientValueDrivers() {
+    this.http.getApi(`${clientValueDrivers}/${this.editViewId}/`).subscribe({
+      next: (res: any) => {
+        this.valueDrivers = res;
+
+        this.onFilterValueDrivers();
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.message.error(err?.error?.message ?? 'Something went wrong');
+      },
+    });
+  }
+
+  onFilterValueDrivers() {
+    const filteredData = JSON.parse(JSON.stringify(this.valueDrivers));
+
+    filteredData?.forEach((data: any) => {
+      data?.value_driver_categories?.forEach((item: any) => {
+        item.components = item?.components
+          ?.filter((component: any) => {
+            if (!this.filterValueDriverIndustry) return true;
+            return component?.industry?.some(
+              (industry: any) =>
+                industry?.industry_id === this.filterValueDriverIndustry,
+            );
+          })
+          ?.filter((component: any) => {
+            if (!this.filterValueDriverGeography) return true;
+            return component?.geography?.some(
+              (geography: any) =>
+                geography?.geography_id === this.filterValueDriverGeography,
+            );
+          });
+      });
+
+      data.value_driver_categories = data?.value_driver_categories?.filter(
+        (item: any) => item.components?.length > 0,
+      );
+    });
+
+    this.displayValueDrivers = filteredData;
+  }
+
+  checkSelection(
+    productIndex: number,
+    categoryId: number,
+    componentIndex: number,
+  ): boolean {
+    if (!(this.filterValueDriverIndustry && this.filterValueDriverGeography)) {
+      return false;
+    }
+
+    const component =
+      this.displayValueDrivers[productIndex]?.value_driver_categories[
+        categoryId
+      ]?.components[componentIndex];
+
+    if (!component?.data_in_client) {
+      return false;
+    }
+
+    return (
+      component?.data_in_client?.findIndex((combination: any) => {
+        return (
+          this.filterValueDriverIndustry === combination?.industry_id &&
+          this.filterValueDriverGeography === combination?.geography_id
+        );
+      }) !== -1
+    );
+  }
+
+  checkAllSelection(productIndex: number, categoryIndex: number): boolean {
+    if (!(this.filterValueDriverIndustry && this.filterValueDriverGeography)) {
+      return false;
+    }
+
+    const category =
+      this.displayValueDrivers[productIndex]?.value_driver_categories[
+        categoryIndex
+      ];
+
+    return category?.components?.every((component: any) => {
+      if (!component?.data_in_client) {
+        return false;
+      }
+
+      return (
+        component?.data_in_client?.findIndex((combination: any) => {
+          return (
+            this.filterValueDriverIndustry === combination?.industry_id &&
+            this.filterValueDriverGeography === combination?.geography_id
+          );
+        }) !== -1
+      );
+    });
+  }
+
+  postSaveValueDriverComponent(
+    productIndex: number,
+    categoryId: number,
+    componentIndex: number,
+    status: boolean,
+  ) {
+    const data: any = {};
+    data.product_id =
+      this.displayValueDrivers[productIndex]?.product?.product_id;
+    data.industry_id = this.filterValueDriverIndustry;
+    data.geography_id = this.filterValueDriverGeography;
+    data.value_driver_category_master_id =
+      this.displayValueDrivers[productIndex]?.value_driver_categories[
+        categoryId
+      ]?.value_driver_category_master_id;
+    data.vdcmc_id =
+      this.displayValueDrivers[productIndex]?.value_driver_categories[
+        categoryId
+      ]?.components[componentIndex]?.vdcmc_id;
+    data.is_selected = status;
+
+    // console.log(data);
+    this.http
+      .postApi(`${saveClientValueDriverComponent}/${this.editViewId}/`, data)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Saved successfully');
+          this.getClientValueDrivers();
         },
-        {
-          id: 2,
-          name: 'Components 2',
-          is_deleted: false,
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong');
         },
-        {
-          id: 3,
-          name: 'Components 3',
-          is_deleted: true,
-        },
-      ],
-    },
-    {
-      id: 2,
-      name: 'Business Growth ',
-      checked: true,
-      components: [
-        {
-          id: 1,
-          name: 'Components 4',
-          is_deleted: true,
-        },
-        {
-          id: 2,
-          name: 'Components 5',
-          is_deleted: false,
-        },
-        {
-          id: 3,
-          name: 'Components 6',
-          is_deleted: false,
-        },
-      ],
-    },
-  ];
+      });
+  }
 
   documents: any[] = [
     {

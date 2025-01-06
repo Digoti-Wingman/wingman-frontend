@@ -159,6 +159,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.message.success('Deleted successfully.');
+          this.modal.closeAll();
           this.getValueDriverCategoryDetails();
         },
         error: (error: any) => {
