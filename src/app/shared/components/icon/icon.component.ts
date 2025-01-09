@@ -190,3 +190,229 @@ export class DocumentIconComponent {
   @Input('classes') class: string = '';
   @Input('size') size: number = 20;
 }
+
+@Component({
+  selector: 'opportunity-icon',
+  template: `
+    <span
+      nz-icon
+      [class]="'font-size-' + size + 'px ' + class"
+      [style]="color ? { color: color } : { color: 'inherit' }"
+      class="cursor-pointer"
+    >
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#clip0_2_4422)">
+          <path
+            d="M23.2349 14.2378H10.6315C10.2655 14.2378 9.96875 13.9411 9.96875 13.5753V0.971588C9.96875 0.605785 10.2655 0.309082 10.6315 0.309082C17.9462 0.309082 23.8975 6.26003 23.8975 13.5753C23.8975 13.9411 23.6007 14.2378 23.2349 14.2378ZM11.2943 12.9122H22.554C22.2214 6.85449 17.3523 1.98539 11.2943 1.65255V12.9122Z"
+            fill="currentColor"
+          />
+          <path
+            d="M10.6328 23.9588C4.90552 23.9588 0.246094 19.2996 0.246094 13.5731C0.246094 7.84663 4.90552 3.18799 10.6328 3.18799C10.9989 3.18799 11.2956 3.48469 11.2956 3.85076V12.9104H20.3541C20.7202 12.9104 21.0169 13.2071 21.0169 13.5734C21.0166 19.2996 16.3585 23.9588 10.6328 23.9588ZM9.97031 4.53726C5.28214 4.87775 1.57163 8.8003 1.57163 13.5731C1.57163 18.5688 5.63634 22.6335 10.6328 22.6335C15.4049 22.6335 19.3269 18.9233 19.6674 14.2356H10.6328C10.2668 14.2356 9.97005 13.9389 9.97005 13.5731L9.97031 4.53726Z"
+            fill="currentColor"
+          />
+        </g>
+        <defs>
+          <clipPath id="clip0_2_4422">
+            <rect
+              width="24"
+              height="24"
+              fill="white"
+              transform="translate(0 0.000488281)"
+            />
+          </clipPath>
+        </defs>
+      </svg>
+    </span>
+  `,
+  standalone: true,
+  imports: [NzIconModule],
+})
+export class OpportunityIconComponent {
+  @Input('color') color: string = '#448A6D';
+  @Input('classes') class: string = '';
+  @Input('size') size: number = 20;
+}
+
+@Component({
+  selector: 'assumption-icon',
+  template: `
+    <span
+      nz-icon
+      [class]="'font-size-' + size + 'px ' + class"
+      [style]="color ? { color: color } : { color: 'inherit' }"
+      class="cursor-pointer"
+    >
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M9.879 7.519C11.05 6.494 12.95 6.494 14.121 7.519C15.293 8.544 15.293 10.206 14.121 11.231C13.918 11.41 13.691 11.557 13.451 11.673C12.706 12.034 12.001 12.672 12.001 13.5V14.25M21 12C21 13.1819 20.7672 14.3522 20.3149 15.4442C19.8626 16.5361 19.1997 17.5282 18.364 18.364C17.5282 19.1997 16.5361 19.8626 15.4442 20.3149C14.3522 20.7672 13.1819 21 12 21C10.8181 21 9.64778 20.7672 8.55585 20.3149C7.46392 19.8626 6.47177 19.1997 5.63604 18.364C4.80031 17.5282 4.13738 16.5361 3.68508 15.4442C3.23279 14.3522 3 13.1819 3 12C3 9.61305 3.94821 7.32387 5.63604 5.63604C7.32387 3.94821 9.61305 3 12 3C14.3869 3 16.6761 3.94821 18.364 5.63604C20.0518 7.32387 21 9.61305 21 12ZM12 17.25H12.008V17.258H12V17.25Z"
+          stroke="currentColor"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  `,
+  standalone: true,
+  imports: [NzIconModule],
+})
+export class AssumptionIconComponent {
+  @Input('color') color: string = '#448A6D';
+  @Input('classes') class: string = '';
+  @Input('size') size: number = 20;
+}
+
+@Component({
+  selector: 'value-driver-icon',
+  template: `
+    <span
+      nz-icon
+      [class]="'font-size-' + size + 'px ' + class"
+      [style]="color ? { color: color } : { color: 'inherit' }"
+      class="cursor-pointer"
+    >
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#clip0_1204_6152)">
+          <path
+            d="M14 5.53557V4.5V4H13.5H12H11.5V4.5V5.5H10.5C8.56936 5.5 7 7.06936 7 9V10.5C7 12.4306 8.56936 14 10.5 14H13.5C14.0515 14 14.5 14.4493 14.5 15V16.5C14.5 17.0507 14.0515 17.5 13.5 17.5H12H10.5C9.94847 17.5 9.5 17.0507 9.5 16.5V16H9H7.5H7V16.5C7 18.4306 8.56936 20 10.5 20H11.5V21V21.5H12H13.5H14V21V19.9644C15.6945 19.7213 17 18.2609 17 16.5V15C17 13.0694 15.4306 11.5 13.5 11.5H10.5C9.94847 11.5 9.5 11.0507 9.5 10.5V9C9.5 8.44932 9.94847 8 10.5 8H13.5C14.0515 8 14.5 8.44932 14.5 9V9.5H15H16.5H17V9C17 7.23909 15.6945 5.77873 14 5.53557ZM0.5 12C0.5 5.64914 5.64914 0.5 12 0.5C18.3509 0.5 23.5 5.64914 23.5 12C23.5 18.3509 18.3509 23.5 12 23.5C5.64914 23.5 0.5 18.3509 0.5 12Z"
+            stroke="currentColor"
+          />
+        </g>
+        <defs>
+          <clipPath id="clip0_1204_6152">
+            <rect width="24" height="24" fill="white" />
+          </clipPath>
+        </defs>
+      </svg>
+    </span>
+  `,
+  standalone: true,
+  imports: [NzIconModule],
+})
+export class ValueDriverIconComponent {
+  @Input('color') color: string = '#448A6D';
+  @Input('classes') class: string = '';
+  @Input('size') size: number = 20;
+}
+
+@Component({
+  selector: 'investment-icon',
+  template: `
+    <span
+      nz-icon
+      [class]="'font-size-' + size + 'px ' + class"
+      [style]="color ? { color: color } : { color: 'inherit' }"
+      class="cursor-pointer"
+    >
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M23.5004 23.5003H20.1367V8.34817C20.1367 8.06902 20.3804 7.80469 20.7276 7.80469H22.9094C23.2567 7.80469 23.5004 8.06902 23.5004 8.34817V23.5003Z"
+          stroke="currentColor"
+        />
+        <path
+          d="M16.9535 23.4988H13.5898V11.4771C13.5898 11.1979 13.8335 10.9336 14.1808 10.9336H16.3626C16.7098 10.9336 16.9535 11.1979 16.9535 11.4771V23.4988Z"
+          stroke="currentColor"
+        />
+        <path
+          d="M10.4086 23.5012H7.04492V14.6099C7.04492 14.3307 7.28861 14.0664 7.63583 14.0664H9.81765C10.1649 14.0664 10.4086 14.3307 10.4086 14.6099V23.5012Z"
+          stroke="currentColor"
+        />
+        <path
+          d="M3.86364 23.4997H0.5V17.7388C0.5 17.4596 0.743691 17.1953 1.09091 17.1953H3.27273C3.61995 17.1953 3.86364 17.4596 3.86364 17.7388V23.4997Z"
+          stroke="currentColor"
+        />
+        <path
+          d="M1.08984 10.4333L14.1808 3.12891"
+          stroke="currentColor"
+          stroke-miterlimit="10"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M17.7213 0.951203L15.2915 5.21752L12.8618 0.569272L17.7213 0.951203Z"
+          stroke="currentColor"
+        />
+      </svg>
+    </span>
+  `,
+  standalone: true,
+  imports: [NzIconModule],
+})
+export class InvestmentIconComponent {
+  @Input('color') color: string = '#448A6D';
+  @Input('classes') class: string = '';
+  @Input('size') size: number = 20;
+}
+
+@Component({
+  selector: 'summary-icon',
+  template: `
+    <span
+      nz-icon
+      [class]="'font-size-' + size + 'px ' + class"
+      [style]="color ? { color: color } : { color: 'inherit' }"
+      class="cursor-pointer"
+    >
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#clip0_2_6637)">
+          <path
+            d="M10.3984 0.398438H9.59844V1.19844H0.398438V13.9984H2.79844H6.79844H7.39204L5.19844 19.1164V19.5984H5.99844V19.2804L8.26204 13.9984H9.59844V19.5984H10.3984V13.9984H11.7348L13.9984 19.2804V19.5984H14.7984V19.1164L12.6048 13.9984H19.5984V1.19844H10.3984V0.398438ZM3.59844 13.1984V12.3984H5.99844V13.1984H3.59844ZM18.7984 13.1984H6.79844V11.5984H2.79844V13.1984H1.19844V1.99844H18.7984V13.1984Z"
+            fill="currentColor"
+          />
+          <path
+            d="M7.19921 6.5609L9.99921 9.3609L15.482 3.8781L14.9164 3.3125L9.99921 8.2297L7.19921 5.4297L3.31641 9.3125L3.88201 9.8781L7.19921 6.5609Z"
+            fill="currentColor"
+          />
+          <path
+            d="M13.1984 9.20312H12.3984V11.6031H13.1984V9.20312Z"
+            fill="currentColor"
+          />
+          <path
+            d="M15.1984 7.20312H14.3984V11.6031H15.1984V7.20312Z"
+            fill="currentColor"
+          />
+          <path
+            d="M17.1984 5.20312H16.3984V11.6031H17.1984V5.20312Z"
+            fill="currentColor"
+          />
+        </g>
+        <defs>
+          <clipPath id="clip0_2_6637">
+            <rect width="20" height="20" fill="white" />
+          </clipPath>
+        </defs>
+      </svg>
+    </span>
+  `,
+  standalone: true,
+  imports: [NzIconModule],
+})
+export class SummaryIconComponent {
+  @Input('color') color: string = '#448A6D';
+  @Input('classes') class: string = '';
+  @Input('size') size: number = 20;
+}
+
+@Component({
+  selector: 'settings-icon',
+  template: `
+    <span
+      nz-icon
+      [class]="'font-size-' + size + 'px ' + class"
+      [style]="color ? { color: color } : { color: 'inherit' }"
+      class="cursor-pointer"
+    >
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M16.6392 11.0498V11.3111L16.8537 11.4603L19.095 13.0194L17.1163 16.4821L14.6249 15.4856L14.3544 15.3774L14.1269 15.5594C13.6756 15.9204 13.1254 16.1977 12.5156 16.5026L12.2844 16.6182L12.245 16.8738L11.8512 19.4337C11.8406 19.4404 11.8298 19.4458 11.8205 19.4494C11.8202 19.4496 11.8198 19.4497 11.8195 19.4498H7.83923C7.83581 19.4498 7.83263 19.4497 7.82969 19.4495L7.43342 16.8738L7.3941 16.6182L7.16284 16.5026C6.55305 16.1977 6.00284 15.9204 5.55158 15.5594L5.32406 15.3774L5.05354 15.4856L2.56976 16.4791C2.54223 16.4874 2.52254 16.4901 2.51004 16.4909L0.581851 13.1166C0.581754 13.1164 0.581658 13.1162 0.581563 13.116L2.65383 11.4384L2.92314 11.2204L2.81357 10.8917C2.74386 10.6825 2.73923 10.4675 2.73923 10.0498C2.73923 9.89078 2.75884 9.74806 2.78342 9.58833C2.78539 9.57552 2.78743 9.56238 2.78953 9.54894C2.81172 9.40639 2.83923 9.22966 2.83923 9.0498V8.80217L2.64225 8.65209L0.57466 7.07678C0.554879 7.054 0.538203 7.02959 0.525344 7.00689L2.43665 3.66209C2.48175 3.62268 2.5042 3.61353 2.50984 3.61165L2.50992 3.61162C2.51162 3.61105 2.51342 3.61045 2.51923 3.61059C2.52534 3.61074 2.5405 3.61194 2.56705 3.61973L4.94692 4.61134L5.19393 4.71426L5.41658 4.56583C5.55835 4.47132 5.68882 4.3815 5.8115 4.29704C6.2527 3.9933 6.59331 3.75883 6.99734 3.62415L7.28881 3.52699L7.33383 3.22308L7.72752 0.565717C7.73801 0.559154 7.74877 0.553753 7.75795 0.550182C7.75829 0.55005 7.75862 0.549925 7.75894 0.549805H11.6333L11.645 0.625833L12.045 3.22583L12.0844 3.48139L12.3156 3.59702C12.9254 3.90191 13.4756 4.17923 13.9269 4.54024L14.1544 4.72225L14.4249 4.61404L16.9087 3.62053C16.9362 3.61221 16.9559 3.60946 16.9684 3.60867L18.8966 6.98301C18.8967 6.98322 18.8968 6.98343 18.8969 6.98363L16.8246 8.66118L16.5553 8.8792L16.6649 9.20792C16.7346 9.41707 16.7392 9.6321 16.7392 10.0498C16.7392 10.2088 16.7196 10.3515 16.695 10.5113C16.6931 10.5241 16.691 10.5372 16.6889 10.5507C16.6667 10.6932 16.6392 10.87 16.6392 11.0498ZM0.498204 6.94413C0.49822 6.94413 0.49833 6.94459 0.498489 6.94549L0.498204 6.94413ZM5.73923 10.0498C5.73923 12.2259 7.56309 14.0498 9.73923 14.0498C11.9154 14.0498 13.7392 12.2259 13.7392 10.0498C13.7392 7.87366 11.9154 6.0498 9.73923 6.0498C7.56309 6.0498 5.73923 7.87366 5.73923 10.0498Z"
+          stroke="currentColor"
+        />
+      </svg>
+    </span>
+  `,
+  standalone: true,
+  imports: [NzIconModule],
+})
+export class SettingsIconComponent {
+  @Input('color') color: string = '#448A6D';
+  @Input('classes') class: string = '';
+  @Input('size') size: number = 20;
+}

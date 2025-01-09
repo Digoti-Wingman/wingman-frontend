@@ -76,7 +76,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
         if (isNaN(id)) {
           this.router.navigateByUrl(`/${this.globalRoutes.clients}`);
-          this.message.error('Invalid id');
+          this.message.error('Invalid Operation');
           return;
         }
 

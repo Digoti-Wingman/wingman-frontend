@@ -11,14 +11,68 @@
       ></document-icon>
       {{ "Document Properties" }}
     </ng-template>
+    <ng-template nz-tab>
+      <app-document-properties></app-document-properties>
+    </ng-template>
   </nz-tab>
-  <nz-tab [nzTitle]="propertiesTabTemplate">
-    <ng-template #propertiesTabTemplate>
-      <document-icon
+  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="opportunityTabTemplate">
+    <ng-template #opportunityTabTemplate>
+      <opportunity-icon
         [size]="18"
-        [classes]="(tabIndex === 0 ? 'text-primary' : '') + ' mr-1'"
-      ></document-icon>
+        color=""
+        classes="mr-1"
+      ></opportunity-icon>
       {{ "Opportunity Overview" }}
+    </ng-template>
+  </nz-tab>
+  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="assumptionTabTemplate">
+    <ng-template #assumptionTabTemplate>
+      <assumption-icon
+        [size]="18"
+        color=""
+        classes="mr-1"
+      ></assumption-icon>
+      {{ "Assumptions" }}
+    </ng-template>
+  </nz-tab>
+  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="valueDriverTabTemplate">
+    <ng-template #valueDriverTabTemplate>
+      <value-driver-icon
+        [size]="18"
+        color=""
+        classes="mr-1"
+      ></value-driver-icon>
+      {{ "Value Drivers" }}
+    </ng-template>
+  </nz-tab>
+  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="investmentTabTemplate">
+    <ng-template #investmentTabTemplate>
+      <investment-icon
+        [size]="18"
+        color=""
+        classes="mr-1"
+      ></investment-icon>
+      {{ "Investments" }}
+    </ng-template>
+  </nz-tab>
+  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="summaryTabTemplate">
+    <ng-template #summaryTabTemplate>
+      <summary-icon
+        [size]="18"
+        color=""
+        classes="mr-1"
+      ></summary-icon>
+      {{ "Summary" }}
+    </ng-template>
+  </nz-tab>
+  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="settingsTabTemplate">
+    <ng-template #settingsTabTemplate>
+      <settings-icon
+        [size]="18"
+        color=""
+        classes="mr-1"
+      ></settings-icon>
+      {{ "Settings" }}
     </ng-template>
   </nz-tab>
 </nz-tabset>

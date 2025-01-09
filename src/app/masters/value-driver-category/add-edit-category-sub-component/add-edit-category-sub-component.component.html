@@ -444,15 +444,19 @@
                 </ng-container>
               </ng-template>
             </td>
-            <td class="pb-5"></td>
+            <td class="pb-5">
+              {{ totalBaselineComputedValue }}
+            </td>
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="totalBaselineError">
                 <input
+                  #totalBaselineFormulaInput
                   nz-input
                   type="text"
                   formControlName="totalBaselineFormula"
                   placeholder="Enter Formula"
                   class="font-14"
+                  (input)="calculateBaselineEquation(totalBaselineFormulaInput.value)"
                 />
               </nz-form-control>
               <ng-template #totalBaselineError let-control>

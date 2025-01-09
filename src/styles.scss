@@ -787,6 +787,7 @@ button[nz-button].ant-btn-primary,
 .form-primary-btn {
   background-color: #0b70bf;
   color: #fff;
+  border: 1px solid #0b70bf;
   padding-top: 6px;
   padding-bottom: 6px;
   border-radius: 40px;
@@ -803,6 +804,22 @@ button[nz-button].ant-btn-primary,
 
 .form-primary-btn{
   padding: 8px 36px !important;
+}
+
+button[nz-button].form-secondary-btn {
+  background-color: transparent;
+  color: #0b70bf;
+  border: 1px solid #0b70bf;
+  padding-block: 6px;
+  padding-inline: 36px;
+  border-radius: 40px;
+  height: auto;
+
+  transition: background-color 0.4s;
+
+  &:hover, &:active {
+    background-color: #0b70bf24;
+  }
 }
 
 button[nz-button].ant-btn-default,
