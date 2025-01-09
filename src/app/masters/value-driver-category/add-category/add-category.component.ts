@@ -44,7 +44,7 @@ export class AddCategoryComponent implements OnInit {
         title: 'Create New',
       },
     ];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
 
     this.getLists();
   }

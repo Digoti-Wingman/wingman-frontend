@@ -46,6 +46,9 @@
     .col-gap-#{$i} {
       column-gap: #{$i}px !important;
     }
+    .row-gap-#{$i} {
+      row-gap: #{$i}px !important;
+    }
   }
 }
 
@@ -170,11 +173,10 @@ nz-card.ant-card {
 
 // Breadcrumb
 nz-breadcrumb.ant-breadcrumb {
-  margin-bottom: 1rem !important;
   nz-breadcrumb-item .ant-breadcrumb-link,
   .ant-breadcrumb-separator {
     color: #003a68 !important;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
   }
   nz-breadcrumb-item .ant-breadcrumb-link {
@@ -205,18 +207,10 @@ div.breadcrumb-buttons {
     height: auto;
     font-size: 14px;
     font-weight: 500;
-    //margin: 0 6px;
-    //display: flex;
-    //align-items: center;
-    //justify-content: center;
   }
 }
 
 @media (min-width: 1200px) {
-  nz-breadcrumb.ant-breadcrumb {
-    margin-bottom: 1.5rem !important;
-  }
-
   div.breadcrumb-buttons {
     position: absolute;
     top: 0;

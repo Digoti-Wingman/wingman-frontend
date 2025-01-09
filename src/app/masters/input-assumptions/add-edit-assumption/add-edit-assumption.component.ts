@@ -55,7 +55,7 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
         routerLink: `/${this.globalRoutes.masters}/${this.globalRoutes.input_assumptions}`,
       },
     ];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
 
     this.route.params.subscribe((params) => {
       if (params['id']) {
@@ -267,6 +267,6 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 }

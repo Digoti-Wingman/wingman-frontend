@@ -1,20 +1,26 @@
 <nz-card nzHoverable nzBorderless>
   <p
     class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
-    [routerLink]="[
-      '/',
-      globalRoutes.masters,
-      globalRoutes.value_driver_category,
-      'view',
-      categoryId
-    ]"
+    [routerLink]="
+      !isClientView
+        ? [
+            '/',
+            globalRoutes.masters,
+            globalRoutes.value_driver_category,
+            'view',
+            categoryId,
+          ]
+        : ['/', globalRoutes.clients, clientRoutePaths.editClient, clientId]
+    "
+    [queryParams]="isClientView ? { tab: 3 } : {}"
   >
     <span nz-icon nzType="arrow-left" class="font-14"></span>
     Go Back
   </p>
 
   <p class="font-16 font-500 mb-2">
-    Total Monetary Benefits = &nbsp; {{ annualBenefit?.uom?.name ?? "-" }}
+    Total Monetary Benefits = &nbsp;
+    {{ (annualBenefit?.uom?.name | titlecase) ?? "-" }}
     {{ annualBenefit?.value ?? "-" }}
   </p>
   <p class="font-16 font-500">
@@ -76,8 +82,8 @@
       <tr>
         <th nzWidth="96px">ID</th>
         <th nzWidth="360px">Metrics</th>
-        <th nzWidth="100px" class="text-center">UoM</th>
-        <th nzWidth="140px" class="text-center">Value</th>
+        <th nzWidth="120px" class="text-center">UoM</th>
+        <th nzWidth="160px" class="text-center">Value</th>
         <th nzWidth="140px" class="text-center">Remarks</th>
         <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
           <th nzWidth="160px"></th>
@@ -108,17 +114,21 @@
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{
               (item?.temporary_id !== "BLT"
-                ? item?.input_assumption_details?.name
-                : item?.name) ?? "-"
+                ? !isClientView
+                  ? item?.input_assumption_details?.name
+                  : item?.client_input_assumption?.name
+                : "Baseline Value") ?? "-"
             }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ item?.uom?.name ?? "-" }}
+            {{ (item?.uom?.name | titlecase) ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{
               ((item?.temporary_id !== "BLT"
-                ? item?.input_assumption_details?.value
+                ? !isClientView
+                  ? item?.input_assumption_details?.value
+                  : item?.client_input_assumption?.value
                 : item?.value
               ) | number: "1.2-2") ?? "-"
             }}
@@ -157,7 +167,7 @@
           </td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">%</td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
-            {{ item?.value ?? "-" }}
+            {{ item?.value ?? "-" }}{{ item?.value?.endsWith("%") ? "" : "%" }}
           </td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -192,7 +202,7 @@
             {{ item?.name ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ item?.uom?.name ?? "-" }}
+            {{ (item?.uom?.name | titlecase) ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
             {{ (item?.value | number: "1.2-2") ?? "-" }}
@@ -231,7 +241,11 @@
           </div>
         </td>
         <td></td>
-        <td></td>
+        <td>
+          <span class="font-16 font-600 text-primary mr-2">
+            Total Benefit
+          </span>
+        </td>
         <ng-container
           *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
         >
@@ -260,7 +274,10 @@
         >
           <td>
             {{
-              phasingConfiguration?.phasing_details[0]?.phasing_config[i] ?? "-"
+              isClientView
+                ? phasingConfiguration?.client_phasing_details[0]
+                    ?.phasing_config[i]
+                : phasingConfiguration?.phasing_details[0]?.phasing_config[i]
             }}
           </td>
         </ng-container>
@@ -275,12 +292,19 @@
             >
           </td>
           <td>{{ phase?.name ?? "-" }}</td>
-          <td>{{ phase?.uom?.name ?? "-" }}</td>
+          <td>{{ (phase?.uom?.name | titlecase) ?? "-" }}</td>
           <td></td>
           <ng-container
             *ngFor="let x of selectedPhaseArray.concat([1]); index as j"
           >
-            <td>{{ phase?.phasing_details[0]?.phasing_config[j] ?? "-" }}</td>
+            <td>
+              {{
+                isClientView
+                  ? phasingConfiguration?.client_phasing_details[0]
+                      ?.phasing_config[i]
+                  : phasingConfiguration?.phasing_details[0]?.phasing_config[i]
+              }}
+            </td>
           </ng-container>
         </tr>
       }
@@ -293,17 +317,21 @@
           >
         </td>
         <td>
-          <span class="font-16 font-600 text-primary">Annual Benefit</span>
+          <span class="font-16 font-600 text-primary"
+            >Total Monetary Benefit</span
+          >
         </td>
-        <td>{{ annualBenefit?.uom?.name ?? "-" }}</td>
+        <td>{{ (annualBenefit?.uom?.name | titlecase) ?? "-" }}</td>
         <td>{{ (annualBenefit?.value | number: "1.2-2") ?? "-" }}</td>
         <ng-container
           *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
         >
           <td>
             {{
-              (annualBenefit?.phasing_details[0]?.phasing_config[i]
-                | number: "1.2-2") ?? "-"
+              ((isClientView
+                ? annualBenefit?.client_phasing_details[0]?.phasing_config[i]
+                : annualBenefit?.phasing_details[0]?.phasing_config[i]
+              ) | number: "1.2-2") ?? "-"
             }}
           </td>
         </ng-container>

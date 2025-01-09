@@ -1,0 +1,100 @@
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { GlobalService } from '../../shared/services/global.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { HttpService } from '../../shared/services/http.service';
+import { productRoute } from '../../masters/shared/MastersRoutePaths';
+import { documentRoutePaths } from '../shared/DocumentRoutePaths';
+import { RoutePaths } from '../../shared/RoutePaths';
+
+@Component({
+  selector: 'app-documents-list',
+  templateUrl: './documents-list.component.html',
+  styleUrl: './documents-list.component.scss',
+})
+export class DocumentsListComponent implements OnInit, OnDestroy {
+  private readonly message = inject(NzMessageService);
+
+  protected readonly gs = inject(GlobalService);
+  private readonly http = inject(HttpService);
+
+  protected readonly globalRoutes = new RoutePaths();
+
+  documents: any[] = [
+    {
+      account_name: 'Person-1',
+      products: [
+        { name: 'Product 1', product_id: 'P1' },
+        { name: 'Product 2', product_id: 'P2' },
+        { name: 'Product 3', product_id: 'P3' },
+      ],
+      doc_name: 'DOC-1',
+      collaborators: 89,
+      created_at: new Date(),
+    },
+  ];
+  isLoading: boolean = false;
+  displayDocuments: any[] = [];
+  filterSearch: string = '';
+  filterProduct: any;
+  totalCount: number = 0;
+  pageIndex: number = 1;
+  pageSize: number = 10;
+
+  ngOnInit() {
+    this.gs.breadcrumbs = [
+      {
+        title: 'Document List',
+      },
+    ];
+    this.gs.gOptions = [
+      {
+        title: '+ Create Document',
+        type: 'button',
+        routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.createDocument}`,
+      },
+    ];
+
+    this.documents?.forEach((document: any) => {
+      document.productList = document.products?.map(
+        (product: any) => product?.name,
+      );
+    });
+
+    this.getLists();
+    this.onFilter();
+  }
+
+  getLists() {
+    this.gs.getProductList();
+  }
+
+  onFilter() {
+    let filteredData = this.documents;
+
+    filteredData = filteredData?.filter((document: any) => {
+      return document?.doc_name
+        ?.toString()
+        ?.toLowerCase()
+        ?.includes(this.filterSearch?.toLowerCase());
+    });
+
+    if (this.filterProduct) {
+      filteredData = filteredData?.filter((document: any) => {
+        return document?.products
+          ?.map((product: any) => product?.product_id)
+          ?.includes(this.filterProduct);
+      });
+    }
+
+    this.totalCount = filteredData?.length;
+    this.displayDocuments = filteredData.slice(
+      (this.pageIndex - 1) * this.pageSize,
+      this.pageIndex * this.pageSize,
+    );
+  }
+
+  ngOnDestroy() {
+    this.gs.breadcrumbs = [];
+    this.gs.gOptions = [];
+  }
+}

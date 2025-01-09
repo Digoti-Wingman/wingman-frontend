@@ -7,17 +7,15 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-team',
   templateUrl: './team.component.html',
-  styleUrl: './team.component.scss'
+  styleUrl: './team.component.scss',
 })
-export class TeamComponent implements OnInit{
+export class TeamComponent implements OnInit {
   constructor(
     private readonly http: MastersService,
     private readonly message: NzMessageService,
     private readonly gs: GlobalService,
-   
-    
   ) {}
- 
+
   industries: any;
   totalCount = 0;
   pageIndex = 1;
@@ -35,50 +33,49 @@ export class TeamComponent implements OnInit{
       },
     ];
 
-    this.gs.g_options = [
-     
+    this.gs.gOptions = [
       {
         type: 'button',
         title: '+ Create ',
-       // routerLink: '/masters/focus-geography/add',
-       function: () => this.showModal(),
+        // routerLink: '/masters/focus-geography/add',
+        function: () => this.showModal(),
       },
     ];
     this.industries = [
       {
         id: `#ggg`,
         name: 'Ahaan Pathare',
-        designation:`Ass. Manager`,
-        usertype:`Superuser`,
-        contact:`7984585773`,
-        email:`xyz@gmail.com`,
+        designation: `Ass. Manager`,
+        usertype: `Superuser`,
+        contact: `7984585773`,
+        email: `xyz@gmail.com`,
         status: true,
       },
       {
         id: `#ggg`,
         name: 'Akshat Hasan',
-        designation:`Ass. Manager`,
-        usertype:`Superuser`,
-        contact:`7984585773`,
-        email:`xyz@gmail.com`,
+        designation: `Ass. Manager`,
+        usertype: `Superuser`,
+        contact: `7984585773`,
+        email: `xyz@gmail.com`,
         status: true,
       },
       {
         id: `#ggg`,
         name: 'Ahaan Pathare',
-        designation:`Ass. Manager`,
-        usertype:`Superuser`,
-        contact:`7984585773`,
-        email:`xyz@gmail.com`,
+        designation: `Ass. Manager`,
+        usertype: `Superuser`,
+        contact: `7984585773`,
+        email: `xyz@gmail.com`,
         status: true,
       },
       {
         id: `#ggg`,
         name: 'Ahaan Pathare',
-        designation:`Ass. Manager`,
-        usertype:`Superuser`,
-        contact:`7984585773`,
-        email:`xyz@gmail.com`,
+        designation: `Ass. Manager`,
+        usertype: `Superuser`,
+        contact: `7984585773`,
+        email: `xyz@gmail.com`,
         status: true,
       },
     ];
@@ -93,8 +90,8 @@ export class TeamComponent implements OnInit{
 
   onChangeStatus(industry: any, status: boolean) {}
 
-   // Show modal
-   showModal(): void {
+  // Show modal
+  showModal(): void {
     this.isVisible = true;
   }
 
@@ -102,13 +99,9 @@ export class TeamComponent implements OnInit{
   handleCancel(): void {
     this.isVisible = false;
   }
-  onSubmit(){
-    
-  }
+  onSubmit() {}
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options=[];
-  
-   }
- 
+    this.gs.gOptions = [];
+  }
 }

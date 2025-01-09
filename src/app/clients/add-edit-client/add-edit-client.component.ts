@@ -43,15 +43,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   editViewId!: number;
 
   tabIndex = 0;
-  usersList: any[] = [
-    {
-      user_name: 'User 1',
-      user_role: 'Admin',
-      email: 'user1@example.com',
-      contact_no: '8999889999',
-      is_deleted: false,
-    },
-  ];
+  usersList: any[] = [];
 
   isAddEditUserModalVisible: boolean = false;
   generalInformationForm!: FormGroup;
@@ -69,7 +61,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         routerLink: this.globalRoutes.clients,
       },
     ];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
 
     if (
       this.router.url?.includes(this.clientRoutes.editClient) ||
@@ -537,7 +529,11 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   onFilterValueDrivers() {
-    const filteredData = JSON.parse(JSON.stringify(this.valueDrivers));
+    let filteredData = JSON.parse(JSON.stringify(this.valueDrivers));
+
+    filteredData = filteredData?.filter(
+      (data: any) => data?.value_driver_categories?.length > 0,
+    );
 
     filteredData?.forEach((data: any) => {
       data?.value_driver_categories?.forEach((item: any) => {
@@ -556,6 +552,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
                 geography?.geography_id === this.filterValueDriverGeography,
             );
           });
+        item.displayComponents = item.components;
       });
 
       data.value_driver_categories = data?.value_driver_categories?.filter(
@@ -564,6 +561,21 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     });
 
     this.displayValueDrivers = filteredData;
+  }
+
+  searchValueDriver(productIndex: number, categoryIndex: number, text: string) {
+    let category =
+      this.displayValueDrivers[productIndex]?.value_driver_categories[
+        categoryIndex
+      ];
+
+    let components = category?.components?.filter((component: any) =>
+      component?.name?.toString()?.toLowerCase()?.includes(text?.toLowerCase()),
+    );
+
+    this.displayValueDrivers[productIndex].value_driver_categories[
+      categoryIndex
+    ].displayComponents = components;
   }
 
   checkSelection(
@@ -626,6 +638,11 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     componentIndex: number,
     status: boolean,
   ) {
+    if (!(this.filterValueDriverIndustry && this.filterValueDriverGeography)) {
+      this.message.error('Please select industry and geography first');
+      return;
+    }
+
     const data: any = {};
     data.product_id =
       this.displayValueDrivers[productIndex]?.product?.product_id;
@@ -635,13 +652,51 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       this.displayValueDrivers[productIndex]?.value_driver_categories[
         categoryId
       ]?.value_driver_category_master_id;
-    data.vdcmc_id =
+    data.vdcmc_id = [
       this.displayValueDrivers[productIndex]?.value_driver_categories[
         categoryId
-      ]?.components[componentIndex]?.vdcmc_id;
+      ]?.components[componentIndex]?.vdcmc_id,
+    ];
     data.is_selected = status;
 
-    // console.log(data);
+    this.postSaveComponents(data);
+  }
+
+  postSaveAllComponents(
+    productIndex: number,
+    categoryId: number,
+    status: boolean,
+  ) {
+    if (!(this.filterValueDriverIndustry && this.filterValueDriverGeography)) {
+      this.message.error('Please select industry and geography first');
+      return;
+    }
+
+    const data: any = {};
+
+    data.product_id =
+      this.displayValueDrivers[productIndex]?.product?.product_id;
+
+    data.industry_id = this.filterValueDriverIndustry;
+    data.geography_id = this.filterValueDriverGeography;
+
+    data.value_driver_category_master_id =
+      this.displayValueDrivers[productIndex]?.value_driver_categories[
+        categoryId
+      ]?.value_driver_category_master_id;
+
+    data.vdcmc_id = this.displayValueDrivers[
+      productIndex
+    ]?.value_driver_categories[categoryId]?.components?.map(
+      (component: any) => component?.vdcmc_id,
+    );
+
+    data.is_selected = status;
+
+    this.postSaveComponents(data);
+  }
+
+  postSaveComponents(data: any) {
     this.http
       .postApi(`${saveClientValueDriverComponent}/${this.editViewId}/`, data)
       .subscribe({
@@ -654,6 +709,35 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
           this.message.error(err?.error?.message ?? 'Something went wrong');
         },
       });
+  }
+
+  onViewClientComponent(
+    productIndex: number,
+    categoryIndex: number,
+    componentIndex: number,
+  ) {
+    const component =
+      this.displayValueDrivers[productIndex]?.value_driver_categories[
+        categoryIndex
+      ]?.components[componentIndex];
+
+    const clientComponent = component?.data_in_client?.find(
+      (combination: any) => {
+        return (
+          combination?.industry_id === this.filterValueDriverIndustry &&
+          combination?.geography_id === this.filterValueDriverGeography
+        );
+      },
+    );
+
+    this.router.navigate([
+      '/',
+      this.globalRoutes.clients,
+      this.clientRoutes.viewClient,
+      this.editViewId,
+      this.clientRoutes.viewComponent,
+      clientComponent?.id,
+    ]);
   }
 
   documents: any[] = [
@@ -678,18 +762,17 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   onTabChange(index: number) {
-    console.log(index);
-    const tabKey = index;
+    // console.log(index);
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab: tabKey },
+      queryParams: { tab: index },
       queryParamsHandling: 'merge', // Preserve other query params
     });
   }
 
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
