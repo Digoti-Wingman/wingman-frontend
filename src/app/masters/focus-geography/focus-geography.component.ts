@@ -55,7 +55,7 @@ export class FocusGeographyComponent implements OnInit {
       },
     ];
 
-    this.gs.g_options = [
+    this.gs.gOptions = [
       {
         type: 'link',
         title: 'Import/Export',
@@ -288,6 +288,6 @@ export class FocusGeographyComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 }

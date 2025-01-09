@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../shared/services/global.service';
@@ -17,7 +17,7 @@ import { importDataApiPath } from '../../shared/global.variables';
   templateUrl: './industry.component.html',
   styleUrl: './industry.component.scss',
 })
-export class IndustryComponent implements OnInit {
+export class IndustryComponent implements OnInit, OnDestroy {
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
   private readonly http = inject(HttpService);
@@ -55,7 +55,7 @@ export class IndustryComponent implements OnInit {
         routerLink: `/${this.globalRoutes.masters}/${industryRoute}`,
       },
     ];
-    this.gs.g_options = [
+    this.gs.gOptions = [
       {
         type: 'link',
         title: 'Import/Export',
@@ -284,6 +284,6 @@ export class IndustryComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 }

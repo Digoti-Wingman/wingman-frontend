@@ -15,6 +15,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpService } from '../../../shared/services/http.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { BehaviorSubject, debounceTime, switchMap } from 'rxjs';
+import { ClientRoutePaths } from '../../../clients/shared/ClientRoutePaths';
+import {
+  clientCategoryComponent,
+  clients,
+} from '../../../clients/shared/ClientApiPaths';
 
 @Component({
   selector: 'app-add-edit-category-sub-component',
@@ -30,6 +35,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly globalRoutes = new RoutePaths();
+  protected readonly clientRoutePaths = new ClientRoutePaths();
   private readonly masterApiPaths = new MastersApiPaths();
 
   categoryName: string = 'Operational Efficiency';
@@ -39,10 +45,16 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   subCategoryId!: number;
   subCategoryName: string = 'Rationalize Existing Systems';
 
+  isClientEdit: boolean = false;
+  clientId!: number;
+  clientDetails: any;
+
   addSubComponentForm!: FormGroup;
 
   selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 3;
   selectedPhaseArray: any[] = [null, null, null];
+  phaseOptions = [1, 2, 3, 4, 5, 6, 7];
+  phasingConfigValues: any[] = [];
 
   inputAssumptions: any[] = [];
 
@@ -58,9 +70,45 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   ngOnInit() {
     this.addSubComponentForm = this.createForm();
+    this.onChangePhase(7);
 
     // Checking for valid route params
     this.route.params.subscribe((route) => {
+      if (this.router.url.includes(this.clientRoutePaths.editComponent)) {
+        if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
+          this.message.error('Invalid Operation');
+          this.router.navigate(['/', this.globalRoutes.clients]);
+          return;
+        }
+
+        this.isClientEdit = true;
+        this.clientId = +route['id'];
+        this.subCategoryId = +route['component-id'];
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'Clients',
+            routerLink: `/${this.globalRoutes.clients}/`,
+          },
+          {
+            title: this.categoryName,
+            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
+          },
+          {
+            title: this.subCategoryName,
+            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.subCategoryId}`,
+          },
+          {
+            title: 'View',
+          },
+        ];
+        this.gs.gOptions = [];
+
+        this.getClientDetails();
+        this.getClientComponentDetails();
+        return;
+      }
+
       this.categoryId = +route['category-id'];
 
       this.isEdit = !!route['sub-category-id'];
@@ -109,15 +157,18 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           title: 'Add Value Driver Component',
         });
 
+        // this is to save have config values if we're not in edit mode or
+        this.phasingConfigValues = [null, null, null, null, null, null, null];
+
         this.onAddBaselineField();
       }
-      this.onChangePhase(7);
 
-      this.gs.g_options = [];
+      this.gs.gOptions = [];
+
+      this.getValueDriverCategoryDetails();
     });
 
     // Fetching Category Details
-    this.getValueDriverCategoryDetails();
     this.getLists();
 
     this.searchChange$
@@ -151,6 +202,39 @@ export class AddEditCategorySubComponentComponent implements OnInit {
               ?.get('product')
               ?.patchValue(res?.data?.category_product_id);
           }
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
+  getClientDetails() {
+    this.http.getApi(`${clients}/${this.clientId}/`).subscribe({
+      next: (res: any) => {
+        this.clientDetails = res;
+
+        this.gs.breadcrumbs[1].title = res?.company_name;
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
+  }
+
+  getClientComponentDetails() {
+    this.http
+      .getApi(
+        `${clientCategoryComponent}/${this.clientId}/${this.subCategoryId}/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          res.data = res;
+          this.valueDriverComponentDetails = res?.data;
+          this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.patchForm(res.data);
         },
         error: (error: any) => {
           console.log(error);
@@ -236,15 +320,21 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       benefitValue: new FormControl<string | undefined>(undefined, []),
       benefitFormulae: new FormControl<string | undefined>(undefined, []),
       benefitRemark: new FormControl<string | undefined>(undefined, []),
-      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | undefined>(undefined, [
+      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined>(7, [
         Validators.required,
       ]),
       phaseConfigurationId: new FormControl(undefined, []),
       phaseConfigurationSubId: new FormControl(undefined, []),
+      clientPhasingConfigId: new FormControl(undefined, []),
+      clientPhasingConfigMasterId: new FormControl(undefined, []),
+      clientPhasingConfigSubId: new FormControl(undefined, []),
       phaseConfiguration: this.fb.array([]),
       phases: this.fb.array([]),
       annualBenefitId: new FormControl(undefined, []),
       annualBenefitSubId: new FormControl(undefined, []),
+      clientAnnualMasterId: new FormControl(undefined, []),
+      clientAnnualSubId: new FormControl(undefined, []),
+      clientAnnualPhaseId: new FormControl(undefined, []),
       annualBenefitUom: new FormControl<string | undefined>(
         { value: undefined, disabled: true },
         [Validators.required],
@@ -282,13 +372,15 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   // Patch Form
   patchForm(data: any) {
     this.addSubComponentForm.patchValue({
-      componentId: data?.vdcmc_id,
+      componentId: this.isClientEdit ? data?.cvdcmc_id : data?.vdcmc_id,
       name: data?.name,
       challengeHeading: data?.challenges_label,
       challengeDetails: data?.challenges,
       solutionHeading: data?.solution_benefit_label,
       solutionDetails: data?.solution_benefit,
-      product: data?.product[0]?.product_id,
+      product: this.isClientEdit
+        ? data?.product?.product_id
+        : data?.product[0]?.product_id,
     });
 
     const industryList: any[] = this.valueDriverComponentDetails?.industry?.map(
@@ -298,6 +390,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     this.addSubComponentForm?.patchValue({
       industry: industryList,
     });
+    if (this.isClientEdit) {
+      this.addSubComponentForm?.get('industry')?.disable();
+      this.addSubComponentForm?.get('geography')?.disable();
+    }
 
     const geographyList: any[] =
       this.valueDriverComponentDetails?.geography?.map(
@@ -309,28 +405,42 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     });
 
     // Patch Baselines
-    let baselines = data?.vdcmc_subcomponents?.filter(
-      (item: any) =>
-        item.section_heading === 'baseline' && item.temporary_id !== 'BLT',
-    );
+    let baselines = this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.filter(
+          (item: any) =>
+            item.section_heading === 'baseline' && item.temporary_id !== 'BLT',
+        )
+      : data?.vdcmc_subcomponents?.filter(
+          (item: any) =>
+            item.section_heading === 'baseline' && item.temporary_id !== 'BLT',
+        );
 
     baselines = this.sortByName(baselines);
 
     baselines
       .map((baseline: any) => {
-        const inputAssumption = {
-          id: baseline?.input_assumption_details?.id,
-          name: baseline?.input_assumption_details?.name,
-          value: baseline?.input_assumption_details?.value,
-          uom: baseline?.input_assumption_details?.uom,
-        };
+        const inputAssumption = this.isClientEdit
+          ? {
+              id: baseline?.client_input_assumption?.id,
+              name: baseline?.client_input_assumption?.name,
+              value: baseline?.client_input_assumption?.value,
+              uom: baseline?.client_input_assumption?.uom,
+            }
+          : {
+              id: baseline?.input_assumption_details?.id,
+              name: baseline?.input_assumption_details?.name,
+              value: baseline?.input_assumption_details?.value,
+              uom: baseline?.input_assumption_details?.uom,
+            };
         this.inputAssumptions.push(inputAssumption);
 
         return {
           id: baseline?.id,
           title: inputAssumption,
           uom: baseline?.uom?.id,
-          value: baseline?.value,
+          value: this.isClientEdit
+            ? baseline?.client_input_assumption?.value
+            : baseline?.input_assumption_details?.value,
           formulae: null,
           remark: baseline?.remarks,
         };
@@ -340,10 +450,15 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       });
 
     // Patch Total Baseline
-    const totalBaseline = data?.vdcmc_subcomponents?.find(
-      (item: any) =>
-        item.section_heading === 'baseline' && item.temporary_id === 'BLT',
-    );
+    const totalBaseline = this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.find(
+          (item: any) =>
+            item.section_heading === 'baseline' && item.temporary_id === 'BLT',
+        )
+      : data?.vdcmc_subcomponents?.find(
+          (item: any) =>
+            item.section_heading === 'baseline' && item.temporary_id === 'BLT',
+        );
     this.addSubComponentForm.patchValue({
       totalBaselineId: totalBaseline?.id,
       totalBaselineUom: totalBaseline?.uom?.id,
@@ -352,10 +467,13 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     });
 
     // Patch Benefit
-    const benefit =
-      data?.vdcmc_subcomponents?.filter(
-        (item: any) => item.section_heading === 'benefit',
-      )[0] ?? {};
+    const benefit = this.isClientEdit
+      ? (data?.client_vdcmc_subcomponents?.filter(
+          (item: any) => item.section_heading === 'benefit',
+        )[0] ?? {})
+      : (data?.vdcmc_subcomponents?.filter(
+          (item: any) => item.section_heading === 'benefit',
+        )[0] ?? {});
     this.addSubComponentForm.patchValue({
       benefitId: benefit?.id,
       benefitUom: benefit?.uom?.id,
@@ -365,10 +483,13 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     });
 
     // Patch Improvement
-    const improvement =
-      data?.vdcmc_subcomponents?.filter(
-        (item: any) => item.section_heading === 'improvement',
-      )[0] ?? {};
+    const improvement = this.isClientEdit
+      ? (data?.client_vdcmc_subcomponents?.filter(
+          (item: any) => item.section_heading === 'improvement',
+        )[0] ?? {})
+      : (data?.vdcmc_subcomponents?.filter(
+          (item: any) => item.section_heading === 'improvement',
+        )[0] ?? {});
     this.addSubComponentForm.patchValue({
       improvementId: improvement?.id,
       improvementTitle: improvement?.name,
@@ -376,51 +497,115 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       improvementRemark: improvement?.remarks,
     });
 
-    this.addSubComponentForm.get('phase')?.patchValue(7);
-
     // Patch Phasing Configuration
-    const phaseConfiguration = data?.vdcmc_subcomponents?.find(
-      (item: any) =>
-        item.section_heading === 'phasing' && item.temporary_id === 'PC',
-    );
-    this.addSubComponentForm.patchValue({
-      phaseConfigurationId: phaseConfiguration?.id,
-      phaseConfigurationSubId: phaseConfiguration?.phasing_details[0]?.id,
-      phaseConfiguration:
-        phaseConfiguration?.phasing_details[0]?.phasing_config?.map(
+    const phaseConfiguration = this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.find(
+          (item: any) =>
+            item.section_heading === 'phasing' && item.temporary_id === 'PC',
+        )
+      : data?.vdcmc_subcomponents?.find(
+          (item: any) =>
+            item.section_heading === 'phasing' && item.temporary_id === 'PC',
+        );
+
+    const phaseValue = this.isClientEdit
+      ? +phaseConfiguration?.client_phasing_details[0]?.financial_horizon_value
+      : 7;
+    this.addSubComponentForm.get('phase')?.patchValue(phaseValue);
+
+    this.phasingConfigValues = this.isClientEdit
+      ? phaseConfiguration?.client_phasing_details[0]?.phasing_config?.map(
           (value: string | number) =>
             value ? value?.toString().replace('%', '') : undefined,
-        ),
+        )
+      : phaseConfiguration?.phasing_details[0]?.phasing_config?.map(
+          (value: string | number) =>
+            value ? value?.toString().replace('%', '') : undefined,
+        );
+
+    this.addSubComponentForm.patchValue({
+      phaseConfigurationId: phaseConfiguration?.id,
+      phaseConfigurationSubId: this.isClientEdit
+        ? phaseConfiguration?.client_phasing_details[0]?.id
+        : phaseConfiguration?.phasing_details[0]?.id,
+      phaseConfiguration: this.phasingConfigValues,
     });
 
-    const phases = data?.vdcmc_subcomponents?.filter(
-      (item: any) =>
-        item.section_heading === 'phasing' &&
-        item.temporary_id !== 'PC' &&
-        item.temporary_id !== 'PAB',
-    );
+    if (this.isClientEdit) {
+      this.addSubComponentForm.patchValue({
+        clientPhasingConfigId:
+          phaseConfiguration?.client_phasing_details[0]?.cvdcmcp_id,
+        clientPhasingConfigMasterId: phaseConfiguration?.cvdcmc,
+        clientPhasingConfigSubId: phaseConfiguration?.cvdcmcs_id,
+      });
+    }
+
+    const phases = this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.filter(
+          (item: any) =>
+            item.section_heading === 'phasing' &&
+            item.temporary_id !== 'PC' &&
+            item.temporary_id !== 'PAB',
+        )
+      : data?.vdcmc_subcomponents?.filter(
+          (item: any) =>
+            item.section_heading === 'phasing' &&
+            item.temporary_id !== 'PC' &&
+            item.temporary_id !== 'PAB',
+        );
     phases.forEach((phase: any) => {
-      const values = phase?.phasing_details[0]?.formulae;
-      this.addPhase(
-        phase?.name,
-        values,
-        phase?.uom?.id,
-        phase?.id,
-        phase?.phasing_details[0]?.id,
-      );
+      const values = this.isClientEdit
+        ? phase?.client_phasing_details[0]?.formulae
+        : phase?.phasing_details[0]?.formulae;
+
+      const phaseData: any = {
+        title: phase?.name,
+        id: phase?.id,
+        uom: phase?.uom?.id,
+        values: values,
+      };
+
+      if (this.isClientEdit) {
+        phaseData.clientSubId = phase?.cvdcmcs_id;
+        phaseData.clientPhaseId = phase?.client_phasing_details[0]?.cvdcmcp_id;
+        phaseData.clientMasterId = phase?.cvdcmc;
+      }
+
+      (phaseData.subId = this.isClientEdit
+        ? phase?.client_phasing_details[0]?.id
+        : phase?.phasing_details[0]?.id),
+        this.addPhase(phaseData);
     });
 
     // Patch Phasing Annual Benefit
-    const annualBenefit = data?.vdcmc_subcomponents?.find(
-      (item: any) =>
-        item.section_heading === 'phasing' && item.temporary_id === 'PAB',
-    );
+    const annualBenefit = this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.find(
+          (item: any) =>
+            item.section_heading === 'phasing' && item.temporary_id === 'PAB',
+        )
+      : data?.vdcmc_subcomponents?.find(
+          (item: any) =>
+            item.section_heading === 'phasing' && item.temporary_id === 'PAB',
+        );
     this.addSubComponentForm.patchValue({
       annualBenefitId: annualBenefit?.id,
-      annualBenefitSubId: annualBenefit?.phasing_details[0]?.id,
+      annualBenefitSubId: this.isClientEdit
+        ? annualBenefit?.client_phasing_details[0]?.id
+        : annualBenefit?.phasing_details[0]?.id,
       annualBenefitUom: annualBenefit?.uom?.id,
-      annualBenefits: annualBenefit?.phasing_details[0]?.formulae,
+      annualBenefits: this.isClientEdit
+        ? annualBenefit?.client_phasing_details[0]?.formulae
+        : annualBenefit?.phasing_details[0]?.formulae,
     });
+
+    if (this.isClientEdit) {
+      this.addSubComponentForm.patchValue({
+        clientAnnualMasterId: annualBenefit?.cvdcmc,
+        clientAnnualSubId: annualBenefit?.cvdcmcs_id,
+        clientAnnualPhaseId:
+          annualBenefit?.client_phasing_details[0]?.cvdcmcp_id,
+      });
+    }
   }
 
   sortByName(objects: any[]): any[] {
@@ -461,47 +646,52 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   }
 
   // Create a phase (a FormGroup with 'title' and 'values')
-  createPhase(
-    title: string = '',
-    values: number[] = [],
-    uom?: number,
-    id?: number,
-    subId?: number,
-  ): FormGroup {
+  createPhase(data: any): FormGroup {
     return this.fb.group({
-      id: [id, []],
-      title: [title, [Validators.required]],
-      uom: [uom, [Validators.required]],
+      id: [data?.id ?? undefined, []],
+      title: [data?.title ?? undefined, [Validators.required]],
+      uom: [data?.uom ?? undefined, [Validators.required]],
       values: this.fb.array(
-        values.map((value) => this.fb.control(value, [Validators.required])),
+        data?.values?.map((value: number) =>
+          this.fb.control(value, [Validators.required]),
+        ),
       ),
-      subId: [subId, []],
+      subId: [data?.subId ?? undefined, []],
+      clientSubId: [data?.clientSubId ?? undefined, []],
+      clientPhaseId: [data?.clientPhaseId ?? undefined, []],
+      clientMasterId: [data?.clientMasterId ?? undefined, []],
     });
   }
 
   // Add a new phase
-  addPhase(
-    title: string = '',
-    values: number[] = [],
-    uom?: number,
-    id?: number,
-    subId?: number,
-  ): void {
+  addPhase(data?: any): void {
     if (this.phases.length >= 1) {
       this.message.error('Cannot add more phases!');
       return;
     }
-    if (values.length == 0) {
+    const formData: any = {
+      id: data?.id ?? null,
+      title: data?.title ?? null,
+      uom: data?.uom ?? null,
+      subId: data?.subId ?? null,
+      clientSubId: data?.clientSubId ?? null,
+      clientPhaseId: data?.clientPhaseId ?? null,
+      clientMasterId: data?.clientMasterId ?? null,
+    };
+
+    if (data?.values?.length == 0) {
       const val: any[] = [];
 
       for (let i = 0; i < this.selectedPhase; i++) {
         val.push(undefined);
       }
 
-      this.phases.push(this.createPhase(title, val, uom, id, subId));
+      formData.values = val;
     } else {
-      this.phases.push(this.createPhase(title, values, uom, id, subId));
+      formData.values = data?.values;
     }
+
+    this.phases.push(this.createPhase(formData));
   }
 
   // Remove a phase
@@ -511,7 +701,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
   onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) {
     this.selectedPhase = phase;
-    this.addSubComponentForm.get('phase')?.patchValue(phase);
+    // this.addSubComponentForm.get('phase')?.patchValue(phase);
     this.selectedPhaseArray = [];
 
     const phaseConfigurationValues = this.phaseConfiguration.value;
@@ -543,7 +733,13 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       for (let i = 0; i < phase; i++) {
         arr.push(phaseEntry.values[i] ?? null);
       }
-      this.addPhase(phaseEntry.title, arr);
+      this.addPhase({
+        title: phaseEntry.title,
+        uom: phaseEntry?.uom,
+        values: arr,
+        id: phaseEntry?.id,
+        subId: phaseEntry?.subId,
+      });
     });
   }
 
@@ -557,19 +753,30 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
     const formData = this.addSubComponentForm.value;
 
-    const data: any = {
-      value_driver_category_master_id:
-        this.valueDriverDetails?.value_driver_category_master_id,
-      name: formData.name,
-      challenges_label: formData.challengeHeading,
-      challenges: formData.challengeDetails,
-      solution_benefit_label: formData.solutionHeading,
-      solution_benefit: formData.solutionDetails,
-      product_id: formData.product,
-      industry: formData.industry,
-      geography: formData.geography,
-      vdcmc_subcomponents: [],
-    };
+    const data: any = this.isClientEdit
+      ? {
+          client_value_driver_category_master:
+            this.valueDriverDetails?.client_value_driver_category_master,
+          name: formData.name,
+          challenges_label: formData.challengeHeading,
+          challenges: formData.challengeDetails,
+          solution_benefit_label: formData.solutionHeading,
+          solution_benefit: formData.solutionDetails,
+          client_vdcmc_subcomponents: [],
+        }
+      : {
+          value_driver_category_master_id:
+            this.valueDriverDetails?.value_driver_category_master_id,
+          name: formData.name,
+          challenges_label: formData.challengeHeading,
+          challenges: formData.challengeDetails,
+          solution_benefit_label: formData.solutionHeading,
+          solution_benefit: formData.solutionDetails,
+          product_id: formData.product,
+          industry: formData.industry,
+          geography: formData.geography,
+          vdcmc_subcomponents: [],
+        };
 
     const baselineSubComponents = formData?.baseline?.map(
       (baseline: any, index: number) => {
@@ -589,7 +796,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         return baselineEntry;
       },
     );
-    data?.vdcmc_subcomponents?.push(...baselineSubComponents);
+    this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.push(...baselineSubComponents)
+      : data?.vdcmc_subcomponents?.push(...baselineSubComponents);
 
     const totalBaseline: any = {
       section_heading: 'baseline',
@@ -604,7 +813,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     if (this.isEdit) {
       totalBaseline.id = formData?.totalBaselineId;
     }
-    data?.vdcmc_subcomponents?.push(totalBaseline);
+    this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.push(totalBaseline)
+      : data?.vdcmc_subcomponents?.push(totalBaseline);
 
     // Improvement
     const improvement: any = {
@@ -618,7 +829,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       input_assumption: null,
     };
     improvement.id = formData?.improvementId;
-    data?.vdcmc_subcomponents?.push(improvement);
+    this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.push(improvement)
+      : data?.vdcmc_subcomponents?.push(improvement);
 
     // Benefit
     const benefit: any = {
@@ -634,14 +847,18 @@ export class AddEditCategorySubComponentComponent implements OnInit {
     if (this.isEdit) {
       benefit.id = formData?.benefitId;
     }
-    data?.vdcmc_subcomponents?.push(benefit);
+    this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.push(benefit)
+      : data?.vdcmc_subcomponents?.push(benefit);
 
     const phasingConfig: any = {
       section_heading: 'phasing',
       temporary_id: 'PC',
       name: 'Phasing Configuration',
       phasing: this.selectedPhase > 0,
-      phasing_details: [
+    };
+    if (this.isClientEdit) {
+      phasingConfig.client_phasing_details = [
         {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
@@ -649,15 +866,43 @@ export class AddEditCategorySubComponentComponent implements OnInit {
             (value: any) => value?.toString() + '%',
           ),
         },
-      ],
-    };
-    if (this.isEdit) {
+      ];
       phasingConfig.id = formData?.phaseConfigurationId;
-      phasingConfig.phasing_details[0].vdcm_phasing =
+      phasingConfig.cvdcmc = formData?.clientPhasingConfigMasterId;
+      phasingConfig.cvdcmcs_id = formData?.clientPhasingConfigSubId;
+      phasingConfig.client_input_assumption = null;
+      phasingConfig.value = null;
+      phasingConfig.formulae = null;
+      phasingConfig.uom = null;
+      phasingConfig.remarks = null;
+
+      phasingConfig.client_phasing_details[0].cvdcm_phasing =
         formData?.phaseConfigurationId;
-      phasingConfig.phasing_details[0].id = formData?.phaseConfigurationSubId;
+      phasingConfig.client_phasing_details[0].id =
+        formData?.phaseConfigurationSubId;
+      phasingConfig.client_phasing_details[0].cvdcmcp_id =
+        formData?.clientPhasingConfigId;
+    } else {
+      phasingConfig.phasing_details = [
+        {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          phasing_config: formData?.phaseConfiguration?.map(
+            (value: any) => value?.toString() + '%',
+          ),
+        },
+      ];
+      if (this.isEdit) {
+        phasingConfig.id = formData?.phaseConfigurationId;
+        phasingConfig.phasing_details[0].vdcm_phasing =
+          formData?.phaseConfigurationId;
+        phasingConfig.phasing_details[0].id = formData?.phaseConfigurationSubId;
+      }
     }
-    data?.vdcmc_subcomponents?.push(phasingConfig);
+
+    this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.push(phasingConfig)
+      : data?.vdcmc_subcomponents?.push(phasingConfig);
 
     // Annual Benefit
     const annualBenefit: any = {
@@ -666,20 +911,49 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       name: 'Annual Benefit',
       uom: formData?.benefitUom,
       phasing: this.selectedPhase > 0,
-      phasing_details: [
+    };
+
+    if (this.isClientEdit) {
+      annualBenefit.client_phasing_details = [
         {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
           formulae: formData?.annualBenefits,
         },
-      ],
-    };
-    if (this.isEdit) {
+      ];
+
       annualBenefit.id = formData?.annualBenefitId;
-      annualBenefit.phasing_details[0].id = formData?.annualBenefitSubId;
-      annualBenefit.phasing_details[0].vdcm_phasing = formData?.annualBenefitId;
+      annualBenefit.cvdcmc = formData?.clientAnnualMasterId;
+      annualBenefit.cvdcmcs_id = formData?.clientAnnualSubId;
+      annualBenefit.client_phasing_details[0].id = formData?.annualBenefitSubId;
+      annualBenefit.client_phasing_details[0].cvdcm_phasing =
+        formData?.annualBenefitId;
+      annualBenefit.client_phasing_details[0].cvdcmcp_id =
+        formData?.clientAnnualPhaseId;
+
+      annualBenefit.client_input_assumption = null;
+      annualBenefit.value = null;
+      annualBenefit.formulae = null;
+      annualBenefit.remarks = null;
+    } else {
+      annualBenefit.phasing_details = [
+        {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          formulae: formData?.annualBenefits,
+        },
+      ];
+      if (this.isEdit) {
+        annualBenefit.id = formData?.annualBenefitId;
+        annualBenefit.phasing_details[0].id = formData?.annualBenefitSubId;
+        annualBenefit.phasing_details[0].vdcm_phasing =
+          formData?.annualBenefitId;
+      }
     }
-    data?.vdcmc_subcomponents?.push(annualBenefit);
+
+    this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.push(annualBenefit)
+      : data?.vdcmc_subcomponents?.push(annualBenefit);
 
     const phasingSubComponents = formData?.phases?.map(
       (phase: any, index: number) => {
@@ -689,45 +963,72 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           name: phase?.title,
           uom: phase?.uom,
           phasing: this.selectedPhase > 0,
-          phasing_details: [
+        };
+
+        if (this.isClientEdit) {
+          phaseEntry.client_phasing_details = [
             {
               financial_horizon_value: this.selectedPhase,
               financial_horizon_unit: 'Years',
               formulae: phase?.values,
             },
-          ],
-        };
-
-        if (this.isEdit) {
+          ];
           phaseEntry.id = phase?.id;
-          phaseEntry.phasing_details[0].id = phase?.subId;
-          phaseEntry.phasing_details[0].vdcm_phasing = phase?.id;
+          phaseEntry.cvdcmc = phase?.clientMasterId;
+          phaseEntry.cvdcmcs_id = phase?.clientSubId;
+          phaseEntry.client_phasing_details[0].id = phase?.subId;
+          phaseEntry.client_phasing_details[0].cvdcm_phasing = phase?.id;
+          phaseEntry.client_phasing_details[0].cvdcmcp_id =
+            phase?.clientPhaseId;
+
+          phaseEntry.client_input_assumption = null;
+          phaseEntry.value = null;
+          phaseEntry.formulae = null;
+          phaseEntry.remarks = null;
+        } else {
+          phaseEntry.phasing_details = [
+            {
+              financial_horizon_value: this.selectedPhase,
+              financial_horizon_unit: 'Years',
+              formulae: phase?.values,
+            },
+          ];
+          if (this.isEdit) {
+            phaseEntry.id = phase?.id;
+            phaseEntry.phasing_details[0].id = phase?.subId;
+            phaseEntry.phasing_details[0].vdcm_phasing = phase?.id;
+          }
         }
 
         return phaseEntry;
       },
     );
-    data?.vdcmc_subcomponents?.push(...phasingSubComponents);
+    this.isClientEdit
+      ? data?.client_vdcmc_subcomponents?.push(...phasingSubComponents)
+      : data?.vdcmc_subcomponents?.push(...phasingSubComponents);
 
     // console.log('data', data);
 
-    if (this.isEdit) {
-      data.vdcmc_id = formData?.componentId;
+    if (this.isClientEdit) {
+      data.cvdcmc_id = formData?.componentId;
 
       this.http
         .putApi(
-          `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/update/`,
+          `${clientCategoryComponent}/${this.clientId}/${this.subCategoryId}/update/`,
           data,
         )
         .subscribe({
           next: (res: any) => {
-            this.message.success(`Successfully edited category component.`);
+            this.message.success(
+              `Successfully edited client category component.`,
+            );
             this.router.navigate([
               '/',
-              this.globalRoutes.masters,
-              valueDriverCategoryRoute,
-              'view',
-              this.categoryId,
+              this.globalRoutes.clients,
+              this.clientRoutePaths.editClient,
+              this.clientId,
+              this.clientRoutePaths.viewComponent,
+              this.subCategoryId,
             ]);
           },
           error: (err: any) => {
@@ -736,26 +1037,56 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           },
         });
     } else {
-      this.http
-        .postApi(`${this.masterApiPaths.valueDriverCategoryComponent}/`, data)
-        .subscribe({
-          next: (res: any) => {
-            this.message.success(
-              `Successfully ${this.isEdit ? 'edited' : 'created'} category component.`,
-            );
-            this.router.navigate([
-              '/',
-              this.globalRoutes.masters,
-              valueDriverCategoryRoute,
-              'view',
-              this.categoryId,
-            ]);
-          },
-          error: (err: any) => {
-            console.log(err);
-            this.message.error(err?.error?.message ?? 'Something went wrong.');
-          },
-        });
+      if (this.isEdit) {
+        data.vdcmc_id = formData?.componentId;
+
+        this.http
+          .putApi(
+            `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/update/`,
+            data,
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.message.success(`Successfully edited category component.`);
+              this.router.navigate([
+                '/',
+                this.globalRoutes.masters,
+                valueDriverCategoryRoute,
+                'view',
+                this.categoryId,
+              ]);
+            },
+            error: (err: any) => {
+              console.log(err);
+              this.message.error(
+                err?.error?.message ?? 'Something went wrong.',
+              );
+            },
+          });
+      } else {
+        this.http
+          .postApi(`${this.masterApiPaths.valueDriverCategoryComponent}/`, data)
+          .subscribe({
+            next: (res: any) => {
+              this.message.success(
+                `Successfully ${this.isEdit ? 'edited' : 'created'} category component.`,
+              );
+              this.router.navigate([
+                '/',
+                this.globalRoutes.masters,
+                valueDriverCategoryRoute,
+                'view',
+                this.categoryId,
+              ]);
+            },
+            error: (err: any) => {
+              console.log(err);
+              this.message.error(
+                err?.error?.message ?? 'Something went wrong.',
+              );
+            },
+          });
+      }
     }
   }
 
@@ -794,10 +1125,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       uom: [undefined, [Validators.required]],
       industry: [undefined, [Validators.required]],
       geography: [undefined, [Validators.required]],
-      product: [
-        { value: this.valueDriverDetails?.category_product_id, disabled: true },
-        [Validators.required],
-      ],
+      product: [undefined, [Validators.required]],
     });
   }
 

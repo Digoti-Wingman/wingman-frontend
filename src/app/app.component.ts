@@ -56,6 +56,12 @@ export class AppComponent implements OnInit {
       routerLink: this.routePath.teams,
       submenu: [],
     },
+    {
+      icon: 'documents.svg',
+      title: 'Documents',
+      routerLink: this.routePath.documents,
+      submenu: [],
+    },
     // {
     //   icon: 'globe.svg',
     //   title: 'Change Language',

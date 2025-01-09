@@ -1,0 +1,24 @@
+<nz-tabset
+  [(nzSelectedIndex)]="tabIndex"
+  (nzSelectedIndexChange)="onTabChange($event)"
+>
+  <nz-tab [nzTitle]="propertiesTabTemplate">
+    <ng-template #propertiesTabTemplate>
+      <document-icon
+        [size]="18"
+        color=""
+        classes="mr-1"
+      ></document-icon>
+      {{ "Document Properties" }}
+    </ng-template>
+  </nz-tab>
+  <nz-tab [nzTitle]="propertiesTabTemplate">
+    <ng-template #propertiesTabTemplate>
+      <document-icon
+        [size]="18"
+        [classes]="(tabIndex === 0 ? 'text-primary' : '') + ' mr-1'"
+      ></document-icon>
+      {{ "Opportunity Overview" }}
+    </ng-template>
+  </nz-tab>
+</nz-tabset>

@@ -20,7 +20,7 @@ export class GlobalService {
 
   isAuthPage: boolean = true;
   breadcrumbs: Array<{ title: string; routerLink?: string }> = [];
-  g_options: Array<{
+  gOptions: Array<{
     type: 'link' | 'button';
     title: string;
     isEditIcon?: boolean;
@@ -51,7 +51,9 @@ export class GlobalService {
   getIndustryList() {
     this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
       next: (res: any) => {
-        this.industryList = res;
+        this.industryList = res?.filter(
+          (industry: any) => !industry.is_deleted,
+        );
       },
       error: (err: any) => {
         console.log(err);
@@ -66,7 +68,7 @@ export class GlobalService {
   getProductList() {
     this.http.getApi(`${this.masterApiPaths.get_products}`).subscribe({
       next: (res: any) => {
-        this.productList = res;
+        this.productList = res?.filter((product: any) => !product.is_deleted);
       },
       error: (err: any) => {
         console.log(err);
@@ -81,7 +83,9 @@ export class GlobalService {
   getGeographyList() {
     this.http.getApi(`${this.masterApiPaths.get_focus_geography}`).subscribe({
       next: (res: any) => {
-        this.geographyList = res;
+        this.geographyList = res?.filter(
+          (geography: any) => !geography.is_deleted,
+        );
       },
       error: (err: any) => {
         console.log(err);

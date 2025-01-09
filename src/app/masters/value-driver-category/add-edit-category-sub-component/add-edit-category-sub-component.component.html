@@ -1,13 +1,24 @@
 <nz-card nzHoverable nzBorderless>
   <p
     class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
-    [routerLink]="[
-      '/',
-      globalRoutes.masters,
-      globalRoutes.value_driver_category,
-      'view',
-      categoryId,
-    ]"
+    [routerLink]="
+      isClientEdit
+        ? [
+            '/',
+            globalRoutes.clients,
+            clientRoutePaths.editClient,
+            clientId,
+            clientRoutePaths.viewComponent,
+            subCategoryId,
+          ]
+        : [
+            '/',
+            globalRoutes.masters,
+            globalRoutes.value_driver_category,
+            'view',
+            categoryId,
+          ]
+    "
   >
     <span nz-icon nzType="arrow-left" class="font-14"></span>
     Go Back
@@ -667,20 +678,22 @@
           <td>
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-              <!--              <nz-select-->
-              <!--                nzPlaceHolder="Select"-->
-              <!--                class="table-select flex-grow-1"-->
-              <!--                nzAllowClear-->
-              <!--                formControlName="phase"-->
-              <!--                (ngModelChange)="onChangePhase($event)"-->
-              <!--              >-->
-              <!--                <ng-container *ngFor="let phase of phaseOptions; index as i">-->
-              <!--                  <nz-option-->
-              <!--                    [nzValue]="phase"-->
-              <!--                    [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
-              <!--                  ></nz-option>-->
-              <!--                </ng-container>-->
-              <!--              </nz-select>-->
+              @if (isClientEdit) {
+                <nz-select
+                  nzPlaceHolder="Select"
+                  class="form-select flex-grow-1"
+                  nzAllowClear
+                  formControlName="phase"
+                  (ngModelChange)="onChangePhase($event)"
+                >
+                  <ng-container *ngFor="let phase of phaseOptions; index as i">
+                    <nz-option
+                      [nzValue]="phase"
+                      [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"
+                    ></nz-option>
+                  </ng-container>
+                </nz-select>
+              }
               @if (phases.length < 1) {
                 <span
                   nz-icon
@@ -1092,6 +1105,8 @@
           <nz-form-item>
             <nz-form-control [nzErrorTip]="productError">
               <nz-select
+                nzMode="multiple"
+                [nzMaxTagCount]="1"
                 nzPlaceHolder="Select Product"
                 class="form-select"
                 formControlName="product"

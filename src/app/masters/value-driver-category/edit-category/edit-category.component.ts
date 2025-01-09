@@ -67,7 +67,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
         // routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`
       },
     ];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
 
     this.editCategoryForm = this.createForm();
 
@@ -248,7 +248,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;
