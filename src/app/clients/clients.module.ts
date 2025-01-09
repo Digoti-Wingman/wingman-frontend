@@ -6,6 +6,10 @@ import { ClientListComponent } from './client-list/client-list.component';
 import { NgZorroAntdModule } from '../ng-zorro.module';
 import { AddEditClientComponent } from './add-edit-client/add-edit-client.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  DeleteIconComponent,
+  EditIconComponent,
+} from '../shared/components/icon/icon.component';
 
 @NgModule({
   declarations: [ClientListComponent, AddEditClientComponent],
@@ -15,6 +19,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     NgZorroAntdModule,
     FormsModule,
     ReactiveFormsModule,
+    DeleteIconComponent,
+    EditIconComponent,
   ],
 })
 export class ClientsModule {}

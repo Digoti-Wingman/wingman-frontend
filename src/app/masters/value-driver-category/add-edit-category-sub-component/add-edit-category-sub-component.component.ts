@@ -1128,9 +1128,18 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       name: [undefined, [Validators.required]],
       value: [undefined, [Validators.required]],
       uom: [undefined, [Validators.required]],
-      industry: [undefined, [Validators.required]],
-      geography: [undefined, [Validators.required]],
-      product: [undefined, [Validators.required]],
+      industry: [
+        [...this.addSubComponentForm.get('industry')?.value],
+        [Validators.required],
+      ],
+      geography: [
+        [...this.addSubComponentForm.get('geography')?.value],
+        [Validators.required],
+      ],
+      product: [
+        [this.addSubComponentForm.get('product')?.value],
+        [Validators.required],
+      ],
     });
   }
 

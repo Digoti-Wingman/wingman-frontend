@@ -445,7 +445,7 @@
               </ng-template>
             </td>
             <td class="pb-5">
-              {{ totalBaselineComputedValue }}
+              {{ (totalBaselineComputedValue | number: '1.2-2') ?? '-' }}
             </td>
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="totalBaselineError">

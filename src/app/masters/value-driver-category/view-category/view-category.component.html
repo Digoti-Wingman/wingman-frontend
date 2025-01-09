@@ -28,7 +28,7 @@
     </div>
     <div class="">
       <p class="font-14 font-400">Total Value</p>
-      <p class="font-16 font-500">₹ {{ valueDriverDetails?.total ?? "-" }}</p>
+      <p class="font-16 font-500">Currency {{ (valueDriverDetails?.total_value_driver_category_value | number: '.0-2') ?? "-" }}</p>
     </div>
   </div>
 

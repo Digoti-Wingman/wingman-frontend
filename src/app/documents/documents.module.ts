@@ -16,12 +16,14 @@ import {
   SummaryIconComponent,
   ValueDriverIconComponent,
 } from '../shared/components/icon/icon.component';
+import { OpportunityOverviewComponent } from './add-edit-document/opportunity-overview/opportunity-overview.component';
 
 @NgModule({
   declarations: [
     DocumentsListComponent,
     AddEditDocumentComponent,
     DocumentPropertiesComponent,
+    OpportunityOverviewComponent,
   ],
   imports: [
     CommonModule,

@@ -43,7 +43,6 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   editViewId!: number;
 
   tabIndex = 0;
-  usersList: any[] = [];
 
   isAddEditUserModalVisible: boolean = false;
   generalInformationForm!: FormGroup;
@@ -215,16 +214,40 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     }
   }
 
+  usersList: any[] = [];
+  displayUserList: any[] = [];
+  filterUserSearch: string = '';
+  filterUserStatus: any;
   getClientUsers() {
     this.http.getApi(`${clientUser}/list/`).subscribe({
       next: (res: any) => {
         this.usersList = res;
+        this.onFilterUser();
       },
       error: (err: any) => {
         console.log(err);
         this.message.error(err?.error?.message ?? 'Something went wrong');
       },
     });
+  }
+
+  onFilterUser() {
+    let filteredUsers = this.usersList;
+
+    filteredUsers = filteredUsers.filter((user: any) => {
+      return user?.client_username
+        ?.toLowerCase()
+        ?.includes(this.filterUserSearch?.toLowerCase());
+    });
+
+    if (this.filterUserStatus) {
+      filteredUsers = filteredUsers.filter(
+        (user: any) =>
+          user?.is_deleted === (this.filterUserStatus === 'inactive'),
+      );
+    }
+
+    this.displayUserList = filteredUsers;
   }
 
   currentUser: any;

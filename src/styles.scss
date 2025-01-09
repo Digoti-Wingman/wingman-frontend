@@ -992,6 +992,15 @@ hr.solid-hr {
   border-top-color: #a0a0a0;
 }
 
+hr.dashed-hr {
+  margin: 1.5rem -24px;
+  color: #A0A0A0;
+  width: calc(100% + 48px);
+  border-top-width: 1px;
+  border-top-color: #000000;
+  border-top-style: dashed;
+}
+
 .lg-heading {
   font-size: 22px;
   font-weight: 600;
