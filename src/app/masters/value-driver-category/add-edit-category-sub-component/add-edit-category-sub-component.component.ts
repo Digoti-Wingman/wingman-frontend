@@ -284,18 +284,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       geography: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
-      challengeHeading: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      challengeDetails: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      solutionHeading: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
-      solutionDetails: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
+      challengeHeading: new FormControl<string | undefined>(undefined, []),
+      challengeDetails: new FormControl<string | undefined>(undefined, []),
+      solutionHeading: new FormControl<string | undefined>(undefined, []),
+      solutionDetails: new FormControl<string | undefined>(undefined, []),
       baseline: this.fb.array([]),
       totalBaselineId: new FormControl(undefined, []),
       totalBaselineUom: new FormControl<string | undefined>(undefined, [
@@ -465,6 +457,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       totalBaselineFormula: totalBaseline?.formulae,
       totalBaselineRemark: totalBaseline?.remarks,
     });
+    this.calculateBaselineEquation(totalBaseline?.formulae);
 
     // Patch Benefit
     const benefit = this.isClientEdit
@@ -569,6 +562,9 @@ export class AddEditCategorySubComponentComponent implements OnInit {
         phaseData.clientSubId = phase?.cvdcmcs_id;
         phaseData.clientPhaseId = phase?.client_phasing_details[0]?.cvdcmcp_id;
         phaseData.clientMasterId = phase?.cvdcmc;
+      } else {
+        phaseData.phaseSubId = phase?.vdcmcs_id;
+        phaseData.phaseId = phase?.phasing_details[0]?.vdcmcp_id;
       }
 
       (phaseData.subId = this.isClientEdit
@@ -652,11 +648,13 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       title: [data?.title ?? undefined, [Validators.required]],
       uom: [data?.uom ?? undefined, [Validators.required]],
       values: this.fb.array(
-        data?.values?.map((value: number) =>
+        data?.values?.map((value: string) =>
           this.fb.control(value, [Validators.required]),
         ),
       ),
       subId: [data?.subId ?? undefined, []],
+      phaseSubId: [data?.phaseSubId ?? undefined, []],
+      phaseId: [data?.phaseId ?? undefined, []],
       clientSubId: [data?.clientSubId ?? undefined, []],
       clientPhaseId: [data?.clientPhaseId ?? undefined, []],
       clientMasterId: [data?.clientMasterId ?? undefined, []],
@@ -674,12 +672,16 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       title: data?.title ?? null,
       uom: data?.uom ?? null,
       subId: data?.subId ?? null,
+      phaseSubId: data?.phaseSubId ?? null,
+      phaseId: data?.phaseId ?? null,
       clientSubId: data?.clientSubId ?? null,
       clientPhaseId: data?.clientPhaseId ?? null,
       clientMasterId: data?.clientMasterId ?? null,
     };
 
-    if (data?.values?.length == 0) {
+    if (data?.values?.length > 0) {
+      formData.values = data?.values;
+    } else {
       const val: any[] = [];
 
       for (let i = 0; i < this.selectedPhase; i++) {
@@ -687,9 +689,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       }
 
       formData.values = val;
-    } else {
-      formData.values = data?.values;
     }
+
+    console.log(data?.values);
+    console.log(formData.values);
 
     this.phases.push(this.createPhase(formData));
   }
@@ -995,8 +998,10 @@ export class AddEditCategorySubComponentComponent implements OnInit {
           ];
           if (this.isEdit) {
             phaseEntry.id = phase?.id;
+            phaseEntry.vdcmcs_id = phase?.phaseSubId;
             phaseEntry.phasing_details[0].id = phase?.subId;
             phaseEntry.phasing_details[0].vdcm_phasing = phase?.id;
+            phaseEntry.phasing_details[0].vdcmcp_id = phase?.phaseId;
           }
         }
 
@@ -1185,5 +1190,91 @@ export class AddEditCategorySubComponentComponent implements OnInit {
   onSaveRemark() {
     this.selectedRemarkControl?.patchValue(this.remark);
     this.onModalClose();
+  }
+
+  totalBaselineComputedValue: any = '';
+  calculateBaselineEquation(equation: string) {
+    if (!equation.startsWith('=')) {
+      this.totalBaselineComputedValue = '';
+      return;
+    }
+
+    const dataArray = this.baseline.value;
+    console.log(dataArray);
+
+    // Remove the '=' sign from the equation
+    const expression = equation.slice(1);
+
+    // Split the equation into tokens (operands and operators)
+    const tokens = expression.split(/([+\-*/])/);
+
+    let result = 0;
+    let currentOperator = '+'; // Initialize with a default operator
+
+    // Helper function to get the value of an operand
+    const getValue = (operand: string) => {
+      if (operand.startsWith('BL') && !operand.startsWith('BLT')) {
+        const index = parseInt(operand.slice(2), 10) - 1;
+        const item = dataArray[index];
+
+        if (!item) {
+          return 0;
+        }
+
+        const unitName = this.gs.units?.find(
+          (unit: any) => unit.id === item.uom,
+        )?.name;
+        if (unitName === '%') {
+          return +item?.value / 100;
+        } else {
+          return +item?.value;
+        }
+      } else if (!isNaN(+operand)) {
+        return +operand;
+      } else {
+        this.totalBaselineComputedValue = '';
+        return 0;
+      }
+    };
+
+    // Process each token in the equation
+    tokens.forEach((token: string) => {
+      token = token.trim();
+
+      if (['+', '-', '*', '/'].includes(token)) {
+        currentOperator = token; // Update the current operator
+      } else if (token) {
+        const value = getValue(token);
+
+        if (!value) {
+          this.totalBaselineComputedValue = '';
+          return;
+        }
+
+        // Perform the calculation based on the current operator
+        switch (currentOperator) {
+          case '+':
+            result += value;
+            break;
+          case '-':
+            result -= value;
+            break;
+          case '*':
+            result *= value;
+            break;
+          case '/':
+            if (value === 0) {
+              this.totalBaselineComputedValue = '';
+              return;
+            }
+            result /= value;
+            break;
+        }
+      }
+    });
+
+    // return result+'';
+    // console.log(result);
+    this.totalBaselineComputedValue = result;
   }
 }

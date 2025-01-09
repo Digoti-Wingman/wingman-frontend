@@ -300,9 +300,9 @@
             <td>
               {{
                 isClientView
-                  ? phasingConfiguration?.client_phasing_details[0]
-                      ?.phasing_config[i]
-                  : phasingConfiguration?.phasing_details[0]?.phasing_config[i]
+                  ? phase?.client_phasing_details[0]
+                      ?.phasing_config[j]
+                  : phase?.phasing_details[0]?.phasing_config[j]
               }}
             </td>
           </ng-container>

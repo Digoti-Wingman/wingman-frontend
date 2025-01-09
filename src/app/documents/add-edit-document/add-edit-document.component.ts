@@ -64,6 +64,11 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
         },
       );
     });
+
+    this.route.queryParams.subscribe((params) => {
+      const tabIndex = params['tab'] || 0; // Default to the first tab
+      this.tabIndex = tabIndex !== -1 ? tabIndex : 0;
+    });
   }
 
   onTabChange(index: number) {
