@@ -267,6 +267,8 @@
                     type="text"
                     placeholder="Search By Name"
                     class="form-input font-14 flex-grow-1"
+                    [(ngModel)]="filterUserSearch"
+                    (ngModelChange)="onFilterUser()"
                   />
                 </div>
                 <div class="col-md-5">
@@ -274,9 +276,13 @@
                     class="form-select"
                     nzPlaceHolder="Status"
                     nzShowArrow
+                    nzAllowClear
+                    nzShowSearch
+                    [(ngModel)]="filterUserStatus"
+                    (ngModelChange)="onFilterUser()"
                   >
-                    <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-                    <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+                    <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+                    <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
                   </nz-select>
                 </div>
               </div>
@@ -296,7 +302,7 @@
         </div>
         <nz-table
           #usersTable
-          [nzData]="usersList"
+          [nzData]="displayUserList"
           [nzShowPagination]="false"
           [nzScroll]="{ x: 'auto' }"
           class="view-table"
@@ -316,13 +322,13 @@
             @for (data of usersTable?.data; track data; let i = $index) {
               <tr
                 [class.colored-tr]="i % 2 !== 0"
-                [class.last-tr]="i === usersList.length - 1"
+                [class.last-tr]="i === displayUserList.length - 1"
               >
                 <td>{{ i + 1 }}</td>
                 <td>
                   {{ data?.client_username }}
                 </td>
-                <td class="text-center">{{ data?.client_user_role ?? "-" }}</td>
+                <td class="text-center">{{ (data?.client_user_role | titlecase) ?? "-" }}</td>
                 <td class="text-center">
                   {{ data?.client_email_id ?? "-" }}
                 </td>
@@ -337,79 +343,9 @@
                 </td>
                 <td class="text-center">
                   <!-- Edit Icon -->
-                  <span
-                    class="mr-1 cursor-pointer"
-                    nz-icon
-                    (click)="onOpenAddEditUserModal(data)"
-                  >
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M9.32634 18.5764L8.98145 17.9672L9.32634 18.5764C9.53028 18.4609 9.69283 18.2978 9.84955 18.1405C9.86196 18.128 9.87433 18.1156 9.88669 18.1033L17.0808 10.9092L17.1109 10.8791C17.4183 10.5717 17.6968 10.2933 17.8923 10.037C18.1065 9.75633 18.2858 9.4217 18.2858 9C18.2858 8.5783 18.1065 8.24367 17.8923 7.96296C17.6968 7.70673 17.4183 7.42829 17.1109 7.1209L17.0808 7.09081L16.9092 6.91924L16.4142 7.41421L16.9092 6.91924L16.8791 6.88914C16.5717 6.58169 16.2933 6.30319 16.037 6.1077C15.7563 5.89352 15.4217 5.71421 15 5.71421C14.5783 5.71421 14.2437 5.89352 13.963 6.1077C13.7067 6.30319 13.4283 6.58168 13.1209 6.88913C13.1109 6.89914 13.1009 6.90917 13.0908 6.91924L13.5858 7.41421L13.0908 6.91924L5.89674 14.1133C5.88438 14.1257 5.87197 14.138 5.85951 14.1505C5.70223 14.3072 5.53909 14.4697 5.42362 14.6737C5.30816 14.8776 5.2527 15.1011 5.19924 15.3166C5.195 15.3337 5.19078 15.3507 5.18654 15.3677L4.52301 18.0218C4.52046 18.032 4.51785 18.0424 4.51521 18.0529C4.47714 18.2047 4.43167 18.386 4.41641 18.5421C4.39924 18.7176 4.39868 19.055 4.67184 19.3282C4.945 19.6013 5.28242 19.6008 5.45793 19.5836C5.61398 19.5683 5.79527 19.5229 5.94709 19.4848C5.95762 19.4821 5.968 19.4795 5.97823 19.477L8.63235 18.8135C8.6493 18.8092 8.66632 18.805 8.68338 18.8008C8.89888 18.7473 9.1224 18.6918 9.32634 18.5764Z"
-                        stroke="#448A6D"
-                        stroke-width="1.4"
-                      />
-                      <path
-                        d="M12.5 7.5L15.5 5.5L18.5 8.5L16.5 11.5L12.5 7.5Z"
-                        fill="#448A6D"
-                      />
-                    </svg>
-                  </span>
+                  <edit-icon (click)="onOpenAddEditUserModal(data)"></edit-icon>
                   <!-- Delete Icon -->
-                  <span
-                    class="cursor-pointer"
-                    nz-icon
-                    (click)="onClickDeleteUser(data)"
-                  >
-                    <svg
-                      width="25"
-                      height="24"
-                      viewBox="0 0 25 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M4.66211 7.00317H20.6621"
-                        stroke="#448A6D"
-                        stroke-width="1.4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M10.6602 10.9967V16.9967"
-                        stroke="#448A6D"
-                        stroke-width="1.4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M14.6523 10.9967V16.9967"
-                        stroke="#448A6D"
-                        stroke-width="1.4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M5.65137 7.00317L6.65137 19.0032C6.65137 19.5336 6.86208 20.0423 7.23715 20.4174C7.61223 20.7925 8.12093 21.0032 8.65137 21.0032H16.6514C17.1818 21.0032 17.6905 20.7925 18.0656 20.4174C18.4407 20.0423 18.6514 19.5336 18.6514 19.0032L19.6514 7.00317"
-                        stroke="#448A6D"
-                        stroke-width="1.4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M9.65723 7V4C9.65723 3.73478 9.76258 3.48043 9.95012 3.29289C10.1377 3.10536 10.392 3 10.6572 3H14.6572C14.9224 3 15.1768 3.10536 15.3643 3.29289C15.5519 3.48043 15.6572 3.73478 15.6572 4V7"
-                        stroke="#448A6D"
-                        stroke-width="1.4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </span>
+                  <delete-icon (click)="onClickDeleteUser(data)"></delete-icon>
                 </td>
               </tr>
             }
@@ -976,13 +912,18 @@
             </nz-form-label>
             <nz-form-item>
               <nz-form-control [nzErrorTip]="roleError">
-                <input
-                  nz-input
-                  type="text"
-                  placeholder="Enter Role"
+                <nz-select
+                  nzPlaceHolder="Select Role"
+                  nzShowSearch
+                  nzShowArrow
+                  nzAllowClear
+                  class="form-select"
                   formControlName="role"
-                  class="form-input"
-                />
+                >
+                  <nz-option nzLabel="User" nzValue="normal_user"></nz-option>
+                  <nz-option nzLabel="Manager" nzValue="manager"></nz-option>
+                  <nz-option nzLabel="Superuser" nzValue="superuser"></nz-option>
+                </nz-select>
                 <ng-template let-control #roleError>
                   <ng-container *ngIf="control?.hasError('required')">
                     Role is required

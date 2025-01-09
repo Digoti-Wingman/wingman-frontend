@@ -24,6 +24,9 @@
       ></opportunity-icon>
       {{ "Opportunity Overview" }}
     </ng-template>
+    <ng-template nz-tab>
+      <app-opportunity-overview></app-opportunity-overview>
+    </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="assumptionTabTemplate">
     <ng-template #assumptionTabTemplate>
