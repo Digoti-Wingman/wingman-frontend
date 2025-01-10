@@ -3,8 +3,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { ClientRoutePaths } from './shared/ClientRoutePaths';
 import { ClientListComponent } from './client-list/client-list.component';
 import { AddEditClientComponent } from './add-edit-client/add-edit-client.component';
-import { ViewCategorySubComponentComponent } from '../masters/value-driver-category/view-category-sub-component/view-category-sub-component.component';
-import { AddEditCategorySubComponentComponent } from '../masters/value-driver-category/add-edit-category-sub-component/add-edit-category-sub-component.component';
+import { ViewCategoryComponentComponent } from '../masters/value-driver-category/view-category-component/view-category-component.component';
+import { AddEditCategoryComponentComponent } from '../masters/value-driver-category/add-edit-category-component/add-edit-category-component.component';
 
 const routePaths = new ClientRoutePaths();
 
@@ -60,11 +60,11 @@ const routes: Routes = [
         children: [
           {
             path: routePaths.editComponent + '/:component-id',
-            component: AddEditCategorySubComponentComponent,
+            component: AddEditCategoryComponentComponent,
           },
           {
             path: routePaths.viewComponent + '/:component-id',
-            component: ViewCategorySubComponentComponent,
+            component: ViewCategoryComponentComponent,
           },
         ],
       },
@@ -73,7 +73,7 @@ const routes: Routes = [
         children: [
           {
             path: routePaths.viewComponent + '/:component-id',
-            component: ViewCategorySubComponentComponent,
+            component: ViewCategoryComponentComponent,
           },
         ],
       },

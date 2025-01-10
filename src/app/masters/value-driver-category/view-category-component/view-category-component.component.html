@@ -10,7 +10,14 @@
             'view',
             categoryId,
           ]
-        : ['/', globalRoutes.clients, clientRoutePaths.editClient, clientId]
+        : [
+            '/',
+            globalRoutes.clients,
+            router.url.includes(clientRoutePaths.editClient)
+              ? clientRoutePaths.editClient
+              : clientRoutePaths.viewClient,
+            clientId,
+          ]
     "
     [queryParams]="isClientView ? { tab: 3 } : {}"
   >
@@ -20,12 +27,14 @@
 
   <p class="font-16 font-500 mb-2">
     Total Monetary Benefits = &nbsp;
-    {{ (annualBenefit?.uom?.name | titlecase) ?? "-" }}
+    {{ (annualBenefit?.uom?.name | uppercase) ?? "-" }}
     {{ annualBenefit?.value ?? "-" }}
   </p>
   <p class="font-16 font-500">
     Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp;
-    {{ improvementAssumptions[0]?.value ?? "-" }}%
+    {{
+      improvementAssumptions[0]?.value ? improvementAssumptions[0]?.value : "-"
+    }}%
   </p>
 
   <p class="font-16 font-400 mt-4">
@@ -121,7 +130,7 @@
             }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
-            {{ (item?.uom?.name | titlecase) ?? "-" }}
+            {{ (item?.uom?.name | uppercase) ?? "-" }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{
@@ -130,7 +139,7 @@
                   ? item?.input_assumption_details?.value
                   : item?.client_input_assumption?.value
                 : item?.value
-              ) | number: "1.2-2") ?? "-"
+              ) | number: "1.0-2") ?? "-"
             }}
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
@@ -199,13 +208,13 @@
             >
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ item?.name ?? "-" }}
+            Annual Steady State Benefit
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ (item?.uom?.name | titlecase) ?? "-" }}
+            {{ (item?.uom?.name | uppercase) ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
-            {{ (item?.value | number: "1.2-2") ?? "-" }}
+            {{ (item?.value | number: "1.0-2") ?? "-" }}
           </td>
           <td [class.pb-5]="benefitAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -242,9 +251,7 @@
         </td>
         <td></td>
         <td>
-          <span class="font-16 font-600 text-primary mr-2">
-            Total Benefit
-          </span>
+          <span class="font-16 font-600 text-primary mr-2"> Total </span>
         </td>
         <ng-container
           *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
@@ -263,9 +270,7 @@
           >
         </td>
         <td>
-          <span class="font-16 font-600 text-primary"
-            >Phasing Configuration
-          </span>
+          <span class="font-16 font-600 text-primary">Benefit Phasing </span>
         </td>
         <td></td>
         <td></td>
@@ -292,7 +297,7 @@
             >
           </td>
           <td>{{ phase?.name ?? "-" }}</td>
-          <td>{{ (phase?.uom?.name | titlecase) ?? "-" }}</td>
+          <td>{{ (phase?.uom?.name | uppercase) ?? "-" }}</td>
           <td></td>
           <ng-container
             *ngFor="let x of selectedPhaseArray.concat([1]); index as j"
@@ -300,8 +305,12 @@
             <td>
               {{
                 isClientView
-                  ? (phase?.client_phasing_details[0]?.phasing_config?.length > 0 ? phase?.client_phasing_details[0]?.phasing_config[j] : "-")
-                  : (phase?.phasing_details[0]?.phasing_config?.length > 0 ? phase?.phasing_details[0]?.phasing_config[j] : "-")
+                  ? phase?.client_phasing_details[0]?.phasing_config?.length > 0
+                    ? phase?.client_phasing_details[0]?.phasing_config[j]
+                    : "-"
+                  : phase?.phasing_details[0]?.phasing_config?.length > 0
+                    ? phase?.phasing_details[0]?.phasing_config[j]
+                    : "-"
               }}
             </td>
           </ng-container>
@@ -316,12 +325,10 @@
           >
         </td>
         <td>
-          <span class="font-16 font-600 text-primary"
-            >Total Monetary Benefit</span
-          >
+          <span class="font-16 font-600 text-primary">Business Value</span>
         </td>
-        <td>{{ (annualBenefit?.uom?.name | titlecase) ?? "-" }}</td>
-        <td>{{ (annualBenefit?.value | number: "1.2-2") ?? "-" }}</td>
+        <td>{{ (annualBenefit?.uom?.name | uppercase) ?? "-" }}</td>
+        <td>{{ (annualBenefit?.value | number: "1.0-2") ?? "-" }}</td>
         <ng-container
           *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
         >
@@ -330,7 +337,7 @@
               ((isClientView
                 ? annualBenefit?.client_phasing_details[0]?.phasing_config[i]
                 : annualBenefit?.phasing_details[0]?.phasing_config[i]
-              ) | number: "1.2-2") ?? "-"
+              ) | number: "1.0-2") ?? "-"
             }}
           </td>
         </ng-container>

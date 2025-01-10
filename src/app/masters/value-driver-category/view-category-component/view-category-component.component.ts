@@ -21,13 +21,13 @@ interface Metric {
 }
 
 @Component({
-  selector: 'app-view-category-sub-component',
-  templateUrl: './view-category-sub-component.component.html',
-  styleUrl: './view-category-sub-component.component.scss',
+  selector: 'app-view-category-component',
+  templateUrl: './view-category-component.component.html',
+  styleUrl: './view-category-component.component.scss',
 })
-export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
+export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly router = inject(Router);
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
@@ -67,11 +67,10 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
           },
           {
             title: this.categoryName,
-            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
+            routerLink: `/${this.globalRoutes.clients}/${this.clientRoutePaths.viewClient}/${this.clientId}`,
           },
           {
             title: this.subCategoryName,
-            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.subCategoryId}`,
           },
           {
             title: 'View',
@@ -87,10 +86,6 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
               : `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}/${this.clientRoutePaths.editComponent}/${this.subCategoryId}`,
           },
         ];
-
-        console.log(
-          `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}/${this.clientRoutePaths.editComponent}/${this.subCategoryId}`,
-        );
 
         this.getClientDetails();
         this.getClientComponentDetails();
@@ -134,7 +129,7 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
       this.gs.gOptions = [
         {
           type: 'button',
-          title: 'Edit Sub Component',
+          title: 'Edit Component',
           isEditIcon: true,
           routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.subCategoryId}`,
         },
@@ -166,10 +161,10 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
           this.gs.breadcrumbs[2].title = res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
-            this.convertDeltaToHtml(res?.data?.challenges);
+            this.gs.convertDeltaToHtml(res?.data?.challenges);
 
           this.valueDriverComponentDetails.solution_details =
-            this.convertDeltaToHtml(res?.data?.solution_benefit);
+            this.gs.convertDeltaToHtml(res?.data?.solution_benefit);
 
           this.industries = res?.data?.industry?.map(
             (industry: any) => industry?.name,
@@ -259,15 +254,14 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (res: any) => {
-          res.data = res;
           this.valueDriverComponentDetails = res?.data;
           this.gs.breadcrumbs[2].title = res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
-            this.convertDeltaToHtml(res?.data?.challenges);
+            this.gs.convertDeltaToHtml(res?.data?.challenges);
 
           this.valueDriverComponentDetails.solution_details =
-            this.convertDeltaToHtml(res?.data?.solution_benefit);
+            this.gs.convertDeltaToHtml(res?.data?.solution_benefit);
 
           this.industries = res?.data?.industry?.map(
             (industry: any) => industry?.name,
@@ -297,7 +291,7 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
           this.phasingAssumptions =
             res?.data?.client_vdcmc_subcomponents?.filter(
               (assumption: any) => assumption?.section_heading === 'phasing',
-            );
+            ) ?? [];
 
           const configIndex = this.phasingAssumptions?.findIndex(
             (phasing: any) => {
@@ -339,7 +333,7 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
   }
 
   sortByName(objects: any[]): any[] {
-    return objects.sort((a, b) => {
+    return objects?.sort((a, b) => {
       const nameA = a.temporary_id?.toLowerCase();
       const nameB = b.temporary_id?.toLowerCase();
 
@@ -347,13 +341,6 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
       if (nameA > nameB) return 1; // a comes after b
       return 0; // names are equal
     });
-  }
-
-  convertDeltaToHtml(delta: any): string {
-    const converter = new QuillDeltaToHtmlConverter(delta.ops, {
-      inlineStyles: true, // Optional: Use inline styles if needed
-    });
-    return converter.convert();
   }
 
   ngOnDestroy() {

@@ -22,11 +22,11 @@ import {
 } from '../../../clients/shared/ClientApiPaths';
 
 @Component({
-  selector: 'app-add-edit-category-sub-component',
-  templateUrl: './add-edit-category-sub-component.component.html',
-  styleUrl: './add-edit-category-sub-component.component.scss',
+  selector: 'app-add-edit-category-component',
+  templateUrl: './add-edit-category-component.component.html',
+  styleUrl: './add-edit-category-component.component.scss',
 })
-export class AddEditCategorySubComponentComponent implements OnInit {
+export class AddEditCategoryComponentComponent implements OnInit {
   private readonly http = inject(HttpService);
   private readonly fb = inject(FormBuilder);
   protected readonly gs = inject(GlobalService);
@@ -74,7 +74,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
 
     // Checking for valid route params
     this.route.params.subscribe((route) => {
-      if (this.router.url.includes(this.clientRoutePaths.editComponent)) {
+      if (this.router.url.includes(this.clientRoutePaths.editClient)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.message.error('Invalid Operation');
           this.router.navigate(['/', this.globalRoutes.clients]);
@@ -91,15 +91,15 @@ export class AddEditCategorySubComponentComponent implements OnInit {
             routerLink: `/${this.globalRoutes.clients}/`,
           },
           {
-            title: this.categoryName,
-            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/view/${this.categoryId}`,
+            title: '-',
+            routerLink: `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}`,
           },
           {
-            title: this.subCategoryName,
-            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.subCategoryId}`,
+            title: '-',
+            routerLink: `/${this.globalRoutes.clients}/${this.clientRoutePaths.viewClient}/${this.clientId}/${this.clientRoutePaths.viewComponent}/${this.subCategoryId}`,
           },
           {
-            title: 'View',
+            title: 'Edit',
           },
         ];
         this.gs.gOptions = [];
@@ -230,7 +230,7 @@ export class AddEditCategorySubComponentComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          res.data = res;
+          // res.data = res;
           this.valueDriverComponentDetails = res?.data;
           this.gs.breadcrumbs[2].title = res?.data?.name;
 

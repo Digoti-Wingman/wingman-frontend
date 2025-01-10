@@ -11,9 +11,9 @@ import { ProductComponent } from './product/product.component';
 import { InputAssumptionsComponent } from './input-assumptions/input-assumptions.component';
 import { ValueDriverCategoryComponent } from './value-driver-category/value-driver-category.component';
 import { FocusGeographyComponent } from './focus-geography/focus-geography.component';
-import { ViewCategorySubComponentComponent } from './value-driver-category/view-category-sub-component/view-category-sub-component.component';
+import { ViewCategoryComponentComponent } from './value-driver-category/view-category-component/view-category-component.component';
 import { ViewCategoryComponent } from './value-driver-category/view-category/view-category.component';
-import { AddEditCategorySubComponentComponent } from './value-driver-category/add-edit-category-sub-component/add-edit-category-sub-component.component';
+import { AddEditCategoryComponentComponent } from './value-driver-category/add-edit-category-component/add-edit-category-component.component';
 import { AddEditAssumptionComponent } from './input-assumptions/add-edit-assumption/add-edit-assumption.component';
 import { AddCategoryComponent } from './value-driver-category/add-category/add-category.component';
 import { EditCategoryComponent } from './value-driver-category/edit-category/edit-category.component';
@@ -69,9 +69,9 @@ const modules: QuillConfig = {
     InputAssumptionsComponent,
     ValueDriverCategoryComponent,
     FocusGeographyComponent,
-    ViewCategorySubComponentComponent,
+    ViewCategoryComponentComponent,
     ViewCategoryComponent,
-    AddEditCategorySubComponentComponent,
+    AddEditCategoryComponentComponent,
     AddEditAssumptionComponent,
     AddCategoryComponent,
     EditCategoryComponent,
