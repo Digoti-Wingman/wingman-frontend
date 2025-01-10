@@ -841,7 +841,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       section_heading: 'benefit',
       temporary_id: 'AB',
       name: 'Annual Benefit',
-      uom: formData?.benefitUom,
+      uom: 3,
       value: formData?.benefitValue,
       formulae: formData?.benefitFormulae,
       remarks: formData?.benefitRemark,
