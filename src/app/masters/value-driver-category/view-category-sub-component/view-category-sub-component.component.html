@@ -25,7 +25,7 @@
   </p>
   <p class="font-16 font-500">
     Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp;
-    {{ improvementAssumptions[0]?.value ?? "-" }}%
+    {{ improvementAssumptions[0]?.value ? improvementAssumptions[0]?.value : "-" }}%
   </p>
 
   <p class="font-16 font-400 mt-4">

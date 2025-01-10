@@ -7,8 +7,11 @@ import { NgZorroAntdModule } from '../ng-zorro.module';
 import { AddEditClientComponent } from './add-edit-client/add-edit-client.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
+  AssumptionIconComponent,
   DeleteIconComponent,
+  DocumentIconComponent,
   EditIconComponent,
+  ValueDriverIconComponent,
 } from '../shared/components/icon/icon.component';
 
 @NgModule({
@@ -21,6 +24,9 @@ import {
     ReactiveFormsModule,
     DeleteIconComponent,
     EditIconComponent,
+    AssumptionIconComponent,
+    ValueDriverIconComponent,
+    DocumentIconComponent,
   ],
 })
 export class ClientsModule {}

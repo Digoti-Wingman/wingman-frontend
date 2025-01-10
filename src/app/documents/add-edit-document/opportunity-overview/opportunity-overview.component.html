@@ -7,17 +7,12 @@
 
   <p class="text-secondary font-18 font-600"> Objectives </p>
   <div class="card-view">
-    @for(item of objectivesPoints; track item) {
-      <p class="font-16 font-400">
-        <span class="font-600"> {{ item?.heading ?? '-' }}:</span>
-        {{ item?.description ?? '-' }}
-      </p>
-      <span class="font-12 text-secondary text-underline">
-        <edit-icon [size]="12" color=""></edit-icon>
-        Edit
-      </span>
-    }
-    <a class="d-block text-underline text-primary font-16 font-500" [class.mt-2]="objectivesPoints.length > 0" (click)="onOpenAddEditPointModal('objectives')"> + Add Point</a>
+    <div class="" [innerHTML]="objectives"></div>
+    <span class="font-12 text-secondary text-underline">
+      <edit-icon [size]="12" color=""></edit-icon>
+      Edit
+    </span>
+    <a class="d-block text-underline text-primary font-16 font-500" [class.mt-2]="objectives.length > 0" (click)="onOpenAddEditPointModal('objectives')"> + Add Point</a>
   </div>
 </nz-card>
 
@@ -32,52 +27,5 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <form [formGroup]="addEditPointForm" (ngSubmit)="onSubmitPoint()">
-      <div class="row">
-        <div class="col-12">
-          <nz-form-label nzNoColon> Title </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="titleError">
-              <input
-                nz-input
-                type="text"
-                class="form-input"
-                formControlName="title"
-                placeholder="Enter Title"
-              />
-              <ng-template #titleError let-control>
-                @if(control?.hasError('required')) { Title is required }
-              </ng-template>
-            </nz-form-control>
-          </nz-form-item>
-        </div>
-        <div class="col-12">
-          <nz-form-label nzNoColon> Description </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="descriptionError">
-              <textarea
-                nz-input
-                type="text"
-                class="form-input"
-                formControlName="description"
-                placeholder="Enter Description"
-                rows="4"
-              ></textarea>
-              <ng-template #descriptionError let-control>
-                @if(control?.hasError('required')) { Description is required }
-              </ng-template>
-            </nz-form-control>
-          </nz-form-item>
-        </div>
-        <div class="col-12 d-flex justify-content-end col-gap-12 row-gap-8">
-          <button nz-button type="button" class="form-secondary-btn" (click)="onModalClose()">
-            Cancel
-          </button>
-          <button nz-button class="form-primary-btn">
-            {{ !isEditModal ? 'Add' : 'Save' }}
-          </button>
-        </div>
-      </div>
-    </form>
   </ng-container>
 </nz-modal>

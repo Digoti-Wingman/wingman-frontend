@@ -16,53 +16,29 @@ export class OpportunityOverviewComponent implements OnInit {
 
   protected readonly gs = inject(GlobalService);
 
-  objectivesPoints: any[] = [];
+  objectives: any;
+  quillInput: any;
 
   isAddEditPointModal: boolean = false;
   isEditModal: boolean = false;
   modalType: 'objectives' | 'challenges' | 'solution_capabilities' | undefined;
-  addEditPointForm!: FormGroup;
 
-  ngOnInit() {
-    this.addEditPointForm = this.fb.group({
-      id: [undefined, []],
-      type: [undefined, [Validators.required]],
-      title: [undefined, [Validators.required]],
-      description: [undefined, [Validators.required]],
-    });
-  }
+  ngOnInit() {}
 
   onOpenAddEditPointModal(
     type: 'objectives' | 'challenges' | 'solution_capabilities',
     data?: any,
   ) {
     this.modalType = type;
-    this.addEditPointForm.get('type')?.patchValue(type);
-
-    if (data) {
-      this.addEditPointForm.patchValue({
-        id: data?.id ?? undefined,
-        title: data?.title ?? undefined,
-        description: data?.description ?? undefined,
-      });
-    }
 
     this.isAddEditPointModal = true;
   }
 
   onSubmitPoint() {
-    if (this.addEditPointForm.invalid) {
-      this.message.error('Marked fields are mandatory');
-      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditPointForm);
-      return;
-    }
-
-    this.objectivesPoints.push({ ...this.addEditPointForm.value });
     this.onModalClose();
   }
 
   onModalClose() {
-    this.addEditPointForm.reset();
     this.isEditModal = false;
     this.isAddEditPointModal = false;
     this.modalType = undefined;

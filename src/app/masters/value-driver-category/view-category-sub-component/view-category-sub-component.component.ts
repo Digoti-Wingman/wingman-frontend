@@ -166,10 +166,10 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
           this.gs.breadcrumbs[2].title = res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
-            this.convertDeltaToHtml(res?.data?.challenges);
+            this.gs.convertDeltaToHtml(res?.data?.challenges);
 
           this.valueDriverComponentDetails.solution_details =
-            this.convertDeltaToHtml(res?.data?.solution_benefit);
+            this.gs.convertDeltaToHtml(res?.data?.solution_benefit);
 
           this.industries = res?.data?.industry?.map(
             (industry: any) => industry?.name,
@@ -259,15 +259,14 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (res: any) => {
-          res.data = res;
           this.valueDriverComponentDetails = res?.data;
           this.gs.breadcrumbs[2].title = res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
-            this.convertDeltaToHtml(res?.data?.challenges);
+            this.gs.convertDeltaToHtml(res?.data?.challenges);
 
           this.valueDriverComponentDetails.solution_details =
-            this.convertDeltaToHtml(res?.data?.solution_benefit);
+            this.gs.convertDeltaToHtml(res?.data?.solution_benefit);
 
           this.industries = res?.data?.industry?.map(
             (industry: any) => industry?.name,
@@ -297,7 +296,7 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
           this.phasingAssumptions =
             res?.data?.client_vdcmc_subcomponents?.filter(
               (assumption: any) => assumption?.section_heading === 'phasing',
-            );
+            ) ?? [];
 
           const configIndex = this.phasingAssumptions?.findIndex(
             (phasing: any) => {
@@ -339,7 +338,7 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
   }
 
   sortByName(objects: any[]): any[] {
-    return objects.sort((a, b) => {
+    return objects?.sort((a, b) => {
       const nameA = a.temporary_id?.toLowerCase();
       const nameB = b.temporary_id?.toLowerCase();
 
@@ -347,13 +346,6 @@ export class ViewCategorySubComponentComponent implements OnInit, OnDestroy {
       if (nameA > nameB) return 1; // a comes after b
       return 0; // names are equal
     });
-  }
-
-  convertDeltaToHtml(delta: any): string {
-    const converter = new QuillDeltaToHtmlConverter(delta.ops, {
-      inlineStyles: true, // Optional: Use inline styles if needed
-    });
-    return converter.convert();
   }
 
   ngOnDestroy() {

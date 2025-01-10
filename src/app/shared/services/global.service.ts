@@ -5,6 +5,7 @@ import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { exportDataApiPath, importDataApiPath } from '../global.variables';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
 
 @Injectable({
   providedIn: 'root',
@@ -167,6 +168,13 @@ export class GlobalService {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  }
+
+  convertDeltaToHtml(delta: any): string {
+    const converter = new QuillDeltaToHtmlConverter(delta?.ops, {
+      inlineStyles: true, // Optional: Use inline styles if needed
+    });
+    return converter.convert();
   }
 
   markAllFieldsAsDirtyAndTouched(

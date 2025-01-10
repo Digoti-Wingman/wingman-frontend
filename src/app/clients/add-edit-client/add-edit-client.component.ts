@@ -53,6 +53,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     this.createForms();
     this.gs.getIndustryList();
     this.gs.getProductList();
+    this.gs.getGeographyList();
 
     this.gs.breadcrumbs = [
       {
@@ -488,8 +489,11 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         })
         ?.filter((item: any) => {
           if (this.filterAssumptionGeography.length === 0) return true;
-          return item.geography?.every((geography: any) =>
-            this.filterAssumptionGeography.includes(geography?.id),
+          const itemGeography = item.geography?.map(
+            (geography: any) => geography?.id,
+          );
+          return this.filterAssumptionGeography?.every((geography: any) =>
+            itemGeography.includes(geography),
           );
         });
     }
