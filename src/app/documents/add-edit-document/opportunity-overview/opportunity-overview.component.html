@@ -7,12 +7,15 @@
 
   <p class="text-secondary font-18 font-600"> Objectives </p>
   <div class="card-view">
-    <div class="" [innerHTML]="objectives"></div>
-    <span class="font-12 text-secondary text-underline">
+    @if(objectives) {
+      <div class="" [innerHTML]="objectives"></div>
+    } @else {
+      <p class="text-be">(No Data)</p>
+    }
+    <span class="font-12 text-secondary text-underline mt-2">
       <edit-icon [size]="12" color=""></edit-icon>
       Edit
     </span>
-    <a class="d-block text-underline text-primary font-16 font-500" [class.mt-2]="objectives.length > 0" (click)="onOpenAddEditPointModal('objectives')"> + Add Point</a>
   </div>
 </nz-card>
 

@@ -423,29 +423,9 @@
               >
             </td>
             <td class="pb-5">Baseline Value</td>
+            <td class="pb-5">USD</td>
             <td class="pb-5">
-              <nz-form-control [nzErrorTip]="baselineUomError">
-                <nz-select
-                  nzPlaceHolder="Select"
-                  formControlName="totalBaselineUom"
-                  nzShowArrow
-                >
-                  @for (option of gs.units; track option) {
-                    <nz-option
-                      [nzValue]="+option.id"
-                      [nzLabel]="option.name | uppercase"
-                    ></nz-option>
-                  }
-                </nz-select>
-              </nz-form-control>
-              <ng-template #baselineUomError let-control>
-                <ng-container *ngIf="control?.hasError('required')">
-                  UoM is required.
-                </ng-container>
-              </ng-template>
-            </td>
-            <td class="pb-5">
-              {{ (totalBaselineComputedValue | number: '1.0-2') ?? '-' }}
+              {{ (totalBaselineComputedValue | number: "1.0-2") ?? "-" }}
             </td>
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="totalBaselineError">
@@ -456,7 +436,9 @@
                   formControlName="totalBaselineFormula"
                   placeholder="Enter Formula"
                   class="font-14"
-                  (input)="calculateBaselineEquation(totalBaselineFormulaInput.value)"
+                  (input)="
+                    calculateBaselineEquation(totalBaselineFormulaInput.value)
+                  "
                 />
               </nz-form-control>
               <ng-template #totalBaselineError let-control>
@@ -589,7 +571,9 @@
               >#{{ "ab" | uppercase }}</span
             >
           </td>
-          <td class="pb-5"><span class="font-12"> Annual Steady State Benefit </span></td>
+          <td class="pb-5">
+            <span class="font-12"> Annual Steady State Benefit </span>
+          </td>
           <td class="pb-5">
             <nz-form-control [nzErrorTip]="benefitUomError">
               <nz-select
@@ -935,26 +919,7 @@
             <span class="font-16 font-600 text-primary">Business Value</span>
           </td>
           <td class="pb-4">
-            <nz-form-control [nzErrorTip]="annualBenefitUomError">
-              <nz-select
-                nzPlaceHolder="Select"
-                nzShowArrow
-                nzDisabled
-                formControlName="annualBenefitUom"
-              >
-                @for (option of gs.units; track option) {
-                  <nz-option
-                    [nzValue]="+option.id"
-                    [nzLabel]="option.name | uppercase"
-                  ></nz-option>
-                }
-              </nz-select>
-            </nz-form-control>
-            <ng-template #annualBenefitUomError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                UoM is required.
-              </ng-container>
-            </ng-template>
+            USD
           </td>
           <td
             class="pb-4"

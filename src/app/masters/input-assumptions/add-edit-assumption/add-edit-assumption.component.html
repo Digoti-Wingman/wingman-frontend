@@ -52,7 +52,7 @@
               @for(unit of gs.units; track unit) {
                 <nz-option
                   [nzValue]="unit?.id"
-                  [nzLabel]="unit?.name | titlecase"
+                  [nzLabel]="unit?.name | uppercase"
                 ></nz-option>
               }
             </nz-select>
