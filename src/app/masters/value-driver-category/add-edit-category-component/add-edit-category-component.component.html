@@ -575,30 +575,7 @@
             <span class="font-12"> Annual Steady State Benefit </span>
           </td>
           <td class="pb-5">
-            <nz-form-control [nzErrorTip]="benefitUomError">
-              <nz-select
-                nzPlaceHolder="Select"
-                nzShowArrow
-                formControlName="benefitUom"
-                (ngModelChange)="
-                  addSubComponentForm
-                    .get('annualBenefitUom')
-                    ?.patchValue($event)
-                "
-              >
-                @for (option of gs.units; track option) {
-                  <nz-option
-                    [nzValue]="+option.id"
-                    [nzLabel]="option.name | uppercase"
-                  ></nz-option>
-                }
-              </nz-select>
-            </nz-form-control>
-            <ng-template #benefitUomError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                UoM is required.
-              </ng-container>
-            </ng-template>
+            USD
           </td>
           <td class="pb-5">
             <nz-form-control [nzErrorTip]="benefitValueError">
