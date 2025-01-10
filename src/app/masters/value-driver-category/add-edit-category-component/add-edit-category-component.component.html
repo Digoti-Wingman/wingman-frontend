@@ -1,13 +1,24 @@
 <nz-card nzHoverable nzBorderless>
   <p
     class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
-    [routerLink]="[
-      '/',
-      globalRoutes.masters,
-      globalRoutes.value_driver_category,
-      'view',
-      categoryId,
-    ]"
+    [routerLink]="
+      isClientEdit
+        ? [
+            '/',
+            globalRoutes.clients,
+            clientRoutePaths.editClient,
+            clientId,
+            clientRoutePaths.viewComponent,
+            subCategoryId,
+          ]
+        : [
+            '/',
+            globalRoutes.masters,
+            globalRoutes.value_driver_category,
+            'view',
+            categoryId,
+          ]
+    "
   >
     <span nz-icon nzType="arrow-left" class="font-14"></span>
     Go Back
@@ -337,7 +348,7 @@
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
+                    [nzLabel]="option.name | uppercase"
                   ></nz-option>
                 }
               </nz-select>
@@ -412,36 +423,22 @@
               >
             </td>
             <td class="pb-5">Baseline Value</td>
+            <td class="pb-5">USD</td>
             <td class="pb-5">
-              <nz-form-control [nzErrorTip]="baselineUomError">
-                <nz-select
-                  nzPlaceHolder="Select"
-                  formControlName="totalBaselineUom"
-                  nzShowArrow
-                >
-                  @for (option of gs.units; track option) {
-                    <nz-option
-                      [nzValue]="+option.id"
-                      [nzLabel]="option.name | titlecase"
-                    ></nz-option>
-                  }
-                </nz-select>
-              </nz-form-control>
-              <ng-template #baselineUomError let-control>
-                <ng-container *ngIf="control?.hasError('required')">
-                  UoM is required.
-                </ng-container>
-              </ng-template>
+              {{ (totalBaselineComputedValue | number: "1.0-2") ?? "-" }}
             </td>
-            <td class="pb-5"></td>
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="totalBaselineError">
                 <input
+                  #totalBaselineFormulaInput
                   nz-input
                   type="text"
                   formControlName="totalBaselineFormula"
                   placeholder="Enter Formula"
                   class="font-14"
+                  (input)="
+                    calculateBaselineEquation(totalBaselineFormulaInput.value)
+                  "
                 />
               </nz-form-control>
               <ng-template #totalBaselineError let-control>
@@ -574,32 +571,11 @@
               >#{{ "ab" | uppercase }}</span
             >
           </td>
-          <td class="pb-5"><span class="font-12"> Annual Benefit </span></td>
           <td class="pb-5">
-            <nz-form-control [nzErrorTip]="benefitUomError">
-              <nz-select
-                nzPlaceHolder="Select"
-                nzShowArrow
-                formControlName="benefitUom"
-                (ngModelChange)="
-                  addSubComponentForm
-                    .get('annualBenefitUom')
-                    ?.patchValue($event)
-                "
-              >
-                @for (option of gs.units; track option) {
-                  <nz-option
-                    [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
-                  ></nz-option>
-                }
-              </nz-select>
-            </nz-form-control>
-            <ng-template #benefitUomError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                UoM is required.
-              </ng-container>
-            </ng-template>
+            <span class="font-12"> Annual Steady State Benefit </span>
+          </td>
+          <td class="pb-5">
+            USD
           </td>
           <td class="pb-5">
             <nz-form-control [nzErrorTip]="benefitValueError">
@@ -667,20 +643,22 @@
           <td>
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-              <!--              <nz-select-->
-              <!--                nzPlaceHolder="Select"-->
-              <!--                class="table-select flex-grow-1"-->
-              <!--                nzAllowClear-->
-              <!--                formControlName="phase"-->
-              <!--                (ngModelChange)="onChangePhase($event)"-->
-              <!--              >-->
-              <!--                <ng-container *ngFor="let phase of phaseOptions; index as i">-->
-              <!--                  <nz-option-->
-              <!--                    [nzValue]="phase"-->
-              <!--                    [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
-              <!--                  ></nz-option>-->
-              <!--                </ng-container>-->
-              <!--              </nz-select>-->
+              @if (!isClientEdit && !isEdit) {
+                <nz-select
+                  nzPlaceHolder="Select"
+                  class="form-select flex-grow-1"
+                  nzAllowClear
+                  formControlName="phase"
+                  (ngModelChange)="onChangePhase($event)"
+                >
+                  <ng-container *ngFor="let phase of phaseOptions; index as i">
+                    <nz-option
+                      [nzValue]="phase"
+                      [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"
+                    ></nz-option>
+                  </ng-container>
+                </nz-select>
+              }
               @if (phases.length < 1) {
                 <span
                   nz-icon
@@ -726,7 +704,7 @@
           <td><span class="font-16 font-600 text-primary mr-2"> #PC </span></td>
           <td>
             <span class="font-16 font-600 text-primary mr-2">
-              Phasing Configuration
+              Benefit Phasing
             </span>
           </td>
           <td></td>
@@ -856,7 +834,7 @@
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
+                    [nzLabel]="option.name | uppercase"
                   ></nz-option>
                 }
               </nz-select>
@@ -915,29 +893,10 @@
             <span class="font-16 font-600 text-primary mr-2">#PAB</span>
           </td>
           <td class="pb-4">
-            <span class="font-16 font-600 text-primary">Annual Benefit</span>
+            <span class="font-16 font-600 text-primary">Business Value</span>
           </td>
           <td class="pb-4">
-            <nz-form-control [nzErrorTip]="annualBenefitUomError">
-              <nz-select
-                nzPlaceHolder="Select"
-                nzShowArrow
-                nzDisabled
-                formControlName="annualBenefitUom"
-              >
-                @for (option of gs.units; track option) {
-                  <nz-option
-                    [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
-                  ></nz-option>
-                }
-              </nz-select>
-            </nz-form-control>
-            <ng-template #annualBenefitUomError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                UoM is required.
-              </ng-container>
-            </ng-template>
+            USD
           </td>
           <td
             class="pb-4"
@@ -1028,7 +987,7 @@
               >
                 <nz-option
                   *ngFor="let uom of gs.units"
-                  [nzLabel]="uom.name | titlecase"
+                  [nzLabel]="uom.name | uppercase"
                   [nzValue]="uom.id"
                 ></nz-option>
               </nz-select>
@@ -1092,6 +1051,8 @@
           <nz-form-item>
             <nz-form-control [nzErrorTip]="productError">
               <nz-select
+                nzMode="multiple"
+                [nzMaxTagCount]="1"
                 nzPlaceHolder="Select Product"
                 class="form-select"
                 formControlName="product"

@@ -41,7 +41,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
         routerLink: this.globalRoutePaths.clients,
       },
     ];
-    this.gs.g_options = [
+    this.gs.gOptions = [
       {
         type: 'link',
         title: 'Import/Export',
@@ -154,6 +154,6 @@ export class ClientListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 }

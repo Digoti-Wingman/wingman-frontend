@@ -46,6 +46,9 @@
     .col-gap-#{$i} {
       column-gap: #{$i}px !important;
     }
+    .row-gap-#{$i} {
+      row-gap: #{$i}px !important;
+    }
   }
 }
 
@@ -170,11 +173,10 @@ nz-card.ant-card {
 
 // Breadcrumb
 nz-breadcrumb.ant-breadcrumb {
-  margin-bottom: 1rem !important;
   nz-breadcrumb-item .ant-breadcrumb-link,
   .ant-breadcrumb-separator {
     color: #003a68 !important;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
   }
   nz-breadcrumb-item .ant-breadcrumb-link {
@@ -205,18 +207,10 @@ div.breadcrumb-buttons {
     height: auto;
     font-size: 14px;
     font-weight: 500;
-    //margin: 0 6px;
-    //display: flex;
-    //align-items: center;
-    //justify-content: center;
   }
 }
 
 @media (min-width: 1200px) {
-  nz-breadcrumb.ant-breadcrumb {
-    margin-bottom: 1.5rem !important;
-  }
-
   div.breadcrumb-buttons {
     position: absolute;
     top: 0;
@@ -793,6 +787,7 @@ button[nz-button].ant-btn-primary,
 .form-primary-btn {
   background-color: #0b70bf;
   color: #fff;
+  border: 1px solid #0b70bf;
   padding-top: 6px;
   padding-bottom: 6px;
   border-radius: 40px;
@@ -809,6 +804,22 @@ button[nz-button].ant-btn-primary,
 
 .form-primary-btn{
   padding: 8px 36px !important;
+}
+
+button[nz-button].form-secondary-btn {
+  background-color: transparent;
+  color: #0b70bf;
+  border: 1px solid #0b70bf;
+  padding-block: 6px;
+  padding-inline: 36px;
+  border-radius: 40px;
+  height: auto;
+
+  transition: background-color 0.4s;
+
+  &:hover, &:active {
+    background-color: #0b70bf24;
+  }
 }
 
 button[nz-button].ant-btn-default,
@@ -979,6 +990,15 @@ hr.solid-hr {
   width: calc(100% + 48px);
   border-top-width: 1px;
   border-top-color: #a0a0a0;
+}
+
+hr.dashed-hr {
+  margin: 1.5rem -24px;
+  color: #A0A0A0;
+  width: calc(100% + 48px);
+  border-top-width: 1px;
+  border-top-color: #000000;
+  border-top-style: dashed;
 }
 
 .lg-heading {

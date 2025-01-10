@@ -43,7 +43,7 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}`,
       },
     ];
-    this.gs.g_options = [
+    this.gs.gOptions = [
       {
         type: 'link',
         title: 'Import/Export',
@@ -209,7 +209,7 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;

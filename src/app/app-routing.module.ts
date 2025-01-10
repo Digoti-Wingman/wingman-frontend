@@ -4,11 +4,11 @@ import { RoutePaths } from './shared/RoutePaths';
 import { PageNotFoundComponent } from './shared/components/page-not-found/page-not-found.component';
 import { authGuard } from './shared/guards/auth.guard';
 
-const route_path = new RoutePaths();
+const routePaths = new RoutePaths();
 const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: route_path.masters },
+  { path: '', pathMatch: 'full', redirectTo: routePaths.masters },
   {
-    path: route_path.authentication,
+    path: routePaths.authentication,
     loadChildren: () =>
       import('./authentication/authentication.module').then(
         (m) => m.AuthenticationModule,
@@ -16,35 +16,41 @@ const routes: Routes = [
     // canActivate: [authGuard],
   },
   {
-    path: route_path.dashboard,
+    path: routePaths.dashboard,
     loadChildren: () =>
       import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
     canActivate: [authGuard],
   },
   {
-    path: route_path.masters,
+    path: routePaths.masters,
     loadChildren: () =>
       import('./masters/masters.module').then((m) => m.MastersModule),
     canActivate: [authGuard],
   },
   {
-    path: route_path.clients,
+    path: routePaths.clients,
     loadChildren: () =>
       import('./clients/clients.module').then((m) => m.ClientsModule),
     canActivate: [authGuard],
   },
   {
-    path: route_path.teams,
+    path: routePaths.teams,
     loadChildren: () => import('./team/team.module').then((m) => m.TeamModule),
     canActivate: [authGuard],
   },
   {
-    path: route_path.page_not_found,
+    path: routePaths.documents,
+    loadChildren: () =>
+      import('./documents/documents.module').then((m) => m.DocumentsModule),
+    canActivate: [authGuard],
+  },
+  {
+    path: routePaths.page_not_found,
     component: PageNotFoundComponent,
   },
   {
     path: '**',
-    redirectTo: '/' + route_path.page_not_found,
+    redirectTo: '/' + routePaths.page_not_found,
   },
 ];
 

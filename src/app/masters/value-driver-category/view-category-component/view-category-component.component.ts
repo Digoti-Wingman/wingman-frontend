@@ -1,14 +1,18 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import Quill from 'quill';
+import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
 
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { GlobalService } from '../../../shared/services/global.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { HttpService } from '../../../shared/services/http.service';
 import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
-import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
+import { ClientRoutePaths } from '../../../clients/shared/ClientRoutePaths';
+import {
+  clientCategoryComponent,
+  clients,
+} from '../../../clients/shared/ClientApiPaths';
 
 interface Metric {
   id: string;
@@ -17,30 +21,77 @@ interface Metric {
 }
 
 @Component({
-  selector: 'app-view-category-sub-component',
-  templateUrl: './view-category-sub-component.component.html',
-  styleUrl: './view-category-sub-component.component.scss',
+  selector: 'app-view-category-component',
+  templateUrl: './view-category-component.component.html',
+  styleUrl: './view-category-component.component.scss',
 })
-export class ViewCategorySubComponentComponent implements OnInit {
+export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  protected readonly router = inject(Router);
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
 
   globalRoutes = new RoutePaths();
   private readonly masterApiPaths = new MastersApiPaths();
+  protected readonly clientRoutePaths = new ClientRoutePaths();
 
   categoryName: string = '';
   categoryId!: number;
   subCategoryName: string = '';
   subCategoryId!: number;
 
+  isClientView: boolean = false;
+  clientId!: number;
+  clientDetails: any;
+
   selectedPhase!: number;
   selectedPhaseArray: any[] = [];
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
+      if (this.router.url.includes(this.clientRoutePaths.viewComponent)) {
+        if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
+          this.router.navigate(['/', this.globalRoutes.clients]);
+          return;
+        }
+
+        this.isClientView = true;
+        this.clientId = +route['id'];
+        this.subCategoryId = +route['component-id'];
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'Clients',
+            routerLink: `/${this.globalRoutes.clients}/`,
+          },
+          {
+            title: this.categoryName,
+            routerLink: `/${this.globalRoutes.clients}/${this.clientRoutePaths.viewClient}/${this.clientId}`,
+          },
+          {
+            title: this.subCategoryName,
+          },
+          {
+            title: 'View',
+          },
+        ];
+        this.gs.gOptions = [
+          {
+            type: 'button',
+            title: 'Edit Component',
+            isEditIcon: true,
+            routerLink: !this.isClientView
+              ? `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.subCategoryId}`
+              : `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}/${this.clientRoutePaths.editComponent}/${this.subCategoryId}`,
+          },
+        ];
+
+        this.getClientDetails();
+        this.getClientComponentDetails();
+        return;
+      }
+
       if (isNaN(+route['category-id']) || isNaN(+route['sub-category-id'])) {
         this.router.navigate([
           '/',
@@ -75,10 +126,10 @@ export class ViewCategorySubComponentComponent implements OnInit {
           title: 'View',
         },
       ];
-      this.gs.g_options = [
+      this.gs.gOptions = [
         {
           type: 'button',
-          title: 'Edit Sub Component',
+          title: 'Edit Component',
           isEditIcon: true,
           routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.subCategoryId}`,
         },
@@ -110,10 +161,10 @@ export class ViewCategorySubComponentComponent implements OnInit {
           this.gs.breadcrumbs[2].title = res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
-            this.convertDeltaToHtml(res?.data?.challenges);
+            this.gs.convertDeltaToHtml(res?.data?.challenges);
 
           this.valueDriverComponentDetails.solution_details =
-            this.convertDeltaToHtml(res?.data?.solution_benefit);
+            this.gs.convertDeltaToHtml(res?.data?.solution_benefit);
 
           this.industries = res?.data?.industry?.map(
             (industry: any) => industry?.name,
@@ -159,13 +210,6 @@ export class ViewCategorySubComponentComponent implements OnInit {
               phasing?.temporary_id != 'PC' && phasing?.temporary_id != 'PAB'
             );
           });
-
-          // console.log('baseline', this.baselineAssumptions);
-          // console.log('improvement', this.improvementAssumptions);
-          // console.log('benefit', this.benefitAssumptions);
-          // console.log('phasing', this.phasingAssumptions);
-          // console.log('annualBenefit', this.annualBenefit);
-          console.log('phases', this.phases);
         },
         error: (error: any) => {
           console.log(error);
@@ -189,6 +233,91 @@ export class ViewCategorySubComponentComponent implements OnInit {
       });
   }
 
+  getClientDetails() {
+    this.http.getApi(`${clients}/${this.clientId}/`).subscribe({
+      next: (res: any) => {
+        this.clientDetails = res;
+
+        this.gs.breadcrumbs[1].title = res?.company_name;
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
+  }
+
+  getClientComponentDetails() {
+    this.http
+      .getApi(
+        `${clientCategoryComponent}/${this.clientId}/${this.subCategoryId}/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverComponentDetails = res?.data;
+          this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.valueDriverComponentDetails.challenge_details =
+            this.gs.convertDeltaToHtml(res?.data?.challenges);
+
+          this.valueDriverComponentDetails.solution_details =
+            this.gs.convertDeltaToHtml(res?.data?.solution_benefit);
+
+          this.industries = res?.data?.industry?.map(
+            (industry: any) => industry?.name,
+          );
+
+          this.geographies = res?.data?.geography?.map(
+            (geography: any) => geography?.name,
+          );
+
+          this.baselineAssumptions = this.sortByName(
+            res?.data?.client_vdcmc_subcomponents?.filter(
+              (assumption: any) => assumption?.section_heading == 'baseline',
+            ),
+          );
+
+          this.improvementAssumptions =
+            res?.data?.client_vdcmc_subcomponents?.filter(
+              (assumption: any) =>
+                assumption?.section_heading === 'improvement',
+            );
+
+          this.benefitAssumptions =
+            res?.data?.client_vdcmc_subcomponents?.filter(
+              (assumption: any) => assumption?.section_heading === 'benefit',
+            );
+
+          this.phasingAssumptions =
+            res?.data?.client_vdcmc_subcomponents?.filter(
+              (assumption: any) => assumption?.section_heading === 'phasing',
+            ) ?? [];
+
+          const configIndex = this.phasingAssumptions?.findIndex(
+            (phasing: any) => {
+              return phasing?.temporary_id == 'PC';
+            },
+          );
+
+          this.phasingConfiguration = this.phasingAssumptions[configIndex];
+          this.phasingAssumptions.splice(configIndex, 1);
+
+          this.annualBenefit = this.phasingAssumptions?.find((phasing: any) => {
+            return phasing?.temporary_id == 'PAB';
+          });
+
+          this.phases = this.phasingAssumptions?.filter((phasing: any) => {
+            return (
+              phasing?.temporary_id != 'PC' && phasing?.temporary_id != 'PAB'
+            );
+          });
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
   getLists() {
     this.gs.getIndustryList();
     this.gs.getProductList();
@@ -204,9 +333,9 @@ export class ViewCategorySubComponentComponent implements OnInit {
   }
 
   sortByName(objects: any[]): any[] {
-    return objects.sort((a, b) => {
-      const nameA = a.temporary_id.toLowerCase();
-      const nameB = b.temporary_id.toLowerCase();
+    return objects?.sort((a, b) => {
+      const nameA = a.temporary_id?.toLowerCase();
+      const nameB = b.temporary_id?.toLowerCase();
 
       if (nameA < nameB) return -1; // a comes before b
       if (nameA > nameB) return 1; // a comes after b
@@ -214,11 +343,9 @@ export class ViewCategorySubComponentComponent implements OnInit {
     });
   }
 
-  convertDeltaToHtml(delta: any): string {
-    const converter = new QuillDeltaToHtmlConverter(delta.ops, {
-      inlineStyles: true, // Optional: Use inline styles if needed
-    });
-    return converter.convert();
+  ngOnDestroy() {
+    this.gs.breadcrumbs = [];
+    this.gs.gOptions = [];
   }
 
   protected readonly valueDriverCategoryRoute = valueDriverCategoryRoute;

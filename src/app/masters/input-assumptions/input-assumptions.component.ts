@@ -55,7 +55,7 @@ export class InputAssumptionsComponent implements OnInit, OnDestroy {
         routerLink: `/${this.globalRoutes.masters}/${inputAssumptionsRoute}`,
       },
     ];
-    this.gs.g_options = [
+    this.gs.gOptions = [
       {
         type: 'link',
         title: 'Import/Export',
@@ -326,6 +326,6 @@ export class InputAssumptionsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.gs.breadcrumbs = [];
-    this.gs.g_options = [];
+    this.gs.gOptions = [];
   }
 }

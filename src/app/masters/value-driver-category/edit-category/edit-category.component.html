@@ -137,7 +137,7 @@
       <tr>
         <th nzWidth="96px">Sr. No.</th>
         <th nzWidth="auto">Value Drivers Components</th>
-        <th nzWidth="220px" class="text-center">Total Monetary Benefits</th>
+        <th nzWidth="220px" class="text-center">Business Value</th>
         <th nzWidth="220px" class="text-center">Operational Benefits</th>
         <th nzWidth="112px" class="text-center"></th>
       </tr>
@@ -179,14 +179,14 @@
             </span>
           </td>
           <td class="text-center">
-            {{ (data?.annual_benefit?.uom?.name | titlecase) ?? "-" }}
-            {{ data?.annual_benefit?.value ?? "-" }}
+            {{ (data?.annual_benefit?.uom?.name | uppercase) ?? "-" }}
+            {{ (data?.annual_benefit?.value | number: '1.0-2') ?? "-" }}
           </td>
           <td class="text-center">
             {{
               data?.improvement?.value
                 ? data?.improvement?.value?.endsWith("%")
-                  ? data?.improvement?.value
+                  ? (data?.improvement?.value)
                   : data?.improvement?.value + "%"
                 : "-"
             }}

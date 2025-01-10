@@ -1,0 +1,131 @@
+<nz-card nzBorderless nzHoverable>
+  <div class="row align-items-center mb-3">
+    <div class="col-md-4">
+      <nz-input-group [nzPrefix]="suffixIconSearch" class="filter-input-group">
+        <input
+          type="text"
+          nz-input
+          placeholder="Search by Industry"
+          [(ngModel)]="filterSearch"
+          (ngModelChange)="onFilter()"
+        />
+      </nz-input-group>
+      <ng-template #suffixIconSearch>
+        <span nz-icon nzType="search"></span>
+      </ng-template>
+    </div>
+    <div class="col-md-3">
+      <nz-select
+        class="filter-select w-100"
+        nzPlaceHolder="Filter by Product"
+        [(ngModel)]="filterProduct"
+        (ngModelChange)="onFilter()"
+        nzAllowClear
+        nzShowSearch
+      >
+        @for (product of gs.productList; track product) {
+          <nz-option
+            [nzValue]="product?.name"
+            [nzLabel]="product?.product_id"
+          ></nz-option>
+        }
+      </nz-select>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <nz-table
+      #industryTable
+      [nzData]="displayDocuments"
+      [nzFrontPagination]="false"
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzShowSizeChanger]="false"
+      [nzLoading]="isLoading"
+      [nzShowPagination]="false"
+      [nzScroll]="{ x: 'auto' }"
+    >
+      <thead>
+        <tr>
+          <th>Sr. No.</th>
+          <th>Account Name</th>
+          <th>Products</th>
+          <th>Document Name</th>
+          <th>Collaborators</th>
+          <th>Created On</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let data of displayDocuments; let i = index"
+          [class.colored-tr]="i % 2 == 0"
+        >
+          <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+          <td>{{ data?.account_name ?? "-" }}</td>
+          <td>{{ data?.productList?.join(", ") ?? "-" }}</td>
+          <td>{{ data?.doc_name ?? "-" }}</td>
+          <td>{{ data?.collaborators ?? "-" }}</td>
+          <td>{{ data?.created_at | date: "dd/MM/yyyy" }}</td>
+          <td>
+            <span class="table-operation">
+              <a
+                nz-dropdown
+                nzTrigger="click"
+                class="operation"
+                [nzDropdownMenu]="menu"
+              >
+                <span nz-icon nzType="ellipsis" class="font-20"></span>
+              </a>
+              <nz-dropdown-menu #menu="nzDropdownMenu">
+                <ul nz-menu class="table-dropdown-menu">
+                  <li nz-menu-item>View</li>
+                  <li nz-menu-item>Edit</li>
+                  <li nz-menu-item>Delete</li>
+                </ul>
+              </nz-dropdown-menu>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <nz-pagination
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzShowTotal]="showTotalCount"
+      [nzItemRender]="renderItemTemplate"
+      (nzPageSizeChange)="pageSize = $event; onFilter()"
+      (nzPageIndexChange)="pageIndex = $event; onFilter()"
+    ></nz-pagination>
+    <ng-template #showTotalCount
+      ><span class="font-12 font-400"
+        ><span class="font-600">{{ totalCount }}</span> results found.</span
+      ></ng-template
+    >
+    <ng-template #renderItemTemplate let-type let-page="page">
+      @switch (type) {
+        @case ("page") {
+          <a class="font-12 font-400">{{ page }}</a>
+        }
+        @case ("prev") {
+          <a class="font-12 font-400"
+            ><span class="font-14" nz-icon nzType="left"></span> Previous</a
+          >
+        }
+        @case ("next") {
+          <a class="font-12 font-400"
+            >Next <span class="font-14" nz-icon nzType="right"></span
+          ></a>
+        }
+        @case ("prev_5") {
+          <a class="font-12 font-400"><<</a>
+        }
+        @case ("next_5") {
+          <a class="font-12 font-400">>></a>
+        }
+      }
+    </ng-template>
+  </div>
+</nz-card>

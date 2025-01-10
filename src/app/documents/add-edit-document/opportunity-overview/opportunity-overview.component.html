@@ -1,0 +1,34 @@
+<nz-card nzHoverable nzBorderless>
+  <div class="d-flex justify-content-end">
+    <a class="text-underline text-primary font-16 font-500"> Preview </a>
+  </div>
+
+  <hr class="dashed-hr">
+
+  <p class="text-secondary font-18 font-600"> Objectives </p>
+  <div class="card-view">
+    @if(objectives) {
+      <div class="" [innerHTML]="objectives"></div>
+    } @else {
+      <p class="text-be">(No Data)</p>
+    }
+    <span class="font-12 text-secondary text-underline mt-2">
+      <edit-icon [size]="12" color=""></edit-icon>
+      Edit
+    </span>
+  </div>
+</nz-card>
+
+<nz-modal
+  [(nzVisible)]="isAddEditPointModal"
+  [nzMaskClosable]="false"
+  [nzFooter]="null"
+  [nzTitle]="(isEditModal ? 'Edit ' : 'Add ') + (modalType ? (modalType?.split('_')?.join(' ') | titlecase) : '-')"
+  [nzWidth]="450"
+  (nzOnCancel)="onModalClose()"
+  nzClosable
+  nzCentered
+>
+  <ng-container *nzModalContent>
+  </ng-container>
+</nz-modal>

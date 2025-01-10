@@ -1,0 +1,243 @@
+<nz-card nzBorderless nzHoverable>
+  <form [formGroup]="propertiesForm" (ngSubmit)="onSubmit()">
+    <div class="row">
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Upload Company Logo
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-upload
+          nzType="drag"
+          [nzMultiple]="false"
+          [nzCustomRequest]="undefined"
+          [nzShowUploadList]="false"
+          (nzChange)="handleChange($event)"
+          [nzAccept]="['.jpeg', '.jpg', '.png']"
+          class="d-block import-upload"
+        >
+          <p class="ant-upload-drag-icon">
+            <span nz-icon nzType="inbox"></span>
+          </p>
+          @if (!propertiesForm.get("logo")?.value) {
+            <p class="ant-upload-text">
+              Click or drag an image file to this area
+            </p>
+          } @else {
+            <p class="ant-upload-text">
+              {{ propertiesForm.get("logo")?.value?.name ?? "-" }}
+              <span
+                nz-icon
+                nzType="delete"
+                class="text-danger ml-2"
+                (click)="onClearFile(); $event.stopPropagation()"
+              ></span>
+            </p>
+          }
+        </nz-upload>
+      </div>
+      <div class="col-12 mt-3"></div>
+
+      <!-- Account Name -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Account Name
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="accountNameError">
+            <input
+              nz-input
+              class="form-input"
+              placeholder="Enter Name"
+              formControlName="accountName"
+            />
+            <ng-template #accountNameError let-control>
+              @if (control?.hasError("required")) {
+                Name is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Opportunity ID -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Opportunity ID
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="opportunityIdError">
+            <input
+              nz-input
+              class="form-input"
+              placeholder="Enter Number"
+              formControlName="opportunityId"
+            />
+            <ng-template #opportunityIdError let-control>
+              @if (control?.hasError("required")) {
+                Opportunity ID is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Document Name -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Document Name
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="documentNameError">
+            <input
+              nz-input
+              class="form-input"
+              placeholder="Enter Document Name"
+              formControlName="documentName"
+            />
+            <ng-template #documentNameError let-control>
+              @if (control?.hasError("required")) {
+                Document Name is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Currency -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Currency
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="currencyError">
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select"
+              formControlName="currency"
+            >
+              @for (industry of gs.industryList; track industry) {
+                <nz-option
+                  [nzLabel]="industry?.name"
+                  [nzValue]="industry?.industry_id"
+                ></nz-option>
+              }
+            </nz-select>
+            <ng-template #currencyError let-control>
+              @if (control?.hasError("required")) {
+                Currency is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Planning Range -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Planning Range
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="planningRangeError">
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select"
+              formControlName="planningRange"
+            >
+              @for (industry of gs.industryList; track industry) {
+                <nz-option
+                  [nzLabel]="industry?.name"
+                  [nzValue]="industry?.industry_id"
+                ></nz-option>
+              }
+            </nz-select>
+            <ng-template #planningRangeError let-control>
+              @if (control?.hasError("required")) {
+                Planning Range is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Industry -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Industry
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="industryError">
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select Industry"
+              formControlName="industry"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
+            >
+              @for (industry of gs.industryList; track industry) {
+                <nz-option
+                  [nzLabel]="industry?.name"
+                  [nzValue]="industry?.industry_id"
+                ></nz-option>
+              }
+            </nz-select>
+            <ng-template #industryError let-control>
+              @if (control?.hasError("required")) {
+                Industry is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Product -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Product
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="productError">
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select Product"
+              formControlName="product"
+              nzMode="multiple"
+              [nzMaxTagCount]="1"
+            >
+              @for (product of gs.productList; track product) {
+                <nz-option
+                  [nzLabel]="product?.name"
+                  [nzValue]="product?.product_id"
+                ></nz-option>
+              }
+            </nz-select>
+            <ng-template #productError let-control>
+              @if (control?.hasError("required")) {
+                Product is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end col-gap-16">
+      <button nz-button type="button" class="form-secondary-btn" (click)="onCancel()">
+        Cancel
+      </button>
+      <button nz-button class="form-primary-btn">
+        Proceed
+      </button>
+    </div>
+  </form>
+</nz-card>

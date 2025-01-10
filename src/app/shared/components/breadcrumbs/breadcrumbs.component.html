@@ -1,6 +1,6 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center">
+<div class="d-flex flex-wrap justify-content-between align-items-center row-gap-12 mb-3">
   @if (globalService.breadcrumbs.length !== 0) {
-    <nz-breadcrumb nzSeparator=">" class="mb-3">
+    <nz-breadcrumb nzSeparator=">" class="mb-0">
       @for (item of globalService.breadcrumbs; track item) {
         <nz-breadcrumb-item
           [routerLink]="item.routerLink ? [item.routerLink] : []"
@@ -12,9 +12,9 @@
     </nz-breadcrumb>
   }
 
-  @if (globalService.g_options.length !== 0) {
-    <div class="d-flex flex-grow-1 justify-content-end align-items-center mb-3">
-      @for (item of globalService.g_options; track item) {
+  @if (globalService.gOptions.length !== 0) {
+    <div class="d-flex flex-grow-1 justify-content-end align-items-center mb-0">
+      @for (item of globalService.gOptions; track item) {
         @if (item.type === "link") {
           <span
             (click)="item.function !== undefined ? item.function() : null"
