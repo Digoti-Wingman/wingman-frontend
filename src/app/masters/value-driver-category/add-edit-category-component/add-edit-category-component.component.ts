@@ -807,7 +807,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       section_heading: 'baseline',
       temporary_id: 'BLT',
       name: 'Baseline Value',
-      uom: formData?.totalBaselineUom,
+      uom: 3, // 3 is the id for currency (given from backend)
       formulae: formData?.totalBaselineFormula,
       remarks: formData?.totalBaselineRemark,
       input_assumption: null,
@@ -912,7 +912,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       section_heading: 'phasing',
       temporary_id: 'PAB',
       name: 'Annual Benefit',
-      uom: formData?.benefitUom,
+      uom: 3, // 3 is the id for currency (given from backend)
       phasing: this.selectedPhase > 0,
     };
 
