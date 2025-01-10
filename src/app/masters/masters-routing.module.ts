@@ -16,8 +16,8 @@ import { ValueDriverCategoryComponent } from './value-driver-category/value-driv
 import { FocusGeographyComponent } from './focus-geography/focus-geography.component';
 import { AddEditAssumptionComponent } from './input-assumptions/add-edit-assumption/add-edit-assumption.component';
 import { ViewCategoryComponent } from './value-driver-category/view-category/view-category.component';
-import { ViewCategorySubComponentComponent } from './value-driver-category/view-category-sub-component/view-category-sub-component.component';
-import { AddEditCategorySubComponentComponent } from './value-driver-category/add-edit-category-sub-component/add-edit-category-sub-component.component';
+import { ViewCategoryComponentComponent } from './value-driver-category/view-category-component/view-category-component.component';
+import { AddEditCategoryComponentComponent } from './value-driver-category/add-edit-category-component/add-edit-category-component.component';
 import { AddCategoryComponent } from './value-driver-category/add-category/add-category.component';
 import { EditCategoryComponent } from './value-driver-category/edit-category/edit-category.component';
 
@@ -153,7 +153,7 @@ const routes: Routes = [
           // },
           {
             path: 'view/:sub-category-id',
-            component: ViewCategorySubComponentComponent,
+            component: ViewCategoryComponentComponent,
             data: {
               // permissions: {
               //   only: ['Leave_Policy'],
@@ -162,7 +162,7 @@ const routes: Routes = [
           },
           {
             path: 'add-sub-category',
-            component: AddEditCategorySubComponentComponent,
+            component: AddEditCategoryComponentComponent,
             data: {
               // permissions: {
               //   only: ['Leave_Policy'],
@@ -171,7 +171,7 @@ const routes: Routes = [
           },
           {
             path: 'edit/:sub-category-id',
-            component: AddEditCategorySubComponentComponent,
+            component: AddEditCategoryComponentComponent,
             data: {
               // permissions: {
               //   only: ['Leave_Policy'],

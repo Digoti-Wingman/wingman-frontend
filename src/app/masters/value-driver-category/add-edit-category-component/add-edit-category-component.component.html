@@ -348,7 +348,7 @@
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
+                    [nzLabel]="option.name | uppercase"
                   ></nz-option>
                 }
               </nz-select>
@@ -433,7 +433,7 @@
                   @for (option of gs.units; track option) {
                     <nz-option
                       [nzValue]="+option.id"
-                      [nzLabel]="option.name | titlecase"
+                      [nzLabel]="option.name | uppercase"
                     ></nz-option>
                   }
                 </nz-select>
@@ -445,7 +445,7 @@
               </ng-template>
             </td>
             <td class="pb-5">
-              {{ (totalBaselineComputedValue | number: '1.2-2') ?? '-' }}
+              {{ (totalBaselineComputedValue | number: '1.0-2') ?? '-' }}
             </td>
             <td class="pb-5">
               <nz-form-control [nzErrorTip]="totalBaselineError">
@@ -589,7 +589,7 @@
               >#{{ "ab" | uppercase }}</span
             >
           </td>
-          <td class="pb-5"><span class="font-12"> Annual Benefit </span></td>
+          <td class="pb-5"><span class="font-12"> Annual Steady State Benefit </span></td>
           <td class="pb-5">
             <nz-form-control [nzErrorTip]="benefitUomError">
               <nz-select
@@ -605,7 +605,7 @@
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
+                    [nzLabel]="option.name | uppercase"
                   ></nz-option>
                 }
               </nz-select>
@@ -682,7 +682,7 @@
           <td>
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-              @if (isClientEdit) {
+              @if (!isClientEdit && !isEdit) {
                 <nz-select
                   nzPlaceHolder="Select"
                   class="form-select flex-grow-1"
@@ -743,7 +743,7 @@
           <td><span class="font-16 font-600 text-primary mr-2"> #PC </span></td>
           <td>
             <span class="font-16 font-600 text-primary mr-2">
-              Phasing Configuration
+              Benefit Phasing
             </span>
           </td>
           <td></td>
@@ -873,7 +873,7 @@
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
+                    [nzLabel]="option.name | uppercase"
                   ></nz-option>
                 }
               </nz-select>
@@ -932,7 +932,7 @@
             <span class="font-16 font-600 text-primary mr-2">#PAB</span>
           </td>
           <td class="pb-4">
-            <span class="font-16 font-600 text-primary">Annual Benefit</span>
+            <span class="font-16 font-600 text-primary">Business Value</span>
           </td>
           <td class="pb-4">
             <nz-form-control [nzErrorTip]="annualBenefitUomError">
@@ -945,7 +945,7 @@
                 @for (option of gs.units; track option) {
                   <nz-option
                     [nzValue]="+option.id"
-                    [nzLabel]="option.name | titlecase"
+                    [nzLabel]="option.name | uppercase"
                   ></nz-option>
                 }
               </nz-select>
@@ -1045,7 +1045,7 @@
               >
                 <nz-option
                   *ngFor="let uom of gs.units"
-                  [nzLabel]="uom.name | titlecase"
+                  [nzLabel]="uom.name | uppercase"
                   [nzValue]="uom.id"
                 ></nz-option>
               </nz-select>

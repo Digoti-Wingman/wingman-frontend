@@ -2,7 +2,11 @@
   <p class="font-18 font-500">
     <span
       class="font-16 font-500 mr-2 text-grey text-hover-dark cursor-pointer d-inline-block"
-      [routerLink]="['/', globalRoutes.masters, globalRoutes.value_driver_category]"
+      [routerLink]="[
+        '/',
+        globalRoutes.masters,
+        globalRoutes.value_driver_category,
+      ]"
     >
       <span nz-icon nzType="arrow-left" class="font-14"></span>
     </span>
@@ -24,11 +28,19 @@
     </div>
     <div class="flex-shrink-0">
       <p class="font-14 font-400">Product</p>
-      <p class="font-16 font-500"> {{ valueDriverDetails?.product_name ?? "-" }}</p>
+      <p class="font-16 font-500">
+        {{ valueDriverDetails?.product_name ?? "-" }}
+      </p>
     </div>
     <div class="">
       <p class="font-14 font-400">Total Value</p>
-      <p class="font-16 font-500">Currency {{ (valueDriverDetails?.total_value_driver_category_value | number: '.0-2') ?? "-" }}</p>
+      <p class="font-16 font-500">
+        USD
+        {{
+          (valueDriverDetails?.total_value_driver_category_value
+            | number: "1.0-2") ?? "-"
+        }}
+      </p>
     </div>
   </div>
 
@@ -44,7 +56,7 @@
       <tr>
         <th nzWidth="96px">Sr. No.</th>
         <th nzWidth="auto">Value Drivers Components</th>
-        <th nzWidth="220px" class="text-center">Total Monetary Benefits</th>
+        <th nzWidth="220px" class="text-center">Business Value</th>
         <th nzWidth="220px" class="text-center">Operational Benefits</th>
       </tr>
     </thead>
@@ -89,8 +101,8 @@
             </span>
           </td>
           <td class="text-center">
-            {{ (component?.annual_benefit?.uom?.name | titlecase) ?? "-" }}
-            {{ component?.annual_benefit?.value ?? "-" }}
+            {{ (component?.annual_benefit?.uom?.name | uppercase) ?? "-" }}
+            {{ (component?.annual_benefit?.value | number: "1.0-2") ?? "-" }}
           </td>
           <td class="text-center">
             {{
