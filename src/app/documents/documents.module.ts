@@ -17,6 +17,14 @@ import {
   ValueDriverIconComponent,
 } from '../shared/components/icon/icon.component';
 import { OpportunityOverviewComponent } from './add-edit-document/opportunity-overview/opportunity-overview.component';
+import {
+  QuillEditorComponent,
+  QuillViewComponent,
+  QuillViewHTMLComponent,
+} from 'ngx-quill';
+import { DocumentsService } from './shared/services/documents.service';
+import { DocumentAssumptionsComponent } from './add-edit-document/document-assumptions/document-assumptions.component';
+import { AddViewCommentComponent } from '../shared/components/add-view-comment/app-view-comment.component';
 
 @NgModule({
   declarations: [
@@ -24,6 +32,7 @@ import { OpportunityOverviewComponent } from './add-edit-document/opportunity-ov
     AddEditDocumentComponent,
     DocumentPropertiesComponent,
     OpportunityOverviewComponent,
+    DocumentAssumptionsComponent,
   ],
   imports: [
     CommonModule,
@@ -39,6 +48,11 @@ import { OpportunityOverviewComponent } from './add-edit-document/opportunity-ov
     SummaryIconComponent,
     SettingsIconComponent,
     ReactiveFormsModule,
+    QuillViewHTMLComponent,
+    QuillEditorComponent,
+    QuillViewComponent,
+    AddViewCommentComponent,
   ],
+  providers: [DocumentsService],
 })
 export class DocumentsModule {}
