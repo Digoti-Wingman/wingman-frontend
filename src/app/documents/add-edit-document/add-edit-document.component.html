@@ -37,6 +37,9 @@
       ></assumption-icon>
       {{ "Assumptions" }}
     </ng-template>
+    <ng-template nz-tab>
+      <app-document-assumptions></app-document-assumptions>
+    </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="valueDriverTabTemplate">
     <ng-template #valueDriverTabTemplate>

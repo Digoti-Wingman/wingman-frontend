@@ -1,0 +1,24 @@
+::ng-deep.comment-view, ::ng-deep.scrollable-comments {
+  max-height: 160px;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+    border-radius: 2px;
+    margin-block: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
+    margin-block: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb{
+    background-color: #aaaaaa;
+    margin-block: 4px;
+  }
+}
+
+::ng-deep.comment-view {
+  min-height: 160px;
+}
