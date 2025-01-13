@@ -12,31 +12,31 @@ export class HttpService {
   constructor() {}
 
   getApi(path: string, params: any = {}, responseType: any = 'json') {
-    return this.http.get(`${this.api.base_url}${path}`, {
+    return this.http.get(`${this.api.baseUrl}${path}`, {
       params: params,
       responseType: responseType,
     });
   }
 
   postApi(path: string, formData: any = {}, params: any = {}) {
-    return this.http.post(`${this.api.base_url}${path}`, formData, {
+    return this.http.post(`${this.api.baseUrl}${path}`, formData, {
       params: params,
     });
   }
 
   putApi(path: string, formData: any = {}, params: any = {}) {
-    return this.http.put(`${this.api.base_url}${path}`, formData, {
+    return this.http.put(`${this.api.baseUrl}${path}`, formData, {
       params: params,
     });
   }
 
   patchApi(path: string, formData: any = {}, params: any = {}) {
-    return this.http.patch(`${this.api.base_url}${path}`, formData, {
+    return this.http.patch(`${this.api.baseUrl}${path}`, formData, {
       params: params,
     });
   }
 
   deleteApi(path: string, params: any = {}) {
-    return this.http.delete(`${this.api.base_url}${path}`, { params: params });
+    return this.http.delete(`${this.api.baseUrl}${path}`, { params: params });
   }
 }

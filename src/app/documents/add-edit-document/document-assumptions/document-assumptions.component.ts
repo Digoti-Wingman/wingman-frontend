@@ -23,10 +23,11 @@ export class DocumentAssumptionsComponent implements OnInit {
   assumptionTabIndex = 0;
   assumptionData: any[] = [];
   displayAssumptionData: any[] = [];
+  totalVisibleProducts!: number;
 
   filterSearch: string = '';
-  filterAssumptionIndustry: any;
-  filterAssumptionGeography: any;
+  filterAssumptionIndustry: any[] = [];
+  filterAssumptionGeography: any[] = [];
 
   isView: boolean = false;
 
@@ -35,6 +36,12 @@ export class DocumentAssumptionsComponent implements OnInit {
       this.documentId = +route['id'];
       this.getDocumentAssumptions();
     });
+    this.getLists();
+  }
+
+  getLists() {
+    this.gs.getIndustryList();
+    this.gs.getGeographyList();
   }
 
   getDocumentAssumptions() {
@@ -99,8 +106,62 @@ export class DocumentAssumptionsComponent implements OnInit {
     }
 
     this.displayAssumptionData = filterData;
-    console.log(filterData);
   }
 
-  onProceed() {}
+  currentAssumption: any;
+  documentValue: number | undefined;
+  commentInput: string = '';
+  isEditAssumptionModal: boolean = false;
+  onOpenEditAssumptionModal(data: any) {
+    this.currentAssumption = data;
+    this.documentValue = data?.document_value;
+    this.commentInput = data?.comment;
+    this.isEditAssumptionModal = true;
+  }
+
+  onModalClose() {
+    this.currentAssumption = undefined;
+    this.isEditAssumptionModal = false;
+    this.documentValue = undefined;
+    this.commentInput = '';
+  }
+
+  onSaveAssumption() {
+    if (!this.documentValue || this.documentValue === 0) {
+      this.message.error('Value cannot be zero.');
+      return;
+    }
+    if (this.commentInput.trim().length === 0) {
+      this.message.error('Comment cannot be empty');
+      return;
+    }
+
+    const data = {
+      document_value: this.documentValue,
+      comment: this.commentInput,
+    };
+
+    this.http
+      .putApi(
+        `${documentsApiPaths.documentInputAssumptions}/${this.documentId}/${this.currentAssumption?.id}/update/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Value updated');
+          this.getDocumentAssumptions();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onProceed() {
+    this.router.navigate([], {
+      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+    });
+  }
 }

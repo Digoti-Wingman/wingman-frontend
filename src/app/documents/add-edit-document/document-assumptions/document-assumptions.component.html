@@ -1,6 +1,6 @@
 <nz-card nzBorderless nzHoverable id="document-assumptions">
-  <div class="green-tabs mt-4">
-    @for (data of displayAssumptionData; track data; let i = $index) {
+  <div class="green-tabs">
+    @for (data of assumptionData; track data; let i = $index) {
       <button
         nz-button
         [class.active]="assumptionTabIndex === i"
@@ -12,7 +12,7 @@
   </div>
 
   <section class="tab mt-4">
-    @for (data of displayAssumptionData; track data; let i = $index) {
+    @for (data of assumptionData; track data; let i = $index) {
       @if (assumptionTabIndex === i) {
         <div class="row">
           <div class="col-md-4 col-xl-3">
@@ -79,14 +79,14 @@
         >
           <thead>
             <tr>
-              <th></th>
-              <th>Sr. No.</th>
-              <th>Industry</th>
-              <th>Geography</th>
-              <th>Assumptions</th>
-              <th>Value</th>
-              <th>Unit</th>
-              <!--                    <th></th>-->
+              <!--              <th></th>-->
+              <th nzWidth="96px">Sr. No.</th>
+              <th nzWidth="auto">Assumptions</th>
+              <th class="text-center" nzWidth="108px">Industry</th>
+              <th class="text-center" nzWidth="108px">Geography</th>
+              <th class="text-center" nzWidth="120px">Value</th>
+              <th class="text-center" nzWidth="108px">Unit</th>
+              <th nzWidth="56px"></th>
             </tr>
           </thead>
           <tbody>
@@ -96,22 +96,8 @@
               let j = $index
             ) {
               <tr [class.colored-tr]="j % 2 != 0">
-                <td></td>
+                <!--                <td></td>-->
                 <td>{{ j + 1 }}.</td>
-                <td>
-                  {{
-                    item?.industryNames?.length > 0
-                      ? item?.industryNames?.join(", ")
-                      : "-"
-                  }}
-                </td>
-                <td>
-                  {{
-                    item?.geographyNames?.length > 0
-                      ? item?.geographyNames?.join(", ")
-                      : "-"
-                  }}
-                </td>
                 <td>
                   <span
                     [class]="
@@ -122,8 +108,16 @@
                   >
                     {{ item?.name ?? "-" }}
                   </span>
-                  @if(item?.client_value !== item?.document_value) {
-                    <span nz-icon class="font-14 text-primary">
+                  @if (item?.client_value !== item?.document_value) {
+                    <span
+                      nz-icon
+                      nz-popover
+                      [nzPopoverTitle]="undefined"
+                      [nzPopoverContent]="commentPopover"
+                      [nzPopoverPlacement]="'right'"
+                      [nzPopoverOverlayClassName]="'table-popover'"
+                      class="font-16 text-primary"
+                    >
                       <svg
                         viewBox="0 0 21 21"
                         fill="none"
@@ -135,10 +129,50 @@
                         />
                       </svg>
                     </span>
+                    <ng-template #commentPopover>
+                      {{ item?.comment ?? '-' }}
+                    </ng-template>
                   }
                 </td>
-                <td>{{ item?.value ?? "-" }}</td>
-                <td>{{ (item?.uom?.name | titlecase) ?? "-" }}</td>
+                <td class="text-center">
+                  <span
+                    class="text-underline cursor-pointer"
+                    nz-popover
+                    [nzPopoverTitle]="undefined"
+                    [nzPopoverContent]="industryPopover"
+                    [nzPopoverOverlayClassName]="'table-popover'"
+                    [nzPopoverPlacement]="'right'"
+                  >{{ item?.industryNames?.length }}</span>
+                  <ng-template #industryPopover>
+                    {{
+                      item?.industryNames?.length > 0
+                        ? item?.industryNames?.join(", ")
+                        : "-"
+                    }}
+                  </ng-template>
+                </td>
+                <td class="text-center">
+                  <span
+                    class="text-underline cursor-pointer"
+                    nz-popover
+                    [nzPopoverTitle]="undefined"
+                    [nzPopoverContent]="geographyPopover"
+                    [nzPopoverOverlayClassName]="'table-popover'"
+                    [nzPopoverPlacement]="'right'"
+                  >{{ item?.geographyNames?.length }}</span>
+                  <ng-template #geographyPopover>
+                    {{
+                      item?.geographyNames?.length > 0
+                        ? item?.geographyNames?.join(", ")
+                        : "-"
+                    }}
+                  </ng-template>
+                </td>
+                <td class="text-center">{{ item?.document_value ?? "-" }}</td>
+                <td class="text-center">{{ (item?.uom?.name | uppercase) ?? "-" }}</td>
+                <td>
+                  <edit-icon (click)="onOpenEditAssumptionModal(item)"></edit-icon>
+                </td>
               </tr>
             }
           </tbody>
@@ -151,3 +185,40 @@
     </div>
   </section>
 </nz-card>
+
+<nz-modal
+  [(nzVisible)]="isEditAssumptionModal"
+  [nzWidth]="450"
+  [nzFooter]="null"
+  (nzOnCancel)="onModalClose()"
+  nzTitle="Annual Revenue"
+  nzCentered
+  nzClosable
+  nzMaskClosable
+>
+  <ng-container *nzModalContent>
+    <p class="font-16 font-500 text-primary"> Default Value: </p>
+    <p class="font-14 font-400"> {{ currentAssumption?.client_value ?? '-' }} </p>
+    <p class="font-16 font-500 text-primary mt-4"> Current Value: </p>
+    <input
+      nz-input
+      type="number"
+      class="form-input font-12 font-400 mt-1 w-50"
+      placeholder="Enter Value"
+      [(ngModel)]="documentValue"
+    />
+    <p class="font-16 font-500 mt-4"> Comment: </p>
+    <input
+      nz-input
+      type="text"
+      class="form-input font-12 font-400 mt-1"
+      placeholder="Enter Comment"
+      [(ngModel)]="commentInput"
+    />
+
+    <div class="d-flex justify-content-end col-gap-12 row-gap-8 flex-wrap mt-4">
+      <button nz-button class="form-secondary-btn" (click)="onModalClose()"> Cancel </button>
+      <button nz-button class="form-primary-btn" (click)="onSaveAssumption()"> Save </button>
+    </div>
+  </ng-container>
+</nz-modal>
