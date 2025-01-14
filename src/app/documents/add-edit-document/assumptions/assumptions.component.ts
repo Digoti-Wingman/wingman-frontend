@@ -6,11 +6,11 @@ import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
-  selector: 'app-document-assumptions',
-  templateUrl: './document-assumptions.component.html',
-  styleUrl: './document-assumptions.component.scss',
+  selector: 'app-assumptions',
+  templateUrl: './assumptions.component.html',
+  styleUrl: './assumptions.component.scss',
 })
-export class DocumentAssumptionsComponent implements OnInit {
+export class AssumptionsComponent implements OnInit {
   route = inject(ActivatedRoute);
   router = inject(Router);
   message = inject(NzMessageService);

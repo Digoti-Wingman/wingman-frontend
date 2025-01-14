@@ -1,0 +1,185 @@
+<nz-card nzHoverable nzBorderless id="document-value-drivers">
+  <div class="green-tabs mt-4">
+    @for (data of displayValueDrivers; track data; let i = $index) {
+      <button
+        nz-button
+        [class.active]="valueDriverTabIndex === i"
+        (click)="valueDriverTabIndex = i"
+      >
+        {{ data?.product?.name ?? "-" }}
+      </button>
+      @if (data?.value_driver_categories?.length > 0) {}
+    }
+  </div>
+
+  <section class="mt-4">
+    @for (data of displayValueDrivers; track data; let i = $index) {
+      @if (valueDriverTabIndex === i) {
+        <div class="row">
+          <div class="col-md-6">
+            <nz-form-label nzNoColon
+              >Industry <span class="text-danger">*</span></nz-form-label
+            >
+            <nz-form-item>
+              <nz-form-control>
+                <nz-select
+                  [(ngModel)]="filterValueDriverIndustry"
+                  [nzPlaceHolder]="'Select Industry'"
+                  [nzAllowClear]="true"
+                  [nzShowSearch]="true"
+                  [nzShowArrow]="true"
+                  [nzDisabled]="data.disabled"
+                  (ngModelChange)="onFilterValueDrivers()"
+                >
+                  @for (item of data?.industry; track item) {
+                    <nz-option
+                      [nzLabel]="item?.name"
+                      [nzValue]="item?.industry_id"
+                    ></nz-option>
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="col-md-6">
+            <nz-form-label nzNoColon
+              >Geography <span class="text-danger">*</span></nz-form-label
+            >
+            <nz-form-item>
+              <nz-form-control>
+                <nz-select
+                  [(ngModel)]="filterValueDriverGeography"
+                  [nzPlaceHolder]="'Select Geography'"
+                  [nzAllowClear]="true"
+                  [nzShowSearch]="true"
+                  [nzShowArrow]="true"
+                  [nzDisabled]="data.disabled"
+                  (ngModelChange)="onFilterValueDrivers()"
+                >
+                  @for (item of data?.geography; track item) {
+                    <nz-option
+                      [nzLabel]="item?.name"
+                      [nzValue]="item?.geography_id"
+                    ></nz-option>
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+
+        <nz-collapse nzGhost id="collapsible-value-drivers" class="mt-4">
+          @for (
+            item of displayValueDrivers[i]?.value_driver_categories;
+            track item;
+            let j = $index
+          ) {
+            <nz-collapse-panel
+              [nzHeader]="item?.name"
+              [nzActive]="true"
+              [nzDisabled]="data.disabled"
+            >
+              <div class="bordered-table-container">
+                <div class="row">
+                  <div class="col-md-4 col-xl-3">
+                    <input
+                      #valueDriverSearchInput
+                      nz-input
+                      type="text"
+                      placeholder="Search by Value Drivers"
+                      class="form-input"
+                      (input)="
+                        searchValueDriver(i, j, valueDriverSearchInput.value)
+                      "
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <nz-table
+                #valueDriverComponentTable
+                [nzData]="item?.displayComponents"
+                [nzShowPagination]="false"
+                class="view-table"
+                [nzScroll]="{ x: 'auto' }"
+              >
+                <thead>
+                  <tr>
+                    <th nzWidth="120px" class="text-center">Sr. No.</th>
+                    <th>Value Drivers Components</th>
+                    <th nzWidth="140px" class="text-center">
+                      Select
+                      <nz-switch
+                        [ngModel]="checkAllSelection(i, j)"
+                        (ngModelChange)="postSaveAllComponents(i, j, $event)"
+                        [nzDisabled]="
+                          isView ||
+                          !(
+                            filterValueDriverIndustry &&
+                            filterValueDriverGeography
+                          )
+                        "
+                      ></nz-switch>
+                    </th>
+                    <th nzWidth="180px" class="text-center"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (
+                    component of item?.displayComponents;
+                    track component;
+                    let k = $index
+                  ) {
+                    <tr
+                      [class.colored-tr]="k % 2 != 0"
+                      [class.last-tr]="
+                        k === item?.displayComponents?.length - 1
+                      "
+                    >
+                      <td class="text-center">{{ k + 1 }}</td>
+                      <td>{{ component?.name ?? "-" }}</td>
+                      <td class="text-center">
+                        <nz-switch
+                          [ngModel]="checkSelection(i, j, k)"
+                          (ngModelChange)="
+                            postSaveValueDriverComponent(i, j, k, $event)
+                          "
+                          [nzDisabled]="
+                            isView ||
+                            !(
+                              filterValueDriverIndustry &&
+                              filterValueDriverGeography
+                            )
+                          "
+                        ></nz-switch>
+                      </td>
+                      <td class="text-center">
+                        @if (checkSelection(i, j, k)) {
+                          <span
+                            class="text-underline text-primary cursor-pointer"
+                            (click)="onViewClientComponent(i, j, k)"
+                          >
+                            View
+                          </span>
+                        } @else {
+                          <span class="text-be"> Not Selected </span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </nz-table>
+
+              @if (
+                displayValueDrivers[i]?.value_driver_categories?.length - 1 !==
+                j
+              ) {
+                <hr class="value-driver-separator" />
+              }
+            </nz-collapse-panel>
+          }
+        </nz-collapse>
+      }
+    }
+  </section>
+</nz-card>

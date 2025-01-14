@@ -7,14 +7,15 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AddEditDocumentComponent } from './add-edit-document/add-edit-document.component';
 import { DocumentPropertiesComponent } from './add-edit-document/document-properties/document-properties.component';
 import {
-    AssumptionIconComponent, DeleteIconComponent,
-    DocumentIconComponent,
-    EditIconComponent,
-    InvestmentIconComponent,
-    OpportunityIconComponent,
-    SettingsIconComponent,
-    SummaryIconComponent,
-    ValueDriverIconComponent,
+  AssumptionIconComponent,
+  DeleteIconComponent,
+  DocumentIconComponent,
+  EditIconComponent,
+  InvestmentIconComponent,
+  OpportunityIconComponent,
+  SettingsIconComponent,
+  SummaryIconComponent,
+  ValueDriverIconComponent,
 } from '../shared/components/icon/icon.component';
 import { OpportunityOverviewComponent } from './add-edit-document/opportunity-overview/opportunity-overview.component';
 import {
@@ -23,9 +24,11 @@ import {
   QuillViewHTMLComponent,
 } from 'ngx-quill';
 import { DocumentsService } from './shared/services/documents.service';
-import { DocumentAssumptionsComponent } from './add-edit-document/document-assumptions/document-assumptions.component';
 import { AddViewCommentComponent } from '../shared/components/add-view-comment/app-view-comment.component';
 import { InvestmentsComponent } from './add-edit-document/investments/investments.component';
+import { ValueDriversComponent } from './add-edit-document/value-drivers/value-drivers.component';
+import { AssumptionsComponent } from './add-edit-document/assumptions/assumptions.component';
+import { SummaryComponent } from './add-edit-document/summary/summary.component';
 
 @NgModule({
   declarations: [
@@ -33,8 +36,10 @@ import { InvestmentsComponent } from './add-edit-document/investments/investment
     AddEditDocumentComponent,
     DocumentPropertiesComponent,
     OpportunityOverviewComponent,
-    DocumentAssumptionsComponent,
+    AssumptionsComponent,
     InvestmentsComponent,
+    ValueDriversComponent,
+    SummaryComponent,
   ],
   imports: [
     CommonModule,

@@ -46,15 +46,20 @@ export class OpportunityOverviewComponent implements OnInit {
     this.route.params.subscribe((route) => {
       this.documentId = +route['id'];
 
-      this.getDocumentOverview();
+      this.getDocumentOpportunityOverview();
     });
   }
 
-  getDocumentOverview() {
+  getDocumentOpportunityOverview() {
     this.http
       .getApi(`${documentsApiPaths.opportunityOverview}/${this.documentId}/`)
       .subscribe({
-        next: (res: any) => {},
+        next: (res: any) => {
+          this.objectives = res?.objectives;
+          this.challenges = res?.challenges;
+          this.solutionCapabilities = res?.solution_capabilities;
+          this.customerStories = res?.customer_stories;
+        },
         error: (error: any) => {
           if (error?.status !== 404) {
             console.log(error);
@@ -157,7 +162,7 @@ export class OpportunityOverviewComponent implements OnInit {
     } else {
       this.http
         .putApi(
-          `${documentsApiPaths.opportunityOverview}/${this.documentId}/update`,
+          `${documentsApiPaths.opportunityOverview}/${this.documentId}/update/`,
           formData,
         )
         .subscribe({

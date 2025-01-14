@@ -4,6 +4,16 @@ import { HttpService } from '../../../shared/services/http.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../../shared/services/global.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 
 @Component({
   selector: 'app-investments',
@@ -11,8 +21,12 @@ import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
   styleUrl: './investments.component.scss',
 })
 export class InvestmentsComponent implements OnInit {
+  route = inject(ActivatedRoute);
+  router = inject(Router);
   message = inject(NzMessageService);
+  modal = inject(NzModalService);
   gs = inject(GlobalService);
+  fb = inject(FormBuilder);
 
   documentService = inject(DocumentsService);
   http = inject(HttpService);
@@ -23,6 +37,15 @@ export class InvestmentsComponent implements OnInit {
   investments: any[] = [];
   totalInvestments: any;
 
+  isEditInvestment: boolean = false;
+
+  addEditInvestmentForm: FormGroup = this.fb.group({
+    id: [undefined, []],
+    name: [undefined, [Validators.required]],
+    total: [undefined, [Validators.required]],
+    yearlyValues: this.fb.array([]),
+  });
+
   categoryCreate: { name: string; total: string; listOfYears: Array<string> } =
     {
       name: '',
@@ -31,18 +54,31 @@ export class InvestmentsComponent implements OnInit {
     };
 
   ngOnInit() {
+    this.route.params.subscribe((route) => {
+      this.documentId = +route['id'];
+    });
+
     this.documentService.documentSubject.subscribe((value: any) => {
       if (value) {
         this.horizonValue = value?.planning_range;
+        this.yearlyValues.clear();
+        this.horizonTable = [];
+
         for (let i = 1; i <= this.horizonValue; i++) {
           this.horizonTable.push(i);
           this.categoryCreate.listOfYears.push('');
+          this.yearlyValues.push(
+            new FormControl(undefined, [Validators.required]),
+          );
         }
-        this.documentId = +value?.id;
 
         this.getInvestmentsData();
       }
     });
+  }
+
+  get yearlyValues(): FormArray {
+    return this.addEditInvestmentForm.get('yearlyValues') as FormArray;
   }
 
   getInvestmentsData() {
@@ -65,5 +101,110 @@ export class InvestmentsComponent implements OnInit {
           this.message.error(error?.error?.message ?? 'Something went wrong');
         },
       });
+  }
+
+  onClickEditInvestment(data: any) {
+    this.addEditInvestmentForm.patchValue({
+      id: data?.id,
+      name: data?.category,
+      total: data?.total_year,
+      yearlyValues: data?.list_of_years,
+    });
+
+    this.isEditInvestment = true;
+  }
+
+  onAddSaveInvestment() {
+    if (this.addEditInvestmentForm.invalid) {
+      this.message.error('Marked fields are mandatory.');
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditInvestmentForm);
+      return;
+    }
+
+    const formValues = this.addEditInvestmentForm.value;
+
+    const formData: any = {
+      category: formValues.name,
+      list_of_years: formValues.yearlyValues,
+    };
+
+    if (!this.isEditInvestment) {
+      this.http
+        .postApi(
+          `${documentsApiPaths.documentInvestments}/create/${this.documentId}/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Added successfully');
+            this.addEditInvestmentForm.reset();
+            this.getInvestmentsData();
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    } else {
+      // formData.id = formValues.id;
+      this.http
+        .putApi(
+          `${documentsApiPaths.documentInvestments}/${this.documentId}/${formValues.id}/update/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Saved successfully');
+            this.addEditInvestmentForm.reset();
+            this.isEditInvestment = false;
+            this.getInvestmentsData();
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    }
+  }
+
+  onClickDelete(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Investment',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
+  onDelete(data: any) {
+    this.http
+      .deleteApi(
+        `${documentsApiPaths.documentInvestments}/${this.documentId}/${data.id}/delete/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.getInvestmentsData();
+          this.modal.closeAll();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onProceed() {
+    this.router.navigate([], {
+      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+    });
   }
 }
