@@ -60,6 +60,9 @@
       ></investment-icon>
       {{ "Investments" }}
     </ng-template>
+    <ng-template nz-tab>
+      <app-investments></app-investments>
+    </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="summaryTabTemplate">
     <ng-template #summaryTabTemplate>

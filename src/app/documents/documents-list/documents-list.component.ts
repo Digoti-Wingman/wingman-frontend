@@ -5,6 +5,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { productRoute } from '../../masters/shared/MastersRoutePaths';
 import { documentRoutePaths } from '../shared/DocumentRoutePaths';
 import { RoutePaths } from '../../shared/RoutePaths';
+import { documentsApiPaths } from '../shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-documents-list',
@@ -62,17 +63,36 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
 
     this.getLists();
     this.onFilter();
+    this.getDocumentLists();
   }
 
   getLists() {
     this.gs.getProductList();
   }
 
+  getDocumentLists() {
+    this.http.getApi(`${documentsApiPaths.documentDetails}/`).subscribe({
+      next: (res: any) => {
+        this.documents = res;
+        this.documents.forEach((document: any) => {
+          document.productList = this.gs.productList
+            .filter((product: any) => document?.product?.includes(product?.id))
+            ?.map((product: any) => product?.name);
+        });
+        this.onFilter();
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong.');
+      },
+    });
+  }
+
   onFilter() {
     let filteredData = this.documents;
 
     filteredData = filteredData?.filter((document: any) => {
-      return document?.doc_name
+      return document?.document_name
         ?.toString()
         ?.toLowerCase()
         ?.includes(this.filterSearch?.toLowerCase());
@@ -80,9 +100,7 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
 
     if (this.filterProduct) {
       filteredData = filteredData?.filter((document: any) => {
-        return document?.products
-          ?.map((product: any) => product?.product_id)
-          ?.includes(this.filterProduct);
+        return document?.product?.includes(this.filterProduct);
       });
     }
 
@@ -97,4 +115,6 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
     this.gs.breadcrumbs = [];
     this.gs.gOptions = [];
   }
+
+  protected readonly documentRoutePaths = documentRoutePaths;
 }

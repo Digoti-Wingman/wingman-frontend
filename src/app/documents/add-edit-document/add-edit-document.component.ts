@@ -5,6 +5,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { documentRoutePaths } from '../shared/DocumentRoutePaths';
+import { DocumentsService } from '../shared/services/documents.service';
 
 @Component({
   selector: 'app-add-edit-document',
@@ -18,6 +19,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
 
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
+  protected readonly documentService = inject(DocumentsService);
 
   protected readonly globalRoutes = new RoutePaths();
 
@@ -43,6 +45,10 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
           title: 'Create Document',
         });
 
+        this.documentService.updateDetails(undefined);
+        this.documentService.isEdit = false;
+        this.documentService.editId = undefined;
+
         return;
       }
 
@@ -55,9 +61,13 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
       this.isEdit = true;
       this.editId = +route['id'];
 
+      this.documentService.getDocumentDetails(this.editId);
+      this.documentService.isEdit = true;
+      this.documentService.editId = this.editId;
+
       this.gs.breadcrumbs.push(
         {
-          title: 'Document',
+          title: '-',
         },
         {
           title: 'Edit',
@@ -73,6 +83,15 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
 
   onTabChange(index: number) {
     // console.log(index);
+    if (this.isEdit) {
+      this.documentService.getDocumentDetails(this.editId);
+      this.documentService.isEdit = true;
+      this.documentService.editId = this.editId;
+    } else {
+      this.documentService.updateDetails(undefined);
+      this.documentService.isEdit = false;
+      this.documentService.editId = undefined;
+    }
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: index },

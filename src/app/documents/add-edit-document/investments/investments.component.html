@@ -1,0 +1,87 @@
+<nz-card nzHoverable nzBorderless>
+  <p class="font-20 font-500 text-secondary">Investments</p>
+
+  <nz-table
+    [nzData]="investments"
+    [nzShowPagination]="false"
+    [nzShowSizeChanger]="false"
+    [nzScroll]="{ x: 'auto' }"
+  >
+    <thead>
+      <tr>
+        <th class="br-l-6">Category</th>
+        <th>
+          {{ horizonValue }} {{ horizonValue > 1 ? "Years" : "Year" }} Total
+        </th>
+        @for (year of horizonTable; track year; let i = $index) {
+          <th>
+            Year {{ i + 1 }}
+          </th>
+        }
+        <th class="br-r-6"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (investment of investments; track investment; let i = $index) {
+        <tr>
+          <td>{{ investment?.category ?? "-" }}</td>
+          <td>{{ investment?.total_year ?? "-" }}</td>
+          @for (
+            yearValue of investment?.list_of_years;
+            track yearValue;
+            let j = $index
+          ) {
+            <td>{{ yearValue ?? "-" }}</td>
+          }
+          <td>
+            <edit-icon></edit-icon>
+            <delete-icon color="#DF4949"></delete-icon>
+          </td>
+        </tr>
+      }
+      <tr>
+        <td>
+          <input
+            nz-input
+            type="text"
+            placeholder="Enter Category"
+            [(ngModel)]="categoryCreate.name"
+          />
+        </td>
+        <td>
+          <input
+            nz-input
+            type="number"
+            placeholder="Enter Value"
+            [(ngModel)]="categoryCreate.total"
+          />
+        </td>
+        @for (
+          yearValue of categoryCreate?.listOfYears;
+          track yearValue;
+          let j = $index
+        ) {
+          <td>
+            <input
+              nz-input
+              type="number"
+              placeholder="Enter Value"
+              [(ngModel)]="categoryCreate.listOfYears[j]"
+            />
+          </td>
+        }
+      </tr>
+      <tr>
+        <td>{{ (totalInvestments?.category | titlecase) ?? "-" }}</td>
+        <td>{{ totalInvestments?.total_year ?? "-" }}</td>
+        @for (
+          yearValue of totalInvestments?.list_of_years;
+          track yearValue;
+          let j = $index
+        ) {
+          <td>{{ yearValue ?? "-" }}</td>
+        }
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-card>

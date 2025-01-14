@@ -1,6 +1,9 @@
 export const documentsApiPaths = {
-  documents: 'documents',
   document: 'document',
+  documents: 'documents',
+  documentDetails: 'document-details',
+  opportunityOverview: 'opportunity-overview',
   comments: 'comments',
   documentInputAssumptions: 'document-input-assumptions',
+  documentInvestments: 'customer-document-investment',
 };

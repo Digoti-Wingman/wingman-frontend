@@ -1,4 +1,4 @@
-<nz-card nzBorderless nzHoverable>
+<nz-card nzBorderless nzHoverable [nzLoading]="documentService.isLoading">
   <form [formGroup]="propertiesForm" (ngSubmit)="onSubmit()">
     <div class="row">
       <div class="col-md-6 col-xl-5">
@@ -121,12 +121,8 @@
               nzPlaceHolder="Select"
               formControlName="currency"
             >
-              @for (industry of gs.industryList; track industry) {
-                <nz-option
-                  [nzLabel]="industry?.name"
-                  [nzValue]="industry?.industry_id"
-                ></nz-option>
-              }
+              <nz-option nzLabel="INR" nzValue="INR"></nz-option>
+              <nz-option nzLabel="USD" nzValue="USD"></nz-option>
             </nz-select>
             <ng-template #currencyError let-control>
               @if (control?.hasError("required")) {
@@ -141,7 +137,7 @@
       <!-- Planning Range -->
       <div class="col-md-6 col-xl-5">
         <nz-form-label nzNoColon>
-          Planning Range
+          Horizon
         </nz-form-label>
         <nz-form-item>
           <nz-form-control [nzErrorTip]="planningRangeError">
@@ -150,12 +146,13 @@
               nzPlaceHolder="Select"
               formControlName="planningRange"
             >
-              @for (industry of gs.industryList; track industry) {
-                <nz-option
-                  [nzLabel]="industry?.name"
-                  [nzValue]="industry?.industry_id"
-                ></nz-option>
-              }
+              <nz-option nzLabel="1 Year" [nzValue]="1"></nz-option>
+              <nz-option nzLabel="2 Years" [nzValue]="2"></nz-option>
+              <nz-option nzLabel="3 Years" [nzValue]="3"></nz-option>
+              <nz-option nzLabel="4 Years" [nzValue]="4"></nz-option>
+              <nz-option nzLabel="5 Years" [nzValue]="5"></nz-option>
+              <nz-option nzLabel="6 Years" [nzValue]="6"></nz-option>
+              <nz-option nzLabel="7 Years" [nzValue]="7"></nz-option>
             </nz-select>
             <ng-template #planningRangeError let-control>
               @if (control?.hasError("required")) {
@@ -185,7 +182,7 @@
               @for (industry of gs.industryList; track industry) {
                 <nz-option
                   [nzLabel]="industry?.name"
-                  [nzValue]="industry?.industry_id"
+                  [nzValue]="industry?.id"
                 ></nz-option>
               }
             </nz-select>
@@ -217,7 +214,7 @@
               @for (product of gs.productList; track product) {
                 <nz-option
                   [nzLabel]="product?.name"
-                  [nzValue]="product?.product_id"
+                  [nzValue]="product?.id"
                 ></nz-option>
               }
             </nz-select>

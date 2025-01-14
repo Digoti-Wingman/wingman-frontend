@@ -457,7 +457,7 @@ nz-pagination {
       }
     }
 
-    &:not(.ant-pagination-item-active, :last-child, :first-child):hover {
+    &:not(.ant-pagination-item-active, .ant-pagination-prev, .ant-pagination-next):hover {
       border: 1px solid #58b761;
     }
   }

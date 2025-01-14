@@ -7,14 +7,14 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AddEditDocumentComponent } from './add-edit-document/add-edit-document.component';
 import { DocumentPropertiesComponent } from './add-edit-document/document-properties/document-properties.component';
 import {
-  AssumptionIconComponent,
-  DocumentIconComponent,
-  EditIconComponent,
-  InvestmentIconComponent,
-  OpportunityIconComponent,
-  SettingsIconComponent,
-  SummaryIconComponent,
-  ValueDriverIconComponent,
+    AssumptionIconComponent, DeleteIconComponent,
+    DocumentIconComponent,
+    EditIconComponent,
+    InvestmentIconComponent,
+    OpportunityIconComponent,
+    SettingsIconComponent,
+    SummaryIconComponent,
+    ValueDriverIconComponent,
 } from '../shared/components/icon/icon.component';
 import { OpportunityOverviewComponent } from './add-edit-document/opportunity-overview/opportunity-overview.component';
 import {
@@ -25,6 +25,7 @@ import {
 import { DocumentsService } from './shared/services/documents.service';
 import { DocumentAssumptionsComponent } from './add-edit-document/document-assumptions/document-assumptions.component';
 import { AddViewCommentComponent } from '../shared/components/add-view-comment/app-view-comment.component';
+import { InvestmentsComponent } from './add-edit-document/investments/investments.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { AddViewCommentComponent } from '../shared/components/add-view-comment/a
     DocumentPropertiesComponent,
     OpportunityOverviewComponent,
     DocumentAssumptionsComponent,
+    InvestmentsComponent,
   ],
   imports: [
     CommonModule,
@@ -52,6 +54,7 @@ import { AddViewCommentComponent } from '../shared/components/add-view-comment/a
     QuillEditorComponent,
     QuillViewComponent,
     AddViewCommentComponent,
+    DeleteIconComponent,
   ],
   providers: [DocumentsService],
 })

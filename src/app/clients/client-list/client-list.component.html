@@ -40,7 +40,7 @@
       [nzShowSizeChanger]="false"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
-      [nzScroll]="{ x: 'auto'}"
+      [nzScroll]="{ x: 'auto' }"
     >
       <thead>
         <tr>
@@ -63,17 +63,20 @@
           <td>
             {{ (pageIndex - 1) * pageSize + i + 1 }}
           </td>
-          <td>{{ data?.company_id ?? '-' }}</td>
-          <td>{{ data?.company_name ?? '-' }}</td>
-          <td>{{ data?.contact_no ?? '-' }}</td>
-          <td>{{ data?.email_id ?? '-' }}</td>
-          <td>{{ data?.users_count ?? '-' }}</td>
+          <td>{{ data?.company_id ?? "-" }}</td>
+          <td>{{ data?.company_name ?? "-" }}</td>
+          <td>{{ data?.contact_no ?? "-" }}</td>
+          <td>{{ data?.email_id ?? "-" }}</td>
+          <td>{{ data?.users_count ?? "-" }}</td>
           <td>
-            <nz-switch [ngModel]="!data?.is_deleted" (ngModelChange)="onStatusChange(data, $event)"></nz-switch>
+            <nz-switch
+              [ngModel]="!data?.is_deleted"
+              (ngModelChange)="onStatusChange(data, $event)"
+            ></nz-switch>
           </td>
           <td>
-            <p>{{ (data?.created_at | date: 'dd/MM/yyyy') ?? '-' }}</p>
-            <p>{{ (data?.created_by?.username) ?? '-' }}</p>
+            <p>{{ (data?.created_at | date: "dd/MM/yyyy") ?? "-" }}</p>
+            <p>{{ data?.created_by?.username ?? "-" }}</p>
           </td>
           <td>
             <span class="table-operation">
@@ -89,12 +92,26 @@
                 <ul nz-menu class="table-dropdown-menu">
                   <li
                     nz-menu-item
-                    [routerLink]="['/', globalRoutePaths.clients, routePaths.viewClient, data?.id]"
-                  >View</li>
+                    [routerLink]="[
+                      '/',
+                      globalRoutePaths.clients,
+                      routePaths.viewClient,
+                      data?.id,
+                    ]"
+                  >
+                    View
+                  </li>
                   <li
                     nz-menu-item
-                    [routerLink]="['/', globalRoutePaths.clients, routePaths.editClient, data?.id]"
-                  >Edit</li>
+                    [routerLink]="[
+                      '/',
+                      globalRoutePaths.clients,
+                      routePaths.editClient,
+                      data?.id,
+                    ]"
+                  >
+                    Edit
+                  </li>
                   <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
@@ -108,7 +125,15 @@
       [nzPageSize]="pageSize"
       [nzTotal]="totalCount"
       [nzItemRender]="renderItemTemplate"
+      [nzShowTotal]="showTotalCount"
+      (nzPageSizeChange)="pageSize = $event; onFilter()"
+      (nzPageIndexChange)="pageIndex = $event; onFilter()"
     ></nz-pagination>
+    <ng-template #showTotalCount
+      ><span class="font-12 font-400"
+        ><span class="font-600">{{ totalCount }}</span> results found.</span
+      ></ng-template
+    >
     <ng-template #renderItemTemplate let-type let-page="page">
       @switch (type) {
         @case ("page") {

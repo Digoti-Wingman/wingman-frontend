@@ -52,6 +52,7 @@ export class DocumentAssumptionsComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.assumptionData = res;
+          this.totalVisibleProducts = res?.length;
           this.formatAssumptions();
           this.onFilter();
         },
@@ -63,6 +64,26 @@ export class DocumentAssumptionsComponent implements OnInit {
   }
 
   formatAssumptions() {
+    const sharedAssumptionIndex = this.assumptionData.findIndex(
+      (data: any) => data?.shared_assumptions?.length > 0,
+    );
+    if (sharedAssumptionIndex !== -1) {
+      const sharedAssumptions = this.assumptionData[sharedAssumptionIndex];
+
+      const temp = {
+        product_name: 'Shared',
+        assumptions: sharedAssumptions?.shared_assumptions,
+      };
+
+      if (this.assumptionData?.length > 1) {
+        this.assumptionData[sharedAssumptionIndex] = this.assumptionData[0];
+        this.assumptionData[0] = temp;
+      }
+    }
+
+    this.assumptionData = this.assumptionData?.filter(
+      (product: any) => product?.assumptions?.length !== 0,
+    );
     this.assumptionData?.forEach((data: any, index: number) => {
       data?.assumptions?.forEach((item: any) => {
         item.industryNames = item?.industry?.map(

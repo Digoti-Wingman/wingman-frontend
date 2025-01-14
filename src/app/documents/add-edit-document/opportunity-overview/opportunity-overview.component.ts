@@ -3,6 +3,8 @@ import { GlobalService } from '../../../shared/services/global.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { HttpService } from '../../../shared/services/http.service';
+import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-opportunity-overview',
@@ -16,6 +18,7 @@ export class OpportunityOverviewComponent implements OnInit {
   protected readonly message = inject(NzMessageService);
 
   protected readonly gs = inject(GlobalService);
+  protected readonly http = inject(HttpService);
 
   objectives: any;
   challenges: any;
@@ -23,6 +26,7 @@ export class OpportunityOverviewComponent implements OnInit {
   customerStories: any;
   quillInput: any;
 
+  isCreateMode = false;
   isAddEditPointModal: boolean = false;
   isEditModal: boolean = false;
   modalType:
@@ -41,7 +45,25 @@ export class OpportunityOverviewComponent implements OnInit {
   ngOnInit() {
     this.route.params.subscribe((route) => {
       this.documentId = +route['id'];
+
+      this.getDocumentOverview();
     });
+  }
+
+  getDocumentOverview() {
+    this.http
+      .getApi(`${documentsApiPaths.opportunityOverview}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {},
+        error: (error: any) => {
+          if (error?.status !== 404) {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          } else {
+            this.isCreateMode = true;
+          }
+        },
+      });
   }
 
   onOpenAddEditPointModal(
@@ -92,9 +114,65 @@ export class OpportunityOverviewComponent implements OnInit {
   }
 
   onProceed() {
-    this.router.navigate([], {
-      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
-    });
+    if (
+      (this.objectives?.obs?.length === 1 &&
+        this.objectives?.obs[0].insert === '\n') ||
+      (this.challenges?.obs?.length === 1 &&
+        this.challenges?.obs[0].insert === '\n') ||
+      (this.solutionCapabilities?.obs?.length === 1 &&
+        this.solutionCapabilities?.obs[0].insert === '\n') ||
+      (this.customerStories?.obs?.length === 1 &&
+        this.customerStories?.obs[0].insert === '\n')
+    ) {
+      this.message.error('Please enter data in all fields.');
+      return;
+    }
+
+    const formData: any = {
+      document_detail: this.documentId,
+      objectives: this.objectives,
+      challenges: this.challenges,
+      solution_capabilities: this.solutionCapabilities,
+      customer_stories: this.customerStories,
+    };
+
+    if (this.isCreateMode) {
+      this.http
+        .postApi(
+          `${documentsApiPaths.opportunityOverview}/${this.documentId}/create/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Saved successfully.');
+            this.router.navigate([], {
+              queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+            });
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    } else {
+      this.http
+        .putApi(
+          `${documentsApiPaths.opportunityOverview}/${this.documentId}/update`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Saved successfully.');
+            this.router.navigate([], {
+              queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+            });
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    }
   }
 
   onModalClose() {
