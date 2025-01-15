@@ -4,6 +4,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../../shared/services/global.service';
 import { HttpService } from '../../../shared/services/http.service';
 import { DocumentsService } from '../../shared/services/documents.service';
+import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-value-drivers',
@@ -27,10 +28,10 @@ export class ValueDriversComponent implements OnInit {
       this.getDocumentValueDrivers();
     });
 
-    this.documentService.documentSubject.subscribe((value: any) => {
-      if (value) {
-      }
-    });
+    // this.documentService.documentSubject.subscribe((value: any) => {
+    //   if (value) {
+    //   }
+    // });
   }
 
   valueDriverTabIndex: number = 0;
@@ -40,16 +41,64 @@ export class ValueDriversComponent implements OnInit {
   filterValueDriverIndustry: any;
   filterValueDriverGeography: any;
 
+  isAnnual: boolean = false;
+
   isView: boolean = false;
-  getDocumentValueDrivers() {}
+  getDocumentValueDrivers() {
+    this.http
+      .getApi(`${documentsApiPaths.documentValueDrivers}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.valueDrivers = res;
 
-  onFilterValueDrivers() {}
+          this.onFilterValueDrivers();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
 
-  searchValueDriver(
-    productIndex: number,
-    categoryIndex: number,
-    text: string,
-  ) {}
+  onFilterValueDrivers() {
+    let filteredData = JSON.parse(JSON.stringify(this.valueDrivers));
+
+    filteredData = filteredData?.filter(
+      (data: any) => data?.categories?.length > 0,
+    );
+
+    filteredData?.forEach((data: any) => {
+      data?.categories?.forEach((item: any) => {
+        item.client_value_driver_category_master.displayComponents =
+          item.client_value_driver_category_master.components;
+      });
+
+      data.categories = data?.categories?.filter(
+        (item: any) =>
+          item?.client_value_driver_category_master?.components?.length > 0,
+      );
+    });
+
+    this.displayValueDrivers = filteredData;
+  }
+
+  searchValueDriver(productIndex: number, categoryIndex: number, text: string) {
+    let category =
+      this.displayValueDrivers[productIndex]?.categories[categoryIndex];
+
+    let components =
+      category?.client_value_driver_category_master?.components?.filter(
+        (component: any) =>
+          component?.name
+            ?.toString()
+            ?.toLowerCase()
+            ?.includes(text?.toLowerCase()),
+      );
+
+    this.displayValueDrivers[productIndex].categories[
+      categoryIndex
+    ].client_value_driver_category_master.displayComponents = components;
+  }
 
   checkSelection(
     productIndex: number,
@@ -81,4 +130,10 @@ export class ValueDriversComponent implements OnInit {
     categoryIndex: number,
     status: boolean,
   ) {}
+
+  onProceed() {
+    this.router.navigate([], {
+      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+    });
+  }
 }

@@ -6,4 +6,5 @@ export const documentsApiPaths = {
   comments: 'comments',
   documentInputAssumptions: 'document-input-assumptions',
   documentInvestments: 'customer-document-investment',
+  documentValueDrivers: 'customer-document-category',
 };

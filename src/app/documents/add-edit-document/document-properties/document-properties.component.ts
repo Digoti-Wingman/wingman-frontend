@@ -29,40 +29,54 @@ export class DocumentPropertiesComponent implements OnInit {
   propertiesForm!: FormGroup;
 
   ngOnInit() {
+    this.createForm();
     this.getLists();
 
     this.documentService.documentSubject.subscribe((value: any) => {
-      if (!value) {
-        this.createForm();
-        return;
+      if (value) {
+        this.patchForm(value);
       }
-      this.createForm(value);
     });
   }
 
   getLists() {
     this.gs.getProductList();
     this.gs.getIndustryList();
+    this.gs.getGeographyList();
   }
 
   createForm(data?: any) {
+    this.propertiesForm = this.fb.group({
+      logo: [undefined, [Validators.required]],
+      accountName: [data?.account_name, [Validators.required]],
+      opportunityId: [data?.opportunity_id, []],
+      documentName: [data?.document_name, [Validators.required]],
+      currency: [data?.currency, [Validators.required]],
+      conversionRate: [data?.currency_value, [Validators.required]],
+      planningRange: [data?.planning_range, []],
+      industry: [data?.industry[0] ?? undefined, [Validators.required]],
+      geography: [data?.geography[0] ?? undefined, [Validators.required]],
+      product: [data?.product ?? undefined, [Validators.required]],
+    });
+  }
+
+  patchForm(data: any) {
     let imageName: string = '';
     if (data?.company_logo_image) {
       const parts = data?.company_logo_image?.split('/');
       imageName = parts[parts?.length - 1];
     }
-    this.propertiesForm = this.fb.group({
-      logo: [
-        imageName ? { name: imageName } : undefined,
-        [Validators.required],
-      ],
-      accountName: [data?.account_name, [Validators.required]],
-      opportunityId: [data?.opportunity_id, []],
-      documentName: [data?.document_name, [Validators.required]],
-      currency: [data?.currency, []],
-      planningRange: [data?.planning_range, []],
-      industry: [data?.industry, [Validators.required]],
-      product: [data?.product, [Validators.required]],
+    this.propertiesForm.patchValue({
+      logo: { name: imageName },
+      accountName: data?.account_name,
+      opportunityId: data?.opportunity_id,
+      documentName: data?.document_name,
+      currency: data?.currency,
+      conversionRate: data?.currency_value,
+      planningRange: data?.planning_range,
+      industry: data?.industry[0] ?? undefined,
+      geography: data?.geography[0] ?? undefined,
+      product: data?.product,
     });
   }
 
@@ -97,10 +111,11 @@ export class DocumentPropertiesComponent implements OnInit {
     formData.append('opportunity_id', formValue?.opportunityId);
     formData.append('document_name', formValue?.documentName);
     formData.append('currency', formValue?.currency);
+    formData.append('currency_value', formValue?.conversionRate);
     formData.append('planning_range', formValue?.planningRange);
-    for (let industry of formValue.industry) {
-      formData.append('industry', industry);
-    }
+    formData.append('industry', formValue?.industry);
+    formData.append('geography', formValue?.geography);
+
     for (let product of formValue.product) {
       formData.append('product', product);
     }

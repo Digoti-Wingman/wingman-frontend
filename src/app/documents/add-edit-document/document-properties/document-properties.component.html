@@ -52,7 +52,7 @@
               formControlName="accountName"
             />
             <ng-template #accountNameError let-control>
-              @if (control?.hasError("required")) {
+              @if (control?.hasError('required')) {
                 Name is required
               }
             </ng-template>
@@ -65,7 +65,6 @@
       <div class="col-md-6 col-xl-5">
         <nz-form-label nzNoColon>
           Opportunity ID
-          <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control [nzErrorTip]="opportunityIdError">
@@ -113,6 +112,7 @@
       <div class="col-md-6 col-xl-5">
         <nz-form-label nzNoColon>
           Currency
+          <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control [nzErrorTip]="currencyError">
@@ -121,12 +121,46 @@
               nzPlaceHolder="Select"
               formControlName="currency"
             >
-              <nz-option nzLabel="INR" nzValue="INR"></nz-option>
               <nz-option nzLabel="USD" nzValue="USD"></nz-option>
+              <nz-option nzLabel="INR" nzValue="INR"></nz-option>
+              <nz-option nzLabel="EUR" nzValue="EUR"></nz-option>
+              <nz-option nzLabel="GBP" nzValue="GBP"></nz-option>
+              <nz-option nzLabel="KWD" nzValue="KWD"></nz-option>
+              <nz-option nzLabel="AED" nzValue="AED"></nz-option>
+              <nz-option nzLabel="JPY" nzValue="JPY"></nz-option>
+              <nz-option nzLabel="CAD" nzValue="CAD"></nz-option>
+              <nz-option nzLabel="CHF" nzValue="CHF"></nz-option>
+              <nz-option nzLabel="AUD" nzValue="AUD"></nz-option>
+              <nz-option nzLabel="SGD" nzValue="SGD"></nz-option>
             </nz-select>
             <ng-template #currencyError let-control>
               @if (control?.hasError("required")) {
                 Currency is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Currency Conversion Rate -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Currency Conversion Rate
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="rateError">
+            <input
+              nz-input
+              type="number"
+              placeholder="Enter Conversion Rate"
+              class="form-input"
+              formControlName="conversionRate"
+            />
+            <ng-template #rateError let-control>
+              @if (control?.hasError("required")) {
+                Conversion Rate is required
               }
             </ng-template>
           </nz-form-control>
@@ -176,8 +210,6 @@
               class="form-select"
               nzPlaceHolder="Select Industry"
               formControlName="industry"
-              nzMode="multiple"
-              [nzMaxTagCount]="1"
             >
               @for (industry of gs.industryList; track industry) {
                 <nz-option
@@ -189,6 +221,36 @@
             <ng-template #industryError let-control>
               @if (control?.hasError("required")) {
                 Industry is required
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Geography -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon>
+          Geography
+          <span class="text-danger">*</span>
+        </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="geographyError">
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select Geography"
+              formControlName="geography"
+            >
+              @for (geography of gs.geographyList; track geography) {
+                <nz-option
+                  [nzLabel]="geography?.name"
+                  [nzValue]="geography?.id"
+                ></nz-option>
+              }
+            </nz-select>
+            <ng-template #geographyError let-control>
+              @if (control?.hasError("required")) {
+                Geography is required
               }
             </ng-template>
           </nz-form-control>

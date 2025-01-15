@@ -1,16 +1,15 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { MastersService } from '../shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+
 import { GlobalService } from '../../shared/services/global.service';
 import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { industryRoute } from '../shared/MastersRoutePaths';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpService } from '../../shared/services/http.service';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
-import { NzModalService } from 'ng-zorro-antd/modal';
 import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
-import { importDataApiPath } from '../../shared/global.variables';
 
 @Component({
   selector: 'app-industry',

@@ -1,4 +1,86 @@
 ::ng-deep#document-value-drivers{
+  .switch-btns {
+    .btn-container {
+      display: flex;
+
+      span {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        padding: 0.5rem 1.5rem;
+        width: 200px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 400;
+        color: #327E5F;
+        border: 1px solid #D7D7D7;
+
+        span.btn-text {
+          padding: 0;
+          position: relative;
+          z-index: 2;
+          border: none;
+        }
+
+        &::after {
+          content: '';
+          background-color: transparent;
+          position: absolute;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          border-radius: 10px;
+          z-index: 0;
+
+          transition: all 0.4s;
+        }
+
+        &.steady-state::after {
+          left: 0;
+          transform: translateX(50%);
+        }
+
+        &.business-value::after {
+          right: 0;
+          transform: translateX(-50%);
+        }
+
+        &.active {
+          span.btn-text {
+            color: #fff;
+          }
+
+          &.steady-state::after, &.business-value::after {
+            transform: translateX(0);
+            background-color: #327E5F;
+            border-color: #327E5F;
+          }
+        }
+
+        &.steady-state, &.steady-state::after {
+          border-radius: 10px 0 0 10px;
+        }
+
+        &.business-value, &.business-value::after {
+          border-radius: 0 10px 10px 0;
+        }
+      }
+    }
+  }
+
+  .bordered-table-container {
+    padding: 1rem;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid #c1c1c1;
+    border-bottom: none !important;
+
+    input.search-input {
+      padding: 6px 12px;
+    }
+  }
+
   .green-tabs {
     display: flex;
     flex-wrap: nowrap;
@@ -59,5 +141,31 @@
         visibility: visible;
       }
     }
+  }
+}
+
+::ng-deep#collapsible-document-value-drivers {
+  .ant-collapse-header, .ant-collapse-content-box {
+    padding-inline: 0 !important;
+  }
+
+  .ant-collapse-header{
+    column-gap: 0.5rem;
+    align-items: center;
+
+    div:has(.ant-collapse-arrow) {
+      order: 1;
+      display: grid;
+      place-content: center;
+    }
+
+    .ant-collapse-header-text {
+      flex: none;
+    }
+  }
+
+  .value-driver-separator {
+    border-top: 2px dashed #D8D8D8;
+    margin-top: 1.5rem;
   }
 }
