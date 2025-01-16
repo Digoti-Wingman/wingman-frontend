@@ -1032,19 +1032,19 @@ $breakpoints: (
       border: #{$i}px solid #c1c1c1;
     }
 
-    .bl-#{$i} {
+    .b-l-#{$i} {
       border-left: #{$i}px solid #c1c1c1;
     }
 
-    .br-#{$i} {
+    .b-r-#{$i} {
       border-right: #{$i}px solid #c1c1c1;
     }
 
-    .bt-#{$i} {
+    .b-t-#{$i} {
       border-top: #{$i}px solid #c1c1c1;
     }
 
-    .bb-#{$i} {
+    .b-b-#{$i} {
       border-bottom: #{$i}px solid #c1c1c1;
     }
   }
@@ -1057,25 +1057,25 @@ $breakpoints: (
         }
       }
 
-      .bl-#{$screen}-#{$i} {
+      .b-l-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-left: #{$i}px solid #c1c1c1;
         }
       }
 
-      .br-#{$screen}-#{$i} {
+      .b-r-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-right: #{$i}px solid #c1c1c1;
         }
       }
 
-      .bt-#{$screen}-#{$i} {
+      .b-t-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-top: #{$i}px solid #c1c1c1;
         }
       }
 
-      .bb-#{$screen}-#{$i} {
+      .b-b-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-bottom: #{$i}px solid #c1c1c1;
         }

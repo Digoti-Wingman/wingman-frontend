@@ -29,6 +29,12 @@ import { InvestmentsComponent } from './add-edit-document/investments/investment
 import { ValueDriversComponent } from './add-edit-document/value-drivers/value-drivers.component';
 import { AssumptionsComponent } from './add-edit-document/assumptions/assumptions.component';
 import { SummaryComponent } from './add-edit-document/summary/summary.component';
+import {
+  BaseChartDirective,
+  provideCharts,
+  withDefaultRegisterables,
+} from 'ng2-charts';
+import { SettingsComponent } from './add-edit-document/settings/settings.component';
 
 @NgModule({
   declarations: [
@@ -40,6 +46,7 @@ import { SummaryComponent } from './add-edit-document/summary/summary.component'
     InvestmentsComponent,
     ValueDriversComponent,
     SummaryComponent,
+    SettingsComponent,
   ],
   imports: [
     CommonModule,
@@ -60,7 +67,8 @@ import { SummaryComponent } from './add-edit-document/summary/summary.component'
     QuillViewComponent,
     AddViewCommentComponent,
     DeleteIconComponent,
+    BaseChartDirective,
   ],
-  providers: [DocumentsService],
+  providers: [DocumentsService, provideCharts(withDefaultRegisterables())],
 })
 export class DocumentsModule {}

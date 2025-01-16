@@ -76,6 +76,10 @@
       ></summary-icon>
       {{ "Summary" }}
     </ng-template>
+
+    <ng-template nz-tab>
+      <app-summary></app-summary>
+    </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="settingsTabTemplate">
     <ng-template #settingsTabTemplate>
@@ -85,6 +89,10 @@
         classes="mr-1"
       ></settings-icon>
       {{ "Settings" }}
+    </ng-template>
+
+    <ng-template nz-tab>
+      <app-settings></app-settings>
     </ng-template>
   </nz-tab>
 </nz-tabset>
