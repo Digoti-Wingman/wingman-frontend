@@ -143,30 +143,32 @@
       </div>
       <div class="col-12"></div>
 
-      <!-- Currency Conversion Rate -->
-      <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon>
-          Currency Conversion Rate
-          <span class="text-danger">*</span>
-        </nz-form-label>
-        <nz-form-item>
-          <nz-form-control [nzErrorTip]="rateError">
-            <input
-              nz-input
-              type="number"
-              placeholder="Enter Conversion Rate"
-              class="form-input"
-              formControlName="conversionRate"
-            />
-            <ng-template #rateError let-control>
-              @if (control?.hasError("required")) {
-                Conversion Rate is required
-              }
-            </ng-template>
-          </nz-form-control>
-        </nz-form-item>
-      </div>
-      <div class="col-12"></div>
+      @if(propertiesForm.get('currency')?.value !== 'USD') {
+        <!-- Currency Conversion Rate -->
+        <div class="col-md-6 col-xl-5">
+          <nz-form-label nzNoColon>
+            Currency Conversion Rate
+            <span class="text-danger">*</span>
+          </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="rateError">
+              <input
+                nz-input
+                type="number"
+                placeholder="Enter Conversion Rate"
+                class="form-input"
+                formControlName="conversionRate"
+              />
+              <ng-template #rateError let-control>
+                @if (control?.hasError("required")) {
+                  Conversion Rate is required
+                }
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12"></div>
+      }
 
       <!-- Planning Range -->
       <div class="col-md-6 col-xl-5">

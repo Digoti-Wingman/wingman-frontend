@@ -51,12 +51,22 @@ export class DocumentPropertiesComponent implements OnInit {
       accountName: [data?.account_name, [Validators.required]],
       opportunityId: [data?.opportunity_id, []],
       documentName: [data?.document_name, [Validators.required]],
-      currency: [data?.currency, [Validators.required]],
-      conversionRate: [data?.currency_value, [Validators.required]],
+      currency: [data?.currency ?? 'USD', [Validators.required]],
+      conversionRate: [data?.currency_value, []],
       planningRange: [data?.planning_range, []],
       industry: [data?.industry[0] ?? undefined, [Validators.required]],
       geography: [data?.geography[0] ?? undefined, [Validators.required]],
       product: [data?.product ?? undefined, [Validators.required]],
+    });
+
+    this.propertiesForm.get('currency')?.valueChanges.subscribe((value) => {
+      if (value === 'USD') {
+        this.propertiesForm.get('conversionRate')?.clearValidators();
+      } else {
+        this.propertiesForm
+          .get('conversionRate')
+          ?.setValidators([Validators.required]);
+      }
     });
   }
 

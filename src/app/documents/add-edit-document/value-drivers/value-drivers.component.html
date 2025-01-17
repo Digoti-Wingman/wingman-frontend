@@ -103,13 +103,6 @@
                       <nz-switch
                         [ngModel]="checkAllSelection(i, j)"
                         (ngModelChange)="postSaveAllComponents(i, j, $event)"
-                        [nzDisabled]="
-                          isView ||
-                          !(
-                            filterValueDriverIndustry &&
-                            filterValueDriverGeography
-                          )
-                        "
                       ></nz-switch>
                     </th>
                   </tr>
@@ -155,13 +148,6 @@
                           [ngModel]="checkSelection(i, j, k)"
                           (ngModelChange)="
                             postSaveValueDriverComponent(i, j, k, $event)
-                          "
-                          [nzDisabled]="
-                            isView ||
-                            !(
-                              filterValueDriverIndustry &&
-                              filterValueDriverGeography
-                            )
                           "
                         ></nz-switch>
                       </td>
