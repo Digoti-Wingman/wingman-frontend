@@ -148,9 +148,15 @@
       [nzPageSize]="pageSize"
       [nzTotal]="totalCount"
       [nzItemRender]="renderItemTemplate"
+      [nzShowTotal]="showTotalCount"
       (nzPageSizeChange)="pageSize = $event; onFilter()"
       (nzPageIndexChange)="pageIndex = $event; onFilter()"
     ></nz-pagination>
+    <ng-template #showTotalCount
+    ><span class="font-12 font-400"
+    ><span class="font-600">{{ totalCount }}</span> results found.</span
+    ></ng-template
+    >
     <ng-template #renderItemTemplate let-type let-page="page">
       @switch (type) {
         @case ("page") {

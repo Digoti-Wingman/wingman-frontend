@@ -8,6 +8,7 @@ import { AddEditDocumentComponent } from './add-edit-document/add-edit-document.
 import { DocumentPropertiesComponent } from './add-edit-document/document-properties/document-properties.component';
 import {
   AssumptionIconComponent,
+  DeleteIconComponent,
   DocumentIconComponent,
   EditIconComponent,
   InvestmentIconComponent,
@@ -17,6 +18,23 @@ import {
   ValueDriverIconComponent,
 } from '../shared/components/icon/icon.component';
 import { OpportunityOverviewComponent } from './add-edit-document/opportunity-overview/opportunity-overview.component';
+import {
+  QuillEditorComponent,
+  QuillViewComponent,
+  QuillViewHTMLComponent,
+} from 'ngx-quill';
+import { DocumentsService } from './shared/services/documents.service';
+import { AddViewCommentComponent } from '../shared/components/add-view-comment/app-view-comment.component';
+import { InvestmentsComponent } from './add-edit-document/investments/investments.component';
+import { ValueDriversComponent } from './add-edit-document/value-drivers/value-drivers.component';
+import { AssumptionsComponent } from './add-edit-document/assumptions/assumptions.component';
+import { SummaryComponent } from './add-edit-document/summary/summary.component';
+import {
+  BaseChartDirective,
+  provideCharts,
+  withDefaultRegisterables,
+} from 'ng2-charts';
+import { SettingsComponent } from './add-edit-document/settings/settings.component';
 
 @NgModule({
   declarations: [
@@ -24,6 +42,11 @@ import { OpportunityOverviewComponent } from './add-edit-document/opportunity-ov
     AddEditDocumentComponent,
     DocumentPropertiesComponent,
     OpportunityOverviewComponent,
+    AssumptionsComponent,
+    InvestmentsComponent,
+    ValueDriversComponent,
+    SummaryComponent,
+    SettingsComponent,
   ],
   imports: [
     CommonModule,
@@ -39,6 +62,13 @@ import { OpportunityOverviewComponent } from './add-edit-document/opportunity-ov
     SummaryIconComponent,
     SettingsIconComponent,
     ReactiveFormsModule,
+    QuillViewHTMLComponent,
+    QuillEditorComponent,
+    QuillViewComponent,
+    AddViewCommentComponent,
+    DeleteIconComponent,
+    BaseChartDirective,
   ],
+  providers: [DocumentsService, provideCharts(withDefaultRegisterables())],
 })
 export class DocumentsModule {}

@@ -457,7 +457,7 @@ nz-pagination {
       }
     }
 
-    &:not(.ant-pagination-item-active, :last-child, :first-child):hover {
+    &:not(.ant-pagination-item-active, .ant-pagination-prev, .ant-pagination-next):hover {
       border: 1px solid #58b761;
     }
   }
@@ -651,6 +651,7 @@ input.form-input, textarea, textarea[nz-input] {
   width: 100%;
   border-radius: 8px;
   border: 1px solid #d6d6d6;
+  outline: none;
 
   &:focus,
   &:hover {
@@ -1007,6 +1008,12 @@ hr.dashed-hr {
   color: #003a68;
 }
 
+quill-view .ql-editor {
+  padding: 0;
+  height: auto;
+  overflow-y: hidden;
+}
+
 ul, ol {
   list-style-position: inside;
 }
@@ -1025,19 +1032,19 @@ $breakpoints: (
       border: #{$i}px solid #c1c1c1;
     }
 
-    .bl-#{$i} {
+    .b-l-#{$i} {
       border-left: #{$i}px solid #c1c1c1;
     }
 
-    .br-#{$i} {
+    .b-r-#{$i} {
       border-right: #{$i}px solid #c1c1c1;
     }
 
-    .bt-#{$i} {
+    .b-t-#{$i} {
       border-top: #{$i}px solid #c1c1c1;
     }
 
-    .bb-#{$i} {
+    .b-b-#{$i} {
       border-bottom: #{$i}px solid #c1c1c1;
     }
   }
@@ -1050,25 +1057,25 @@ $breakpoints: (
         }
       }
 
-      .bl-#{$screen}-#{$i} {
+      .b-l-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-left: #{$i}px solid #c1c1c1;
         }
       }
 
-      .br-#{$screen}-#{$i} {
+      .b-r-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-right: #{$i}px solid #c1c1c1;
         }
       }
 
-      .bt-#{$screen}-#{$i} {
+      .b-t-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-top: #{$i}px solid #c1c1c1;
         }
       }
 
-      .bb-#{$screen}-#{$i} {
+      .b-b-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-bottom: #{$i}px solid #c1c1c1;
         }

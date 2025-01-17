@@ -104,13 +104,7 @@ export class EditIconComponent {
       [style]="{ color: color }"
       class="cursor-pointer"
     >
-      <svg
-        width="25"
-        height="24"
-        viewBox="0 0 25 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
+      <svg viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path
           d="M4.66211 7.00317H20.6621"
           stroke="currentColor"

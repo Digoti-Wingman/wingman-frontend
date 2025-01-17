@@ -1,0 +1,210 @@
+<nz-card nzHoverable nzBorderless>
+  @if (currentMode === undefined) {
+    <div class="row row-gap-16">
+      @for (setting of settings; track setting; let i = $index) {
+        <div class="col-md-6">
+          <div
+            class="setting-category cursor-pointer"
+            (click)="currentMode = setting?.title"
+          >
+            <div class="d-flex col-gap-12">
+              <span>
+                <img
+                  [src]="'assets/icons/' + setting?.icon"
+                  [alt]="setting?.icon"
+                />
+              </span>
+              <div class="flex-grow-1">
+                <p class="font-16 font-500 text-secondary">
+                  {{ setting?.title ?? "-" }}
+                </p>
+                <p class="font-12 font-400 text-be">
+                  {{ setting?.description ?? "-" }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (currentMode === "Financial Settings") {
+    <p class="font-20 font-600 text-secondary">
+      <span
+        nz-icon
+        nzType="left"
+        (click)="currentMode = undefined"
+        class="cursor-pointer"
+      ></span>
+      Financial Settings
+    </p>
+
+    <hr class="dashed-hr" />
+
+    <div class="row">
+      <!-- Financial Horizon -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon> Financial Horizon </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <nz-select
+              class="form-select"
+              nzPlaceHolder="Select"
+              [nzAllowClear]="false"
+              [(ngModel)]="financialHorizon"
+            >
+              <nz-option nzLabel="1 Year" [nzValue]="1"></nz-option>
+              <nz-option nzLabel="2 Years" [nzValue]="2"></nz-option>
+              <nz-option nzLabel="3 Years" [nzValue]="3"></nz-option>
+              <nz-option nzLabel="4 Years" [nzValue]="4"></nz-option>
+              <nz-option nzLabel="5 Years" [nzValue]="5"></nz-option>
+              <nz-option nzLabel="6 Years" [nzValue]="6"></nz-option>
+              <nz-option nzLabel="7 Years" [nzValue]="7"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Benefit Range -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon> Benefit Range </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <input
+              nz-input
+              type="number"
+              placeholder="Enter %"
+              class="form-input"
+              [(ngModel)]="benefitRange"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Implementation Speed -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon> Implementation Speed (Months) </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <input
+              nz-input
+              type="number"
+              placeholder="Enter Months"
+              class="form-input"
+              [(ngModel)]="implementationSpeed"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="col-12"></div>
+
+      <!-- Cost of Capital -->
+      <div class="col-md-6 col-xl-5">
+        <nz-form-label nzNoColon> Cost of Capital </nz-form-label>
+        <nz-form-item>
+          <nz-form-control>
+            <input
+              nz-input
+              type="number"
+              placeholder="Enter Cost"
+              class="form-input"
+              [(ngModel)]="capitalCost"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="col-12 d-flex justify-content-end">
+        <button nz-button nzType="default" class="px-5">Save</button>
+      </div>
+    </div>
+  }
+
+  @if (currentMode === "Manage Collaborators") {
+    <p class="font-20 font-600 text-secondary">
+      <span
+        nz-icon
+        nzType="left"
+        (click)="currentMode = undefined"
+        class="cursor-pointer"
+      ></span>
+      Manage Collaborators
+    </p>
+
+    <hr class="dashed-hr" />
+
+    <nz-table
+      [nzData]="collaborators"
+      [nzShowPagination]="false"
+      [nzShowSizeChanger]="false"
+      [nzScroll]="{ x: 'auto' }"
+      class="view-table"
+    >
+      <thead>
+        <tr>
+          <th>Sr. No.</th>
+          <th>Collaborator Name</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Email ID</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (data of collaborators; track data; let i = $index) {
+          <tr
+            [class.colored-tr]="i % 2 !== 0"
+            [class.last-tr]="i === collaborators.length - 1"
+          >
+            <td>{{ i + 1 }}</td>
+            <td>{{ data?.name ?? "-" }}</td>
+            <td>
+              <nz-select
+                class=""
+                nzPlaceHolder="Role"
+                nzBorderless
+                [ngModel]="data?.role"
+              >
+                <nz-option nzLabel="Editor" nzValue="editor"></nz-option>
+                <nz-option nzLabel="Viewer" nzValue="viewer"></nz-option>
+              </nz-select>
+            </td>
+            <td>
+              <nz-select
+                class=""
+                nzPlaceHolder="Role"
+                nzBorderless
+                [ngModel]="data?.is_deleted"
+              >
+                <nz-option nzLabel="Active" [nzValue]="false"></nz-option>
+                <nz-option nzLabel="Inactive" [nzValue]="true"></nz-option>
+              </nz-select>
+            </td>
+            <td>{{ data?.email ?? "-" }}</td>
+            <td>
+              <span class="table-operation">
+                <a
+                  nz-dropdown
+                  nzTrigger="click"
+                  class="operation"
+                  [nzDropdownMenu]="menu"
+                >
+                  <span nz-icon nzType="ellipsis" class="font-20"></span>
+                </a>
+                <nz-dropdown-menu #menu="nzDropdownMenu">
+                  <ul nz-menu class="table-dropdown-menu">
+                    <li nz-menu-item>Activity Log</li>
+                    <li nz-menu-item>Delete</li>
+                  </ul>
+                </nz-dropdown-menu>
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  }
+</nz-card>

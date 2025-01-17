@@ -290,9 +290,9 @@ export class AddEditCategoryComponentComponent implements OnInit {
       solutionDetails: new FormControl<string | undefined>(undefined, []),
       baseline: this.fb.array([]),
       totalBaselineId: new FormControl(undefined, []),
-      totalBaselineUom: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
+      // totalBaselineUom: new FormControl<string | undefined>(undefined, [
+      //   Validators.required,
+      // ]),
       totalBaselineFormula: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
@@ -306,9 +306,9 @@ export class AddEditCategoryComponentComponent implements OnInit {
       ]),
       improvementRemark: new FormControl<string | undefined>(undefined, []),
       benefitId: new FormControl<string | undefined>(undefined, []),
-      benefitUom: new FormControl<string | undefined>(undefined, [
-        Validators.required,
-      ]),
+      // benefitUom: new FormControl<string | undefined>(undefined, [
+      //   Validators.required,
+      // ]),
       benefitValue: new FormControl<string | undefined>(undefined, []),
       benefitFormulae: new FormControl<string | undefined>(undefined, []),
       benefitRemark: new FormControl<string | undefined>(undefined, []),
@@ -327,10 +327,10 @@ export class AddEditCategoryComponentComponent implements OnInit {
       clientAnnualMasterId: new FormControl(undefined, []),
       clientAnnualSubId: new FormControl(undefined, []),
       clientAnnualPhaseId: new FormControl(undefined, []),
-      annualBenefitUom: new FormControl<string | undefined>(
-        { value: undefined, disabled: true },
-        [Validators.required],
-      ),
+      // annualBenefitUom: new FormControl<string | undefined>(
+      //   { value: undefined, disabled: true },
+      //   [Validators.required],
+      // ),
       annualBenefitValue: new FormControl<string | undefined>(
         { value: undefined, disabled: true },
         [Validators.required],

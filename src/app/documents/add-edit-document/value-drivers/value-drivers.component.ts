@@ -1,0 +1,139 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { GlobalService } from '../../../shared/services/global.service';
+import { HttpService } from '../../../shared/services/http.service';
+import { DocumentsService } from '../../shared/services/documents.service';
+import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+
+@Component({
+  selector: 'app-value-drivers',
+  templateUrl: './value-drivers.component.html',
+  styleUrl: './value-drivers.component.scss',
+})
+export class ValueDriversComponent implements OnInit {
+  route = inject(ActivatedRoute);
+  router = inject(Router);
+  message = inject(NzMessageService);
+
+  gs = inject(GlobalService);
+  http = inject(HttpService);
+  documentService = inject(DocumentsService);
+
+  documentId!: number;
+
+  ngOnInit() {
+    this.route.params.subscribe((route: any) => {
+      this.documentId = +route['id'];
+      this.getDocumentValueDrivers();
+    });
+
+    // this.documentService.documentSubject.subscribe((value: any) => {
+    //   if (value) {
+    //   }
+    // });
+  }
+
+  valueDriverTabIndex: number = 0;
+  valueDrivers: any;
+  displayValueDrivers: any;
+  filterValueDriverSearch: string = '';
+  filterValueDriverIndustry: any;
+  filterValueDriverGeography: any;
+
+  isAnnual: boolean = false;
+
+  isView: boolean = false;
+  getDocumentValueDrivers() {
+    this.http
+      .getApi(`${documentsApiPaths.documentValueDrivers}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.valueDrivers = res;
+
+          this.onFilterValueDrivers();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onFilterValueDrivers() {
+    let filteredData = JSON.parse(JSON.stringify(this.valueDrivers));
+
+    filteredData = filteredData?.filter(
+      (data: any) => data?.categories?.length > 0,
+    );
+
+    filteredData?.forEach((data: any) => {
+      data?.categories?.forEach((item: any) => {
+        item.client_value_driver_category_master.displayComponents =
+          item.client_value_driver_category_master.components;
+      });
+
+      data.categories = data?.categories?.filter(
+        (item: any) =>
+          item?.client_value_driver_category_master?.components?.length > 0,
+      );
+    });
+
+    this.displayValueDrivers = filteredData;
+  }
+
+  searchValueDriver(productIndex: number, categoryIndex: number, text: string) {
+    let category =
+      this.displayValueDrivers[productIndex]?.categories[categoryIndex];
+
+    let components =
+      category?.client_value_driver_category_master?.components?.filter(
+        (component: any) =>
+          component?.name
+            ?.toString()
+            ?.toLowerCase()
+            ?.includes(text?.toLowerCase()),
+      );
+
+    this.displayValueDrivers[productIndex].categories[
+      categoryIndex
+    ].client_value_driver_category_master.displayComponents = components;
+  }
+
+  checkSelection(
+    productIndex: number,
+    categoryIndex: number,
+    componentIndex: number,
+  ) {
+    return false;
+  }
+
+  postSaveValueDriverComponent(
+    productIndex: number,
+    categoryIndex: number,
+    componentIndex: number,
+    status: boolean,
+  ) {}
+
+  onViewClientComponent(
+    productIndex: number,
+    categoryIndex: number,
+    componentIndex: number,
+  ) {}
+
+  checkAllSelection(productIndex: number, categoryIndex: number) {
+    return false;
+  }
+
+  postSaveAllComponents(
+    productIndex: number,
+    categoryIndex: number,
+    status: boolean,
+  ) {}
+
+  onProceed() {
+    this.router.navigate([], {
+      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+    });
+  }
+}
