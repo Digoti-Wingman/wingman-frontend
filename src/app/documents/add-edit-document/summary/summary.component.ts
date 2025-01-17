@@ -206,7 +206,6 @@ export class SummaryComponent implements OnInit, AfterViewInit {
       },
     ],
   };
-
   doughnutChartOptions: ChartConfiguration<'doughnut'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,

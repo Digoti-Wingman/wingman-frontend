@@ -27,11 +27,6 @@ export class ValueDriversComponent implements OnInit {
       this.documentId = +route['id'];
       this.getDocumentValueDrivers();
     });
-
-    // this.documentService.documentSubject.subscribe((value: any) => {
-    //   if (value) {
-    //   }
-    // });
   }
 
   valueDriverTabIndex: number = 0;
@@ -105,6 +100,13 @@ export class ValueDriversComponent implements OnInit {
     categoryIndex: number,
     componentIndex: number,
   ) {
+    if (
+      this.displayValueDrivers[productIndex].categories[categoryIndex]
+        .client_value_driver_category_master.components[componentIndex]
+        ?.data_in_document
+    ) {
+      return true;
+    }
     return false;
   }
 
@@ -113,7 +115,37 @@ export class ValueDriversComponent implements OnInit {
     categoryIndex: number,
     componentIndex: number,
     status: boolean,
-  ) {}
+  ) {
+    const component =
+      this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+        ?.client_value_driver_category_master?.components[componentIndex];
+
+    const data: any = {
+      product_id:
+        this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+          ?.client_value_driver_category_master?.product?.product_id,
+      cvdcm_id:
+        this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+          ?.client_value_driver_category_master?.cvdcm_id,
+      cvdcmc_id: [component?.cvdcmc_id],
+      is_selected: status,
+    };
+
+    this.http
+      .postApi(
+        `${documentsApiPaths.documentValueDriversMapping}/${this.documentId}/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.getDocumentValueDrivers();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
 
   onViewClientComponent(
     productIndex: number,
@@ -122,14 +154,55 @@ export class ValueDriversComponent implements OnInit {
   ) {}
 
   checkAllSelection(productIndex: number, categoryIndex: number) {
-    return false;
+    return this.displayValueDrivers[productIndex]?.categories[
+      categoryIndex
+    ]?.client_value_driver_category_master?.components?.every(
+      (component: any) => {
+        if (component?.data_in_document) {
+          return true;
+        }
+        return false;
+      },
+    );
   }
 
   postSaveAllComponents(
     productIndex: number,
     categoryIndex: number,
     status: boolean,
-  ) {}
+  ) {
+    const ids = this.displayValueDrivers[productIndex]?.categories[
+      categoryIndex
+    ]?.client_value_driver_category_master?.components?.map(
+      (component: any) => component?.cvdcmc_id,
+    );
+
+    const data: any = {
+      product_id:
+        this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+          ?.client_value_driver_category_master?.product?.product_id,
+      cvdcm_id:
+        this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+          ?.client_value_driver_category_master?.cvdcm_id,
+      cvdcmc_id: ids,
+      is_selected: status,
+    };
+
+    this.http
+      .postApi(
+        `${documentsApiPaths.documentValueDriversMapping}/${this.documentId}/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.getDocumentValueDrivers();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
 
   onProceed() {
     this.router.navigate([], {

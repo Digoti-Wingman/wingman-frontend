@@ -7,4 +7,5 @@ export const documentsApiPaths = {
   documentInputAssumptions: 'document-input-assumptions',
   documentInvestments: 'customer-document-investment',
   documentValueDrivers: 'customer-document-category',
+  documentValueDriversMapping: 'customer-document-category-mapping',
 };
