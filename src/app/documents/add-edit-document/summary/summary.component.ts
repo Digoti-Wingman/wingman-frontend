@@ -121,8 +121,8 @@ export class SummaryComponent implements OnInit, AfterViewInit {
       const gradient = ctx?.createLinearGradient(0, 0, 0, chart?.height ?? 100);
 
       // Define gradient colors
-      gradient?.addColorStop(0, 'rgba(148, 146, 255, 0.5)'); // Light blue
-      gradient?.addColorStop(1, 'rgba(148, 146, 255, 0.08)'); // Transparent
+      gradient?.addColorStop(0, 'rgba(133, 85, 253, 0.42)'); // Light blue
+      gradient?.addColorStop(1, 'rgba(133, 85, 253, 0.2)'); // Transparent
 
       // Apply gradient to the dataset
       this.barLineChartData.datasets[2].backgroundColor = gradient;
