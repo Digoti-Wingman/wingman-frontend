@@ -13,6 +13,8 @@ import {
   clientCategoryComponent,
   clients,
 } from '../../../clients/shared/ClientApiPaths';
+import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
+import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
 
 interface Metric {
   id: string;
@@ -39,17 +41,61 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   categoryName: string = '';
   categoryId!: number;
   subCategoryName: string = '';
-  subCategoryId!: number;
+  componentId!: number;
 
   isClientView: boolean = false;
   clientId!: number;
   clientDetails: any;
+
+  isDocumentView: boolean = false;
+  documentId!: number;
+  documentDetails: any;
 
   selectedPhase!: number;
   selectedPhaseArray: any[] = [];
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
+      if (this.router.url.includes(documentRoutePaths.viewComponent)) {
+        if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
+          this.router.navigate(['/', this.globalRoutes.documents]);
+          return;
+        }
+
+        this.isDocumentView = true;
+        this.documentId = +route['id'];
+        this.componentId = +route['component-id'];
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'Documents',
+            routerLink: `/${this.globalRoutes.documents}/`,
+          },
+          {
+            title: '-',
+            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
+          },
+          {
+            title: '-',
+          },
+          {
+            title: 'View',
+          },
+        ];
+        this.gs.gOptions = [
+          {
+            type: 'button',
+            title: 'Edit Component',
+            isEditIcon: true,
+            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}/${documentRoutePaths.editComponent}/${this.componentId}`,
+          },
+        ];
+
+        this.getDocumentDetails();
+        this.getDocumentComponentDetails();
+        return;
+      }
+
       if (this.router.url.includes(this.clientRoutePaths.viewComponent)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.router.navigate(['/', this.globalRoutes.clients]);
@@ -58,7 +104,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
 
         this.isClientView = true;
         this.clientId = +route['id'];
-        this.subCategoryId = +route['component-id'];
+        this.componentId = +route['component-id'];
 
         this.gs.breadcrumbs = [
           {
@@ -82,8 +128,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
             title: 'Edit Component',
             isEditIcon: true,
             routerLink: !this.isClientView
-              ? `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.subCategoryId}`
-              : `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}/${this.clientRoutePaths.editComponent}/${this.subCategoryId}`,
+              ? `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.componentId}`
+              : `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}/${this.clientRoutePaths.editComponent}/${this.componentId}`,
           },
         ];
 
@@ -102,7 +148,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       }
 
       this.categoryId = +route['category-id'];
-      this.subCategoryId = +route['sub-category-id'];
+      this.componentId = +route['sub-category-id'];
       this.getCategoryComponentDetails();
       this.getValueDriverCategoryDetails();
 
@@ -120,7 +166,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         },
         {
           title: this.subCategoryName,
-          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.subCategoryId}`,
+          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.componentId}`,
         },
         {
           title: 'View',
@@ -131,7 +177,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           type: 'button',
           title: 'Edit Component',
           isEditIcon: true,
-          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.subCategoryId}`,
+          routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.componentId}`,
         },
       ];
     });
@@ -153,7 +199,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   getCategoryComponentDetails() {
     this.http
       .getApi(
-        `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/`,
+        `${this.masterApiPaths.valueDriverCategoryComponent}/${this.componentId}/`,
       )
       .subscribe({
         next: (res: any) => {
@@ -250,7 +296,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   getClientComponentDetails() {
     this.http
       .getApi(
-        `${clientCategoryComponent}/${this.clientId}/${this.subCategoryId}/`,
+        `${clientCategoryComponent}/${this.clientId}/${this.componentId}/`,
       )
       .subscribe({
         next: (res: any) => {
@@ -290,6 +336,91 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
 
           this.phasingAssumptions =
             res?.data?.client_vdcmc_subcomponents?.filter(
+              (assumption: any) => assumption?.section_heading === 'phasing',
+            ) ?? [];
+
+          const configIndex = this.phasingAssumptions?.findIndex(
+            (phasing: any) => {
+              return phasing?.temporary_id == 'PC';
+            },
+          );
+
+          this.phasingConfiguration = this.phasingAssumptions[configIndex];
+          this.phasingAssumptions.splice(configIndex, 1);
+
+          this.annualBenefit = this.phasingAssumptions?.find((phasing: any) => {
+            return phasing?.temporary_id == 'PAB';
+          });
+
+          this.phases = this.phasingAssumptions?.filter((phasing: any) => {
+            return (
+              phasing?.temporary_id != 'PC' && phasing?.temporary_id != 'PAB'
+            );
+          });
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
+  getDocumentDetails() {
+    // this.isLoading = true;
+    this.http
+      .getApi(`${documentsApiPaths.documentDetails}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.documentDetails = res;
+          this.gs.breadcrumbs[1].title = res?.document_name;
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong.');
+          // this.isLoading = false;
+        },
+      });
+  }
+
+  getDocumentComponentDetails() {
+    this.http
+      .getApi(
+        `${documentsApiPaths.documentValueDriversComponent}/${this.documentId}/${this.componentId}/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverComponentDetails = res?.data;
+          this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.valueDriverComponentDetails.challenge_details =
+            this.gs.convertDeltaToHtml(res?.data?.challenges);
+
+          this.valueDriverComponentDetails.solution_details =
+            this.gs.convertDeltaToHtml(res?.data?.solution_benefit);
+
+          this.industries = res?.data?.industry?.map(
+            (industry: any) => industry?.name,
+          );
+
+          this.geographies = res?.data?.geography?.map(
+            (geography: any) => geography?.name,
+          );
+
+          this.baselineAssumptions = this.sortByName(
+            res?.data?.subcomponents?.filter(
+              (assumption: any) => assumption?.section_heading == 'baseline',
+            ),
+          );
+
+          this.improvementAssumptions = res?.data?.subcomponents?.filter(
+            (assumption: any) => assumption?.section_heading === 'improvement',
+          );
+
+          this.benefitAssumptions = res?.data?.subcomponents?.filter(
+            (assumption: any) => assumption?.section_heading === 'benefit',
+          );
+
+          this.phasingAssumptions =
+            res?.data?.subcomponents?.filter(
               (assumption: any) => assumption?.section_heading === 'phasing',
             ) ?? [];
 

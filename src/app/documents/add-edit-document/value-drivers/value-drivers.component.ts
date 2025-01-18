@@ -5,6 +5,8 @@ import { GlobalService } from '../../../shared/services/global.service';
 import { HttpService } from '../../../shared/services/http.service';
 import { DocumentsService } from '../../shared/services/documents.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+import { RoutePaths } from '../../../shared/RoutePaths';
+import { documentRoutePaths } from '../../shared/DocumentRoutePaths';
 
 @Component({
   selector: 'app-value-drivers',
@@ -19,6 +21,7 @@ export class ValueDriversComponent implements OnInit {
   gs = inject(GlobalService);
   http = inject(HttpService);
   documentService = inject(DocumentsService);
+  globalRoutes = new RoutePaths();
 
   documentId!: number;
 
@@ -151,7 +154,21 @@ export class ValueDriversComponent implements OnInit {
     productIndex: number,
     categoryIndex: number,
     componentIndex: number,
-  ) {}
+  ) {
+    const componentId =
+      this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+        ?.client_value_driver_category_master?.components[componentIndex]
+        ?.data_in_document[0]?.id;
+
+    this.router.navigate([
+      '/',
+      this.globalRoutes.documents,
+      documentRoutePaths.editDocument,
+      this.documentId,
+      documentRoutePaths.viewComponent,
+      componentId,
+    ]);
+  }
 
   checkAllSelection(productIndex: number, categoryIndex: number) {
     return this.displayValueDrivers[productIndex]?.categories[

@@ -4,6 +4,8 @@ import { DocumentsListComponent } from './documents-list/documents-list.componen
 import { RoutePaths } from '../shared/RoutePaths';
 import { documentRoutePaths } from './shared/DocumentRoutePaths';
 import { AddEditDocumentComponent } from './add-edit-document/add-edit-document.component';
+import { AddEditCategoryComponentComponent } from '../masters/value-driver-category/add-edit-category-component/add-edit-category-component.component';
+import { ViewCategoryComponentComponent } from '../masters/value-driver-category/view-category-component/view-category-component.component';
 
 const routePaths = new RoutePaths();
 
@@ -19,6 +21,7 @@ const routes: Routes = [
       // }
     },
   },
+  // First Child
   {
     path: '',
     children: [
@@ -39,6 +42,44 @@ const routes: Routes = [
           //   only: ['Document_List']
           // }
         },
+      },
+    ],
+  },
+  // Second Child
+  {
+    path: '',
+    children: [
+      {
+        path: documentRoutePaths.editDocument + '/:id',
+        children: [
+          {
+            path: documentRoutePaths.addComponent,
+            component: AddEditCategoryComponentComponent,
+            // data: {
+            //   // permissions: {
+            //   //   only: ['Document_List']
+            //   // }
+            // },
+          },
+          {
+            path: documentRoutePaths.editComponent + '/:component-id',
+            component: AddEditCategoryComponentComponent,
+            // data: {
+            //   // permissions: {
+            //   //   only: ['Document_List']
+            //   // }
+            // },
+          },
+          {
+            path: documentRoutePaths.viewComponent + '/:component-id',
+            component: ViewCategoryComponentComponent,
+            // data: {
+            //   // permissions: {
+            //   //   only: ['Document_List']
+            //   // }
+            // },
+          },
+        ],
       },
     ],
   },

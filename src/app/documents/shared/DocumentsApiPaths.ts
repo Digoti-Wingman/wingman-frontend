@@ -8,4 +8,5 @@ export const documentsApiPaths = {
   documentInvestments: 'customer-document-investment',
   documentValueDrivers: 'customer-document-category',
   documentValueDriversMapping: 'customer-document-category-mapping',
+  documentValueDriversComponent: 'document-value-driver-category-component',
 };
