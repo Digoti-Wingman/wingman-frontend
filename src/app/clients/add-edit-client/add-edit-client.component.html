@@ -173,13 +173,18 @@
               <nz-form-label nzNoColon> Country </nz-form-label>
               <nz-form-item>
                 <nz-form-control [nzErrorTip]="countryError">
-                  <input
-                    nz-input
-                    type="text"
-                    class="form-input"
-                    placeholder="Enter Country"
+                  <nz-select
+                    class="form-select"
                     formControlName="country"
-                  />
+                    nzPlaceHolder="Select Country"
+                  >
+                    @for (country of countryList; track country) {
+                      <nz-option
+                        [nzLabel]="country"
+                        [nzValue]="country"
+                      ></nz-option>
+                    }
+                  </nz-select>
                 </nz-form-control>
                 <ng-template #countryError let-control>
                   @if (control.hasError("required")) {

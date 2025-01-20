@@ -28,6 +28,8 @@ export class DocumentPropertiesComponent implements OnInit {
 
   propertiesForm!: FormGroup;
 
+  isSubmitting: boolean = false;
+
   ngOnInit() {
     this.createForm();
     this.getLists();
@@ -54,8 +56,8 @@ export class DocumentPropertiesComponent implements OnInit {
       currency: [data?.currency ?? 'USD', [Validators.required]],
       conversionRate: [data?.currency_value, []],
       planningRange: [data?.planning_range, []],
-      industry: [data?.industry[0] ?? undefined, [Validators.required]],
-      geography: [data?.geography[0] ?? undefined, [Validators.required]],
+      industry: [data?.industry[0]?.id ?? undefined, [Validators.required]],
+      geography: [data?.geography[0]?.id ?? undefined, [Validators.required]],
       product: [data?.product ?? undefined, [Validators.required]],
     });
 
@@ -77,16 +79,16 @@ export class DocumentPropertiesComponent implements OnInit {
       imageName = parts[parts?.length - 1];
     }
     this.propertiesForm.patchValue({
-      logo: { name: imageName },
+      logo: imageName ? { name: imageName } : undefined,
       accountName: data?.account_name,
       opportunityId: data?.opportunity_id,
       documentName: data?.document_name,
       currency: data?.currency,
-      conversionRate: data?.currency_value,
+      conversionRate: data?.currency === 'USD' ? 1 : data?.currency_value,
       planningRange: data?.planning_range,
-      industry: data?.industry[0] ?? undefined,
-      geography: data?.geography[0] ?? undefined,
-      product: data?.product,
+      industry: data?.industry[0]?.id ?? undefined,
+      geography: data?.geography[0]?.id ?? undefined,
+      product: data?.product?.map((product: any) => product?.id),
     });
   }
 
@@ -99,17 +101,47 @@ export class DocumentPropertiesComponent implements OnInit {
   }
 
   onClearFile() {
+    if (
+      this.documentService.isEdit &&
+      this.documentService.documentDetails.company_logo_image
+    ) {
+      this.onDeleteLogo();
+    }
     this.selectedFile = null;
+    this.propertiesForm.get('logo')?.patchValue(undefined);
   }
 
   onCancel() {
     this.router.navigate(['/', this.globalRoutes.documents]);
   }
 
+  onDeleteLogo() {
+    this.http
+      .deleteApi(
+        `${documentsApiPaths.documentDetails}/${this.documentService.editId}/delete-logo/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.selectedFile = null;
+          this.propertiesForm.get('logo')?.patchValue(undefined);
+          if (this.documentService.editId) {
+            this.documentService.getDocumentDetails(
+              this.documentService.editId,
+            );
+          }
+        },
+        error: (error: any) => {
+          console.log(error);
+          // this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
   onSubmit() {
     if (this.propertiesForm.invalid) {
       this.message.error('Marked fields are mandatory');
       this.gs.markAllFieldsAsDirtyAndTouched(this.propertiesForm);
+      this.isSubmitting = true;
       return;
     }
 

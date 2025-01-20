@@ -53,7 +53,8 @@ const routes: Routes = [
         path: documentRoutePaths.editDocument + '/:id',
         children: [
           {
-            path: documentRoutePaths.addComponent,
+            path: ':category-id/' + documentRoutePaths.addComponent,
+            // path: documentRoutePaths.addComponent,
             component: AddEditCategoryComponentComponent,
             // data: {
             //   // permissions: {

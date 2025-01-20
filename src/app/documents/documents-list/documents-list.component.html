@@ -64,7 +64,19 @@
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
           <td>{{ data?.account_name ?? "-" }}</td>
-          <td>{{ data?.productList?.join(", ") ?? "-" }}</td>
+          <td>
+            <span
+              nz-popover
+              [nzPopoverContent]="productList"
+              [nzPopoverPlacement]="'right'"
+              [nzPopoverOverlayClassName]="'table-popover'"
+              class="text-underline"
+            > {{ data?.product?.length ?? '-' }}
+            </span>
+            <ng-template #productList>
+              {{ data?.productList?.join(", ") ?? "-" }}
+            </ng-template>
+          </td>
           <td>{{ data?.document_name ?? "-" }}</td>
           <td>{{ data?.collaborators ?? "-" }}</td>
           <td>{{ data?.created_at | date: "dd/MM/yyyy" }}</td>

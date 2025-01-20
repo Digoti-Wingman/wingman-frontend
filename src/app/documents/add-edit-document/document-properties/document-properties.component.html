@@ -14,6 +14,7 @@
           (nzChange)="handleChange($event)"
           [nzAccept]="['.jpeg', '.jpg', '.png']"
           class="d-block import-upload"
+          [class.br-error]="isSubmitting && propertiesForm.get('logo')?.invalid"
         >
           <p class="ant-upload-drag-icon">
             <span nz-icon nzType="inbox"></span>
@@ -29,13 +30,22 @@
                 nz-icon
                 nzType="delete"
                 class="text-danger ml-2"
-                (click)="onClearFile(); $event.stopPropagation()"
+                nz-popconfirm
+                nzPopconfirmTitle="Are you sure delete this logo?"
+                [nzPopconfirmTrigger]="'hover'"
+                [nzPopconfirmOverlayClassName]="'confirm-popover'"
+                (nzOnConfirm)="onClearFile()"
+                (click)="$event.stopPropagation();"
               ></span>
             </p>
           }
         </nz-upload>
+        @if(isSubmitting && propertiesForm.get("logo")?.invalid) {
+          <p class="text-error font-14"> Logo is required. </p>
+        }
       </div>
-      <div class="col-12 mt-3"></div>
+      <div class="col-12 mt-3">
+      </div>
 
       <!-- Account Name -->
       <div class="col-md-6 col-xl-5">
@@ -170,10 +180,11 @@
         <div class="col-12"></div>
       }
 
-      <!-- Planning Range -->
+      <!-- Horizon -->
       <div class="col-md-6 col-xl-5">
         <nz-form-label nzNoColon>
           Horizon
+          <span class="text-danger">*</span>
         </nz-form-label>
         <nz-form-item>
           <nz-form-control [nzErrorTip]="planningRangeError">

@@ -1,24 +1,7 @@
 <nz-card nzHoverable nzBorderless>
   <p
     class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
-    [routerLink]="
-      isClientEdit
-        ? [
-            '/',
-            globalRoutes.clients,
-            clientRoutePaths.editClient,
-            clientId,
-            clientRoutePaths.viewComponent,
-            componentId,
-          ]
-        : [
-            '/',
-            globalRoutes.masters,
-            globalRoutes.value_driver_category,
-            'view',
-            categoryId,
-          ]
-    "
+    (click)="onGoBack()"
   >
     <span nz-icon nzType="arrow-left" class="font-14"></span>
     Go Back
@@ -49,100 +32,102 @@
 
       <div class="col-12"></div>
 
-      <!-- Product -->
-      <div class="col-md-6 col-xl-4">
-        <nz-form-label nzNoColon> Product </nz-form-label>
-        <nz-form-item>
-          <nz-form-control [nzErrorTip]="productError">
-            <nz-select
-              class="form-select"
-              nzPlaceHolder="Select Product"
-              formControlName="product"
-              nzAllowClear
-              nzShowSearch
-              nzShowArrow
-              nzDisabled
-              (ngModelChange)="this.onSearch('')"
-            >
-              @for (product of gs.productList; track product) {
-                <nz-option
-                  [nzLabel]="product?.name"
-                  [nzValue]="product?.product_id"
-                ></nz-option>
-              }
-            </nz-select>
-          </nz-form-control>
-          <ng-template #productError let-control>
-            <ng-container *ngIf="control?.hasError('required')">
-              Product is required.
-            </ng-container>
-          </ng-template>
-        </nz-form-item>
-      </div>
+      @if(!isDocumentAdd) {
+        <!-- Product -->
+        <div class="col-md-6 col-xl-4">
+          <nz-form-label nzNoColon> Product </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="productError">
+              <nz-select
+                class="form-select"
+                nzPlaceHolder="Select Product"
+                formControlName="product"
+                nzAllowClear
+                nzShowSearch
+                nzShowArrow
+                nzDisabled
+                (ngModelChange)="this.onSearch('')"
+              >
+                @for (product of gs.productList; track product) {
+                  <nz-option
+                    [nzLabel]="product?.name"
+                    [nzValue]="product?.product_id"
+                  ></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+            <ng-template #productError let-control>
+              <ng-container *ngIf="control?.hasError('required')">
+                Product is required.
+              </ng-container>
+            </ng-template>
+          </nz-form-item>
+        </div>
 
-      <!-- Industry -->
-      <div class="col-md-6 col-xl-4">
-        <nz-form-label nzNoColon> Industry </nz-form-label>
-        <nz-form-item>
-          <nz-form-control [nzErrorTip]="industryError">
-            <nz-select
-              class="form-select"
-              nzPlaceHolder="Select Industry"
-              [nzMode]="isDocumentEdit ? 'default' : 'multiple'"
-              [nzMaxTagCount]="1"
-              formControlName="industry"
-              nzAllowClear
-              nzShowSearch
-              nzShowArrow
-              (ngModelChange)="this.onSearch('')"
-            >
-              @for (industry of gs.industryList; track industry) {
-                <nz-option
-                  [nzLabel]="industry?.name"
-                  [nzValue]="industry?.industry_id"
-                ></nz-option>
-              }
-            </nz-select>
-          </nz-form-control>
-          <ng-template #industryError let-control>
-            <ng-container *ngIf="control?.hasError('required')">
-              Industry is required.
-            </ng-container>
-          </ng-template>
-        </nz-form-item>
-      </div>
+        <!-- Industry -->
+        <div class="col-md-6 col-xl-4">
+          <nz-form-label nzNoColon> Industry </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="industryError">
+              <nz-select
+                class="form-select"
+                nzPlaceHolder="Select Industry"
+                [nzMode]="(isDocumentEdit || isDocumentAdd) ? 'default' : 'multiple'"
+                [nzMaxTagCount]="1"
+                formControlName="industry"
+                nzAllowClear
+                nzShowSearch
+                nzShowArrow
+                (ngModelChange)="this.onSearch('')"
+              >
+                @for (industry of gs.industryList; track industry) {
+                  <nz-option
+                    [nzLabel]="industry?.name"
+                    [nzValue]="industry?.industry_id"
+                  ></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+            <ng-template #industryError let-control>
+              <ng-container *ngIf="control?.hasError('required')">
+                Industry is required.
+              </ng-container>
+            </ng-template>
+          </nz-form-item>
+        </div>
 
-      <!-- Geography -->
-      <div class="col-md-6 col-xl-4">
-        <nz-form-label nzNoColon> Geography </nz-form-label>
-        <nz-form-item>
-          <nz-form-control [nzErrorTip]="geographyError">
-            <nz-select
-              class="form-select"
-              nzPlaceHolder="Select Geography"
-              [nzMode]="isDocumentEdit ? 'default' : 'multiple'"
-              [nzMaxTagCount]="1"
-              formControlName="geography"
-              nzAllowClear
-              nzShowSearch
-              nzShowArrow
-              (ngModelChange)="this.onSearch('')"
-            >
-              @for (geography of gs.geographyList; track geography) {
-                <nz-option
-                  [nzLabel]="geography?.name"
-                  [nzValue]="geography?.geography_id"
-                ></nz-option>
-              }
-            </nz-select>
-          </nz-form-control>
-          <ng-template #geographyError let-control>
-            <ng-container *ngIf="control?.hasError('required')">
-              Geography is required.
-            </ng-container>
-          </ng-template>
-        </nz-form-item>
-      </div>
+        <!-- Geography -->
+        <div class="col-md-6 col-xl-4">
+          <nz-form-label nzNoColon> Geography </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="geographyError">
+              <nz-select
+                class="form-select"
+                nzPlaceHolder="Select Geography"
+                [nzMode]="(isDocumentEdit || isDocumentAdd) ? 'default' : 'multiple'"
+                [nzMaxTagCount]="1"
+                formControlName="geography"
+                nzAllowClear
+                nzShowSearch
+                nzShowArrow
+                (ngModelChange)="this.onSearch('')"
+              >
+                @for (geography of gs.geographyList; track geography) {
+                  <nz-option
+                    [nzLabel]="geography?.name"
+                    [nzValue]="geography?.geography_id"
+                  ></nz-option>
+                }
+              </nz-select>
+            </nz-form-control>
+            <ng-template #geographyError let-control>
+              <ng-container *ngIf="control?.hasError('required')">
+                Geography is required.
+              </ng-container>
+            </ng-template>
+          </nz-form-item>
+        </div>
+      }
 
       <div class="col-12 mb-3"></div>
 
@@ -301,11 +286,11 @@
                     baseline
                       .at(j)
                       ?.get('value')
-                      ?.patchValue(+$event?.value ?? undefined);
+                      ?.patchValue((isDocumentAdd || isDocumentEdit) ? (+$event?.document_value) : (+$event?.value));
                     baseline
                       .at(j)
                       ?.get('uom')
-                      ?.patchValue(+$event?.uom ?? undefined)
+                      ?.patchValue((isDocumentAdd || isDocumentEdit) ? (+$event?.uom?.id) : (+$event?.uom))
                   "
                 >
                   @for (option of inputAssumptions; track option) {
@@ -316,13 +301,15 @@
                   }
                 </nz-select>
                 <ng-template #customBaseline>
-                  <button
-                    nz-button
-                    nzType="link"
-                    (click)="onClickAddAssumption()"
-                  >
-                    + Add Input Assumption
-                  </button>
+                  @if(!(isDocumentEdit || isDocumentAdd)) {
+                    <button
+                      nz-button
+                      nzType="link"
+                      (click)="onClickAddAssumption()"
+                    >
+                      + Add Input Assumption
+                    </button>
+                  }
                 </ng-template>
               </nz-form-control>
               <ng-template #titleError let-control>
@@ -345,11 +332,20 @@
                 formControlName="uom"
                 nzShowArrow
               >
-                @for (option of gs.units; track option) {
-                  <nz-option
-                    [nzValue]="+option.id"
-                    [nzLabel]="option.name | uppercase"
-                  ></nz-option>
+                @if(isDocumentEdit || isDocumentAdd) {
+                  @for (option of documentUoMs; track option) {
+                    <nz-option
+                      [nzValue]="+option.id"
+                      [nzLabel]="option.name | uppercase"
+                    ></nz-option>
+                  }
+                } @else {
+                  @for (option of gs.units; track option) {
+                    <nz-option
+                      [nzValue]="+option.id"
+                      [nzLabel]="option.name | uppercase"
+                    ></nz-option>
+                  }
                 }
               </nz-select>
             </nz-form-control>
@@ -423,7 +419,7 @@
               >
             </td>
             <td class="pb-5">Baseline Value</td>
-            <td class="pb-5">USD</td>
+            <td class="pb-5">{{ isDocumentAdd || isDocumentEdit ? documentDetails?.currency : 'USD' }}</td>
             <td class="pb-5">
               {{ (totalBaselineComputedValue | number: "1.0-2") ?? "-" }}
             </td>
@@ -575,7 +571,7 @@
             <span class="font-12"> Annual Steady State Benefit </span>
           </td>
           <td class="pb-5">
-            USD
+            {{ isDocumentAdd || isDocumentEdit ? documentDetails?.currency : 'USD' }}
           </td>
           <td class="pb-5">
             <nz-form-control [nzErrorTip]="benefitValueError">
@@ -645,7 +641,7 @@
           <td>
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-              @if (false) {
+              @if (isDocumentAdd || isDocumentEdit) {
                 <nz-select
                   nzPlaceHolder="Select"
                   class="form-select flex-grow-1"
@@ -833,11 +829,20 @@
                 formControlName="uom"
                 nzShowArrow
               >
-                @for (option of gs.units; track option) {
-                  <nz-option
-                    [nzValue]="+option.id"
-                    [nzLabel]="option.name | uppercase"
-                  ></nz-option>
+                @if(isDocumentEdit || isDocumentAdd) {
+                  @for (option of documentUoMs; track option) {
+                    <nz-option
+                      [nzValue]="+option.id"
+                      [nzLabel]="option.name | uppercase"
+                    ></nz-option>
+                  }
+                } @else {
+                  @for (option of gs.units; track option) {
+                    <nz-option
+                      [nzValue]="+option.id"
+                      [nzLabel]="option.name | uppercase"
+                    ></nz-option>
+                  }
                 }
               </nz-select>
             </nz-form-control>
@@ -898,7 +903,7 @@
             <span class="font-16 font-600 text-primary">Business Value</span>
           </td>
           <td class="pb-4">
-            USD
+            {{ isDocumentAdd || isDocumentEdit ? documentDetails?.currency : 'USD' }}
           </td>
           <td
             class="pb-4"

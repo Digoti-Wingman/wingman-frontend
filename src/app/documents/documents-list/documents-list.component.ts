@@ -56,7 +56,7 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
     ];
 
     this.documents?.forEach((document: any) => {
-      document.productList = document.products?.map(
+      document.productList = document.product?.map(
         (product: any) => product?.name,
       );
     });
@@ -75,9 +75,9 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.documents = res;
         this.documents.forEach((document: any) => {
-          document.productList = this.gs.productList
-            .filter((product: any) => document?.product?.includes(product?.id))
-            ?.map((product: any) => product?.name);
+          document.productList = document?.product?.map(
+            (product: any) => product?.name,
+          );
         });
         this.onFilter();
       },

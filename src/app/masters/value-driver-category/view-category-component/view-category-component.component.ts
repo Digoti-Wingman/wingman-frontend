@@ -372,6 +372,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.documentDetails = res;
           this.gs.breadcrumbs[1].title = res?.document_name;
+
+          this.onChangePhase(res?.planning_range);
         },
         error: (error: any) => {
           console.log(error);

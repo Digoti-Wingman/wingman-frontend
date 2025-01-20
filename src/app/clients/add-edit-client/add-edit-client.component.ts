@@ -44,6 +44,20 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
   tabIndex = 0;
 
+  countryList = [
+    'United States',
+    'India',
+    'Eurozone',
+    'United Kingdom',
+    'Kuwait',
+    'United Arab Emirates',
+    'Japan',
+    'Canada',
+    'Switzerland',
+    'Australia',
+    'Singapore',
+  ];
+
   isAddEditUserModalVisible: boolean = false;
   generalInformationForm!: FormGroup;
 

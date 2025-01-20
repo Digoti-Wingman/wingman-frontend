@@ -221,6 +221,21 @@ export class ValueDriversComponent implements OnInit {
       });
   }
 
+  onClickAddValueDriver(productIndex: number, categoryIndex: number) {
+    const categoryId =
+      this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+        ?.client_value_driver_category_master?.dvdc_id;
+
+    this.router.navigate([
+      '/',
+      this.globalRoutes.documents,
+      documentRoutePaths.editDocument,
+      this.documentId,
+      categoryId,
+      documentRoutePaths.addComponent,
+    ]);
+  }
+
   onProceed() {
     this.router.navigate([], {
       queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
