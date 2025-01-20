@@ -68,6 +68,7 @@ $colors: (
   "x-dark-primary": #003a68,
   "secondary": #327e5f,
   "danger": #e74c3c,
+  "error": #ff4d4f,
   "warning": #f39c12,
   "info": #1abc9c,
   "light": #f1f1f1,
@@ -622,6 +623,28 @@ div.table-popover {
         font-weight: 500;
         color: #58a5ff;
         word-break: break-word;
+      }
+    }
+  }
+}
+
+div.confirm-popover {
+  .ant-popover-buttons {
+    .ant-btn {
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid #0b70bf;
+      height: auto;
+      width: 4.8rem;
+
+      &:not(.ant-btn-primary) {
+        background-color: transparent;
+        color: #0b70bf;
+      }
+
+      &.ant-btn-primary {
+        background-color: #0b70bf;
+        color: white;
       }
     }
   }

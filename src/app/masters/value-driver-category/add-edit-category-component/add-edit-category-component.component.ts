@@ -20,6 +20,8 @@ import {
   clientCategoryComponent,
   clients,
 } from '../../../clients/shared/ClientApiPaths';
+import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
+import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-add-edit-category-component',
@@ -38,18 +40,23 @@ export class AddEditCategoryComponentComponent implements OnInit {
   protected readonly clientRoutePaths = new ClientRoutePaths();
   private readonly masterApiPaths = new MastersApiPaths();
 
-  categoryName: string = 'Operational Efficiency';
-  categoryId!: number;
+  categoryName: string = '';
+  categoryId!: number | string;
 
   isEdit: boolean = false;
-  subCategoryId!: number;
-  subCategoryName: string = 'Rationalize Existing Systems';
+  componentId!: number;
+  subCategoryName: string = '';
 
   isClientEdit: boolean = false;
   clientId!: number;
   clientDetails: any;
 
-  addSubComponentForm!: FormGroup;
+  isDocumentAdd: boolean = true;
+  isDocumentEdit: boolean = false;
+  documentId!: number;
+  documentDetails: any;
+
+  addEditComponentForm!: FormGroup;
 
   selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 3;
   selectedPhaseArray: any[] = [null, null, null];
@@ -69,11 +76,83 @@ export class AddEditCategoryComponentComponent implements OnInit {
   constructor(@Inject(QUILL_CONFIG_TOKEN) config: QuillConfig) {}
 
   ngOnInit() {
-    this.addSubComponentForm = this.createForm();
+    this.addEditComponentForm = this.createForm();
     this.onChangePhase(7);
+    this.getLists();
 
     // Checking for valid route params
     this.route.params.subscribe((route) => {
+      if (this.router.url.includes(documentRoutePaths.addComponent)) {
+        if (isNaN(+route['id'])) {
+          this.router.navigate(['/', this.globalRoutes.documents]);
+          return;
+        }
+
+        this.isDocumentAdd = true;
+        this.isDocumentEdit = false;
+        this.documentId = +route['id'];
+        this.categoryId = route['category-id'];
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'Documents',
+            routerLink: `/${this.globalRoutes.documents}/`,
+          },
+          {
+            title: '-',
+            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
+          },
+          {
+            title: 'Create Component',
+          },
+        ];
+        this.gs.gOptions = [];
+
+        this.getDocumentDetails();
+        return;
+      }
+
+      if (this.router.url.includes(documentRoutePaths.editDocument)) {
+        if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
+          this.router.navigate(['/', this.globalRoutes.documents]);
+          return;
+        }
+
+        this.isDocumentAdd = false;
+        this.isDocumentEdit = true;
+        this.documentId = +route['id'];
+        this.componentId = +route['component-id'];
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'Documents',
+            routerLink: `/${this.globalRoutes.documents}/`,
+          },
+          {
+            title: '-',
+            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
+          },
+          {
+            title: '-',
+          },
+          {
+            title: 'Edit',
+          },
+        ];
+        this.gs.gOptions = [
+          {
+            type: 'button',
+            title: 'Edit Component',
+            isEditIcon: true,
+            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}/${documentRoutePaths.editComponent}/${this.componentId}`,
+          },
+        ];
+
+        this.getDocumentDetails();
+        this.getDocumentComponentDetails();
+        return;
+      }
+
       if (this.router.url.includes(this.clientRoutePaths.editClient)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.message.error('Invalid Operation');
@@ -83,7 +162,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
         this.isClientEdit = true;
         this.clientId = +route['id'];
-        this.subCategoryId = +route['component-id'];
+        this.componentId = +route['component-id'];
 
         this.gs.breadcrumbs = [
           {
@@ -96,7 +175,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           },
           {
             title: '-',
-            routerLink: `/${this.globalRoutes.clients}/${this.clientRoutePaths.viewClient}/${this.clientId}/${this.clientRoutePaths.viewComponent}/${this.subCategoryId}`,
+            routerLink: `/${this.globalRoutes.clients}/${this.clientRoutePaths.viewClient}/${this.clientId}/${this.clientRoutePaths.viewComponent}/${this.componentId}`,
           },
           {
             title: 'Edit',
@@ -106,13 +185,27 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
         this.getClientDetails();
         this.getClientComponentDetails();
+        this.searchChange$
+          .pipe(
+            debounceTime(500),
+            switchMap((name) => this.onSearchInputAssumption(name)),
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.inputAssumptions = res?.data;
+            },
+            error: (error: any) => {
+              console.log(error);
+              // this.message.error(error?.error?.message ?? 'Something went wrong');
+            },
+          });
         return;
       }
 
       this.categoryId = +route['category-id'];
 
       this.isEdit = !!route['sub-category-id'];
-      this.subCategoryId = +route['sub-category-id'];
+      this.componentId = +route['sub-category-id'];
 
       // Checking if in a wrong path
       if (
@@ -143,7 +236,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
         this.gs.breadcrumbs.push(
           {
             title: this.subCategoryName,
-            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.subCategoryId}`,
+            routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/view/${this.componentId}`,
           },
           {
             title: 'Edit',
@@ -166,25 +259,21 @@ export class AddEditCategoryComponentComponent implements OnInit {
       this.gs.gOptions = [];
 
       this.getValueDriverCategoryDetails();
+      this.searchChange$
+        .pipe(
+          debounceTime(500),
+          switchMap((name) => this.onSearchInputAssumption(name)),
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.inputAssumptions = res?.data;
+          },
+          error: (error: any) => {
+            console.log(error);
+            // this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
     });
-
-    // Fetching Category Details
-    this.getLists();
-
-    this.searchChange$
-      .pipe(
-        debounceTime(500),
-        switchMap((name) => this.onSearchInputAssumption(name)),
-      )
-      .subscribe({
-        next: (res: any) => {
-          this.inputAssumptions = res?.data;
-        },
-        error: (error: any) => {
-          console.log(error);
-          this.message.error(error?.error?.message ?? 'Something went wrong');
-        },
-      });
   }
 
   valueDriverDetails: any;
@@ -198,7 +287,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           this.gs.breadcrumbs[1].title = res?.data?.name;
 
           if (!this.isEdit) {
-            this.addSubComponentForm
+            this.addEditComponentForm
               ?.get('product')
               ?.patchValue(res?.data?.category_product_id);
           }
@@ -226,7 +315,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   getClientComponentDetails() {
     this.http
       .getApi(
-        `${clientCategoryComponent}/${this.clientId}/${this.subCategoryId}/`,
+        `${clientCategoryComponent}/${this.clientId}/${this.componentId}/`,
       )
       .subscribe({
         next: (res: any) => {
@@ -242,6 +331,252 @@ export class AddEditCategoryComponentComponent implements OnInit {
       });
   }
 
+  getDocumentDetails() {
+    // this.isLoading = true;
+    this.http
+      .getApi(`${documentsApiPaths.documentDetails}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.documentDetails = res;
+          this.gs.breadcrumbs[1].title = res?.document_name;
+
+          this.getDocumentUoMs();
+          this.onChangePhase(res?.planning_range);
+
+          if (this.isDocumentAdd) {
+            this.addEditComponentForm.patchValue({
+              industry: res?.industry[0]?.industry_id ?? undefined,
+              geography: res?.geography[0]?.geography_id ?? undefined,
+            });
+          }
+
+          this.addEditComponentForm.get('industry')?.clearValidators();
+          this.addEditComponentForm.get('geography')?.clearValidators();
+          this.addEditComponentForm.get('product')?.clearValidators();
+          this.addEditComponentForm.get('product')?.updateValueAndValidity();
+
+          this.searchChange$
+            .pipe(
+              debounceTime(500),
+              switchMap((name) => this.onSearchInputAssumption(name)),
+            )
+            .subscribe({
+              next: (res: any) => {
+                this.inputAssumptions = res?.assumptions;
+              },
+              error: (error: any) => {
+                console.log(error);
+                // this.message.error(error?.error?.message ?? 'Something went wrong');
+              },
+            });
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong.');
+          // this.isLoading = false;
+        },
+      });
+  }
+
+  documentUoMs: any;
+  getDocumentUoMs() {
+    const data: any = {
+      document_id: this.documentId,
+      list: 'uoms',
+    };
+
+    this.http
+      .getApi(
+        `client/${this.documentDetails?.client_relationship_id}/data-in-client/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.documentUoMs = res.uoms;
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  getDocumentComponentDetails() {
+    this.http
+      .getApi(
+        `${documentsApiPaths.documentValueDriversComponent}/${this.documentId}/${this.componentId}/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.valueDriverComponentDetails = res?.data;
+          this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.patchDocumentForm(res?.data);
+        },
+        error: (error: any) => {
+          console.log(error);
+        },
+      });
+  }
+
+  patchDocumentForm(data: any) {
+    this.addEditComponentForm.patchValue({
+      componentId: this.componentId,
+      name: data?.name,
+      challengeHeading: data?.challenges_label,
+      challengeDetails: data?.challenges,
+      solutionHeading: data?.solution_benefit_label,
+      solutionDetails: data?.solution_benefit,
+      product: data?.product?.product_id,
+      industry: data?.industry?.map(
+        (industry: any) => industry?.industry_id,
+      )[0],
+      geography: data?.geography?.map(
+        (geography: any) => geography?.geography_id,
+      )[0],
+    });
+
+    this.addEditComponentForm.get('industry')?.disable();
+    this.addEditComponentForm.get('geography')?.disable();
+
+    let baselines = data?.subcomponents?.filter(
+      (item: any) =>
+        item.section_heading === 'baseline' && item.temporary_id !== 'BLT',
+    );
+
+    baselines = this.sortByName(baselines);
+
+    baselines
+      .map((baseline: any) => {
+        const inputAssumption = {
+          id: baseline?.document_input_assumption?.id,
+          name: baseline?.document_input_assumption?.name,
+          value: baseline?.document_input_assumption?.value,
+          uom: baseline?.document_input_assumption?.uom,
+        };
+        this.inputAssumptions.push(inputAssumption);
+
+        return {
+          id: baseline?.id,
+          title: inputAssumption,
+          uom: baseline?.uom?.id,
+          value: baseline?.value,
+          formulae: null,
+          remark: baseline?.remarks,
+          dvdccs_id: baseline?.dvdccs_id,
+        };
+      })
+      .forEach((baseline: any) => {
+        this.onAddBaselineField(baseline);
+      });
+
+    // Patch Total Baseline
+    const totalBaseline = data?.subcomponents?.find(
+      (item: any) =>
+        item.section_heading === 'baseline' && item.temporary_id === 'BLT',
+    );
+    this.addEditComponentForm.patchValue({
+      totalBaselineId: totalBaseline?.id,
+      totalBaselineUom: totalBaseline?.uom?.id,
+      totalBaselineFormula: totalBaseline?.formulae,
+      totalBaselineRemark: totalBaseline?.remarks,
+    });
+    this.calculateTotalBaseline(totalBaseline?.formulae);
+
+    // Patch Benefit
+    const benefit =
+      data?.subcomponents?.filter(
+        (item: any) => item.section_heading === 'benefit',
+      )[0] ?? {};
+    this.addEditComponentForm.patchValue({
+      benefitId: benefit?.id,
+      benefitUom: benefit?.uom?.id,
+      benefitValue: benefit?.value,
+      benefitFormulae: benefit?.formulae,
+      benefitRemark: benefit?.remarks,
+    });
+
+    // Patch Improvement
+    const improvement =
+      data?.subcomponents?.filter(
+        (item: any) => item.section_heading === 'improvement',
+      )[0] ?? {};
+    this.addEditComponentForm.patchValue({
+      improvementId: improvement?.id,
+      improvementTitle: improvement?.name,
+      improvementValue: +improvement?.value?.toString()?.replace('%', ''),
+      improvementRemark: improvement?.remarks,
+    });
+
+    // Patch Phasing Configuration
+    const phaseConfiguration = data?.subcomponents?.find(
+      (item: any) =>
+        item.section_heading === 'phasing' && item.temporary_id === 'PC',
+    );
+
+    const phaseValue =
+      +phaseConfiguration?.phasing_details[0]?.financial_horizon_value;
+    this.addEditComponentForm.get('phase')?.patchValue(phaseValue);
+
+    this.phasingConfigValues =
+      phaseConfiguration?.phasing_details[0]?.phasing_config?.map(
+        (value: string | number) =>
+          value ? value?.toString().replace('%', '') : undefined,
+      );
+
+    this.addEditComponentForm.patchValue({
+      phaseConfigurationId: phaseConfiguration?.id,
+      phaseConfigurationSubId: phaseConfiguration?.phasing_details[0]?.id,
+      phaseConfiguration: this.phasingConfigValues,
+    });
+
+    this.addEditComponentForm.patchValue({
+      documentPhasingConfigId:
+        phaseConfiguration?.phasing_details[0]?.dvdccp_id,
+      documentPhasingConfigSubId: phaseConfiguration?.dvdccs_id,
+    });
+
+    const phases = data?.subcomponents?.filter(
+      (item: any) =>
+        item.section_heading === 'phasing' &&
+        item.temporary_id !== 'PC' &&
+        item.temporary_id !== 'PAB',
+    );
+    phases.forEach((phase: any) => {
+      const values = phase?.phasing_details[0]?.formulae;
+
+      const phaseData: any = {
+        title: phase?.name,
+        id: phase?.id,
+        uom: phase?.uom?.id,
+        values: values,
+      };
+
+      phaseData.documentSubId = phase?.dvdccs_id;
+      phaseData.documentPhaseId = phase?.phasing_details[0]?.dvdccp_id;
+
+      phaseData.subId = phase?.phasing_details[0]?.id;
+      this.addPhase(phaseData);
+    });
+
+    // Patch Phasing Annual Benefit
+    const annualBenefit = data?.subcomponents?.find(
+      (item: any) =>
+        item.section_heading === 'phasing' && item.temporary_id === 'PAB',
+    );
+    this.addEditComponentForm.patchValue({
+      annualBenefitId: annualBenefit?.id,
+      annualBenefitSubId: annualBenefit?.phasing_details[0]?.id,
+      annualBenefitUom: annualBenefit?.uom?.id,
+      annualBenefits: annualBenefit?.phasing_details[0]?.formulae,
+    });
+
+    this.addEditComponentForm.patchValue({
+      documentAnnualSubId: annualBenefit?.dvdccs_id,
+      documentAnnualPhaseId: annualBenefit?.phasing_details[0]?.dvdccp_id,
+    });
+  }
+
   getLists() {
     this.gs.getProductList();
     this.gs.getIndustryList();
@@ -253,7 +588,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   getCategoryComponentDetails() {
     this.http
       .getApi(
-        `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/`,
+        `${this.masterApiPaths.valueDriverCategoryComponent}/${this.componentId}/`,
       )
       .subscribe({
         next: (res: any) => {
@@ -290,9 +625,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       solutionDetails: new FormControl<string | undefined>(undefined, []),
       baseline: this.fb.array([]),
       totalBaselineId: new FormControl(undefined, []),
-      // totalBaselineUom: new FormControl<string | undefined>(undefined, [
-      //   Validators.required,
-      // ]),
+      totalBaselineUom: new FormControl<string | undefined>(undefined, []),
       totalBaselineFormula: new FormControl<string | undefined>(undefined, [
         Validators.required,
       ]),
@@ -306,9 +639,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       ]),
       improvementRemark: new FormControl<string | undefined>(undefined, []),
       benefitId: new FormControl<string | undefined>(undefined, []),
-      // benefitUom: new FormControl<string | undefined>(undefined, [
-      //   Validators.required,
-      // ]),
+      benefitUom: new FormControl<string | undefined>(undefined, []),
       benefitValue: new FormControl<string | undefined>(undefined, []),
       benefitFormulae: new FormControl<string | undefined>(undefined, []),
       benefitRemark: new FormControl<string | undefined>(undefined, []),
@@ -320,6 +651,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
       clientPhasingConfigId: new FormControl(undefined, []),
       clientPhasingConfigMasterId: new FormControl(undefined, []),
       clientPhasingConfigSubId: new FormControl(undefined, []),
+      documentPhasingConfigId: new FormControl(undefined, []),
+      documentPhasingConfigSubId: new FormControl(undefined, []),
       phaseConfiguration: this.fb.array([]),
       phases: this.fb.array([]),
       annualBenefitId: new FormControl(undefined, []),
@@ -327,10 +660,12 @@ export class AddEditCategoryComponentComponent implements OnInit {
       clientAnnualMasterId: new FormControl(undefined, []),
       clientAnnualSubId: new FormControl(undefined, []),
       clientAnnualPhaseId: new FormControl(undefined, []),
-      // annualBenefitUom: new FormControl<string | undefined>(
-      //   { value: undefined, disabled: true },
-      //   [Validators.required],
-      // ),
+      documentAnnualSubId: new FormControl(undefined, []),
+      documentAnnualPhaseId: new FormControl(undefined, []),
+      annualBenefitUom: new FormControl<string | undefined>(
+        { value: undefined, disabled: true },
+        [],
+      ),
       annualBenefitValue: new FormControl<string | undefined>(
         { value: undefined, disabled: true },
         [Validators.required],
@@ -341,19 +676,19 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
   // Form Getters
   get baseline() {
-    return this.addSubComponentForm.get('baseline') as FormArray;
+    return this.addEditComponentForm.get('baseline') as FormArray;
   }
 
   get phaseConfiguration() {
-    return this.addSubComponentForm.get('phaseConfiguration') as FormArray;
+    return this.addEditComponentForm.get('phaseConfiguration') as FormArray;
   }
 
   get phases() {
-    return this.addSubComponentForm.get('phases') as FormArray;
+    return this.addEditComponentForm.get('phases') as FormArray;
   }
 
   get annualBenefits() {
-    return this.addSubComponentForm.get('annualBenefits') as FormArray;
+    return this.addEditComponentForm.get('annualBenefits') as FormArray;
   }
 
   getValuesArray(phaseIndex: number): FormArray {
@@ -363,7 +698,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
   // Patch Form
   patchForm(data: any) {
-    this.addSubComponentForm.patchValue({
+    this.addEditComponentForm.patchValue({
       componentId: this.isClientEdit ? data?.cvdcmc_id : data?.vdcmc_id,
       name: data?.name,
       challengeHeading: data?.challenges_label,
@@ -379,12 +714,12 @@ export class AddEditCategoryComponentComponent implements OnInit {
       (industry: any) => industry?.industry_id,
     );
 
-    this.addSubComponentForm?.patchValue({
+    this.addEditComponentForm?.patchValue({
       industry: industryList,
     });
     if (this.isClientEdit) {
-      this.addSubComponentForm?.get('industry')?.disable();
-      this.addSubComponentForm?.get('geography')?.disable();
+      this.addEditComponentForm?.get('industry')?.disable();
+      this.addEditComponentForm?.get('geography')?.disable();
     }
 
     const geographyList: any[] =
@@ -392,7 +727,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
         (geography: any) => geography?.geography_id,
       );
 
-    this.addSubComponentForm?.patchValue({
+    this.addEditComponentForm?.patchValue({
       geography: geographyList,
     });
 
@@ -451,13 +786,13 @@ export class AddEditCategoryComponentComponent implements OnInit {
           (item: any) =>
             item.section_heading === 'baseline' && item.temporary_id === 'BLT',
         );
-    this.addSubComponentForm.patchValue({
+    this.addEditComponentForm.patchValue({
       totalBaselineId: totalBaseline?.id,
       totalBaselineUom: totalBaseline?.uom?.id,
       totalBaselineFormula: totalBaseline?.formulae,
       totalBaselineRemark: totalBaseline?.remarks,
     });
-    this.calculateBaselineEquation(totalBaseline?.formulae);
+    this.calculateTotalBaseline(totalBaseline?.formulae);
 
     // Patch Benefit
     const benefit = this.isClientEdit
@@ -467,7 +802,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       : (data?.vdcmc_subcomponents?.filter(
           (item: any) => item.section_heading === 'benefit',
         )[0] ?? {});
-    this.addSubComponentForm.patchValue({
+    this.addEditComponentForm.patchValue({
       benefitId: benefit?.id,
       benefitUom: benefit?.uom?.id,
       benefitValue: benefit?.value,
@@ -483,7 +818,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       : (data?.vdcmc_subcomponents?.filter(
           (item: any) => item.section_heading === 'improvement',
         )[0] ?? {});
-    this.addSubComponentForm.patchValue({
+    this.addEditComponentForm.patchValue({
       improvementId: improvement?.id,
       improvementTitle: improvement?.name,
       improvementValue: +improvement?.value?.toString()?.replace('%', ''),
@@ -504,7 +839,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
     const phaseValue = this.isClientEdit
       ? +phaseConfiguration?.client_phasing_details[0]?.financial_horizon_value
       : 7;
-    this.addSubComponentForm.get('phase')?.patchValue(phaseValue);
+    this.addEditComponentForm.get('phase')?.patchValue(phaseValue);
 
     this.phasingConfigValues = this.isClientEdit
       ? phaseConfiguration?.client_phasing_details[0]?.phasing_config?.map(
@@ -516,7 +851,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
             value ? value?.toString().replace('%', '') : undefined,
         );
 
-    this.addSubComponentForm.patchValue({
+    this.addEditComponentForm.patchValue({
       phaseConfigurationId: phaseConfiguration?.id,
       phaseConfigurationSubId: this.isClientEdit
         ? phaseConfiguration?.client_phasing_details[0]?.id
@@ -525,7 +860,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
     });
 
     if (this.isClientEdit) {
-      this.addSubComponentForm.patchValue({
+      this.addEditComponentForm.patchValue({
         clientPhasingConfigId:
           phaseConfiguration?.client_phasing_details[0]?.cvdcmcp_id,
         clientPhasingConfigMasterId: phaseConfiguration?.cvdcmc,
@@ -583,7 +918,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           (item: any) =>
             item.section_heading === 'phasing' && item.temporary_id === 'PAB',
         );
-    this.addSubComponentForm.patchValue({
+    this.addEditComponentForm.patchValue({
       annualBenefitId: annualBenefit?.id,
       annualBenefitSubId: this.isClientEdit
         ? annualBenefit?.client_phasing_details[0]?.id
@@ -595,7 +930,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
     });
 
     if (this.isClientEdit) {
-      this.addSubComponentForm.patchValue({
+      this.addEditComponentForm.patchValue({
         clientAnnualMasterId: annualBenefit?.cvdcmc,
         clientAnnualSubId: annualBenefit?.cvdcmcs_id,
         clientAnnualPhaseId:
@@ -616,14 +951,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   // On Add Baseline point
-  onAddBaselineField(data?: {
-    title: any;
-    uom: string;
-    value?: string;
-    formulae?: string;
-    remark?: string;
-    id?: number;
-  }) {
+  onAddBaselineField(data?: any) {
     const control = this.fb.group({
       id: [data?.id ?? undefined, []],
       title: [data?.title ?? undefined, [Validators.required]],
@@ -631,6 +959,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       value: [data?.value ?? undefined, []],
       formulae: [data?.formulae ?? undefined, []],
       remark: [data?.remark ?? undefined, []],
+      dvdccs_id: [data?.dvdccs_id ?? undefined, []],
     });
 
     this.baseline.push(control);
@@ -658,6 +987,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
       clientSubId: [data?.clientSubId ?? undefined, []],
       clientPhaseId: [data?.clientPhaseId ?? undefined, []],
       clientMasterId: [data?.clientMasterId ?? undefined, []],
+      documentSubId: [data?.documentSubId ?? undefined, []],
+      documentPhaseId: [data?.documentPhaseId ?? undefined, []],
     });
   }
 
@@ -677,6 +1008,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
       clientSubId: data?.clientSubId ?? null,
       clientPhaseId: data?.clientPhaseId ?? null,
       clientMasterId: data?.clientMasterId ?? null,
+      documentSubId: data?.documentSubId ?? null,
+      documentPhaseId: data?.documentPhaseId ?? null,
     };
 
     if (data?.values?.length > 0) {
@@ -747,14 +1080,19 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   onSubmitForm() {
-    if (this.addSubComponentForm.invalid) {
-      console.log(this.addSubComponentForm.controls);
-      this.gs.markAllFieldsAsDirtyAndTouched(this.addSubComponentForm);
+    if (this.addEditComponentForm.invalid) {
+      console.log(this.addEditComponentForm.controls);
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditComponentForm);
       this.message.error('Marked fields are mandatory');
       return;
     }
 
-    const formData = this.addSubComponentForm.value;
+    const formData = this.addEditComponentForm.value;
+
+    if (this.isDocumentEdit || this.isDocumentAdd) {
+      this.submitDocumentForm();
+      return;
+    }
 
     const data: any = this.isClientEdit
       ? {
@@ -840,7 +1178,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
     const benefit: any = {
       section_heading: 'benefit',
       temporary_id: 'AB',
-      name: 'Annual Benefit',
+      name: 'Annual Steady State Benefit',
       uom: 3,
       value: formData?.benefitValue,
       formulae: formData?.benefitFormulae,
@@ -911,7 +1249,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
     const annualBenefit: any = {
       section_heading: 'phasing',
       temporary_id: 'PAB',
-      name: 'Annual Benefit',
+      name: 'Monetary Benefit',
       uom: 3, // 3 is the id for currency (given from backend)
       phasing: this.selectedPhase > 0,
     };
@@ -1019,7 +1357,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
       this.http
         .putApi(
-          `${clientCategoryComponent}/${this.clientId}/${this.subCategoryId}/update/`,
+          `${clientCategoryComponent}/${this.clientId}/${this.componentId}/update/`,
           data,
         )
         .subscribe({
@@ -1033,7 +1371,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
               this.clientRoutePaths.editClient,
               this.clientId,
               this.clientRoutePaths.viewComponent,
-              this.subCategoryId,
+              this.componentId,
             ]);
           },
           error: (err: any) => {
@@ -1047,7 +1385,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
         this.http
           .putApi(
-            `${this.masterApiPaths.valueDriverCategoryComponent}/${this.subCategoryId}/update/`,
+            `${this.masterApiPaths.valueDriverCategoryComponent}/${this.componentId}/update/`,
             data,
           )
           .subscribe({
@@ -1095,23 +1433,264 @@ export class AddEditCategoryComponentComponent implements OnInit {
     }
   }
 
+  submitDocumentForm() {
+    const formData = this.addEditComponentForm.value;
+
+    const data: any = {
+      name: formData.name,
+      challenges_label: formData.challengeHeading,
+      challenges: formData.challengeDetails,
+      solution_benefit_label: formData.solutionHeading,
+      solution_benefit: formData.solutionDetails,
+      subcomponents: [],
+    };
+
+    if (this.isDocumentAdd) {
+      data.document_value_driver_category = this.categoryId;
+    } else {
+      data.document_value_driver_category =
+        this.valueDriverComponentDetails?.document_value_driver_category;
+    }
+
+    const baselineSubComponents = formData?.baseline?.map(
+      (baseline: any, index: number) => {
+        const baselineEntry: any = {
+          section_heading: 'baseline',
+          temporary_id: 'BL' + (index + 1),
+          document_input_assumption: baseline?.title?.id,
+          formulae: baseline?.formulae?.length > 0 ? baseline?.formulae : null,
+          remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
+          value: baseline?.value,
+          uom: baseline?.uom,
+          phasing: false,
+          is_deleted: false,
+        };
+
+        if (this.isDocumentEdit) {
+          baselineEntry.id = baseline?.id;
+          baselineEntry.document_value_driver_category_component =
+            this.componentId;
+        }
+        return baselineEntry;
+      },
+    );
+    data?.subcomponents?.push(...baselineSubComponents);
+
+    const totalBaseline: any = {
+      section_heading: 'baseline',
+      temporary_id: 'BLT',
+      name: 'Baseline Value',
+      uom: formData?.totalBaselineUom, // 3 is the id for currency (given from backend)
+      formulae: formData?.totalBaselineFormula,
+      remarks: formData?.totalBaselineRemark,
+      document_input_assumption: null,
+      phasing: false,
+      is_deleted: false,
+    };
+
+    if (this.isDocumentEdit) {
+      totalBaseline.id = formData?.totalBaselineId;
+      totalBaseline.document_value_driver_category_component = this.componentId;
+    }
+    data?.subcomponents?.push(totalBaseline);
+
+    // Improvement
+    const improvement: any = {
+      section_heading: 'improvement',
+      temporary_id: 'IM',
+      name: formData?.improvementTitle,
+      uom: 2,
+      value: `${formData?.improvementValue}`,
+      remarks: formData?.improvementRemark,
+      document_input_assumption: null,
+      phasing: false,
+      is_deleted: false,
+    };
+    improvement.id = formData?.improvementId;
+    if (this.isDocumentEdit) {
+      improvement.document_value_driver_category_component = this.componentId;
+    }
+    data?.subcomponents?.push(improvement);
+
+    // Benefit
+    const benefit: any = {
+      section_heading: 'benefit',
+      temporary_id: 'AB',
+      name: 'Annual Steady State Benefit',
+      uom: formData?.benefitUom,
+      value: formData?.benefitValue,
+      formulae: formData?.benefitFormulae,
+      remarks: formData?.benefitRemark,
+      document_input_assumption: null,
+      // "dvdccs_id": "DVDCCS083",
+      phasing: false,
+      is_deleted: false,
+    };
+    if (this.isDocumentEdit) {
+      benefit.id = formData?.benefitId;
+      benefit.document_value_driver_category_component = this.componentId;
+    }
+    data?.subcomponents?.push(benefit);
+
+    const phasingConfig: any = {
+      section_heading: 'phasing',
+      temporary_id: 'PC',
+      name: 'Phasing Configuration',
+      phasing: this.selectedPhase > 0,
+      phasing_details: [
+        {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          phasing_config: formData?.phaseConfiguration?.map(
+            (value: any) => value?.toString() + '%',
+          ),
+        },
+      ],
+      is_deleted: false,
+    };
+    if (this.isDocumentEdit) {
+      phasingConfig.id = formData?.phaseConfigurationId;
+      phasingConfig.document_value_driver_category_component = this.componentId;
+      phasingConfig.phasing_details[0].dvdcm_phasing =
+        formData?.phaseConfigurationId;
+      phasingConfig.phasing_details[0].id = formData?.phaseConfigurationSubId;
+    }
+    data?.subcomponents?.push(phasingConfig);
+
+    // Annual Benefit
+    const annualBenefit: any = {
+      section_heading: 'phasing',
+      temporary_id: 'PAB',
+      name: 'Monetary Benefit',
+      uom: formData?.annualBenefitUom, // 3 is the id for currency (given from backend)
+      phasing: this.selectedPhase > 0,
+      phasing_details: [
+        {
+          financial_horizon_value: this.selectedPhase,
+          financial_horizon_unit: 'Years',
+          formulae: formData?.annualBenefits,
+        },
+      ],
+    };
+    if (this.isDocumentEdit) {
+      annualBenefit.id = formData?.annualBenefitId;
+      annualBenefit.phasing_details[0].id = formData?.annualBenefitSubId;
+      annualBenefit.phasing_details[0].dvdcm_phasing =
+        formData?.annualBenefitId;
+    }
+    data?.subcomponents?.push(annualBenefit);
+
+    const phasingSubComponents = formData?.phases?.map(
+      (phase: any, index: number) => {
+        const phaseEntry: any = {
+          section_heading: 'phasing',
+          temporary_id: 'PH' + (index + 1),
+          name: phase?.title,
+          uom: phase?.uom,
+          phasing: this.selectedPhase > 0,
+          phasing_details: [
+            {
+              financial_horizon_value: this.selectedPhase,
+              financial_horizon_unit: 'Years',
+              formulae: phase?.values,
+            },
+          ],
+        };
+        if (this.isDocumentEdit) {
+          phaseEntry.id = phase?.id;
+          phaseEntry.phasing_details[0].id = phase?.subId;
+          phaseEntry.phasing_details[0].dvdcm_phasing = phase?.id;
+        }
+        return phaseEntry;
+      },
+    );
+    data?.subcomponents?.push(...phasingSubComponents);
+
+    if (this.isDocumentEdit) {
+      data.id = formData?.componentId;
+      data.dvdcc_id = this.valueDriverComponentDetails?.dvdcc_id;
+
+      console.log(data);
+
+      this.http
+        .putApi(
+          `${documentsApiPaths.documentValueDriversComponent}/${this.documentId}/${this.componentId}/update/`,
+          data,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success(`Successfully edited document component.`);
+            this.router.navigate([
+              '/',
+              this.globalRoutes.documents,
+              documentRoutePaths.editDocument,
+              this.documentId,
+            ]);
+          },
+          error: (err: any) => {
+            console.log(err);
+            this.message.error(err?.error?.message ?? 'Something went wrong.');
+          },
+        });
+    } else {
+      data.industry = [formData.industry];
+      data.geography = [formData.geography];
+
+      this.http
+        .postApi(
+          `${documentsApiPaths.documentValueDriversComponent}/${this.documentId}/create/`,
+          data,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success(`Successfully created document component.`);
+            this.router.navigate([
+              '/',
+              this.globalRoutes.documents,
+              documentRoutePaths.editDocument,
+              this.documentId,
+            ]);
+          },
+          error: (err: any) => {
+            console.log(err);
+            this.message.error(err?.error?.message ?? 'Something went wrong.');
+          },
+        });
+    }
+  }
+
   searchChange$ = new BehaviorSubject('');
   onSearchInputAssumption(text: string) {
     const data: any = {};
-    data['product'] = this.addSubComponentForm?.get('product')?.value;
-    this.addSubComponentForm?.get('industry')?.value
-      ? (data['industry[]'] = this.addSubComponentForm?.get('industry')?.value)
-      : null;
-    this.addSubComponentForm?.get('geography')?.value
-      ? (data['geography[]'] =
-          this.addSubComponentForm?.get('geography')?.value)
-      : null;
-    data['name'] = text;
 
-    return this.http.getApi(
-      `${this.masterApiPaths.search_input_assumptions}`,
-      data,
-    );
+    if (this.isDocumentAdd || this.isDocumentEdit) {
+      data['list'] = 'assumptions';
+      data['document_id'] = this.documentId;
+      data['dvdc_id'] = this.isDocumentAdd
+        ? this.categoryId
+        : this.valueDriverComponentDetails?.dvdc_id;
+
+      return this.http.getApi(
+        `client/${this.documentDetails?.client_relationship_id}/data-in-client/`,
+        data,
+      );
+    } else {
+      data['product'] = this.addEditComponentForm?.get('product')?.value;
+      this.addEditComponentForm?.get('industry')?.value
+        ? (data['industry[]'] =
+            this.addEditComponentForm?.get('industry')?.value)
+        : null;
+      this.addEditComponentForm?.get('geography')?.value
+        ? (data['geography[]'] =
+            this.addEditComponentForm?.get('geography')?.value)
+        : null;
+      data['name'] = text;
+
+      return this.http.getApi(
+        `${this.masterApiPaths.search_input_assumptions}`,
+        data,
+      );
+    }
   }
 
   onSearch(value: string): void {
@@ -1129,15 +1708,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
       value: [undefined, [Validators.required]],
       uom: [undefined, [Validators.required]],
       industry: [
-        [...this.addSubComponentForm.get('industry')?.value],
+        [...this.addEditComponentForm.get('industry')?.value],
         [Validators.required],
       ],
       geography: [
-        [...this.addSubComponentForm.get('geography')?.value],
+        [...this.addEditComponentForm.get('geography')?.value],
         [Validators.required],
       ],
       product: [
-        [this.addSubComponentForm.get('product')?.value],
+        [this.addEditComponentForm.get('product')?.value],
         [Validators.required],
       ],
     });
@@ -1180,15 +1759,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
     if (type === 'baseline') {
       this.selectedRemarkControl = this.baseline.at(index)?.get('remark');
     } else if (type === 'totalBaseline') {
-      this.selectedRemarkControl = this.addSubComponentForm.get(
+      this.selectedRemarkControl = this.addEditComponentForm.get(
         'totalBaselineRemark',
       );
     } else if (type === 'improvement') {
       this.selectedRemarkControl =
-        this.addSubComponentForm.get('improvementRemark');
+        this.addEditComponentForm.get('improvementRemark');
     } else {
       this.selectedRemarkControl =
-        this.addSubComponentForm.get('benefitRemark');
+        this.addEditComponentForm.get('benefitRemark');
     }
 
     this.remark = this.selectedRemarkControl?.value;
@@ -1201,15 +1780,44 @@ export class AddEditCategoryComponentComponent implements OnInit {
     this.onModalClose();
   }
 
+  onGoBack() {
+    if (this.isClientEdit) {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.clients,
+        this.clientRoutePaths.editClient,
+        this.clientId,
+        this.clientRoutePaths.viewComponent,
+        this.componentId,
+      ]);
+    } else {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.masters,
+        this.globalRoutes.value_driver_category,
+        'view',
+        this.categoryId,
+      ]);
+    }
+  }
+
   totalBaselineComputedValue: any = '';
-  calculateBaselineEquation(equation: string) {
+  calculateTotalBaseline(equation: string) {
+    this.totalBaselineComputedValue = this.calculateEquation(equation);
+  }
+
+  calculateBenefitEquation(equation: string) {
+    this.addEditComponentForm
+      .get('benefitValue')
+      ?.patchValue(this.calculateEquation(equation));
+  }
+
+  calculateEquation(equation: string) {
     if (!equation.startsWith('=')) {
-      this.totalBaselineComputedValue = '';
-      return;
+      return '';
     }
 
     const dataArray = this.baseline.value;
-    console.log(dataArray);
 
     // Remove the '=' sign from the equation
     const expression = equation.slice(1);
@@ -1238,10 +1846,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
         } else {
           return +item?.value;
         }
+      } else if (operand.startsWith('BLT')) {
+        return +this.totalBaselineComputedValue ?? 0;
+      } else if (operand.startsWith('IM')) {
+        return (
+          +this.addEditComponentForm.get('improvementValue')?.value / 100 ?? 0
+        );
       } else if (!isNaN(+operand)) {
         return +operand;
       } else {
-        this.totalBaselineComputedValue = '';
         return 0;
       }
     };
@@ -1252,11 +1865,11 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
       if (['+', '-', '*', '/'].includes(token)) {
         currentOperator = token; // Update the current operator
+        return;
       } else if (token) {
         const value = getValue(token);
 
         if (!value) {
-          this.totalBaselineComputedValue = '';
           return;
         }
 
@@ -1273,7 +1886,6 @@ export class AddEditCategoryComponentComponent implements OnInit {
             break;
           case '/':
             if (value === 0) {
-              this.totalBaselineComputedValue = '';
               return;
             }
             result /= value;
@@ -1282,8 +1894,6 @@ export class AddEditCategoryComponentComponent implements OnInit {
       }
     });
 
-    // return result+'';
-    // console.log(result);
-    this.totalBaselineComputedValue = result;
+    return result + '';
   }
 }

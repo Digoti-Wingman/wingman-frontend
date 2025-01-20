@@ -32,9 +32,7 @@
   </p>
   <p class="font-16 font-500">
     Operational Benefits &nbsp; &nbsp; &nbsp; = &nbsp;
-    {{
-      improvementAssumptions[0]?.value ? improvementAssumptions[0]?.value : "-"
-    }}%
+    {{ improvementAssumptions[0]?.value ?? "-" }}%
   </p>
 
   <p class="font-16 font-400 mt-4">
@@ -54,31 +52,41 @@
   <hr class="dashed-hr" />
 
   <div class="row mb-4">
-    <div class="col-md-6 col-xl-5">
-      <div class="customer-challenges">
-        <p class="text-secondary font-16 font-600 mb-2">
-          {{ valueDriverComponentDetails?.challenges_label ?? "-" }}:
-        </p>
+    @if (
+      valueDriverComponentDetails?.solution_benefit_label ||
+      valueDriverComponentDetails?.solution_details
+    ) {
+      <div class="col-md-6 col-xl-5">
+        <div class="customer-challenges">
+          <p class="text-secondary font-16 font-600 mb-2">
+            {{ valueDriverComponentDetails?.challenges_label ?? "-" }}:
+          </p>
 
-        <div
-          class=""
-          [innerHTML]="this.valueDriverComponentDetails?.challenge_details"
-        ></div>
+          <div
+            class=""
+            [innerHTML]="valueDriverComponentDetails?.challenge_details"
+          ></div>
+        </div>
       </div>
-    </div>
+    }
 
-    <div class="col-md-6 col-xl-5">
-      <div class="customer-challenges">
-        <p class="text-secondary font-16 font-600 mb-2">
-          {{ valueDriverComponentDetails?.solution_benefit_label ?? "-" }}:
-        </p>
+    @if (
+      valueDriverComponentDetails?.solution_benefit_label ||
+      valueDriverComponentDetails?.solution_details
+    ) {
+      <div class="col-md-6 col-xl-5">
+        <div class="customer-challenges">
+          <p class="text-secondary font-16 font-600 mb-2">
+            {{ valueDriverComponentDetails?.solution_benefit_label ?? "-" }}:
+          </p>
 
-        <div
-          class=""
-          [innerHTML]="this.valueDriverComponentDetails?.solution_details"
-        ></div>
+          <div
+            class=""
+            [innerHTML]="valueDriverComponentDetails?.solution_details"
+          ></div>
+        </div>
       </div>
-    </div>
+    }
   </div>
 
   <nz-table
@@ -123,9 +131,11 @@
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{
               (item?.temporary_id !== "BLT"
-                ? !isClientView
-                  ? item?.input_assumption_details?.name
-                  : item?.client_input_assumption?.name
+                ? isDocumentView
+                  ? item?.document_input_assumption?.name
+                  : isClientView
+                    ? item?.client_input_assumption?.name
+                    : item?.input_assumption_details?.name
                 : "Baseline Value") ?? "-"
             }}
           </td>
@@ -135,9 +145,11 @@
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{
               ((item?.temporary_id !== "BLT"
-                ? !isClientView
-                  ? item?.input_assumption_details?.value
-                  : item?.client_input_assumption?.value
+                ? isDocumentView
+                  ? item?.value
+                  : isClientView
+                    ? item?.client_input_assumption?.value
+                    : item?.input_assumption_details?.value
                 : item?.value
               ) | number: "1.0-2") ?? "-"
             }}
