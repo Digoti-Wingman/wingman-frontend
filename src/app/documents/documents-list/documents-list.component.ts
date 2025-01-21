@@ -6,6 +6,8 @@ import { productRoute } from '../../masters/shared/MastersRoutePaths';
 import { documentRoutePaths } from '../shared/DocumentRoutePaths';
 import { RoutePaths } from '../../shared/RoutePaths';
 import { documentsApiPaths } from '../shared/DocumentsApiPaths';
+import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-documents-list',
@@ -14,6 +16,7 @@ import { documentsApiPaths } from '../shared/DocumentsApiPaths';
 })
 export class DocumentsListComponent implements OnInit, OnDestroy {
   private readonly message = inject(NzMessageService);
+  private readonly modal = inject(NzModalService);
 
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
@@ -100,7 +103,9 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
 
     if (this.filterProduct) {
       filteredData = filteredData?.filter((document: any) => {
-        return document?.product?.includes(this.filterProduct);
+        return document?.product
+          ?.map((product: any) => product?.id)
+          ?.includes(this.filterProduct);
       });
     }
 
@@ -109,6 +114,39 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
       (this.pageIndex - 1) * this.pageSize,
       this.pageIndex * this.pageSize,
     );
+  }
+
+  onClickDelete(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Document',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
+  onDelete(data: any) {
+    this.http
+      .deleteApi(`${documentsApiPaths.documentDetails}/${data?.id}/delete/`)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.getDocumentLists();
+          this.modal.closeAll();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   ngOnDestroy() {

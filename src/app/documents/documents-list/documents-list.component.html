@@ -70,8 +70,9 @@
               [nzPopoverContent]="productList"
               [nzPopoverPlacement]="'right'"
               [nzPopoverOverlayClassName]="'table-popover'"
-              class="text-underline"
-            > {{ data?.product?.length ?? '-' }}
+              class="text-underline cursor-pointer"
+            >
+              {{ data?.product?.length ?? "-" }}
             </span>
             <ng-template #productList>
               {{ data?.productList?.join(", ") ?? "-" }}
@@ -92,9 +93,19 @@
               </a>
               <nz-dropdown-menu #menu="nzDropdownMenu">
                 <ul nz-menu class="table-dropdown-menu">
-                  <li nz-menu-item >View</li>
-                  <li nz-menu-item [routerLink]="['/', globalRoutes.documents, documentRoutePaths.editDocument, data?.id]">Edit</li>
-                  <li nz-menu-item >Delete</li>
+                  <!--                  <li nz-menu-item >View</li>-->
+                  <li
+                    nz-menu-item
+                    [routerLink]="[
+                      '/',
+                      globalRoutes.documents,
+                      documentRoutePaths.editDocument,
+                      data?.id,
+                    ]"
+                  >
+                    Edit
+                  </li>
+                  <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
             </span>

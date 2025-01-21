@@ -8,6 +8,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { valueDriverCategoryRoute } from '../../masters/shared/MastersRoutePaths';
 import {
+  client,
   clientInputAssumptions,
   clients,
   clientUser,
@@ -15,6 +16,7 @@ import {
   inputAssumptions,
   masterInputAssumptions,
   saveClientValueDriverComponent,
+  userDetailsList,
 } from '../shared/ClientApiPaths';
 import { phonePattern, websitePattern } from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
@@ -234,16 +236,18 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   filterUserSearch: string = '';
   filterUserStatus: any;
   getClientUsers() {
-    this.http.getApi(`${clientUser}/list/`).subscribe({
-      next: (res: any) => {
-        this.usersList = res;
-        this.onFilterUser();
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.message.error(err?.error?.message ?? 'Something went wrong');
-      },
-    });
+    this.http
+      .getApi(`${client}/${this.editViewId}/${userDetailsList}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.usersList = res;
+          this.onFilterUser();
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   onFilterUser() {

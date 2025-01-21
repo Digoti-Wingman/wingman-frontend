@@ -1,7 +1,7 @@
 export const websitePattern =
   /(https:\/\/www\.|http:\/\/www\.|https:\/\/|http:\/\/)?[a-zA-Z0-9]{2,}(\.[a-zA-Z0-9]{2,})(\.[a-zA-Z0-9]{2,})?/;
 export const emailPattern = /\S+@\S+\.\S+/g;
-export const phonePattern = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/;
+export const phonePattern = /^\+?[1-9]\d{1,14}$/;
 export const numberPattern = /^[0-9]+$/g;
 export const alphaNumericPattern = /^[a-zA-Z0-9]+$/g;
 export const alphaPattern = /^[a-zA-Z]+$/g;
