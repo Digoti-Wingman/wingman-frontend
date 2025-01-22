@@ -42,9 +42,10 @@ export class InvestmentsComponent implements OnInit {
   addEditInvestmentForm: FormGroup = this.fb.group({
     id: [undefined, []],
     name: [undefined, [Validators.required]],
-    total: [undefined, [Validators.required]],
     yearlyValues: this.fb.array([]),
   });
+
+  totalCalculatedAmount: any = 0;
 
   categoryCreate: { name: string; total: string; listOfYears: Array<string> } =
     {
@@ -107,9 +108,10 @@ export class InvestmentsComponent implements OnInit {
     this.addEditInvestmentForm.patchValue({
       id: data?.id,
       name: data?.category,
-      total: data?.total_year,
       yearlyValues: data?.list_of_years,
     });
+
+    this.onInputAmount();
 
     this.isEditInvestment = true;
   }
@@ -139,6 +141,7 @@ export class InvestmentsComponent implements OnInit {
             this.message.success('Added successfully');
             this.addEditInvestmentForm.reset();
             this.getInvestmentsData();
+            this.totalCalculatedAmount = 0;
           },
           error: (error: any) => {
             console.log(error);
@@ -158,6 +161,7 @@ export class InvestmentsComponent implements OnInit {
             this.addEditInvestmentForm.reset();
             this.isEditInvestment = false;
             this.getInvestmentsData();
+            this.totalCalculatedAmount = 0;
           },
           error: (error: any) => {
             console.log(error);
@@ -183,6 +187,17 @@ export class InvestmentsComponent implements OnInit {
       nzWidth: 450,
       nzMaskClosable: true,
     });
+  }
+
+  onInputAmount() {
+    const formValue = this.addEditInvestmentForm.value;
+
+    let total = formValue?.yearlyValues?.reduce(
+      (acc: number, value: number) => acc + value,
+      0,
+    );
+
+    this.totalCalculatedAmount = total;
   }
 
   onDelete(data: any) {

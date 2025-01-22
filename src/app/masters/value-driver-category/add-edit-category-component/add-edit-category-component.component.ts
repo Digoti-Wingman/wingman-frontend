@@ -385,20 +385,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
       list: 'uoms',
     };
 
-    this.http
-      .getApi(
-        `client/${this.documentDetails?.client_relationship_id}/data-in-client/`,
-        data,
-      )
-      .subscribe({
-        next: (res: any) => {
-          this.documentUoMs = res.uoms;
-        },
-        error: (error: any) => {
-          console.log(error);
-          this.message.error(error?.error?.message ?? 'Something went wrong');
-        },
-      });
+    this.http.getApi(`uom-assumptions/`, data).subscribe({
+      next: (res: any) => {
+        this.documentUoMs = res.uoms;
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   getDocumentComponentDetails() {
@@ -1670,10 +1665,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
         ? this.categoryId
         : this.valueDriverComponentDetails?.dvdc_id;
 
-      return this.http.getApi(
-        `client/${this.documentDetails?.client_relationship_id}/data-in-client/`,
-        data,
-      );
+      return this.http.getApi(`uom-assumptions/`, data);
     } else {
       data['product'] = this.addEditComponentForm?.get('product')?.value;
       this.addEditComponentForm?.get('industry')?.value

@@ -58,19 +58,7 @@
           </nz-form-control>
         </td>
         <td class="pb-4">
-          <nz-form-control [nzErrorTip]="totalError">
-            <input
-              nz-input
-              type="number"
-              placeholder="Enter Value"
-              formControlName="total"
-            />
-            <ng-template #totalError let-control>
-              @if (control?.hasError("required")) {
-                Total is required.
-              }
-            </ng-template>
-          </nz-form-control>
+          {{ totalCalculatedAmount | number: '1.0-2' }}
         </td>
         <td
           formArrayName="yearlyValues"
@@ -83,6 +71,7 @@
               type="number"
               placeholder="Enter Value"
               [formControlName]="j"
+              (input)="onInputAmount()"
             />
             <ng-template #valueError let-control>
               @if (control?.hasError("required")) {
@@ -103,8 +92,9 @@
               nz-icon
               nzType="close"
               (click)="
-                this.addEditInvestmentForm.reset();
-                this.isEditInvestment = false;
+                addEditInvestmentForm.reset();
+                isEditInvestment = false;
+                totalCalculatedAmount = 0;
               "
               class="font-16 ml-2 cursor-pointer"
             ></span>

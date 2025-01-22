@@ -43,6 +43,9 @@ const routes: Routes = [
     loadChildren: () =>
       import('./documents/documents.module').then((m) => m.DocumentsModule),
     canActivate: [authGuard],
+    // data: {
+    //
+    // }
   },
   {
     path: routePaths.page_not_found,

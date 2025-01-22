@@ -118,14 +118,14 @@
                   <td>
                     <span
                       [class]="
-                        item?.client_value !== item?.document_value
+                        item?.client_converted_value !== item?.document_value
                           ? 'font-600 text-primary'
                           : 'font-400'
                       "
                     >
                       {{ item?.name ?? "-" }}
                     </span>
-                    @if (item?.client_value !== item?.document_value) {
+                    @if (item?.client_converted_value !== item?.document_value) {
                       <span
                         nz-icon
                         nz-popover
@@ -232,7 +232,7 @@
 >
   <ng-container *nzModalContent>
     <p class="font-16 font-500 text-primary">Default Value:</p>
-    <p class="font-14 font-400">{{ currentAssumption?.client_value ?? "-" }}</p>
+    <p class="font-14 font-400">{{ currentAssumption?.client_converted_value ?? "-" }}</p>
     <p class="font-16 font-500 text-primary mt-4">Current Value:</p>
     <input
       nz-input

@@ -5,7 +5,7 @@
         <input
           type="text"
           nz-input
-          placeholder="Search by Industry"
+          placeholder="Search by Document Name"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter()"
         />
@@ -80,7 +80,7 @@
           </td>
           <td>{{ data?.document_name ?? "-" }}</td>
           <td>{{ data?.collaborators ?? "-" }}</td>
-          <td>{{ data?.created_at | date: "dd/MM/yyyy" }}</td>
+          <td>{{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }}</td>
           <td>
             <span class="table-operation">
               <a

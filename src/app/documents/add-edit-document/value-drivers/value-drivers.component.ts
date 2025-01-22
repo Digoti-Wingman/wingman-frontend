@@ -124,15 +124,22 @@ export class ValueDriversComponent implements OnInit {
         ?.client_value_driver_category_master?.components[componentIndex];
 
     const data: any = {
-      product_id:
-        this.displayValueDrivers[productIndex]?.categories[categoryIndex]
-          ?.client_value_driver_category_master?.product?.product_id,
-      cvdcm_id:
-        this.displayValueDrivers[productIndex]?.categories[categoryIndex]
-          ?.client_value_driver_category_master?.cvdcm_id,
-      cvdcmc_id: [component?.cvdcmc_id],
       is_selected: status,
     };
+
+    if (component?.cvdcmc_id) {
+      data.product_id =
+        this.displayValueDrivers[productIndex]?.categories[
+          categoryIndex
+        ]?.client_value_driver_category_master?.product?.product_id;
+      data.cvdcm_id =
+        this.displayValueDrivers[productIndex]?.categories[
+          categoryIndex
+        ]?.client_value_driver_category_master?.cvdcm_id;
+      data.cvdcmc_id = [component?.cvdcmc_id];
+    } else {
+      data.dvdcc_id = [component?.dvdcc_id];
+    }
 
     this.http
       .postApi(
@@ -188,10 +195,18 @@ export class ValueDriversComponent implements OnInit {
     categoryIndex: number,
     status: boolean,
   ) {
-    const ids = this.displayValueDrivers[productIndex]?.categories[
+    const clientIds: any[] = [];
+    const documentIds: any[] = [];
+    this.displayValueDrivers[productIndex]?.categories[
       categoryIndex
-    ]?.client_value_driver_category_master?.components?.map(
-      (component: any) => component?.cvdcmc_id,
+    ]?.client_value_driver_category_master?.components?.forEach(
+      (component: any) => {
+        if (component.cvdcmc_id) {
+          clientIds?.push(component.cvdcmc_id);
+        } else {
+          documentIds?.push(component.dvdcc_id);
+        }
+      },
     );
 
     const data: any = {
@@ -201,7 +216,8 @@ export class ValueDriversComponent implements OnInit {
       cvdcm_id:
         this.displayValueDrivers[productIndex]?.categories[categoryIndex]
           ?.client_value_driver_category_master?.cvdcm_id,
-      cvdcmc_id: ids,
+      cvdcmc_id: clientIds,
+      dvdcc_id: documentIds,
       is_selected: status,
     };
 

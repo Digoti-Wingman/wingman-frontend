@@ -153,7 +153,10 @@ export class DocumentPropertiesComponent implements OnInit {
     formData.append('opportunity_id', formValue?.opportunityId);
     formData.append('document_name', formValue?.documentName);
     formData.append('currency', formValue?.currency);
-    formData.append('currency_value', formValue?.conversionRate);
+    formData.append(
+      'currency_value',
+      formValue?.currency === 'USD' ? 1 : formValue?.conversionRate,
+    );
     formData.append('planning_range', formValue?.planningRange);
     formData.append('industry', formValue?.industry);
     formData.append('geography', formValue?.geography);
