@@ -86,6 +86,7 @@ export class AppComponent implements OnInit {
           this.gs.verifyUser().subscribe({
             next: (response: any) => {
               this.gs.userDetails = response;
+              localStorage.setItem('userDetails', JSON.stringify(response));
             },
             error: (err: any) => {
               console.log(err);
