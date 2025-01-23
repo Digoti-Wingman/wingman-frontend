@@ -148,7 +148,7 @@ export class DocumentPropertiesComponent implements OnInit {
     const formValue = this.propertiesForm.value;
 
     const formData = new FormData();
-    formData.append('client_relationship_id', '32'); // currently static, will be dynamic as per current client's
+    formData.append('client_relationship_id', this.gs.userDetails?.client_id); // currently static, will be dynamic as per current client's
     formData.append('account_name', formValue?.accountName);
     formData.append('opportunity_id', formValue?.opportunityId);
     formData.append('document_name', formValue?.documentName);
