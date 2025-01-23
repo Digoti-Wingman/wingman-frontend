@@ -22,6 +22,7 @@ import { phonePattern, websitePattern } from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { filter } from 'rxjs';
+import { documentsApiPaths } from '../../documents/shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -117,6 +118,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         this.getClientUsers();
         this.getClientInputAssumptions();
         this.getClientValueDrivers();
+        this.getDocuments();
       });
     } else {
       this.gs.breadcrumbs.push({
@@ -785,22 +787,62 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     ]);
   }
 
-  documents: any[] = [
-    {
-      name: 'Doc 1',
-      products: [1, 3, 4],
-      collaborators: [1, 3, 4],
-      created_at: new Date(),
-    },
-    {
-      name: 'Doc 2',
-      products: [1, 3, 4],
-      collaborators: [1, 3, 4],
-      created_at: new Date(),
-    },
-  ];
-  documentSearch: string = '';
-  getDocuments() {}
+  documents: any[] = [];
+  displayDocuments: any[] = [];
+  filterDocumentSearch: string = '';
+  filterDocumentProduct: any = '';
+  totalDocumentCount = 0;
+  documentPageIndex = 1;
+  documentpageSize = 10;
+  isDocumentLoading = false;
+  getDocuments() {
+    this.isDocumentLoading = true;
+    this.http
+      .getApi(`${documentsApiPaths.documentDetails}/${this.editViewId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.documents = res;
+
+          this.documents?.forEach((data: any) => {
+            data.productList = data?.product?.map(
+              (product: any) => product?.name,
+            );
+          });
+
+          this.onFilterDocuments();
+          this.isDocumentLoading = false;
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong');
+          this.isDocumentLoading = false;
+        },
+      });
+  }
+
+  onFilterDocuments() {
+    let filteredData = this.documents?.filter((data: any) => {
+      return data?.document_name
+        ?.toLowerCase()
+        ?.includes(this.filterDocumentSearch?.toLowerCase());
+    });
+
+    if (this.filterDocumentProduct) {
+      filteredData = filteredData?.filter((data: any) => {
+        return (
+          data?.product?.findIndex(
+            (product: any) => product.id === this.filterDocumentProduct,
+          ) !== -1
+        );
+      });
+    }
+
+    this.totalDocumentCount = filteredData.length;
+    this.displayDocuments = filteredData.slice(
+      (this.documentPageIndex - 1) * this.documentpageSize,
+      this.documentPageIndex * this.documentpageSize,
+    );
+  }
 
   onModalClose() {
     this.isAddEditUserModalVisible = false;
