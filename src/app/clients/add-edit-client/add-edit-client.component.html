@@ -761,17 +761,34 @@
                 nz-input
                 type="text"
                 placeholder="Search By Document Name, Product"
+                [(ngModel)]="filterDocumentSearch"
+                (ngModelChange)="onFilterDocuments()"
               />
             </nz-input-group>
           </div>
-          <div class="col-md-3 col-xl-2">
-            <button nz-button class="filter-btn">Filter By</button>
+          <div class="col-md-4 col-xl-3">
+            <nz-select
+              [(ngModel)]="filterDocumentProduct"
+              (ngModelChange)="onFilterDocuments()"
+              nzPlaceHolder="Search By Product"
+              nzAllowClear
+              nzShowSearch
+              nzShowArrow
+              class="filter-select"
+            >
+              @for (product of gs.productList; track product) {
+                <nz-option
+                  [nzLabel]="product?.name"
+                  [nzValue]="product?.id"
+                ></nz-option>
+              }
+            </nz-select>
           </div>
         </div>
 
         <nz-table
           #documentsTable
-          [nzData]="documents"
+          [nzData]="displayDocuments"
           [nzShowPagination]="false"
           class="mt-4 inline-border-table"
         >
@@ -786,12 +803,23 @@
             </tr>
           </thead>
           <tbody>
-            @for (data of documentsTable.data; track data; let i = $index) {
+            @for (data of displayDocuments; track data; let i = $index) {
               <tr [class.colored-tr]="i % 2 === 0">
-                <td>{{ i + 1 }}</td>
-                <td>{{ data?.name ?? "-" }}</td>
+                <td>{{ (documentPageIndex - 1) * documentpageSize + i + 1 }}</td>
+                <td>{{ data?.document_name ?? "-" }}</td>
                 <td class="text-underline">
-                  {{ data?.products?.length ?? "-" }}
+                  <span
+                    nz-popover
+                    [nzPopoverOverlayClassName]="'table-popover'"
+                    [nzPopoverContent]="productPopover"
+                    [nzPopoverPlacement]="'right'"
+                    class="cursor-pointer"
+                  >
+                    {{ data?.productList?.length ?? "-" }}
+                  </span>
+                  <ng-template #productPopover>
+                    {{ data?.productList?.length > 0 ? data?.productList?.join(', ') : "-" }}
+                  </ng-template>
                 </td>
                 <td class="">{{ data?.collaborators?.length ?? "-" }}</td>
                 <td class="text-center">
@@ -809,7 +837,7 @@
                     </a>
                     <nz-dropdown-menu #menu="nzDropdownMenu">
                       <ul nz-menu class="table-dropdown-menu">
-                        <li nz-menu-item>View</li>
+                        <li nz-menu-item [nzDisabled]="true">View</li>
                       </ul>
                     </nz-dropdown-menu>
                   </span>
@@ -818,6 +846,35 @@
             }
           </tbody>
         </nz-table>
+        <nz-pagination
+          [nzPageIndex]="documentPageIndex"
+          [nzPageSize]="documentpageSize"
+          [nzTotal]="totalDocumentCount"
+          [nzShowTotal]="showTotalCount"
+          [nzItemRender]="renderItemTemplate"
+          (nzPageSizeChange)="documentpageSize = $event; onFilterDocuments()"
+          (nzPageIndexChange)="documentPageIndex = $event; onFilterDocuments()"
+        ></nz-pagination>
+        <ng-template #showTotalCount><span class="font-12 font-400"><span class="font-600">{{totalDocumentCount}}</span> results found.</span></ng-template>
+        <ng-template #renderItemTemplate let-type let-page="page">
+          @switch (type) {
+            @case ("page") {
+              <a class="font-12 font-400">{{ page }}</a>
+            }
+            @case ("prev") {
+              <a class="font-12 font-400"><span class="font-14" nz-icon nzType="left"></span> Previous</a>
+            }
+            @case ("next") {
+              <a class="font-12 font-400">Next <span class="font-14" nz-icon nzType="right"></span></a>
+            }
+            @case ("prev_5") {
+              <a class="font-12 font-400"><<</a>
+            }
+            @case ("next_5") {
+              <a class="font-12 font-400">>></a>
+            }
+          }
+        </ng-template>
       </nz-tab>
     </nz-tabset>
   </nz-card>
