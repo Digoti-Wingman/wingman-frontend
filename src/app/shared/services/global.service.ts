@@ -9,6 +9,10 @@ import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
 import { Router } from '@angular/router';
 import { RoutePaths } from '../RoutePaths';
 
+export interface AccessControl {
+  [moduleName: string]: boolean;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -168,16 +172,8 @@ export class GlobalService {
 
   userDetails: any;
   verifyUser() {
-    this.http.getApi(`verify-user/`).subscribe({
-      next: (res: any) => {
-        this.userDetails = res;
-        // console.log(res);
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.message.error(err?.error?.message ?? 'Could not verify user');
-      },
-    });
+    return this.http
+      .getApi(`verify-user/`);
   }
 
   postImportData(file: File, table_name: string, fn?: () => any) {
