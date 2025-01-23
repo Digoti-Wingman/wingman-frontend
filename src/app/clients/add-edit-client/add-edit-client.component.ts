@@ -8,7 +8,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { valueDriverCategoryRoute } from '../../masters/shared/MastersRoutePaths';
 import {
-  client,
+  client, clientApiPaths,
   clientInputAssumptions,
   clients,
   clientUser,
@@ -798,7 +798,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   getDocuments() {
     this.isDocumentLoading = true;
     this.http
-      .getApi(`${documentsApiPaths.documentDetails}/${this.editViewId}/`)
+      .getApi(`${clientApiPaths.clientDocumentDetails}/${this.editViewId}/`)
       .subscribe({
         next: (res: any) => {
           this.documents = res;

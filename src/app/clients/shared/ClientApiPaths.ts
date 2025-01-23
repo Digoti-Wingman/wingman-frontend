@@ -9,3 +9,16 @@ export const clientValueDrivers = 'client-value-driver-categories';
 export const saveClientValueDriverComponent =
   'client-value-driver-category-mapping';
 export const clientCategoryComponent = 'client-value-driver-category-component';
+
+export const clientApiPaths = {
+  client,
+  clients,
+  clientUser,
+  userDetailsList,
+  inputAssumptions,
+  clientInputAssumptions,
+  masterInputAssumptions,
+  clientValueDrivers,
+  saveClientValueDriverComponent,
+  clientDocumentDetails: 'client-document-details',
+}
