@@ -22,6 +22,8 @@ interface SideNavItem {
 export class AppComponent implements OnInit {
   protected readonly router = inject(Router);
   private readonly titleService = inject(Title);
+  protected readonly message = inject(NzMessageService);
+
   protected readonly gs = inject(GlobalService);
   protected readonly auth = inject(AuthService);
 
@@ -81,11 +83,20 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         this.gs.isAuthPage = this.checkAuthenticationPage(event);
         if (!this.gs.isAuthPage) {
-          this.gs.verifyUser();
+          this.gs.verifyUser().subscribe({
+            next: (response: any) => {
+              this.gs.userDetails = response;
+            },
+            error: (err: any) => {
+              console.log(err);
+              this.message.error(
+                err?.error?.message ?? 'Something went wrong while verifying user',
+              );
+            },
+          });
         } else {
           this.gs.userDetails = null;
         }
-        // console.log(event);
       }
     });
   }

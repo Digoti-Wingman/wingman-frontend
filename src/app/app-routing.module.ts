@@ -3,6 +3,7 @@ import { Routes, RouterModule } from '@angular/router';
 import { RoutePaths } from './shared/RoutePaths';
 import { PageNotFoundComponent } from './shared/components/page-not-found/page-not-found.component';
 import { authGuard } from './shared/guards/auth.guard';
+import {routeGuard} from './shared/guards/route.guard';
 
 const routePaths = new RoutePaths();
 const routes: Routes = [
@@ -25,13 +26,21 @@ const routes: Routes = [
     path: routePaths.masters,
     loadChildren: () =>
       import('./masters/masters.module').then((m) => m.MastersModule),
-    canActivate: [authGuard],
+    canActivate: [authGuard, routeGuard],
+    data: {
+      module: 'master',
+      path: routePaths.masters,
+    }
   },
   {
     path: routePaths.clients,
     loadChildren: () =>
       import('./clients/clients.module').then((m) => m.ClientsModule),
-    canActivate: [authGuard],
+    canActivate: [authGuard, routeGuard],
+    data: {
+      module: 'client',
+      path: routePaths.clients,
+    }
   },
   {
     path: routePaths.teams,
@@ -42,10 +51,11 @@ const routes: Routes = [
     path: routePaths.documents,
     loadChildren: () =>
       import('./documents/documents.module').then((m) => m.DocumentsModule),
-    canActivate: [authGuard],
-    // data: {
-    //
-    // }
+    canActivate: [authGuard, routeGuard],
+    data: {
+      module: 'document',
+      path: routePaths.documents,
+    }
   },
   {
     path: routePaths.page_not_found,
