@@ -576,7 +576,9 @@ export class AddEditCategoryComponentComponent implements OnInit {
     this.gs.getProductList();
     this.gs.getIndustryList();
     this.gs.getGeographyList();
-    this.gs.getUnits();
+    if (!this.router.url?.includes(this.globalRoutes.documents)) {
+      this.gs.getUnits();
+    }
   }
 
   valueDriverComponentDetails: any;
