@@ -17,7 +17,7 @@ export const routeGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  const userDetails = JSON.parse(localStorage?.getItem('userDetails') ?? '');
+  const userDetails = JSON.parse(localStorage?.getItem('userDetails') ?? "{}");
   if (userDetails) {
     if (userDetails?.access_modules?.[moduleName]) {
       return true;
