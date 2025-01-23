@@ -6,16 +6,25 @@ import { exportDataApiPath, importDataApiPath } from '../global.variables';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { QuillDeltaToHtmlConverter } from 'quill-delta-to-html';
+import { Router } from '@angular/router';
+import { RoutePaths } from '../RoutePaths';
+
+export interface AccessControl {
+  [moduleName: string]: boolean;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class GlobalService {
-  private http = inject(HttpService);
   private message = inject(NzMessageService);
   private modal = inject(NzModalService);
+  private router = inject(Router);
+
+  private http = inject(HttpService);
 
   masterApiPaths = new MastersApiPaths();
+  globalRoutes = new RoutePaths();
 
   constructor() {}
 
@@ -50,9 +59,87 @@ export class GlobalService {
   }
 
   getIndustryList() {
-    this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
+    if (this.router.url?.includes(this.globalRoutes.documents)) {
+      this.getDocumentIndustryList();
+    } else {
+      this.http.getApi(`${this.masterApiPaths.get_industry}`).subscribe({
+        next: (res: any) => {
+          this.industryList = res?.filter(
+            (industry: any) => !industry.is_deleted,
+          );
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(
+            err?.error?.message ??
+              'Something went wrong while fetching industry list',
+          );
+        },
+      });
+    }
+  }
+
+  getProductList() {
+    if (this.router.url?.includes(this.globalRoutes.documents)) {
+      this.getDocumentProductList();
+    } else {
+      this.http.getApi(`${this.masterApiPaths.get_products}`).subscribe({
+        next: (res: any) => {
+          this.productList = res?.filter((product: any) => !product.is_deleted);
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(
+            err?.error?.message ??
+              'Something went wrong while fetching product list',
+          );
+        },
+      });
+    }
+  }
+
+  getGeographyList() {
+    if (this.router.url?.includes(this.globalRoutes.documents)) {
+      this.getDocumentGeographyList();
+    } else {
+      this.http.getApi(`${this.masterApiPaths.get_focus_geography}`).subscribe({
+        next: (res: any) => {
+          this.geographyList = res?.filter(
+            (geography: any) => !geography.is_deleted,
+          );
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(
+            err?.error?.message ??
+              'Something went wrong while fetching geography list',
+          );
+        },
+      });
+    }
+  }
+
+  getDocumentProductList() {
+    this.http.getApi(`pro-ind-geo/`, { list: 'products' }).subscribe({
       next: (res: any) => {
-        this.industryList = res?.filter(
+        this.productList = res?.products?.filter(
+          (product: any) => !product.is_deleted,
+        );
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.message.error(
+          err?.error?.message ??
+            'Something went wrong while fetching product list',
+        );
+      },
+    });
+  }
+
+  getDocumentIndustryList() {
+    this.http.getApi(`pro-ind-geo/`, { list: 'industries' }).subscribe({
+      next: (res: any) => {
+        this.industryList = res?.industries?.filter(
           (industry: any) => !industry.is_deleted,
         );
       },
@@ -66,25 +153,10 @@ export class GlobalService {
     });
   }
 
-  getProductList() {
-    this.http.getApi(`${this.masterApiPaths.get_products}`).subscribe({
+  getDocumentGeographyList() {
+    this.http.getApi(`pro-ind-geo/`, { list: 'geographies' }).subscribe({
       next: (res: any) => {
-        this.productList = res?.filter((product: any) => !product.is_deleted);
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.message.error(
-          err?.error?.message ??
-            'Something went wrong while fetching product list',
-        );
-      },
-    });
-  }
-
-  getGeographyList() {
-    this.http.getApi(`${this.masterApiPaths.get_focus_geography}`).subscribe({
-      next: (res: any) => {
-        this.geographyList = res?.filter(
+        this.geographyList = res?.geographies?.filter(
           (geography: any) => !geography.is_deleted,
         );
       },
@@ -100,16 +172,8 @@ export class GlobalService {
 
   userDetails: any;
   verifyUser() {
-    this.http.getApi(`verify-user/`).subscribe({
-      next: (res: any) => {
-        this.userDetails = res;
-        // console.log(res);
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.message.error(err?.error?.message ?? 'Could not verify user');
-      },
-    });
+    return this.http
+      .getApi(`verify-user/`);
   }
 
   postImportData(file: File, table_name: string, fn?: () => any) {

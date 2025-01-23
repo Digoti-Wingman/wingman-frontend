@@ -5,6 +5,9 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { documentRoutePaths } from '../../shared/DocumentRoutePaths';
+import { DocumentsService } from '../../shared/services/documents.service';
+import { HttpService } from '../../../shared/services/http.service';
+import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-document-properties',
@@ -18,33 +21,74 @@ export class DocumentPropertiesComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   protected readonly gs = inject(GlobalService);
+  protected readonly http = inject(HttpService);
+  protected readonly documentService = inject(DocumentsService);
 
   protected readonly globalRoutes = new RoutePaths();
 
   propertiesForm!: FormGroup;
 
-  ngOnInit() {
-    this.gs.breadcrumbs[1].title = 'Edited Document';
+  isSubmitting: boolean = false;
 
+  ngOnInit() {
     this.createForm();
     this.getLists();
+
+    this.documentService.documentSubject.subscribe((value: any) => {
+      if (value) {
+        this.patchForm(value);
+      }
+    });
   }
 
   getLists() {
     this.gs.getProductList();
     this.gs.getIndustryList();
+    this.gs.getGeographyList();
   }
 
   createForm(data?: any) {
     this.propertiesForm = this.fb.group({
       logo: [undefined, [Validators.required]],
       accountName: [data?.account_name, [Validators.required]],
-      opportunityId: [data?.opportunity_id, [Validators.required]],
+      opportunityId: [data?.opportunity_id, []],
       documentName: [data?.document_name, [Validators.required]],
-      currency: [data?.currency, []],
+      currency: [data?.currency ?? 'USD', [Validators.required]],
+      conversionRate: [data?.currency_value, []],
       planningRange: [data?.planning_range, []],
-      industry: [data?.industry_id, [Validators.required]],
-      product: [data?.product_id, [Validators.required]],
+      industry: [data?.industry[0]?.id ?? undefined, [Validators.required]],
+      geography: [data?.geography[0]?.id ?? undefined, [Validators.required]],
+      product: [data?.product ?? undefined, [Validators.required]],
+    });
+
+    this.propertiesForm.get('currency')?.valueChanges.subscribe((value) => {
+      if (value === 'USD') {
+        this.propertiesForm.get('conversionRate')?.clearValidators();
+      } else {
+        this.propertiesForm
+          .get('conversionRate')
+          ?.setValidators([Validators.required]);
+      }
+    });
+  }
+
+  patchForm(data: any) {
+    let imageName: string = '';
+    if (data?.company_logo_image) {
+      const parts = data?.company_logo_image?.split('/');
+      imageName = parts[parts?.length - 1];
+    }
+    this.propertiesForm.patchValue({
+      logo: imageName ? { name: imageName } : undefined,
+      accountName: data?.account_name,
+      opportunityId: data?.opportunity_id,
+      documentName: data?.document_name,
+      currency: data?.currency,
+      conversionRate: data?.currency === 'USD' ? 1 : data?.currency_value,
+      planningRange: data?.planning_range,
+      industry: data?.industry[0]?.id ?? undefined,
+      geography: data?.geography[0]?.id ?? undefined,
+      product: data?.product?.map((product: any) => product?.id),
     });
   }
 
@@ -57,16 +101,117 @@ export class DocumentPropertiesComponent implements OnInit {
   }
 
   onClearFile() {
+    if (
+      this.documentService.isEdit &&
+      this.documentService.documentDetails.company_logo_image
+    ) {
+      this.onDeleteLogo();
+    }
     this.selectedFile = null;
+    this.propertiesForm.get('logo')?.patchValue(undefined);
   }
 
   onCancel() {
     this.router.navigate(['/', this.globalRoutes.documents]);
   }
 
+  onDeleteLogo() {
+    this.http
+      .deleteApi(
+        `${documentsApiPaths.documentDetails}/${this.documentService.editId}/delete-logo/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.selectedFile = null;
+          this.propertiesForm.get('logo')?.patchValue(undefined);
+          if (this.documentService.editId) {
+            this.documentService.getDocumentDetails(
+              this.documentService.editId,
+            );
+          }
+        },
+        error: (error: any) => {
+          console.log(error);
+          // this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
   onSubmit() {
-    this.router.navigate([], {
-      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
-    });
+    if (this.propertiesForm.invalid) {
+      this.message.error('Marked fields are mandatory');
+      this.gs.markAllFieldsAsDirtyAndTouched(this.propertiesForm);
+      this.isSubmitting = true;
+      return;
+    }
+
+    const formValue = this.propertiesForm.value;
+
+    const formData = new FormData();
+    formData.append('client_relationship_id', '32'); // currently static, will be dynamic as per current client's
+    formData.append('account_name', formValue?.accountName);
+    formData.append('opportunity_id', formValue?.opportunityId);
+    formData.append('document_name', formValue?.documentName);
+    formData.append('currency', formValue?.currency);
+    formData.append(
+      'currency_value',
+      formValue?.currency === 'USD' ? 1 : formValue?.conversionRate,
+    );
+    formData.append('planning_range', formValue?.planningRange);
+    formData.append('industry', formValue?.industry);
+    formData.append('geography', formValue?.geography);
+
+    for (let product of formValue.product) {
+      formData.append('product', product);
+    }
+
+    if (this.selectedFile) {
+      formData.append('company_logo_image', this.selectedFile);
+    }
+
+    if (!this.documentService.isEdit) {
+      this.http
+        .postApi(`${documentsApiPaths.documentDetails}/create/`, formData)
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Document created successfully.');
+            this.router.navigate(
+              [
+                '/',
+                this.globalRoutes.documents,
+                documentRoutePaths.editDocument,
+                res.id,
+              ],
+              {
+                queryParams: {
+                  tab: 1,
+                },
+              },
+            );
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    } else {
+      this.http
+        .putApi(
+          `${documentsApiPaths.documentDetails}/${this.documentService.editId}/update/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Saved successfully.');
+            this.router.navigate([], {
+              queryParams: { tab: 1 },
+            });
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    }
   }
 }

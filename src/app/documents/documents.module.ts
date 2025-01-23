@@ -8,6 +8,7 @@ import { AddEditDocumentComponent } from './add-edit-document/add-edit-document.
 import { DocumentPropertiesComponent } from './add-edit-document/document-properties/document-properties.component';
 import {
   AssumptionIconComponent,
+  DeleteIconComponent,
   DocumentIconComponent,
   EditIconComponent,
   InvestmentIconComponent,
@@ -23,8 +24,17 @@ import {
   QuillViewHTMLComponent,
 } from 'ngx-quill';
 import { DocumentsService } from './shared/services/documents.service';
-import { DocumentAssumptionsComponent } from './add-edit-document/document-assumptions/document-assumptions.component';
 import { AddViewCommentComponent } from '../shared/components/add-view-comment/app-view-comment.component';
+import { InvestmentsComponent } from './add-edit-document/investments/investments.component';
+import { ValueDriversComponent } from './add-edit-document/value-drivers/value-drivers.component';
+import { AssumptionsComponent } from './add-edit-document/assumptions/assumptions.component';
+import { SummaryComponent } from './add-edit-document/summary/summary.component';
+import {
+  BaseChartDirective,
+  provideCharts,
+  withDefaultRegisterables,
+} from 'ng2-charts';
+import { SettingsComponent } from './add-edit-document/settings/settings.component';
 
 @NgModule({
   declarations: [
@@ -32,7 +42,11 @@ import { AddViewCommentComponent } from '../shared/components/add-view-comment/a
     AddEditDocumentComponent,
     DocumentPropertiesComponent,
     OpportunityOverviewComponent,
-    DocumentAssumptionsComponent,
+    AssumptionsComponent,
+    InvestmentsComponent,
+    ValueDriversComponent,
+    SummaryComponent,
+    SettingsComponent,
   ],
   imports: [
     CommonModule,
@@ -52,7 +66,9 @@ import { AddViewCommentComponent } from '../shared/components/add-view-comment/a
     QuillEditorComponent,
     QuillViewComponent,
     AddViewCommentComponent,
+    DeleteIconComponent,
+    BaseChartDirective,
   ],
-  providers: [DocumentsService],
+  providers: [DocumentsService, provideCharts(withDefaultRegisterables())],
 })
 export class DocumentsModule {}

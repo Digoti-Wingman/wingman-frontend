@@ -7,7 +7,7 @@
 
   <p class="text-secondary font-18 font-600"> Objectives </p>
   <div class="card-view">
-    @if(objectives?.ops?.length > 0 && objectives?.ops[0]?.insert != '\n') {
+    @if(!(objectives?.obs?.length === 1 && objectives?.obs[0]?.insert === '\n')) {
       <quill-view format="object" [content]="objectives"></quill-view>
     } @else {
       <p class="text-be">(No Data)</p>
@@ -23,7 +23,7 @@
 
   <p class="text-secondary font-18 font-600"> Challenges </p>
   <div class="card-view">
-    @if(challenges?.ops?.length > 0 && challenges?.ops[0]?.insert != '\n') {
+    @if(!(challenges?.obs?.length === 1 && challenges?.obs[0]?.insert === '\n')) {
       <quill-view format="object" [content]="challenges"></quill-view>
     } @else {
       <p class="text-be">(No Data)</p>
@@ -39,7 +39,7 @@
 
   <p class="text-secondary font-18 font-600"> Solution Capabilities </p>
   <div class="card-view">
-    @if(solutionCapabilities?.ops?.length > 0 && solutionCapabilities?.ops[0]?.insert != '\n') {
+    @if(!(solutionCapabilities?.obs?.length === 1 && solutionCapabilities?.obs[0]?.insert === '\n')) {
       <quill-view format="object" [content]="solutionCapabilities"></quill-view>
     } @else {
       <p class="text-be">(No Data)</p>
@@ -55,7 +55,7 @@
 
   <p class="text-secondary font-18 font-600"> Customer Stories </p>
   <div class="card-view">
-    @if(customerStories?.ops?.length > 0 && customerStories?.ops[0]?.insert != '\n') {
+    @if(!(customerStories?.obs?.length === 1 && customerStories?.obs[0]?.insert === '\n')) {
       <quill-view format="object" [content]="customerStories"></quill-view>
     } @else {
       <p class="text-be">(No Data)</p>
@@ -69,34 +69,11 @@
     </span>
   </div>
 
-  <div class="col-md-6 col-xl-4 px-0">
-    <p class="text-secondary font-18 font-600"> Activity Log </p>
-    <div class="card-view comment-view">
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-      <p>1</p>
-    </div>
-  </div>
-
   <div class="col-md-6 px-0">
     <add-view-comment
       [type]="'document'"
       [documentId]="documentId"
       [pageName]="'opportunity_overview'"
-      [comments]="comments"
     ></add-view-comment>
   </div>
 
@@ -145,28 +122,28 @@
 
     <div class="card-view">
       <p class="font-18 font-600 text-secondary"> Objectives </p>
-      @if(objectives?.obs?.length > 0 && objectives?.obs[0]?.insert != '\n') {
+      @if(!(objectives?.obs?.length === 1 && objectives?.obs[0]?.insert === '\n')) {
         <quill-view format="object" [content]="objectives"></quill-view>
       } @else { - }
     </div>
 
     <div class="card-view">
       <p class="font-18 font-600 text-secondary"> Challenges </p>
-      @if(challenges?.obs?.length > 0 && challenges?.obs[0]?.insert != '\n') {
+      @if(!(challenges?.obs?.length === 1 && challenges?.obs[0]?.insert === '\n')) {
         <quill-view format="object" [content]="challenges"></quill-view>
       } @else { - }
     </div>
 
     <div class="card-view">
       <p class="font-18 font-600 text-secondary"> Solution Capabilities </p>
-      @if(solutionCapabilities?.obs?.length > 0 && solutionCapabilities?.obs[0]?.insert != '\n') {
+      @if(!(solutionCapabilities?.obs?.length === 1 && solutionCapabilities?.obs[0]?.insert === '\n')) {
         <quill-view format="object" [content]="solutionCapabilities"></quill-view>
       } @else { - }
     </div>
 
     <div class="card-view">
       <p class="font-18 font-600 text-secondary"> Customer Stories </p>
-      @if(customerStories?.obs?.length > 0 && customerStories?.obs[0]?.insert != '\n') {
+      @if(!(customerStories?.obs?.length === 1 && customerStories?.obs[0]?.insert === '\n')) {
         <quill-view format="object" [content]="customerStories"></quill-view>
       } @else { - }
     </div>

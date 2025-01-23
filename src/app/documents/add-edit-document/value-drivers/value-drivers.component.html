@@ -1,0 +1,213 @@
+<nz-card nzHoverable nzBorderless id="document-value-drivers">
+  <div class="switch-btns">
+    <div class="btn-container">
+      <span
+        [class.active]="!isAnnual"
+        class="cursor-pointer steady-state"
+        (click)="isAnnual = false"
+      >
+        <span class="btn-text">Steady State</span>
+      </span>
+      <span
+        [class.active]="isAnnual"
+        class="cursor-pointer business-value"
+        (click)="isAnnual = true"
+      >
+        <span class="btn-text">Total Business Value</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="green-tabs mt-4">
+    @for (data of displayValueDrivers; track data; let i = $index) {
+      <button
+        nz-button
+        [class.active]="valueDriverTabIndex === i"
+        (click)="valueDriverTabIndex = i"
+      >
+        {{ data?.product_name ?? "-" }}
+      </button>
+      @if (data?.value_driver_categories?.length > 0) {}
+    } @empty {
+      <p class="font-14 font-500 text-secondary px-2">
+        No Value Drivers Found.
+      </p>
+    }
+  </div>
+
+  <section class="mt-4">
+    @for (data of displayValueDrivers; track data; let i = $index) {
+      @if (valueDriverTabIndex === i) {
+        <nz-collapse
+          nzGhost
+          id="collapsible-document-value-drivers"
+          class="mt-4"
+        >
+          @for (
+            item of displayValueDrivers[i]?.categories;
+            track item;
+            let j = $index
+          ) {
+            <nz-collapse-panel
+              [nzHeader]="item?.client_value_driver_category_master?.name"
+              [nzActive]="true"
+              [nzDisabled]="data.disabled"
+            >
+              <div class="bordered-table-container">
+                <p class="font-16 font-400">
+                  Total: {{ documentService?.documentDetails?.currency ?? "-" }}
+                  {{
+                    isAnnual
+                      ? ((item?.client_value_driver_category_master
+                          ?.total_component_annual_value | number: "1.0-2") ??
+                        "-")
+                      : ((item?.client_value_driver_category_master
+                          ?.total_component_steady_state_value
+                          | number: "1.0-2") ?? "-")
+                  }}
+                </p>
+
+                <hr />
+
+                <div class="row justify-content-between align-items-center row-gap-12">
+                  <div class="col-md-4 col-xl-3">
+                    <input
+                      #valueDriverSearchInput
+                      nz-input
+                      type="text"
+                      placeholder="Search by Value Drivers"
+                      class="form-input"
+                      (input)="
+                        searchValueDriver(i, j, valueDriverSearchInput.value)
+                      "
+                    />
+                  </div>
+                  <div class="col-auto">
+                    <button
+                      nz-button
+                      nzType="primary"
+                      (click)="onClickAddValueDriver(i, j)"
+                    > + Add Value Driver </button>
+                  </div>
+                </div>
+              </div>
+
+              <nz-table
+                #valueDriverComponentTable
+                [nzData]="
+                  item?.client_value_driver_category_master?.displayComponents
+                "
+                [nzShowPagination]="false"
+                class="view-table"
+                [nzScroll]="{ x: 'auto' }"
+              >
+                <thead>
+                  <tr>
+                    <th nzWidth="120px" class="text-center">Sr. No.</th>
+                    <th>Value Drivers Components</th>
+                    <th nzWidth="164px" class="text-center">Business Value</th>
+                    <th nzWidth="196px" class="text-center">
+                      Operational Benefit
+                    </th>
+                    <th nzWidth="140px" class="text-center">
+                      Select
+                      <nz-switch
+                        [ngModel]="checkAllSelection(i, j)"
+                        (ngModelChange)="postSaveAllComponents(i, j, $event)"
+                      ></nz-switch>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (
+                    component of item?.client_value_driver_category_master
+                      ?.displayComponents;
+                    track component;
+                    let k = $index
+                  ) {
+                    <tr
+                      [class.colored-tr]="k % 2 != 0"
+                      [class.last-tr]="
+                        k ===
+                        item?.client_value_driver_category_master
+                          ?.displayComponents?.length -
+                          1
+                      "
+                    >
+                      <td class="text-center">{{ k + 1 }}</td>
+                      <td>
+                        {{ component?.name ?? "-" }}
+                        <span
+                          nz-icon
+                          class="font-14"
+                          [class]="checkSelection(i, j, k) ? 'text-primary cursor-pointer' : 'text-be cursor-not-allowed'"
+                          (click)="checkSelection(i, j, k) ? onViewClientComponent(i, j, k) : null"
+                        >
+                          <svg
+                            viewBox="0 0 14 15"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <circle cx="7" cy="7.70312" r="7" fill="currentColor" />
+                            <path
+                              d="M4.1929 4.29368L4.04171 5.28033L7.95747 5.83757L3.10826 9.49691L3.71062 10.2951L8.55983 6.63579L8.01127 10.5406L9.01178 10.6795L9.79523 5.07713L4.1929 4.29368Z"
+                              fill="white"
+                            />
+                          </svg>
+                        </span>
+                      </td>
+                      <td class="text-center">
+                        {{ documentService?.documentDetails?.currency ?? "-" }}
+                        {{
+                          isAnnual
+                            ? ((component?.component_annual_value
+                                | number: "1.0-2") ?? "-")
+                            : ((component?.component_steady_state_value
+                                | number: "1.0-2") ?? "-")
+                        }}
+                      </td>
+                      <td class="text-center">
+                        {{
+                          (component?.component_operational_benefit?.endsWith(
+                            "%"
+                          )
+                            ? component?.component_operational_benefit
+                            : component?.component_operational_benefit + "%") ??
+                            "-"
+                        }}
+                      </td>
+                      <td class="text-center">
+                        <nz-switch
+                          [ngModel]="checkSelection(i, j, k)"
+                          (ngModelChange)="
+                            postSaveValueDriverComponent(i, j, k, $event)
+                          "
+                        ></nz-switch>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </nz-table>
+
+              @if (displayValueDrivers[i]?.categories?.length - 1 !== j) {
+                <hr class="value-driver-separator" />
+              }
+            </nz-collapse-panel>
+          }
+        </nz-collapse>
+      }
+    }
+  </section>
+
+  <div class="col-md-6 px-0 mt-4">
+    <add-view-comment
+      [type]="'document'"
+      [documentId]="documentId"
+      [pageName]="'value_drivers'"
+    ></add-view-comment>
+  </div>
+
+  <div class="d-flex justify-content-end mt-4">
+    <button nz-button nzType="primary" (click)="onProceed()">Proceed</button>
+  </div>
+</nz-card>

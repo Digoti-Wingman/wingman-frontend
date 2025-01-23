@@ -6,11 +6,11 @@ import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
-  selector: 'app-document-assumptions',
-  templateUrl: './document-assumptions.component.html',
-  styleUrl: './document-assumptions.component.scss',
+  selector: 'app-assumptions',
+  templateUrl: './assumptions.component.html',
+  styleUrl: './assumptions.component.scss',
 })
-export class DocumentAssumptionsComponent implements OnInit {
+export class AssumptionsComponent implements OnInit {
   route = inject(ActivatedRoute);
   router = inject(Router);
   message = inject(NzMessageService);
@@ -23,10 +23,11 @@ export class DocumentAssumptionsComponent implements OnInit {
   assumptionTabIndex = 0;
   assumptionData: any[] = [];
   displayAssumptionData: any[] = [];
+  totalVisibleProducts!: number;
 
   filterSearch: string = '';
-  filterAssumptionIndustry: any;
-  filterAssumptionGeography: any;
+  filterAssumptionIndustry: any[] = [];
+  filterAssumptionGeography: any[] = [];
 
   isView: boolean = false;
 
@@ -35,6 +36,12 @@ export class DocumentAssumptionsComponent implements OnInit {
       this.documentId = +route['id'];
       this.getDocumentAssumptions();
     });
+    this.getLists();
+  }
+
+  getLists() {
+    this.gs.getIndustryList();
+    this.gs.getGeographyList();
   }
 
   getDocumentAssumptions() {
@@ -45,6 +52,7 @@ export class DocumentAssumptionsComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.assumptionData = res;
+          this.totalVisibleProducts = res?.length;
           this.formatAssumptions();
           this.onFilter();
         },
@@ -56,6 +64,26 @@ export class DocumentAssumptionsComponent implements OnInit {
   }
 
   formatAssumptions() {
+    const sharedAssumptionIndex = this.assumptionData.findIndex(
+      (data: any) => data?.shared_assumptions?.length > 0,
+    );
+    if (sharedAssumptionIndex !== -1) {
+      const sharedAssumptions = this.assumptionData[sharedAssumptionIndex];
+
+      const temp = {
+        product_name: 'Shared',
+        assumptions: sharedAssumptions?.shared_assumptions,
+      };
+
+      if (this.assumptionData?.length > 1) {
+        this.assumptionData[sharedAssumptionIndex] = this.assumptionData[0];
+        this.assumptionData[0] = temp;
+      }
+    }
+
+    this.assumptionData = this.assumptionData?.filter(
+      (product: any) => product?.assumptions?.length !== 0,
+    );
     this.assumptionData?.forEach((data: any, index: number) => {
       data?.assumptions?.forEach((item: any) => {
         item.industryNames = item?.industry?.map(
@@ -99,8 +127,62 @@ export class DocumentAssumptionsComponent implements OnInit {
     }
 
     this.displayAssumptionData = filterData;
-    console.log(filterData);
   }
 
-  onProceed() {}
+  currentAssumption: any;
+  documentValue: number | undefined;
+  commentInput: string = '';
+  isEditAssumptionModal: boolean = false;
+  onOpenEditAssumptionModal(data: any) {
+    this.currentAssumption = data;
+    this.documentValue = data?.document_value;
+    this.commentInput = data?.comment;
+    this.isEditAssumptionModal = true;
+  }
+
+  onModalClose() {
+    this.currentAssumption = undefined;
+    this.isEditAssumptionModal = false;
+    this.documentValue = undefined;
+    this.commentInput = '';
+  }
+
+  onSaveAssumption() {
+    if (!this.documentValue || this.documentValue === 0) {
+      this.message.error('Value cannot be zero.');
+      return;
+    }
+    if (this.commentInput.trim().length === 0) {
+      this.message.error('Comment cannot be empty');
+      return;
+    }
+
+    const data = {
+      document_value: this.documentValue,
+      comment: this.commentInput,
+    };
+
+    this.http
+      .putApi(
+        `${documentsApiPaths.documentInputAssumptions}/${this.documentId}/${this.currentAssumption?.id}/update/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Value updated');
+          this.getDocumentAssumptions();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onProceed() {
+    this.router.navigate([], {
+      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+    });
+  }
 }

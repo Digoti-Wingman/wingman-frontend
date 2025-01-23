@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DocumentAssumptionsComponent } from './document-assumptions.component';
+import { AssumptionsComponent } from './assumptions.component';
 
 describe('DocumentAssumptionsComponent', () => {
-  let component: DocumentAssumptionsComponent;
-  let fixture: ComponentFixture<DocumentAssumptionsComponent>;
+  let component: AssumptionsComponent;
+  let fixture: ComponentFixture<AssumptionsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DocumentAssumptionsComponent]
-    })
-    .compileComponents();
+      declarations: [AssumptionsComponent],
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(DocumentAssumptionsComponent);
+    fixture = TestBed.createComponent(AssumptionsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

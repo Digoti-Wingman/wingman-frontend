@@ -173,13 +173,18 @@
               <nz-form-label nzNoColon> Country </nz-form-label>
               <nz-form-item>
                 <nz-form-control [nzErrorTip]="countryError">
-                  <input
-                    nz-input
-                    type="text"
-                    class="form-input"
-                    placeholder="Enter Country"
+                  <nz-select
+                    class="form-select"
                     formControlName="country"
-                  />
+                    nzPlaceHolder="Select Country"
+                  >
+                    @for (country of countryList; track country) {
+                      <nz-option
+                        [nzLabel]="country"
+                        [nzValue]="country"
+                      ></nz-option>
+                    }
+                  </nz-select>
                 </nz-form-control>
                 <ng-template #countryError let-control>
                   @if (control.hasError("required")) {
@@ -335,7 +340,7 @@
                   {{ data?.client_username }}
                 </td>
                 <td class="text-center">
-                  {{ (data?.client_user_role | titlecase) ?? "-" }}
+                  {{ (data?.client_user_role?.split('_')?.join(' ') | titlecase) ?? "-" }}
                 </td>
                 <td class="text-center">
                   {{ data?.client_email_id ?? "-" }}
@@ -512,7 +517,7 @@
                       </td>
                       <td>{{ item?.name ?? "-" }}</td>
                       <td>{{ item?.value ?? "-" }}</td>
-                      <td>{{ (item?.uom?.name | titlecase) ?? "-" }}</td>
+                      <td>{{ (item?.uom?.name | uppercase) ?? "-" }}</td>
                     </tr>
                   }
                 </tbody>
@@ -902,6 +907,9 @@
                   <ng-container *ngIf="control?.hasError('required')">
                     Mobile No. is required
                   </ng-container>
+                  <ng-container *ngIf="control?.hasError('pattern')">
+                    Please enter valid mobile no.
+                  </ng-container>
                 </ng-template>
               </nz-form-control>
             </nz-form-item>
@@ -924,6 +932,9 @@
                 <ng-template let-control #emailError>
                   <ng-container *ngIf="control?.hasError('required')">
                     Email is required
+                  </ng-container>
+                  <ng-container *ngIf="control?.hasError('email')">
+                    Please enter valid email.
                   </ng-container>
                 </ng-template>
               </nz-form-control>

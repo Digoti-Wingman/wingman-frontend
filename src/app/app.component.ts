@@ -11,6 +11,7 @@ interface SideNavItem {
   title: string;
   routerLink: string;
   submenu: SideNavItem[];
+  accessName?: string;
 }
 
 @Component({
@@ -21,7 +22,9 @@ interface SideNavItem {
 export class AppComponent implements OnInit {
   protected readonly router = inject(Router);
   private readonly titleService = inject(Title);
-  protected readonly globalService = inject(GlobalService);
+  protected readonly message = inject(NzMessageService);
+
+  protected readonly gs = inject(GlobalService);
   protected readonly auth = inject(AuthService);
 
   isCollapsed = false;
@@ -43,24 +46,28 @@ export class AppComponent implements OnInit {
       title: 'Master',
       routerLink: this.routePath.masters,
       submenu: this.getMasterSubmenu(),
+      accessName: 'master',
     },
     {
       icon: 'clients.svg',
       title: 'Clients',
       routerLink: this.routePath.clients,
       submenu: [],
+      accessName: 'client',
     },
     {
       icon: 'team.svg',
       title: 'Internal Teams',
       routerLink: this.routePath.teams,
       submenu: [],
+      accessName: '',
     },
     {
       icon: 'documents.svg',
       title: 'Documents',
       routerLink: this.routePath.documents,
       submenu: [],
+      accessName: 'document',
     },
     // {
     //   icon: 'globe.svg',
@@ -74,13 +81,23 @@ export class AppComponent implements OnInit {
     this.titleService.setTitle(this.title);
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.globalService.isAuthPage = this.checkAuthenticationPage(event);
-        if (!this.globalService.isAuthPage) {
-          this.globalService.verifyUser();
+        this.gs.isAuthPage = this.checkAuthenticationPage(event);
+        if (!this.gs.isAuthPage) {
+          this.gs.verifyUser().subscribe({
+            next: (response: any) => {
+              this.gs.userDetails = response;
+              localStorage.setItem('userDetails', JSON.stringify(response));
+            },
+            error: (err: any) => {
+              console.log(err);
+              this.message.error(
+                err?.error?.message ?? 'Something went wrong while verifying user',
+              );
+            },
+          });
         } else {
-          this.globalService.userDetails = null;
+          this.gs.userDetails = null;
         }
-        // console.log(event);
       }
     });
   }

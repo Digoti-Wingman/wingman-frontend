@@ -68,6 +68,7 @@ $colors: (
   "x-dark-primary": #003a68,
   "secondary": #327e5f,
   "danger": #e74c3c,
+  "error": #ff4d4f,
   "warning": #f39c12,
   "info": #1abc9c,
   "light": #f1f1f1,
@@ -457,7 +458,7 @@ nz-pagination {
       }
     }
 
-    &:not(.ant-pagination-item-active, :last-child, :first-child):hover {
+    &:not(.ant-pagination-item-active, .ant-pagination-prev, .ant-pagination-next):hover {
       border: 1px solid #58b761;
     }
   }
@@ -627,6 +628,28 @@ div.table-popover {
   }
 }
 
+div.confirm-popover {
+  .ant-popover-buttons {
+    .ant-btn {
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid #0b70bf;
+      height: auto;
+      width: 4.8rem;
+
+      &:not(.ant-btn-primary) {
+        background-color: transparent;
+        color: #0b70bf;
+      }
+
+      &.ant-btn-primary {
+        background-color: #0b70bf;
+        color: white;
+      }
+    }
+  }
+}
+
 .ant-upload.ant-upload-drag {
   border-radius: 12px;
 }
@@ -640,7 +663,7 @@ div.table-popover {
 nz-form-label label,
 .form-label {
   font-size: 16px !important;
-  font-weight: 400;
+  font-weight: 500;
   margin-bottom: 0.25rem;
 }
 
@@ -1032,19 +1055,19 @@ $breakpoints: (
       border: #{$i}px solid #c1c1c1;
     }
 
-    .bl-#{$i} {
+    .b-l-#{$i} {
       border-left: #{$i}px solid #c1c1c1;
     }
 
-    .br-#{$i} {
+    .b-r-#{$i} {
       border-right: #{$i}px solid #c1c1c1;
     }
 
-    .bt-#{$i} {
+    .b-t-#{$i} {
       border-top: #{$i}px solid #c1c1c1;
     }
 
-    .bb-#{$i} {
+    .b-b-#{$i} {
       border-bottom: #{$i}px solid #c1c1c1;
     }
   }
@@ -1057,25 +1080,25 @@ $breakpoints: (
         }
       }
 
-      .bl-#{$screen}-#{$i} {
+      .b-l-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-left: #{$i}px solid #c1c1c1;
         }
       }
 
-      .br-#{$screen}-#{$i} {
+      .b-r-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-right: #{$i}px solid #c1c1c1;
         }
       }
 
-      .bt-#{$screen}-#{$i} {
+      .b-t-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-top: #{$i}px solid #c1c1c1;
         }
       }
 
-      .bb-#{$screen}-#{$i} {
+      .b-b-#{$screen}-#{$i} {
         @media (min-width: $width) {
           border-bottom: #{$i}px solid #c1c1c1;
         }

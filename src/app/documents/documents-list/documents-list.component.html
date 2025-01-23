@@ -5,7 +5,7 @@
         <input
           type="text"
           nz-input
-          placeholder="Search by Industry"
+          placeholder="Search by Document Name"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter()"
         />
@@ -25,8 +25,8 @@
       >
         @for (product of gs.productList; track product) {
           <nz-option
-            [nzValue]="product?.name"
-            [nzLabel]="product?.product_id"
+            [nzValue]="product?.id"
+            [nzLabel]="product?.name"
           ></nz-option>
         }
       </nz-select>
@@ -48,13 +48,13 @@
     >
       <thead>
         <tr>
-          <th>Sr. No.</th>
+          <th nzWidth="96px">Sr. No.</th>
           <th>Account Name</th>
           <th>Products</th>
           <th>Document Name</th>
           <th>Collaborators</th>
           <th>Created On</th>
-          <th></th>
+          <th nzWidth="84px"></th>
         </tr>
       </thead>
       <tbody>
@@ -64,10 +64,23 @@
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
           <td>{{ data?.account_name ?? "-" }}</td>
-          <td>{{ data?.productList?.join(", ") ?? "-" }}</td>
-          <td>{{ data?.doc_name ?? "-" }}</td>
+          <td>
+            <span
+              nz-popover
+              [nzPopoverContent]="productList"
+              [nzPopoverPlacement]="'right'"
+              [nzPopoverOverlayClassName]="'table-popover'"
+              class="text-underline cursor-pointer"
+            >
+              {{ data?.product?.length ?? "-" }}
+            </span>
+            <ng-template #productList>
+              {{ data?.productList?.join(", ") ?? "-" }}
+            </ng-template>
+          </td>
+          <td>{{ data?.document_name ?? "-" }}</td>
           <td>{{ data?.collaborators ?? "-" }}</td>
-          <td>{{ data?.created_at | date: "dd/MM/yyyy" }}</td>
+          <td>{{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }}</td>
           <td>
             <span class="table-operation">
               <a
@@ -80,9 +93,19 @@
               </a>
               <nz-dropdown-menu #menu="nzDropdownMenu">
                 <ul nz-menu class="table-dropdown-menu">
-                  <li nz-menu-item>View</li>
-                  <li nz-menu-item>Edit</li>
-                  <li nz-menu-item>Delete</li>
+                  <!--                  <li nz-menu-item >View</li>-->
+                  <li
+                    nz-menu-item
+                    [routerLink]="[
+                      '/',
+                      globalRoutes.documents,
+                      documentRoutePaths.editDocument,
+                      data?.id,
+                    ]"
+                  >
+                    Edit
+                  </li>
+                  <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
             </span>

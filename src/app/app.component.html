@@ -1,4 +1,4 @@
-@if(globalService.isAuthPage){
+@if (gs.isAuthPage) {
   <router-outlet></router-outlet>
 } @else {
   <nz-layout class="app-layout">
@@ -16,7 +16,10 @@
           <img src="assets/logos/wingman_logo.svg" alt="logo" />
           <h1 [class.invisible]="isCollapsed">Wingman</h1>
         </a>
-        <span class="header-trigger pr-3 p-0 d-lg-none" (click)="isCollapsed = !isCollapsed">
+        <span
+          class="header-trigger pr-3 p-0 d-lg-none"
+          (click)="isCollapsed = !isCollapsed"
+        >
           <span
             class="trigger text-white"
             nz-icon
@@ -31,49 +34,57 @@
         [nzInlineCollapsed]="isCollapsed"
         class="nav-links"
       >
-        @for(item of sideNav; track item){
-          @if(item?.submenu?.length === 0){
-            <li
-              nz-menu-item
-              nzMatchRouter
-              [routerLink]="['/' + item?.routerLink]"
-              routerLinkActive="router-link-active"
-              class="nav-link"
-              [class.ml-0]="isCollapsed"
-            >
-              <img [src]="'assets/sidenav/' + item.icon" alt="icon" class="nav-icon mr-2" />
-              <span>{{ item.title }}</span>
-            </li>
-          } @else {
-            <li
-              nz-submenu
-              [nzTitle]="title"
-              class="nav-link submenu"
-              [nzOpen]="router.url.includes(item.routerLink)"
-            >
-              <ng-template #title>
+        @for (item of sideNav; track item) {
+          @if (
+            item.accessName && gs?.userDetails?.access_modules[item.accessName]
+          ) {
+            @if (item?.submenu?.length === 0) {
+              <li
+                nz-menu-item
+                nzMatchRouter
+                [routerLink]="['/' + item?.routerLink]"
+                routerLinkActive="router-link-active"
+                class="nav-link"
+                [class.ml-0]="isCollapsed"
+              >
                 <img
                   [src]="'assets/sidenav/' + item.icon"
                   alt="icon"
                   class="nav-icon mr-2"
                 />
                 <span>{{ item.title }}</span>
-              </ng-template>
-              <!-- submenu -->
-              <ul>
-                @for(option of item?.submenu; track option){
-                  <li
-                    nz-menu-item
-                    nzMatchRouter
-                    [routerLink]="['/' + option?.routerLink]"
-                    routerLinkActive="router-link-active"
-                    class="br-10"
-                  >
-                    {{ option?.title }}
-                  </li>
-                }
-              </ul>
-            </li>
+              </li>
+            } @else {
+              <li
+                nz-submenu
+                [nzTitle]="title"
+                class="nav-link submenu"
+                [nzOpen]="router.url.includes(item.routerLink)"
+              >
+                <ng-template #title>
+                  <img
+                    [src]="'assets/sidenav/' + item.icon"
+                    alt="icon"
+                    class="nav-icon mr-2"
+                  />
+                  <span>{{ item.title }}</span>
+                </ng-template>
+                <!-- submenu -->
+                <ul>
+                  @for (option of item?.submenu; track option) {
+                    <li
+                      nz-menu-item
+                      nzMatchRouter
+                      [routerLink]="['/' + option?.routerLink]"
+                      routerLinkActive="router-link-active"
+                      class="br-10"
+                    >
+                      {{ option?.title }}
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
           }
         }
         <li
@@ -82,8 +93,12 @@
           [class.ml-0]="isCollapsed"
           (click)="onLogout()"
         >
-          <img [src]="'assets/sidenav/logout.svg'" alt="icon" class="nav-icon mr-2" />
-          <span>{{ 'Logout' }}</span>
+          <img
+            [src]="'assets/sidenav/logout.svg'"
+            alt="icon"
+            class="nav-icon mr-2"
+          />
+          <span>{{ "Logout" }}</span>
         </li>
       </ul>
     </nz-sider>
@@ -100,26 +115,26 @@
             ></span>
           </span>
 
-<!--          <nz-input-group [nzSuffix]="suffixIconSearch" class="nav-input-group d-md-flex d-none br-10">-->
-<!--            <input type="text" nz-input placeholder="input search text" />-->
-<!--          </nz-input-group>-->
-<!--          <ng-template #suffixIconSearch>-->
-<!--            <span nz-icon nzType="search" class="font-20 text-be"></span>-->
-<!--          </ng-template>-->
+          <!--          <nz-input-group [nzSuffix]="suffixIconSearch" class="nav-input-group d-md-flex d-none br-10">-->
+          <!--            <input type="text" nz-input placeholder="input search text" />-->
+          <!--          </nz-input-group>-->
+          <!--          <ng-template #suffixIconSearch>-->
+          <!--            <span nz-icon nzType="search" class="font-20 text-be"></span>-->
+          <!--          </ng-template>-->
         </div>
         <div class="d-flex align-items-center mr-3">
-<!--          <img src="assets/icons/bell.svg" height="24" alt="bell" class="mr-3" />-->
+          <!--          <img src="assets/icons/bell.svg" height="24" alt="bell" class="mr-3" />-->
           <nz-avatar
             nzIcon="user"
             nzSrc="//zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png"
             class="text-primary mr-2"
           ></nz-avatar>
-          <div
-            class="line-height-normal"
-          >
-            <p class="font-16 font-500 text-dark-primary"> {{ globalService.userDetails?.username ?? '-' }} </p>
+          <div class="line-height-normal">
+            <p class="font-16 font-500 text-dark-primary">
+              {{ gs.userDetails?.username ?? "-" }}
+            </p>
             <p class="font-12 font-300 text-grey">
-              {{ globalService.userDetails?.email ?? '-' }}
+              {{ gs.userDetails?.email ?? "-" }}
             </p>
           </div>
         </div>

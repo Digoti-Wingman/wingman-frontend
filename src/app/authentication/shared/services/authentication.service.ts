@@ -7,16 +7,19 @@ import { AuthenticationAPIPaths } from '../AuthenticationAPIPaths';
   providedIn: 'root',
 })
 export class AuthenticationService {
-  http = inject(HttpClient)
-  api = new ApiPaths()
-  r_api = new AuthenticationAPIPaths()
-  constructor() { }
+  http = inject(HttpClient);
+  api = new ApiPaths();
+  r_api = new AuthenticationAPIPaths();
+  constructor() {}
 
   postRegisterUser(formData?: any) {
-    return this.http.post(`${this.api.base_url}${this.r_api.post_register_user}`, formData)
+    return this.http.post(
+      `${this.api.baseUrl}${this.r_api.post_register_user}`,
+      formData,
+    );
   }
 
   postLogin(data: any) {
-    return this.http.post(`${this.api.base_url}${this.r_api.post_login}`, data);
+    return this.http.post(`${this.api.baseUrl}${this.r_api.post_login}`, data);
   }
 }

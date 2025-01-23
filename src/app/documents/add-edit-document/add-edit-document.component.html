@@ -38,7 +38,7 @@
       {{ "Assumptions" }}
     </ng-template>
     <ng-template nz-tab>
-      <app-document-assumptions></app-document-assumptions>
+      <app-assumptions></app-assumptions>
     </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="valueDriverTabTemplate">
@@ -50,6 +50,9 @@
       ></value-driver-icon>
       {{ "Value Drivers" }}
     </ng-template>
+    <ng-template nz-tab>
+      <app-value-drivers></app-value-drivers>
+    </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="investmentTabTemplate">
     <ng-template #investmentTabTemplate>
@@ -59,6 +62,9 @@
         classes="mr-1"
       ></investment-icon>
       {{ "Investments" }}
+    </ng-template>
+    <ng-template nz-tab>
+      <app-investments></app-investments>
     </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="summaryTabTemplate">
@@ -70,6 +76,10 @@
       ></summary-icon>
       {{ "Summary" }}
     </ng-template>
+
+    <ng-template nz-tab>
+      <app-summary></app-summary>
+    </ng-template>
   </nz-tab>
   <nz-tab [nzDisabled]="!isEdit" [nzTitle]="settingsTabTemplate">
     <ng-template #settingsTabTemplate>
@@ -79,6 +89,10 @@
         classes="mr-1"
       ></settings-icon>
       {{ "Settings" }}
+    </ng-template>
+
+    <ng-template nz-tab>
+      <app-settings></app-settings>
     </ng-template>
   </nz-tab>
 </nz-tabset>

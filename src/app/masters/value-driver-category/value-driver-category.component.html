@@ -44,14 +44,14 @@
     >
       <thead>
         <tr>
-          <th nzWidth="96px"> Sr. No. </th>
-          <th nzWidth="108px"> ID </th>
+          <th nzWidth="8em"> Sr. No. </th>
+          <th nzWidth="10em"> ID </th>
           <th> Value Driver Name </th>
-          <th nzWidth="160px"> Product </th>
-          <th nzWidth="160px"> Components </th>
-          <th nzWidth="160px"> Created On/By </th>
-          <th nzWidth="108px"> Status </th>
-          <th nzWidth="72px"></th>
+          <th nzWidth="12em"> Product </th>
+          <th nzWidth="12em"> Components </th>
+          <th nzWidth="12em"> Created On/By </th>
+          <th nzWidth="6.75em"> Status </th>
+          <th nzWidth="4.5em"></th>
         </tr>
       </thead>
       <tbody>
@@ -148,9 +148,15 @@
       [nzPageSize]="pageSize"
       [nzTotal]="totalCount"
       [nzItemRender]="renderItemTemplate"
+      [nzShowTotal]="showTotalCount"
       (nzPageSizeChange)="pageSize = $event; onFilter()"
       (nzPageIndexChange)="pageIndex = $event; onFilter()"
     ></nz-pagination>
+    <ng-template #showTotalCount
+    ><span class="font-12 font-400"
+    ><span class="font-600">{{ totalCount }}</span> results found.</span
+    ></ng-template
+    >
     <ng-template #renderItemTemplate let-type let-page="page">
       @switch (type) {
         @case ("page") {

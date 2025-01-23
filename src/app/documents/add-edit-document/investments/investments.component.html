@@ -1,0 +1,135 @@
+<nz-card nzHoverable nzBorderless>
+  <p class="font-20 font-500 text-secondary mb-2">Investments</p>
+
+  <nz-table
+    [nzData]="[{}]"
+    [nzShowPagination]="false"
+    [nzShowSizeChanger]="false"
+    [nzScroll]="{ x: 'auto' }"
+    class="inline-border-table"
+  >
+    <thead>
+      <tr>
+        <th nzWidth="260px" class="br-l-6 border-0">Category</th>
+        <th nzWidth="180px" class="border-0">
+          {{ horizonValue }} {{ horizonValue > 1 ? "Years" : "Year" }} Total
+        </th>
+        @for (year of horizonTable; track year; let i = $index) {
+          <th nzWidth="180px" class="border-0">Year {{ i + 1 }}</th>
+        }
+        <th nzWidth="96px" class="br-r-6 border-0 text-center"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (investment of investments; track investment; let i = $index) {
+        <tr>
+          <td>{{ investment?.category ?? "-" }}</td>
+          <td>{{ investment?.total_year ?? "-" }}</td>
+          @for (
+            yearValue of investment?.list_of_years;
+            track yearValue;
+            let j = $index
+          ) {
+            <td>{{ yearValue ?? "-" }}</td>
+          }
+          <td class="text-center">
+            <edit-icon [size]="20" (click)="onClickEditInvestment(investment)"></edit-icon>
+            <delete-icon [size]="20" color="#DF4949" (click)="onClickDelete(investment)"></delete-icon>
+          </td>
+        </tr>
+      }
+    </tbody>
+
+    <tbody [formGroup]="addEditInvestmentForm">
+      <tr>
+        <td class="pb-4">
+          <nz-form-control [nzErrorTip]="nameError">
+            <input
+              nz-input
+              type="text"
+              placeholder="Enter Category"
+              formControlName="name"
+            />
+            <ng-template #nameError let-control>
+              @if (control?.hasError("required")) {
+                Name is required.
+              }
+            </ng-template>
+          </nz-form-control>
+        </td>
+        <td class="pb-4">
+          {{ totalCalculatedAmount | number: '1.0-2' }}
+        </td>
+        <td
+          formArrayName="yearlyValues"
+          *ngFor="let control of yearlyValues.controls; index as j"
+          class="pb-4"
+        >
+          <nz-form-control [nzErrorTip]="valueError">
+            <input
+              nz-input
+              type="number"
+              placeholder="Enter Value"
+              [formControlName]="j"
+              (input)="onInputAmount()"
+            />
+            <ng-template #valueError let-control>
+              @if (control?.hasError("required")) {
+                Value is required.
+              }
+            </ng-template>
+          </nz-form-control>
+        </td>
+        <td class="pb-4 text-center">
+          @if (isEditInvestment) {
+            <span
+              nz-icon
+              nzType="check"
+              (click)="onAddSaveInvestment()"
+              class="font-16 text-primary cursor-pointer"
+            ></span>
+            <span
+              nz-icon
+              nzType="close"
+              (click)="
+                addEditInvestmentForm.reset();
+                isEditInvestment = false;
+                totalCalculatedAmount = 0;
+              "
+              class="font-16 ml-2 cursor-pointer"
+            ></span>
+          } @else {
+            <button nz-button nzType="primary" (click)="onAddSaveInvestment()">
+              Add
+            </button>
+          }
+        </td>
+      </tr>
+    </tbody>
+
+    <tbody>
+      <tr>
+        <td class="bt-1">{{ "Total" }}</td>
+        <td class="bt-1">{{ totalInvestments?.total_year ?? "-" }}</td>
+        @for (yearValue of horizonTable; track yearValue; let j = $index) {
+          <td class="bt-1">{{ totalInvestments?.list_of_years[j] ?? "-" }}</td>
+        }
+        <td class="bt-1 text-center"></td>
+      </tr>
+    </tbody>
+  </nz-table>
+
+  <div class="col-md-6 px-0 mt-4">
+    <add-view-comment
+      [type]="'document'"
+      [documentId]="documentId"
+      [pageName]="'investments'"
+    ></add-view-comment>
+  </div>
+
+  <div class="d-flex justify-content-end mt-4">
+    <button nz-button nzType="primary" (click)="onProceed()">
+      Proceed
+    </button>
+  </div>
+</nz-card>
