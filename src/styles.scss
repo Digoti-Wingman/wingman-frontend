@@ -817,12 +817,19 @@ button[nz-button].ant-btn-primary,
   border-radius: 40px;
   height: auto;
 
+  transition: border-color ease-in-out 0.4s, color ease-in-out 0.4s;
+
   span {
     text-wrap: auto;
   }
 
   &:disabled {
     background-color: rgba(0, 0, 0, 0.1);
+    border-color: rgba(0, 0, 0, 0.15);
+  }
+
+  &:hover:disabled {
+    border-color: rgba(0, 0, 0, 0.25);
   }
 }
 
