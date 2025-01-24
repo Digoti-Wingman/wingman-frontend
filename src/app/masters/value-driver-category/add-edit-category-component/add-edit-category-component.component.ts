@@ -51,7 +51,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   clientId!: number;
   clientDetails: any;
 
-  isDocumentAdd: boolean = true;
+  isDocumentAdd: boolean = false;
   isDocumentEdit: boolean = false;
   documentId!: number;
   documentDetails: any;
@@ -108,6 +108,20 @@ export class AddEditCategoryComponentComponent implements OnInit {
         ];
         this.gs.gOptions = [];
 
+        this.searchChange$
+          .pipe(
+            debounceTime(500),
+            switchMap((name) => this.onSearchInputAssumption(name)),
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.inputAssumptions = res?.data;
+            },
+            error: (error: any) => {
+              console.log(error);
+              // this.message.error(error?.error?.message ?? 'Something went wrong');
+            },
+          });
         this.getDocumentDetails();
         return;
       }
@@ -139,17 +153,25 @@ export class AddEditCategoryComponentComponent implements OnInit {
             title: 'Edit',
           },
         ];
-        this.gs.gOptions = [
-          {
-            type: 'button',
-            title: 'Edit Component',
-            isEditIcon: true,
-            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}/${documentRoutePaths.editComponent}/${this.componentId}`,
-          },
-        ];
+        this.gs.gOptions = [];
 
         this.getDocumentDetails();
         this.getDocumentComponentDetails();
+
+        this.searchChange$
+          .pipe(
+            debounceTime(500),
+            switchMap((name) => this.onSearchInputAssumption(name)),
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.inputAssumptions = res?.data;
+            },
+            error: (error: any) => {
+              console.log(error);
+              // this.message.error(error?.error?.message ?? 'Something went wrong');
+            },
+          });
         return;
       }
 

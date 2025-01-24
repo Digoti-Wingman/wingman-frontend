@@ -1,38 +1,45 @@
 import {
-  AfterViewInit,
   Component,
   inject,
   OnInit,
-  ViewChild,
+  QueryList,
+  ViewChildren,
 } from '@angular/core';
 import { ChartConfiguration } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 import { DocumentsService } from '../../shared/services/documents.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { HttpService } from '../../../shared/services/http.service';
+import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-summary',
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.scss',
 })
-export class SummaryComponent implements OnInit, AfterViewInit {
+export class SummaryComponent implements OnInit {
   route = inject(ActivatedRoute);
   router = inject(Router);
   message = inject(NzMessageService);
+  http = inject(HttpService);
 
   documentService = inject(DocumentsService);
 
   tabIndex: number = 0;
   documentId!: number;
-  horizon: number = 3;
+  horizonValue: number = 3;
   horizonArray: any[] = [null, null, null];
 
   financialSummary: any[] = [
-    { name: 'Investments', total: 1000, yearlyValues: [500, 400, 100] },
-    { name: 'Benefits', total: 1000, yearlyValues: [500, 400, 100] },
-    { name: 'Net Benefits', total: 1000, yearlyValues: [500, 400, 100] },
+    { name: 'Investments', total: 0, values: [] },
+    { name: 'Benefits', total: 0, values: [] },
+    { name: 'Net Benefits', total: 0, values: [] },
   ];
+
+  @ViewChildren(BaseChartDirective) charts:
+    | QueryList<BaseChartDirective>
+    | undefined;
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
@@ -40,13 +47,32 @@ export class SummaryComponent implements OnInit, AfterViewInit {
       // this.getDocumentValueDrivers();
     });
 
+    this.documentService.documentSubject.subscribe((value: any) => {
+      if (value) {
+        this.horizonValue = value?.planning_range;
+        this.horizonArray = [];
+        this.barLineChartData.labels = [];
+        this.barLineChartData.datasets?.forEach((dataset: any) => {
+          dataset.data = [];
+        });
+
+        for (let i = 1; i <= this.horizonValue; i++) {
+          this.horizonArray.push(i);
+          this.barLineChartData.labels?.push('Year ' + i);
+          this.barLineChartData.datasets?.forEach((dataset: any) => {
+            dataset?.data?.push(0);
+          });
+        }
+
+        this.charts?.forEach((chart) => {
+          chart.update();
+        });
+      }
+    });
+
     this.documentService.documentSubject.subscribe((value) => {
       if (value) {
-        // this.horizon = +value?.planning_range;
-        // this.horizonArray = [];
-        // for (let i = 0; i < this.horizon; i++) {
-        //   this.horizonArray.push(null);
-        // }
+        this.getDocumentInvestmentOverview();
       }
     });
   }
@@ -54,32 +80,52 @@ export class SummaryComponent implements OnInit, AfterViewInit {
   // Tab 1
   // Chart Config
   barLineChartData: ChartConfiguration<'bar' | 'line'>['data'] = {
-    labels: ['2006', '2007', '2008', '2009', '2010', '2011', '2012'],
+    labels: [],
     datasets: [
       {
-        data: [65, 59, 80, 81, 56, 55, 40],
-        label: 'Series A',
-        type: 'bar',
-        backgroundColor: this.mixWithWhite('#80C7FF', 0.7),
-        borderRadius: 60,
-        barThickness: 32,
-      },
-      {
-        data: [32, 80, 40, 20, 36, 88, 56],
-        label: 'Series B',
+        data: [],
+        label: 'Benefits',
         type: 'bar',
         backgroundColor: this.mixWithWhite('#327E5F', 0.7),
         borderRadius: 60,
         barThickness: 32,
       },
       {
-        data: [28, 48, 40, 19, 86, 27, 90],
-        label: 'Series C',
+        data: [],
+        label: 'Investments',
+        type: 'bar',
+        backgroundColor: this.mixWithWhite('#80C7FF', 0.7),
+        borderRadius: 60,
+        barThickness: 32,
+      },
+      {
+        data: [],
+        label: 'Net Benefits',
         type: 'line',
         borderDash: [5, 5],
         tension: 0.3,
         fill: true,
-        backgroundColor: 'rgba(0,0,0,0)',
+        backgroundColor: (context) => {
+          const chart = context.chart;
+          const { ctx, chartArea } = chart;
+
+          if (!chartArea) {
+            // Return transparent background if chart area is not ready
+            return 'rgba(0,0,0,0)';
+          }
+
+          // Create gradient
+          const gradient = ctx.createLinearGradient(
+            0,
+            chartArea.top,
+            0,
+            chartArea.bottom,
+          );
+          gradient.addColorStop(0, 'rgba(148, 146, 255, 0.5)'); // Top color
+          gradient.addColorStop(1, 'rgba(230, 247, 245, 0.08)'); // Bottom transparent
+
+          return gradient;
+        },
         borderColor: '#9492FF',
       },
     ],
@@ -91,6 +137,9 @@ export class SummaryComponent implements OnInit, AfterViewInit {
         stacked: true,
         grid: {
           display: false,
+        },
+        border: {
+          dash: [5, 5],
         },
         beginAtZero: true,
       },
@@ -109,27 +158,41 @@ export class SummaryComponent implements OnInit, AfterViewInit {
     },
   };
 
-  ngAfterViewInit() {
-    this.applyGradient();
-  }
+  roi: any;
+  npv: any;
+  paybackPeriod: any;
+  getDocumentInvestmentOverview() {
+    this.http
+      .getApi(
+        `${documentsApiPaths.documentInvestmentOverview}/${this.documentId}/total/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.financialSummary = res?.table_values;
 
-  @ViewChild(BaseChartDirective) chart: BaseChartDirective | undefined;
-  applyGradient() {
-    if (this.chart) {
-      const chart = this.chart.chart; // Access the chart instance
-      const ctx = chart?.ctx; // Canvas context
-      const gradient = ctx?.createLinearGradient(0, 0, 0, chart?.height ?? 100);
+          this.barLineChartData.datasets[0].data = res?.table_values?.find(
+            (data: any) => data?.name?.toLowerCase() === 'benefits',
+          )?.values;
+          this.barLineChartData.datasets[1].data = res?.table_values?.find(
+            (data: any) => data?.name?.toLowerCase() === 'investments',
+          )?.values;
+          this.barLineChartData.datasets[2].data = res?.table_values?.find(
+            (data: any) => data?.name?.toLowerCase() === 'net benefits',
+          )?.values;
 
-      // Define gradient colors
-      gradient?.addColorStop(0, 'rgba(133, 85, 253, 0.42)'); // Light blue
-      gradient?.addColorStop(1, 'rgba(133, 85, 253, 0.2)'); // Transparent
+          this.charts?.forEach((chart) => {
+            chart.update();
+          });
 
-      // Apply gradient to the dataset
-      this.barLineChartData.datasets[2].backgroundColor = gradient;
-
-      // Update the chart to apply changes
-      chart?.update();
-    }
+          this.roi = res?.roi;
+          this.npv = res?.npv;
+          this.paybackPeriod = res?.payback_period;
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   mixWithWhite(hex: string, alpha: number): string {

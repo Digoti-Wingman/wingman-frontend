@@ -8,7 +8,7 @@
           <div class="col-md-4">
             <div class="overview-cards">
               <p class="font-12 font-400 text-secondary">Payback Period</p>
-              <p class="font-16 font-600 text-secondary">2.5 Years</p>
+              <p class="font-16 font-600 text-secondary">{{ paybackPeriod ?? '-' }}</p>
             </div>
           </div>
           <div class="col-md-4">
@@ -17,7 +17,7 @@
                 NPV (Net Present Value)
               </p>
               <p class="font-16 font-600 text-secondary">
-                USD {{ 1111111 | number: "1.0-2" }}
+                {{ npv ?? '-' }}
               </p>
             </div>
           </div>
@@ -26,7 +26,7 @@
               <p class="font-12 font-400 text-secondary">
                 ROI ( Return on Investment)
               </p>
-              <p class="font-16 font-600 text-secondary">150%</p>
+              <p class="font-16 font-600 text-secondary">{{ roi ?? '-' }}</p>
             </div>
           </div>
         </div>
@@ -94,9 +94,9 @@
           <thead>
             <tr>
               <th>Category</th>
-              <th>{{ horizon }} Years Total</th>
+              <th nzWidth="12em" class="text-center">{{ horizonValue }} Years Total</th>
               @for (item of horizonArray; track item; let i = $index) {
-                <th>Year {{ i + 1 }}</th>
+                <th nzWidth="12em" class="text-center">Year {{ i + 1 }}</th>
               }
             </tr>
           </thead>
@@ -107,9 +107,9 @@
                 [class.colored-tr]="i % 2 != 0"
               >
                 <td>{{ data?.name ?? "-" }}</td>
-                <td>{{ (data?.total | number: "1.0-2") ?? "-" }}</td>
-                @for (item of data?.yearlyValues; track item; let j = $index) {
-                  <td>{{ (item | number: "1.0-2") ?? "-" }}</td>
+                <td class="text-center">{{ (data?.total | number: "1.0-2") ?? "-" }}</td>
+                @for (item of data?.values; track item; let j = $index) {
+                  <td class="text-center">{{ (item | number: "1.0-2") ?? "-" }}</td>
                 }
               </tr>
             }
