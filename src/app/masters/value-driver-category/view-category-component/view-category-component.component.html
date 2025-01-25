@@ -339,7 +339,7 @@
         <td>
           <span class="font-16 font-600 text-primary">Business Value</span>
         </td>
-        <td>{{ (annualBenefit?.uom?.name | uppercase) ?? "-" }}</td>
+        <td>{{ (isDocumentView ? documentDetails?.currency : (annualBenefit?.uom?.name | uppercase)) ?? "-" }}</td>
         <td>{{ (annualBenefit?.value | number: "1.0-2") ?? "-" }}</td>
         <ng-container
           *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"

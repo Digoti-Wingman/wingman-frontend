@@ -45,7 +45,7 @@ const routes: Routes = [
   {
     path: routePaths.client_admin + "/:id",
     loadChildren: () =>
-      import('./clients/clients.module').then((m) => m.ClientsModule),
+      import('./client-admin/client-admin.module').then((m) => m.ClientAdminModule),
     canActivate: [authGuard, routeGuard],
     data: {
       module: 'client_admin',

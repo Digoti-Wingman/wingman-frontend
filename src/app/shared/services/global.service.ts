@@ -80,7 +80,7 @@ export class GlobalService {
   }
 
   getProductList() {
-    if (this.router.url?.includes(this.globalRoutes.documents)) {
+    if (this.router.url?.includes(this.globalRoutes.documents || this.globalRoutes.client_admin)) {
       this.getDocumentProductList();
     } else {
       this.http.getApi(`${this.masterApiPaths.get_products}`).subscribe({

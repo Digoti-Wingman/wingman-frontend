@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-opportunity-overview',
@@ -41,10 +42,16 @@ export class OpportunityOverviewComponent implements OnInit {
 
   isPreviewModal: boolean = false;
   documentId!: number;
+  clientAdminId!: number;
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
-      this.documentId = +route['id'];
+      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        this.documentId = +route['document-id'];
+        this.clientAdminId = +route['id'];
+      } else {
+        this.documentId = +route['id'];
+      }
 
       this.getDocumentOpportunityOverview();
     });

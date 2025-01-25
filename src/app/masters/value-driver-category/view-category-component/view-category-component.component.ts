@@ -15,6 +15,7 @@ import {
 } from '../../../clients/shared/ClientApiPaths';
 import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
 import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
+import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 interface Metric {
   id: string;
@@ -51,11 +52,67 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   documentId!: number;
   documentDetails: any;
 
+  isClientAdmin: boolean = false;
+  clientAdminId!: number;
+
   selectedPhase!: number;
   selectedPhaseArray: any[] = [];
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
+      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        const clientAdminId = +route['id'];
+        const documentId = +route['document-id'];
+        const componentId = +route['component-id'];
+
+        if(isNaN(clientAdminId) || isNaN(documentId) || isNaN(componentId)) {
+          this.router.navigate(['/404']);
+          return;
+        }
+
+        this.isDocumentView = true;
+        this.isClientAdmin = true;
+        this.clientAdminId = clientAdminId;
+        this.documentId = documentId;
+        this.componentId = componentId;
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'Client',
+            routerLink: `/${this.globalRoutes.documents}/`,
+          },
+          {
+            title: 'Edit Document',
+            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
+          },
+          {
+            title: '-',
+          },
+          {
+            title: 'Component',
+          },
+          {
+            title: '-',
+          },
+          {
+            title: 'View',
+          },
+        ];
+        this.gs.gOptions = [
+          {
+            type: 'button',
+            title: 'Edit Component',
+            isEditIcon: true,
+            routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}/${clientAdminRoutePaths.editDocument}/${this.documentId}/${clientAdminRoutePaths.editComponent}/${this.componentId}`,
+          },
+        ];
+
+        this.getDocumentDetails();
+        this.getDocumentComponentDetails();
+
+        return;
+      }
+
       if (this.router.url.includes(documentRoutePaths.viewComponent)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.router.navigate(['/', this.globalRoutes.documents]);
@@ -371,7 +428,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.documentDetails = res;
-          this.gs.breadcrumbs[1].title = res?.document_name;
+
+          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.document_name;
 
           this.onChangePhase(res?.planning_range);
         },
@@ -391,7 +449,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.valueDriverComponentDetails = res?.data;
-          this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.gs.breadcrumbs[this.isClientAdmin ? 4 : 2].title = res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
             this.gs.convertDeltaToHtml(res?.data?.challenges);

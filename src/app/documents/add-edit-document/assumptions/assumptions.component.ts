@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-assumptions',
@@ -19,6 +20,7 @@ export class AssumptionsComponent implements OnInit {
   http = inject(HttpService);
 
   documentId!: number;
+  clientAdminId!: number;
 
   assumptionTabIndex = 0;
   assumptionData: any[] = [];
@@ -33,7 +35,12 @@ export class AssumptionsComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
-      this.documentId = +route['id'];
+      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        this.documentId = +route['document-id'];
+        this.clientAdminId = +route['id'];
+      } else {
+        this.documentId = +route['id'];
+      }
       this.getDocumentAssumptions();
     });
     this.getLists();
@@ -152,7 +159,8 @@ export class AssumptionsComponent implements OnInit {
       this.message.error('Value cannot be zero.');
       return;
     }
-    if (this.commentInput.trim().length === 0) {
+
+    if (this.commentInput?.trim().length === 0) {
       this.message.error('Comment cannot be empty');
       return;
     }
