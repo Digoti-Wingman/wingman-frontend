@@ -15,7 +15,7 @@
       <app-document-properties></app-document-properties>
     </ng-template>
   </nz-tab>
-  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="opportunityTabTemplate">
+  <nz-tab [nzDisabled]="!isEdit && !isClientAdmin" [nzTitle]="opportunityTabTemplate">
     <ng-template #opportunityTabTemplate>
       <opportunity-icon
         [size]="18"
@@ -28,7 +28,7 @@
       <app-opportunity-overview></app-opportunity-overview>
     </ng-template>
   </nz-tab>
-  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="assumptionTabTemplate">
+  <nz-tab [nzDisabled]="!isEdit && !isClientAdmin" [nzTitle]="assumptionTabTemplate">
     <ng-template #assumptionTabTemplate>
       <assumption-icon
         [size]="18"
@@ -41,7 +41,7 @@
       <app-assumptions></app-assumptions>
     </ng-template>
   </nz-tab>
-  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="valueDriverTabTemplate">
+  <nz-tab [nzDisabled]="!isEdit && !isClientAdmin" [nzTitle]="valueDriverTabTemplate">
     <ng-template #valueDriverTabTemplate>
       <value-driver-icon
         [size]="18"
@@ -54,7 +54,7 @@
       <app-value-drivers></app-value-drivers>
     </ng-template>
   </nz-tab>
-  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="investmentTabTemplate">
+  <nz-tab [nzDisabled]="!isEdit && !isClientAdmin" [nzTitle]="investmentTabTemplate">
     <ng-template #investmentTabTemplate>
       <investment-icon
         [size]="18"
@@ -67,7 +67,7 @@
       <app-investments></app-investments>
     </ng-template>
   </nz-tab>
-  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="summaryTabTemplate">
+  <nz-tab [nzDisabled]="!isEdit && !isClientAdmin" [nzTitle]="summaryTabTemplate">
     <ng-template #summaryTabTemplate>
       <summary-icon
         [size]="18"
@@ -81,7 +81,7 @@
       <app-summary></app-summary>
     </ng-template>
   </nz-tab>
-  <nz-tab [nzDisabled]="!isEdit" [nzTitle]="settingsTabTemplate">
+  <nz-tab [nzDisabled]="!isEdit && !isClientAdmin" [nzTitle]="settingsTabTemplate">
     <ng-template #settingsTabTemplate>
       <settings-icon
         [size]="18"

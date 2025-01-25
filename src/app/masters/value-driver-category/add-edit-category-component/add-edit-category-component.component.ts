@@ -22,6 +22,7 @@ import {
 } from '../../../clients/shared/ClientApiPaths';
 import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
 import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
+import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-add-edit-category-component',
@@ -56,6 +57,9 @@ export class AddEditCategoryComponentComponent implements OnInit {
   documentId!: number;
   documentDetails: any;
 
+  isClientAdmin: boolean = false;
+  clientAdminId!: number;
+
   addEditComponentForm!: FormGroup;
 
   selectedPhase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 3;
@@ -82,30 +86,74 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
     // Checking for valid route params
     this.route.params.subscribe((route) => {
-      if (this.router.url.includes(documentRoutePaths.addComponent)) {
-        if (isNaN(+route['id'])) {
-          this.router.navigate(['/', this.globalRoutes.documents]);
-          return;
+      if (
+        this.router.url.includes(documentRoutePaths.addComponent) ||
+        this.router.url.includes(clientAdminRoutePaths.addComponent)
+      ) {
+        if(this.router.url.includes(clientAdminRoutePaths.addComponent)) {
+          const clientAdminId = +route['id'];
+          const documentId = +route['document-id'];
+          const categoryId = route['category-id'];
+
+          if(isNaN(clientAdminId) || isNaN(documentId)) {
+            this.message.error('Invalid Operation');
+            this.router.navigate(['/404']);
+            return;
+          }
+
+          this.isClientAdmin = true;
+          this.clientAdminId = clientAdminId;
+          this.documentId = documentId;
+          this.categoryId = categoryId;
+
+          this.gs.breadcrumbs = [
+            {
+              title: 'Client',
+              routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}`,
+            },
+            {
+              title: 'Edit Document',
+              routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}/${clientAdminRoutePaths.editDocument}/${this.documentId}`,
+            },
+            {
+              title: '-',
+            },
+            {
+              title: 'Create Component',
+            },
+          ];
+        } else {
+          const documentId = +route['id'];
+          const categoryId = route['category-id'];
+
+          if(isNaN(documentId)) {
+            this.message.error('Invalid Operation');
+            this.router.navigate(['/404']);
+            return;
+          }
+
+          this.isClientAdmin = false;
+          this.documentId = documentId;
+          this.categoryId = categoryId;
+
+          this.gs.breadcrumbs = [
+            {
+              title: 'Documents',
+              routerLink: `/${this.globalRoutes.documents}/`,
+            },
+            {
+              title: '-',
+              routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
+            },
+            {
+              title: 'Create Component',
+            },
+          ];
         }
 
         this.isDocumentAdd = true;
         this.isDocumentEdit = false;
-        this.documentId = +route['id'];
-        this.categoryId = route['category-id'];
 
-        this.gs.breadcrumbs = [
-          {
-            title: 'Documents',
-            routerLink: `/${this.globalRoutes.documents}/`,
-          },
-          {
-            title: '-',
-            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
-          },
-          {
-            title: 'Create Component',
-          },
-        ];
         this.gs.gOptions = [];
 
         this.searchChange$
@@ -126,33 +174,83 @@ export class AddEditCategoryComponentComponent implements OnInit {
         return;
       }
 
-      if (this.router.url.includes(documentRoutePaths.editDocument)) {
-        if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
-          this.router.navigate(['/', this.globalRoutes.documents]);
-          return;
+      if (
+        this.router.url.includes(documentRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.editComponent)
+      ) {
+        if(this.router.url.includes(clientAdminRoutePaths.editComponent)) {
+          const clientAdminId = +route['id'];
+          const documentId = +route['document-id'];
+          const componentId = +route['component-id'];
+
+          if(isNaN(clientAdminId) || isNaN(documentId) || isNaN(componentId)) {
+            this.message.error('Invalid Operation');
+            this.router.navigate(['/404']);
+            return;
+          }
+
+          this.isClientAdmin = true;
+          this.clientAdminId = clientAdminId;
+          this.documentId = documentId;
+          this.componentId = componentId;
+
+          this.gs.breadcrumbs = [
+            {
+              title: 'Client',
+              routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}`,
+            },
+            {
+              title: 'Edit Document',
+              routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}/${clientAdminRoutePaths.editDocument}/${this.documentId}`,
+            },
+            {
+              title: '-',
+            },
+            {
+              title: 'Component',
+            },
+            {
+              title: '-',
+            },
+            {
+              title: 'Edit',
+            },
+          ];
+        } else {
+          const documentId = +route['id'];
+          const componentId = +route['component-id'];
+
+          if(isNaN(documentId) || isNaN(componentId)) {
+            this.message.error('Invalid Operation');
+            this.router.navigate(['/404']);
+            return;
+          }
+
+          this.isClientAdmin = false;
+          this.documentId = documentId;
+          this.componentId = componentId;
+
+          this.gs.breadcrumbs = [
+            {
+              title: 'Documents',
+              routerLink: `/${this.globalRoutes.documents}/`,
+            },
+            {
+              title: '-',
+              routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
+            },
+            {
+              title: '-',
+            },
+            {
+              title: 'Edit',
+            },
+          ];
         }
 
         this.isDocumentAdd = false;
         this.isDocumentEdit = true;
-        this.documentId = +route['id'];
-        this.componentId = +route['component-id'];
 
-        this.gs.breadcrumbs = [
-          {
-            title: 'Documents',
-            routerLink: `/${this.globalRoutes.documents}/`,
-          },
-          {
-            title: '-',
-            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
-          },
-          {
-            title: '-',
-          },
-          {
-            title: 'Edit',
-          },
-        ];
         this.gs.gOptions = [];
 
         this.getDocumentDetails();
@@ -360,10 +458,10 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.documentDetails = res;
-          this.gs.breadcrumbs[1].title = res?.document_name;
+          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.document_name;
 
           this.getDocumentUoMs();
-          this.onChangePhase(res?.planning_range);
+          this.addEditComponentForm.get('phase')?.patchValue(res?.planning_range);
 
           if (this.isDocumentAdd) {
             this.addEditComponentForm.patchValue({
@@ -426,7 +524,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.valueDriverComponentDetails = res?.data;
-          this.gs.breadcrumbs[2].title = res?.data?.name;
+          this.gs.breadcrumbs[this.isClientAdmin ? 4 : 2].title = res?.data?.name;
 
           this.patchDocumentForm(res?.data);
         },
@@ -1056,7 +1154,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
   onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) {
     this.selectedPhase = phase;
-    // this.addSubComponentForm.get('phase')?.patchValue(phase);
+    // this.addEditComponentForm.get('phase')?.patchValue(phase);
     this.selectedPhaseArray = [];
 
     const phaseConfigurationValues = this.phaseConfiguration.value;
@@ -1639,12 +1737,23 @@ export class AddEditCategoryComponentComponent implements OnInit {
         .subscribe({
           next: (res: any) => {
             this.message.success(`Successfully edited document component.`);
-            this.router.navigate([
-              '/',
-              this.globalRoutes.documents,
-              documentRoutePaths.editDocument,
-              this.documentId,
-            ]);
+
+            if(this.isClientAdmin) {
+              this.router.navigate([
+                '/' +
+                this.globalRoutes.client_admin + '/' +
+                this.clientAdminId + '/' +
+                clientAdminRoutePaths.editDocument + '/' +
+                this.documentId
+              ], { queryParams: { tab: 3 } });
+            } else {
+              this.router.navigate([
+                '/',
+                this.globalRoutes.documents,
+                documentRoutePaths.editDocument,
+                this.documentId,
+              ], { queryParams: { tab: 3 } });
+            }
           },
           error: (err: any) => {
             console.log(err);
@@ -1663,12 +1772,22 @@ export class AddEditCategoryComponentComponent implements OnInit {
         .subscribe({
           next: (res: any) => {
             this.message.success(`Successfully created document component.`);
-            this.router.navigate([
-              '/',
-              this.globalRoutes.documents,
-              documentRoutePaths.editDocument,
-              this.documentId,
-            ]);
+            if(this.isClientAdmin) {
+              this.router.navigate([
+                '/' +
+                this.globalRoutes.client_admin + '/' +
+                this.clientAdminId + '/' +
+                clientAdminRoutePaths.editDocument + '/' +
+                this.documentId
+              ], { queryParams: { tab: 3 } });
+            } else {
+              this.router.navigate([
+                '/',
+                this.globalRoutes.documents,
+                documentRoutePaths.editDocument,
+                this.documentId,
+              ], { queryParams: { tab: 3 } });
+            }
           },
           error: (err: any) => {
             console.log(err);

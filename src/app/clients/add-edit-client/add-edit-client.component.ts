@@ -8,7 +8,8 @@ import { HttpService } from '../../shared/services/http.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { valueDriverCategoryRoute } from '../../masters/shared/MastersRoutePaths';
 import {
-  client, clientApiPaths,
+  client,
+  clientApiPaths,
   clientInputAssumptions,
   clients,
   clientUser,
@@ -23,6 +24,7 @@ import { DeleteConfirmationComponent } from '../../shared/components/delete-conf
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { filter } from 'rxjs';
 import { documentsApiPaths } from '../../documents/shared/DocumentsApiPaths';
+import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -44,6 +46,9 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   isEdit: boolean = false;
   isView: boolean = false;
   editViewId!: number;
+
+  isClientAdmin: boolean = false;
+  clientAdminId!: number;
 
   tabIndex = 0;
 
@@ -79,6 +84,15 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       },
     ];
     this.gs.gOptions = [];
+
+    if (this.router.url?.includes(this.globalRoutes.client_admin)) {
+      this.isClientAdmin = true;
+      this.clientAdminId = this.route.snapshot.params['id'];
+
+      this.getClientUsers();
+      this.getDocuments();
+      return;
+    }
 
     if (
       this.router.url?.includes(this.clientRoutes.editClient) ||
@@ -239,7 +253,9 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   filterUserStatus: any;
   getClientUsers() {
     this.http
-      .getApi(`${client}/${this.editViewId}/${userDetailsList}/`)
+      .getApi(
+        `${client}/${this.isClientAdmin ? this.clientAdminId : this.editViewId}/${userDetailsList}/`,
+      )
       .subscribe({
         next: (res: any) => {
           this.usersList = res;
@@ -798,7 +814,9 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   getDocuments() {
     this.isDocumentLoading = true;
     this.http
-      .getApi(`${clientApiPaths.clientDocumentDetails}/${this.editViewId}/`)
+      .getApi(
+        `${clientApiPaths.clientDocumentDetails}/${this.isClientAdmin ? this.clientAdminId : this.editViewId}/`,
+      )
       .subscribe({
         next: (res: any) => {
           this.documents = res;
@@ -842,6 +860,12 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       (this.documentPageIndex - 1) * this.documentpageSize,
       this.documentPageIndex * this.documentpageSize,
     );
+  }
+
+  onClickDocumentEdit(data: any) {
+    this.router.navigate([
+      `/${this.globalRoutes.client_admin}/${this.clientAdminId}/${clientAdminRoutePaths.editDocument}/${data?.id}`,
+    ]);
   }
 
   onModalClose() {

@@ -589,11 +589,11 @@ nz-select.table-filter-select nz-select-top-control {
   }
 }
 
-.ant-checkbox-indeterminate .ant-checkbox-inner::after {
+.ant-checkbox-indeterminate:not(.ant-checkbox-disabled) .ant-checkbox-inner::after {
   background-color: #327E5F;
 }
 
-.ant-checkbox-checked {
+.ant-checkbox-checked:not(.ant-checkbox-disabled) {
   .ant-checkbox-inner {
     background-color: #327E5F;
   }

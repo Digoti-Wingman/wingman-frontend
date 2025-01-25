@@ -5,13 +5,16 @@ import {
   QueryList,
   ViewChildren,
 } from '@angular/core';
-import { ChartConfiguration } from 'chart.js';
+import { Chart, ChartConfiguration, CategoryScale } from 'chart.js/auto';
 import { BaseChartDirective } from 'ng2-charts';
 import { DocumentsService } from '../../shared/services/documents.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+
+Chart.register(CategoryScale);
 
 @Component({
   selector: 'app-summary',
@@ -28,6 +31,7 @@ export class SummaryComponent implements OnInit {
 
   tabIndex: number = 0;
   documentId!: number;
+  clientAdminId!: number;
   horizonValue: number = 3;
   horizonArray: any[] = [null, null, null];
 
@@ -37,13 +41,17 @@ export class SummaryComponent implements OnInit {
     { name: 'Net Benefits', total: 0, values: [] },
   ];
 
-  @ViewChildren(BaseChartDirective) charts:
-    | QueryList<BaseChartDirective>
-    | undefined;
+  @ViewChildren(BaseChartDirective) charts!:
+    | QueryList<BaseChartDirective>;
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
-      this.documentId = +route['id'];
+      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        this.documentId = +route['document-id'];
+        this.clientAdminId = +route['id'];
+      } else {
+        this.documentId = +route['id'];
+      }
       // this.getDocumentValueDrivers();
     });
 
@@ -64,8 +72,8 @@ export class SummaryComponent implements OnInit {
           });
         }
 
-        this.charts?.forEach((chart) => {
-          chart.update();
+        this.charts.forEach((chart) => {
+          chart?.update();
         });
       }
     });
@@ -138,9 +146,9 @@ export class SummaryComponent implements OnInit {
         grid: {
           display: false,
         },
-        border: {
-          dash: [5, 5],
-        },
+        // border: {
+        //   dash: [5, 5],
+        // },
         beginAtZero: true,
       },
       y: {
@@ -239,6 +247,9 @@ export class SummaryComponent implements OnInit {
         stacked: true,
         grid: {
           display: false,
+        },
+        border: {
+          dashOffset: 5,
         },
         beginAtZero: true,
         ticks: {
