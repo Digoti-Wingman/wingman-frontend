@@ -12,7 +12,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
-import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
+import { FormArray, FormBuilder, Validators } from '@angular/forms';
+import { GlobalService } from '../../../shared/services/global.service';
+import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 Chart.register(CategoryScale);
 
@@ -22,12 +26,15 @@ Chart.register(CategoryScale);
   styleUrl: './summary.component.scss',
 })
 export class SummaryComponent implements OnInit {
-  route = inject(ActivatedRoute);
-  router = inject(Router);
-  message = inject(NzMessageService);
-  http = inject(HttpService);
+  readonly route = inject(ActivatedRoute);
+  readonly router = inject(Router);
+  readonly message = inject(NzMessageService);
+  readonly modal = inject(NzModalService);
+  readonly http = inject(HttpService);
+  readonly fb = inject(FormBuilder);
 
   documentService = inject(DocumentsService);
+  readonly gs = inject(GlobalService);
 
   tabIndex: number = 0;
   documentId!: number;
@@ -41,12 +48,11 @@ export class SummaryComponent implements OnInit {
     { name: 'Net Benefits', total: 0, values: [] },
   ];
 
-  @ViewChildren(BaseChartDirective) charts!:
-    | QueryList<BaseChartDirective>;
+  @ViewChildren(BaseChartDirective) charts!: QueryList<BaseChartDirective>;
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
-      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
         this.documentId = +route['document-id'];
         this.clientAdminId = +route['id'];
       } else {
@@ -75,12 +81,11 @@ export class SummaryComponent implements OnInit {
         this.charts.forEach((chart) => {
           chart?.update();
         });
-      }
-    });
 
-    this.documentService.documentSubject.subscribe((value) => {
-      if (value) {
         this.getDocumentInvestmentOverview();
+        this.getValueDriverAnalysis();
+        this.getNonMonetizedSummary();
+        this.getNonMonetizedCategory();
       }
     });
   }
@@ -222,15 +227,114 @@ export class SummaryComponent implements OnInit {
   }
 
   // Tab 2
+  analysisTabIndex: number = 0;
   isOperationTab: boolean = false;
+  valueDriverAnalysisData: any[] = [];
+
+  getValueDriverAnalysis() {
+    this.getMonetaryAndOperationalBenefits();
+  }
+
+  getMonetaryAndOperationalBenefits() {
+    this.http
+      .getApi(
+        `${documentsApiPaths.documentValueDriverAnalysis}/${this.documentId}/${documentsApiPaths.monetaryAndOperationalBenefits}/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          // console.log(res);
+          this.valueDriverAnalysisData = res;
+          this.updateAnalysisCharts();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  updateAnalysisCharts() {
+    const currentProduct = this.valueDriverAnalysisData[this.analysisTabIndex];
+
+    const {
+      top5Components: components,
+      sumOfRest: sum,
+      sumOfBenefits,
+    } = this.processComponents(currentProduct?.categories);
+
+    // console.log(components, 'sum', sum);
+    this.horizontalBarChartData.datasets[0].data = components?.map(
+      (component) => component?.actual_multi_year_value ?? 0,
+    );
+    this.doughnutChartData.datasets[0].data = components?.map(
+      (component) => component?.percentage_benefits ?? 0,
+    );
+    this.horizontalBarChartData.labels = components?.map(
+      (component) => component?.name ?? '-',
+    );
+    this.doughnutChartData.labels = components?.map(
+      (component) => component?.name ?? '-',
+    );
+
+    if (sum !== 0) {
+      this.horizontalBarChartData.datasets[0].data.push(sum);
+      this.horizontalBarChartData.labels.push('Other Components');
+      this.doughnutChartData.datasets[0].data.push(sumOfBenefits);
+      this.doughnutChartData.labels.push('Other Components');
+    }
+
+    this.charts.forEach((chart) => {
+      chart?.update();
+    });
+  }
+
+  processComponents(categories: any[]) {
+    // Flatten all components into a single array
+    const allComponents: any[] = categories.flatMap(
+      (category: any) => category?.components,
+    );
+
+    // Sort components by `actual_multi_year_value` in descending order
+    allComponents?.sort(
+      (a, b) => b?.actual_multi_year_value - a?.actual_multi_year_value,
+    );
+
+    // Extract the top 5 components
+    const top5Components = allComponents?.slice(0, 5);
+
+    // Sum the `actual_multi_year_value` for the remaining components
+    const sumOfRest = allComponents
+      .slice(5)
+      .reduce(
+        (sum: number, component: any) =>
+          sum + component?.actual_multi_year_value,
+        0,
+      );
+    const sumOfBenefits = allComponents
+      .slice(5)
+      .reduce(
+        (sum: number, component: any) => sum + component?.percentage_benefits,
+        0,
+      );
+
+    return { top5Components, sumOfRest, sumOfBenefits };
+  }
 
   // Chart Config
+  doughnutChartColors = [
+    '#9492FF',
+    '#0B70BF',
+    '#003A68',
+    '#327E5F',
+    '#FF6384',
+    '#36A2EB',
+    '#FFCE56',
+  ];
   horizontalBarChartData: ChartConfiguration<'bar'>['data'] = {
-    labels: ['2006', '2007', '2008', '2009', '2010', '2011', '2012'],
+    // labels: undefined,
     datasets: [
       {
-        data: [65, 59, 80, 81, 56, 55, 40],
-        label: 'Series A',
+        data: [],
         type: 'bar',
         backgroundColor: '#0B70BF',
         borderRadius: 60,
@@ -267,16 +371,18 @@ export class SummaryComponent implements OnInit {
           display: true,
           text: 'Value drivers',
         },
+        ticks: {
+          display: false,
+        },
       },
     },
   };
   doughnutChartData: ChartConfiguration<'doughnut'>['data'] = {
-    labels: ['Label 1', 'Label 2', 'Label 3'],
+    labels: [],
     datasets: [
       {
-        data: [30, 50, 20],
-        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
-        hoverBackgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
+        data: [],
+        backgroundColor: this.doughnutChartColors,
       },
     ],
   };
@@ -284,74 +390,23 @@ export class SummaryComponent implements OnInit {
     responsive: true,
     maintainAspectRatio: false,
     cutout: 84,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: function (context) {
+            let label = '';
+            if (label) {
+              label += ': ';
+            }
+            if (context.raw !== null) {
+              label += context.raw + '%';
+            }
+            return label;
+          },
+        },
+      },
+    },
   };
-
-  yearlyFinancialSummary: any = [
-    {
-      category_name: 'Cost Takeout',
-      components: [
-        {
-          name: 'Rationale Existing Systems',
-          annual_value: 10000,
-          steady_state: 3500,
-          operational_benefit: Math.random() * 101,
-        },
-        {
-          name: 'Minimize Customer SLA Penalties',
-          annual_value: 15000,
-          steady_state: 6000,
-          operational_benefit: Math.random() * 101,
-        },
-        {
-          name: 'Increase Process Automation',
-          annual_value: 12000,
-          steady_state: 4000,
-          operational_benefit: Math.random() * 101,
-        },
-        {
-          name: 'Improve System Reliability',
-          annual_value: 20000,
-          steady_state: 7200,
-          operational_benefit: Math.random() * 101,
-        },
-      ],
-    },
-    {
-      category_name: 'Business Growth',
-      components: [
-        {
-          name: 'Customer Acquisition',
-          annual_value: 12000,
-          steady_state: 3000,
-          operational_benefit: Math.random() * 101,
-        },
-        {
-          name: 'Rationale Existing Systems',
-          annual_value: 10000,
-          steady_state: 3500,
-          operational_benefit: Math.random() * 101,
-        },
-        {
-          name: 'Cross-Selling and Upselling',
-          annual_value: 15000,
-          steady_state: 6000,
-          operational_benefit: Math.random() * 101,
-        },
-        {
-          name: 'Product Innovation',
-          annual_value: 12000,
-          steady_state: 4000,
-          operational_benefit: Math.random() * 101,
-        },
-        {
-          name: 'Improve System Reliability',
-          annual_value: 20000,
-          steady_state: 7200,
-          operational_benefit: Math.random() * 101,
-        },
-      ],
-    },
-  ];
 
   // Tab 3
   summaryTable: any[] = [{ name: 'Brand Reputation', value: 'High' }];
@@ -362,4 +417,282 @@ export class SummaryComponent implements OnInit {
       yearlyValues: ['High', '80%', 2000],
     },
   ];
+
+  isAddEditNonMonetizedSummaryModal: boolean = false;
+  isEditNonMonetizedSummaryModal: boolean = false;
+  currentNonMonetizedSummary: any;
+
+  addEditNonMonetizedSummaryForm = this.fb.group({
+    name: [undefined, [Validators.required]],
+    value: [undefined, [Validators.required]],
+  });
+
+  getNonMonetizedSummary() {
+    this.http
+      .getApi(`${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.summaryTable = res;
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onOpenAddEditNonMonetizedSummaryModal(isEdit: boolean, data?: any) {
+    this.isAddEditNonMonetizedSummaryModal = true;
+    this.isEditNonMonetizedSummaryModal = isEdit;
+    this.currentNonMonetizedSummary = data;
+
+    if (isEdit) {
+      this.addEditNonMonetizedSummaryForm.patchValue({
+        name: data?.value_driver,
+        value: data?.value,
+      });
+    }
+  }
+
+  onSaveNonMonetizedSummary() {
+    if (this.addEditNonMonetizedSummaryForm.invalid) {
+      this.message.error('Marked fields are mandatory');
+      this.gs.markAllFieldsAsDirtyAndTouched(
+        this.addEditNonMonetizedSummaryForm,
+      );
+      return;
+    }
+
+    const { name, value } = this.addEditNonMonetizedSummaryForm.value;
+    const formData = {
+      value_driver: name,
+      value,
+    };
+
+    if (this.isEditNonMonetizedSummaryModal) {
+      this.http
+        .putApi(
+          `${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/${this.currentNonMonetizedSummary?.id}/update/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success(
+              (this.isEditNonMonetizedSummaryModal ? 'Saved' : 'Created') +
+                ' Successfully',
+            );
+            this.getNonMonetizedSummary();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    } else {
+      this.http
+        .postApi(
+          `${documentsApiPaths.nonMonetizedSummary}/create/${this.documentId}/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Non monetized summary added successfully');
+            this.getNonMonetizedSummary();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    }
+  }
+
+  onClickDeleteSummary(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Value Driver',
+        onConfirm: () => this.onDeleteSummary(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
+  onDeleteSummary(data: any) {
+    this.http
+      .deleteApi(
+        `${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/${data.id}/delete/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.getNonMonetizedSummary();
+          this.modal.closeAll();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  isAddEditNonMonetizedCategoryModal = false;
+  isEditNonMonetizedCategoryModal = false;
+  currentNonMonetizedCategory: any;
+
+  addEditNonMonetizedCategoryForm = this.fb.group({
+    name: [undefined, [Validators.required]],
+    valueDriver: [undefined, [Validators.required]],
+    years: this.fb.array([]),
+  });
+
+  get nonMonetizedCategoryYears() {
+    return this.addEditNonMonetizedCategoryForm.get('years') as FormArray;
+  }
+
+  getNonMonetizedCategory() {
+    this.http
+      .getApi(`${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.yearlyValuesByCategory = res;
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onOpenAddEditNonMonetizedCategoryModal(isEdit: boolean, data?: any) {
+    this.isAddEditNonMonetizedCategoryModal = true;
+    this.isEditNonMonetizedCategoryModal = isEdit;
+    this.currentNonMonetizedCategory = data;
+
+    if (isEdit) {
+      this.addEditNonMonetizedCategoryForm.patchValue({
+        name: data?.benefit_category,
+        valueDriver: data?.value_driver,
+      });
+      this.nonMonetizedCategoryYears.clear();
+      data?.years?.forEach((value: any) =>
+        this.nonMonetizedCategoryYears.push(this.fb.control(value)),
+      );
+    } else {
+      this.nonMonetizedCategoryYears.clear();
+      this.horizonArray.forEach((year: any) => {
+        this.nonMonetizedCategoryYears.push(this.fb.control(undefined));
+      });
+    }
+  }
+
+  onSaveNonMonetizedCategory() {
+    if (this.addEditNonMonetizedCategoryForm.invalid) {
+      this.message.error('Marked fields are mandatory');
+      this.gs.markAllFieldsAsDirtyAndTouched(
+        this.addEditNonMonetizedCategoryForm,
+      );
+      return;
+    }
+
+    const { name, valueDriver, years } =
+      this.addEditNonMonetizedCategoryForm.value;
+    const formData = {
+      benefit_category: name,
+      value_driver: valueDriver,
+      years,
+    };
+
+    if (this.isEditNonMonetizedCategoryModal) {
+      this.http
+        .putApi(
+          `${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/${this.currentNonMonetizedCategory?.id}/update/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success(
+              (this.isEditNonMonetizedCategoryModal ? 'Saved' : 'Created') +
+                ' Successfully',
+            );
+            this.getNonMonetizedCategory();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    } else {
+      this.http
+        .postApi(
+          `${documentsApiPaths.nonMonetizedCategory}/create/${this.documentId}/`,
+          formData,
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.message.success('Non monetized category added successfully');
+            this.getNonMonetizedCategory();
+            this.onModalClose();
+          },
+          error: (error: any) => {
+            console.log(error);
+            this.message.error(error?.error?.message ?? 'Something went wrong');
+          },
+        });
+    }
+  }
+
+  onClickDeleteCategory(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Benefit Category',
+        onConfirm: () => this.onDeleteCategory(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
+  onDeleteCategory(data: any) {
+    this.http
+      .deleteApi(
+        `${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/${data.id}/delete/`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.getNonMonetizedCategory();
+          this.modal.closeAll();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onModalClose() {
+    this.isAddEditNonMonetizedSummaryModal = false;
+    this.isEditNonMonetizedSummaryModal = false;
+    this.addEditNonMonetizedSummaryForm.reset();
+
+    this.isAddEditNonMonetizedCategoryModal = false;
+    this.isEditNonMonetizedCategoryModal = false;
+    this.addEditNonMonetizedCategoryForm.reset();
+  }
 }
