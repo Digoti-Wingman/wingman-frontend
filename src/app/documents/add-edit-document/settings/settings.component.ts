@@ -1,18 +1,100 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { HttpService } from '../../../shared/services/http.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { DocumentsService } from '../../shared/services/documents.service';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+import { ActivatedRoute, Router } from '@angular/router';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-settings',
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })
-export class SettingsComponent {
+export class SettingsComponent implements OnInit {
+  readonly route = inject(ActivatedRoute);
+  readonly router = inject(Router);
+  readonly http = inject(HttpService);
+  readonly message = inject(NzMessageService);
+  readonly fb = inject(FormBuilder);
+
+  readonly documentService = inject(DocumentsService);
+
   currentMode: string | undefined;
+  documentId!: number;
+  clientAdminId!: number;
+  isClientAdmin: boolean = false;
+
+  ngOnInit() {
+    this.route.params.subscribe((route: any) => {
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        this.documentId = +route['document-id'];
+        this.clientAdminId = +route['id'];
+        this.isClientAdmin = true;
+      } else {
+        this.documentId = +route['id'];
+      }
+    });
+
+    this.documentService.documentSubject.subscribe((value) => {
+      if (value) {
+      }
+    });
+  }
+
+  patchForms() {
+    if (this.currentMode === 'Financial Settings') {
+      this.financialSettingsForm.patchValue({
+        financialHorizon: this.documentService.documentDetails?.planning_range,
+        benefitRange: this.documentService.documentDetails?.benefit_range,
+        implementationSpeed:
+          this.documentService.documentDetails?.implementation_months,
+        capitalCost: this.documentService.documentDetails?.cost_of_capital,
+      });
+    }
+  }
 
   // Financial Settings
-  financialHorizon: any = undefined;
-  benefitRange: number | undefined;
-  implementationSpeed: number | undefined;
-  capitalCost: number | undefined;
+  financialSettingsForm: FormGroup = this.fb.group({
+    financialHorizon: [null],
+    benefitRange: [null],
+    implementationSpeed: [null],
+    capitalCost: [null],
+  });
+
+  onSubmitFinancialSettings() {
+    if (this.financialSettingsForm.invalid) {
+      this.financialSettingsForm.markAllAsTouched();
+      return;
+    }
+
+    const formValue = this.financialSettingsForm.value;
+    const formData = {
+      planning_range: formValue.financialHorizon,
+      benefit_range: formValue.benefitRange,
+      implementation_months: formValue.implementationSpeed,
+      cost_of_capital: formValue.capitalCost,
+    };
+
+    this.http
+      .putApi(
+        `${documentsApiPaths.documentDetails}/${this.documentId}/${documentsApiPaths.financialSettings}/`,
+        formData,
+      )
+      .subscribe({
+        next: (res) => {
+          this.documentService.getDocumentDetails(this.documentId, );
+          this.message.success('Saved successfully');
+          this.currentMode = undefined;
+          this.financialSettingsForm.reset();
+        },
+        error: (err) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
 
   // Collaborators
   collaborators: any[] = [
