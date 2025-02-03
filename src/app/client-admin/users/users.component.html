@@ -1,0 +1,244 @@
+<nz-card nzBorderless nzHoverable>
+  <div class="row align-items-center mb-3">
+    <div class="col-md-4">
+      <nz-input-group [nzPrefix]="suffixIconSearch" class="filter-input-group">
+        <input
+          type="text"
+          nz-input
+          placeholder="Search by Name"
+          [(ngModel)]="filterSearch"
+          (ngModelChange)="onFilter()"
+        />
+      </nz-input-group>
+      <ng-template #suffixIconSearch>
+        <span nz-icon nzType="search"></span>
+      </ng-template>
+    </div>
+    <div class="col-md-3">
+      <nz-select
+        class="filter-select w-100"
+        nzPlaceHolder="Filter by Status"
+        [(ngModel)]="filterStatus"
+        (ngModelChange)="onFilter()"
+        nzAllowClear
+        nzShowSearch
+      >
+        <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+        <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
+      </nz-select>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <nz-table
+      #usersTable
+      [nzData]="displayUsers"
+      [nzFrontPagination]="false"
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzShowSizeChanger]="false"
+      [nzLoading]="isLoading"
+      [nzShowPagination]="false"
+      [nzScroll]="{ x: 'auto'}"
+    >
+      <thead>
+      <tr>
+        <th nzWidth="6rem">Sr. No.</th>
+        <th nzWidth="15rem">User Name</th>
+        <th nzWidth="8rem">User Role</th>
+        <th nzWidth="12rem">Email ID</th>
+        <th nzWidth="10rem">Contact No.</th>
+        <th nzWidth="8rem">Documents</th>
+        <th nzWidth="10rem">Last Login</th>
+        <th>Status</th>
+        <th nzWidth="6rem"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr
+        *ngFor="let data of usersTable.data; let i = index"
+        [class.colored-tr]="i % 2 == 0"
+      >
+        <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+        <td>{{ data?.client_username ?? '-' }}</td>
+        <td>{{ (data?.client_user_role?.split('_')?.join(' ') | titlecase) ?? '-' }}</td>
+        <td>{{ (data?.client_email_id ) ?? '-' }}</td>
+        <td>{{ (data?.client_mobile_no ) ?? '-' }}</td>
+        <td class="text-underline">{{ (data?.total_document_count ) ?? '-' }}</td>
+        <td>{{ (data?.last_login | date: "dd/MM/yy | hh:mm a") ?? '-' }}</td>
+        <td>
+          <nz-switch
+            [ngModel]="!data?.is_deleted"
+            (ngModelChange)="onChangeStatus(data, $event)"
+          ></nz-switch>
+        </td>
+        <td>
+          <edit-icon (click)="onOpenModal('edit', data)"></edit-icon>
+          <delete-icon (click)="onClickDelete(data)"></delete-icon>
+        </td>
+      </tr>
+      </tbody>
+    </nz-table>
+    <nz-pagination
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="totalCount"
+      [nzShowTotal]="showTotalCount"
+      [nzItemRender]="renderItemTemplate"
+      (nzPageSizeChange)="pageSize = $event; onFilter()"
+      (nzPageIndexChange)="pageIndex = $event; onFilter()"
+    ></nz-pagination>
+    <ng-template #showTotalCount><span class="font-12 font-400"><span class="font-600">{{totalCount}}</span> results found.</span></ng-template>
+    <ng-template #renderItemTemplate let-type let-page="page">
+      @switch (type) {
+        @case ("page") {
+          <a class="font-12 font-400">{{ page }}</a>
+        }
+        @case ("prev") {
+          <a class="font-12 font-400"><span class="font-14" nz-icon nzType="left"></span> Previous</a>
+        }
+        @case ("next") {
+          <a class="font-12 font-400">Next <span class="font-14" nz-icon nzType="right"></span></a>
+        }
+        @case ("prev_5") {
+          <a class="font-12 font-400"><<</a>
+        }
+        @case ("next_5") {
+          <a class="font-12 font-400">>></a>
+        }
+      }
+    </ng-template>
+  </div>
+</nz-card>
+
+<nz-modal
+  [(nzVisible)]="isAddEditUserModalVisible"
+  [nzTitle]="isEditUser ? 'Edit User' : 'Add User'"
+  [nzFooter]="null"
+  [nzMaskClosable]="false"
+  [nzWidth]="450"
+  (nzOnCancel)="onModalClose()"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="addEditUserForm" (ngSubmit)="onSubmitUserForm()">
+      <div class="row">
+        <!-- User Name -->
+        <div class="col-12">
+          <nz-form-label nzNoColon>
+            User Name<span class="text-danger">*</span>
+          </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="nameError">
+              <input
+                nz-input
+                type="text"
+                placeholder="Enter Name"
+                formControlName="name"
+                class="form-input"
+              />
+              <ng-template let-control #nameError>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Name is required
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <!-- Role -->
+        <div class="col-12">
+          <nz-form-label nzNoColon>
+            Role<span class="text-danger">*</span>
+          </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="roleError">
+              <nz-select
+                nzPlaceHolder="Select Role"
+                nzShowSearch
+                nzShowArrow
+                nzAllowClear
+                class="form-select"
+                formControlName="role"
+              >
+                <nz-option nzLabel="User" nzValue="normal_user"></nz-option>
+                <nz-option nzLabel="Manager" nzValue="manager"></nz-option>
+                <nz-option
+                  nzLabel="Superuser"
+                  nzValue="superuser"
+                ></nz-option>
+              </nz-select>
+              <ng-template let-control #roleError>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Role is required
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <!-- Mobile No. -->
+        <div class="col-12">
+          <nz-form-label nzNoColon> Mobile No. </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="mobileNoError">
+              <input
+                nz-input
+                type="text"
+                placeholder="Enter Mobile No."
+                formControlName="mobileNo"
+                class="form-input"
+              />
+              <ng-template let-control #mobileNoError>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Mobile No. is required
+                </ng-container>
+                <ng-container *ngIf="control?.hasError('pattern')">
+                  Please enter valid mobile no.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <!-- Email ID -->
+        <div class="col-12">
+          <nz-form-label nzNoColon>
+            Email ID<span class="text-danger">*</span>
+          </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="emailError">
+              <input
+                nz-input
+                type="text"
+                placeholder="Enter Email ID"
+                formControlName="email"
+                class="form-input"
+              />
+              <ng-template let-control #emailError>
+                <ng-container *ngIf="control?.hasError('required')">
+                  Email is required
+                </ng-container>
+                <ng-container *ngIf="control?.hasError('email')">
+                  Please enter valid email.
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end">
+          <button
+            nz-button
+            nzType="default"
+            type="submit"
+            class="form-primary-btn"
+          >
+            {{ isEditUser ? "Save" : "Add" }} User
+          </button>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

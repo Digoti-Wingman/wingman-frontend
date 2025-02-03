@@ -17,7 +17,7 @@ export const routeGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  const userDetails = JSON.parse(localStorage?.getItem('userDetails') ?? "{}");
+  const userDetails = JSON.parse(<string>localStorage?.getItem('userDetails'));
   if (userDetails) {
     if (userDetails?.access_modules?.[moduleName]) {
       return true;
@@ -25,6 +25,8 @@ export const routeGuard: CanActivateFn = (route, state) => {
       if (userDetails?.access_modules?.[moduleName] === false) {
         if (userDetails?.user?.toLowerCase() === 'superuser') {
           router.navigate(['/', globalRoutes.masters, globalRoutes.industry]);
+        } else if (userDetails?.user?.toLowerCase() === 'clientadmin') {
+          router.navigate(['/' + globalRoutes.client_admin + '/' + globalRoutes.users]);
         } else {
           router.navigate(['/', globalRoutes.documents]);
         }

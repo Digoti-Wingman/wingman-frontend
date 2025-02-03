@@ -38,7 +38,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
     this.route.params.subscribe((route) => {
       if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
 
-        const clientAdminId = +route['id'];
+        const clientAdminId = +this.gs.userDetails?.id ?? +JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
         const documentId = +route['document-id'];
 
         if(isNaN(clientAdminId) || isNaN(documentId)) {
