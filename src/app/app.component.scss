@@ -149,6 +149,12 @@ nz-header {
   }
 }
 
+@media (max-width: 424px) {
+  .d-xs-none {
+    display: none;
+  }
+}
+
 nz-content {
   padding: 24px;
 }
