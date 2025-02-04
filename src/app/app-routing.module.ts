@@ -5,11 +5,11 @@ import { PageNotFoundComponent } from './shared/components/page-not-found/page-n
 import { authGuard } from './shared/guards/auth.guard';
 import {routeGuard} from './shared/guards/route.guard';
 
-const routePaths = new RoutePaths();
+const globalRoutes = new RoutePaths();
 const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: routePaths.masters },
+  { path: '', pathMatch: 'full', redirectTo: globalRoutes.masters },
   {
-    path: routePaths.authentication,
+    path: globalRoutes.authentication,
     loadChildren: () =>
       import('./authentication/authentication.module').then(
         (m) => m.AuthenticationModule,
@@ -17,63 +17,59 @@ const routes: Routes = [
     // canActivate: [authGuard],
   },
   {
-    path: routePaths.dashboard,
+    path: globalRoutes.dashboard,
     loadChildren: () =>
       import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
     canActivate: [authGuard],
   },
   {
-    path: routePaths.masters,
+    path: globalRoutes.masters,
     loadChildren: () =>
       import('./masters/masters.module').then((m) => m.MastersModule),
     canActivate: [authGuard, routeGuard],
     data: {
       module: 'master',
-      path: routePaths.masters,
+      path: globalRoutes.masters,
     }
   },
   {
-    path: routePaths.clients,
+    path: globalRoutes.clients,
     loadChildren: () =>
       import('./clients/clients.module').then((m) => m.ClientsModule),
     canActivate: [authGuard, routeGuard],
     data: {
       module: 'client',
-      path: routePaths.clients,
+      path: globalRoutes.clients,
     }
   },
   {
-    path: routePaths.client_admin + "/:id",
+    path: globalRoutes.client_admin,
     loadChildren: () =>
       import('./client-admin/client-admin.module').then((m) => m.ClientAdminModule),
-    canActivate: [authGuard, routeGuard],
-    data: {
-      module: 'client_admin',
-      path: routePaths.client_admin,
-    }
+    canActivate: [authGuard],
   },
   {
-    path: routePaths.teams,
+    path: globalRoutes.teams,
     loadChildren: () => import('./team/team.module').then((m) => m.TeamModule),
     canActivate: [authGuard],
   },
   {
-    path: routePaths.documents,
+    path: globalRoutes.documents,
     loadChildren: () =>
       import('./documents/documents.module').then((m) => m.DocumentsModule),
     canActivate: [authGuard, routeGuard],
     data: {
       module: 'document',
-      path: routePaths.documents,
+      path: globalRoutes.documents,
     }
   },
   {
-    path: routePaths.page_not_found,
+    path: globalRoutes.page_not_found,
     component: PageNotFoundComponent,
   },
   {
     path: '**',
-    redirectTo: '/' + routePaths.page_not_found,
+    redirectTo: '/' + globalRoutes.page_not_found,
   },
 ];
 

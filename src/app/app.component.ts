@@ -63,6 +63,13 @@ export class AppComponent implements OnInit {
       accessName: '',
     },
     {
+      icon: 'users.svg',
+      title: 'Users',
+      routerLink: `${this.routePath.client_admin}/${this.routePath.users}`,
+      submenu: [],
+      accessName: 'user',
+    },
+    {
       icon: 'documents.svg',
       title: 'Documents',
       routerLink: this.routePath.documents,
@@ -87,6 +94,12 @@ export class AppComponent implements OnInit {
             next: (response: any) => {
               this.gs.userDetails = response;
               localStorage.setItem('userDetails', JSON.stringify(response));
+
+              const documentIndex = this.sideNav.findIndex((item: SideNavItem)=> item.routerLink === this.routePath.documents);
+
+              if(response.user === 'clientadmin') {
+                this.sideNav[documentIndex].routerLink = `${this.routePath.client_admin}/${this.routePath.documents}`;
+              }
             },
             error: (err: any) => {
               console.log(err);

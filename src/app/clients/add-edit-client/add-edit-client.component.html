@@ -266,50 +266,35 @@
 
         <div class="bordered-table-container mt-4">
           <div class="row row-gap-12 justify-content-between align-items-center">
-            <div class="col-md-7 col-xl-6">
-              <div class="row row-gap-12">
-                <div class="col-md-7">
-                  <input
-                    nz-input
-                    type="text"
-                    placeholder="Search By Name"
-                    class="form-input font-14 flex-grow-1"
-                    [(ngModel)]="filterUserSearch"
-                    (ngModelChange)="onFilterUser()"
-                  />
-                </div>
-                <div class="col-md-5">
-                  <nz-select
-                    class="form-select"
-                    nzPlaceHolder="Status"
-                    nzShowArrow
-                    nzAllowClear
-                    nzShowSearch
-                    [(ngModel)]="filterUserStatus"
-                    (ngModelChange)="onFilterUser()"
-                  >
-                    <nz-option
-                      [nzValue]="'active'"
-                      nzLabel="Active"
-                    ></nz-option>
-                    <nz-option
-                      [nzValue]="'inactive'"
-                      nzLabel="Inactive"
-                    ></nz-option>
-                  </nz-select>
-                </div>
-              </div>
+            <div class="col-md-4">
+              <input
+                nz-input
+                type="text"
+                placeholder="Search By Name"
+                class="form-input font-14 flex-grow-1"
+                [(ngModel)]="filterUserSearch"
+                (ngModelChange)="onFilterUser()"
+              />
             </div>
-            <div class="col-md-5 d-flex justify-content-end mt-md-0 mt-2">
-              <button
-                nz-button
-                type="button"
-                nzType="primary"
-                (click)="onOpenAddEditUserModal()"
-                [disabled]="isView"
+            <div class="col-md-3">
+              <nz-select
+                class="form-select"
+                nzPlaceHolder="Status"
+                nzShowArrow
+                nzAllowClear
+                nzShowSearch
+                [(ngModel)]="filterUserStatus"
+                (ngModelChange)="onFilterUser()"
               >
-                + Add User
-              </button>
+                <nz-option
+                  [nzValue]="'active'"
+                  nzLabel="Active"
+                ></nz-option>
+                <nz-option
+                  [nzValue]="'inactive'"
+                  nzLabel="Inactive"
+                ></nz-option>
+              </nz-select>
             </div>
           </div>
         </div>

@@ -409,14 +409,8 @@ export class SummaryComponent implements OnInit {
   };
 
   // Tab 3
-  summaryTable: any[] = [{ name: 'Brand Reputation', value: 'High' }];
-  yearlyValuesByCategory: any[] = [
-    {
-      category: 'Customer Relations',
-      value_driver: 'Customer Satisfaction',
-      yearlyValues: ['High', '80%', 2000],
-    },
-  ];
+  summaryTable: any[] = [];
+  yearlyValuesByCategory: any[] = [];
 
   isAddEditNonMonetizedSummaryModal: boolean = false;
   isEditNonMonetizedSummaryModal: boolean = false;
