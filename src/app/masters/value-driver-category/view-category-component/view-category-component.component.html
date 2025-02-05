@@ -1,25 +1,7 @@
 <nz-card nzHoverable nzBorderless>
   <p
     class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
-    [routerLink]="
-      !isClientView
-        ? [
-            '/',
-            globalRoutes.masters,
-            globalRoutes.value_driver_category,
-            'view',
-            categoryId,
-          ]
-        : [
-            '/',
-            globalRoutes.clients,
-            router.url.includes(clientRoutePaths.editClient)
-              ? clientRoutePaths.editClient
-              : clientRoutePaths.viewClient,
-            clientId,
-          ]
-    "
-    [queryParams]="isClientView ? { tab: 3 } : {}"
+    (click)="onGoBack()"
   >
     <span nz-icon nzType="arrow-left" class="font-14"></span>
     Go Back

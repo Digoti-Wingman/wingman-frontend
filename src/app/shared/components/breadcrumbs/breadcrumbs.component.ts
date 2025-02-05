@@ -25,7 +25,7 @@ export class BreadcrumbsComponent implements OnInit{
   }
 
   navigateTo(link: string) {
-    this.router.navigate([link]);
+    this.router.navigateByUrl(link);
   }
 
 }

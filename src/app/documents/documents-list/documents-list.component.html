@@ -96,17 +96,7 @@
                   <!--                  <li nz-menu-item >View</li>-->
                   <li
                     nz-menu-item
-                    [routerLink]="isClientAdmin ? [
-                      '/' +
-                      globalRoutes.client_admin + '/' +
-                      clientAdminRoutePaths.editDocument + '/' +
-                      data?.id,
-                    ] :[
-                      '/',
-                      globalRoutes.documents,
-                      documentRoutePaths.editDocument,
-                      data?.id,
-                    ]"
+                    (click)="onClickEdit(data?.id)"
                   >
                     Edit
                   </li>

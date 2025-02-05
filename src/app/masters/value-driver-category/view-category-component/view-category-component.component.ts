@@ -62,11 +62,13 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
     this.route.params.subscribe((route) => {
       if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
         console.log(route);
-        const clientAdminId = +route['id'];
+        const clientAdminId =
+          +this.gs.userDetails?.id ??
+          +JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
         const documentId = +route['document-id'];
         const componentId = +route['component-id'];
 
-        if(isNaN(clientAdminId) || isNaN(documentId) || isNaN(componentId)) {
+        if(isNaN(documentId) || isNaN(componentId)) {
           this.router.navigate(['/404']);
           return;
         }
@@ -79,18 +81,19 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
 
         this.gs.breadcrumbs = [
           {
-            title: 'Client',
+            title: 'User',
             routerLink: `/${this.globalRoutes.documents}/`,
           },
           {
-            title: 'Edit Document',
-            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}`,
+            title: 'Document',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}`,
           },
           {
             title: '-',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}`
           },
           {
-            title: 'Component',
+            title: 'Value Driver',
           },
           {
             title: '-',
@@ -104,7 +107,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
             type: 'button',
             title: 'Edit Component',
             isEditIcon: true,
-            routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}/${clientAdminRoutePaths.editDocument}/${this.documentId}/${clientAdminRoutePaths.editComponent}/${this.componentId}`,
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}/${clientAdminRoutePaths.editComponent}/${this.componentId}`,
           },
         ];
 
@@ -511,12 +514,6 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       });
   }
 
-  getLists() {
-    this.gs.getIndustryList();
-    this.gs.getProductList();
-    this.gs.getGeographyList();
-  }
-
   onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) {
     this.selectedPhase = phase;
     this.selectedPhaseArray = [];
@@ -534,6 +531,49 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       if (nameA > nameB) return 1; // a comes after b
       return 0; // names are equal
     });
+  }
+
+  onGoBack() {
+    if(this.isClientAdmin) {
+      this.router.navigate([
+        '/' +
+        this.globalRoutes.client_admin + '/' +
+        this.globalRoutes.documents + '/' +
+        clientAdminRoutePaths.editDocument + '/' +
+        this.documentId
+      ], { queryParams: { tab: 3 } });
+    } else if (this.isDocumentView) {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.documents,
+        documentRoutePaths.editDocument,
+        this.documentId,
+      ], { queryParams: { tab: 3 } });
+    } else if (this.isClientView) {
+      if(this.router.url?.includes(this.clientRoutePaths.viewClient)) {
+        this.router.navigate([
+          '/',
+          this.globalRoutes.clients,
+          this.clientRoutePaths.viewClient,
+          this.clientId,
+        ]);
+      } else {
+        this.router.navigate([
+          '/',
+          this.globalRoutes.clients,
+          this.clientRoutePaths.editClient,
+          this.clientId,
+        ]);
+      }
+    } else {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.masters,
+        this.globalRoutes.value_driver_category,
+        'view',
+        this.categoryId,
+      ]);
+    }
   }
 
   ngOnDestroy() {
