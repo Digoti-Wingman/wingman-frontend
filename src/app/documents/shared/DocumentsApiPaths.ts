@@ -17,4 +17,5 @@ export const documentsApiPaths = {
   financialSettings: 'financial-settings',
   nonMonetizedSummary: 'non-monetized-value-driver-summary',
   nonMonetizedCategory: 'non-monetized-value-driver-category',
+  createCopy: 'create-document-copy',
 };

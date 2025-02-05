@@ -5,7 +5,7 @@
         <div class="col-md-6">
           <div
             class="setting-category cursor-pointer"
-            (click)="currentMode = setting?.title; patchForms()"
+            (click)="changeMode(setting?.title)"
           >
             <div class="d-flex col-gap-12">
               <span>
@@ -210,3 +210,22 @@
     </nz-table>
   }
 </nz-card>
+
+<nz-modal
+  [(nzVisible)]="isCopyModalVisible"
+  [nzWidth]="450"
+  [nzTitle]="'Create Copy'"
+  [nzFooter]="null"
+  [nzClosable]="true"
+  [nzCentered]="true"
+  (nzOnCancel)="onModalClose()"
+>
+  <ng-container *nzModalContent>
+    <p class="font-14 font-400"> Are you sure you want to make a copy of the document? </p>
+
+    <div class="d-flex justify-content-end mt-4">
+      <button nz-button class="cancel-btn mr-2" (click)="onModalClose()">Cancel</button>
+      <button nz-button class="delete-btn" (click)="onCopyDocument()">Copy</button>
+    </div>
+  </ng-container>
+</nz-modal>

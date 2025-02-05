@@ -97,7 +97,7 @@ export class AppComponent implements OnInit {
 
               const documentIndex = this.sideNav.findIndex((item: SideNavItem)=> item.routerLink === this.routePath.documents);
 
-              if(response.user === 'clientadmin') {
+              if(response.user === 'clientadmin' && documentIndex !== -1) {
                 this.sideNav[documentIndex].routerLink = `${this.routePath.client_admin}/${this.routePath.documents}`;
               }
             },

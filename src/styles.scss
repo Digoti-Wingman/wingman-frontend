@@ -884,6 +884,25 @@ button.secondary-btn, button[nz-button].secondary-btn {
   height: auto;
 }
 
+button[nz-button].cancel-btn,
+button[nz-button].delete-btn {
+  height: auto;
+  padding: 4px 12px;
+  border-radius: 10rem;
+  box-sizing: border-box;
+  border: 1px solid #327e5f;
+}
+
+button[nz-button].cancel-btn {
+  color: #327e5f;
+  background-color: #fff;
+}
+
+button[nz-button].delete-btn {
+  color: #fff;
+  background-color: #327e5f;
+}
+
 // Switch
 .ant-switch {
   min-width: 38px;
