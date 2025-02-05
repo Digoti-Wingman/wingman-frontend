@@ -61,6 +61,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.route.params.subscribe((route) => {
       if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        console.log(route);
         const clientAdminId = +route['id'];
         const documentId = +route['document-id'];
         const componentId = +route['component-id'];

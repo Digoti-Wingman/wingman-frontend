@@ -1,7 +1,7 @@
 export const documentRoutePaths = {
   createDocument: 'add-document',
   editDocument: 'edit-document',
-  addComponent: 'add-component',
-  editComponent: 'edit-component',
-  viewComponent: 'view-component',
+  addComponent: 'add-document-component',
+  editComponent: 'edit-document-component',
+  viewComponent: 'view-document-component',
 };

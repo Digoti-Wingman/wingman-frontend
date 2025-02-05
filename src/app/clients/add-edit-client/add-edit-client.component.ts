@@ -19,7 +19,7 @@ import {
   saveClientValueDriverComponent,
   userDetailsList,
 } from '../shared/ClientApiPaths';
-import { phonePattern, websitePattern } from '../../shared/global.variables';
+import {phonePattern, positiveNumberPattern, websitePattern} from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { filter } from 'rxjs';
@@ -167,6 +167,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       address: [undefined, []],
       country: [undefined, []],
       product: [undefined, [Validators.required]],
+      maxUsers: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern)]],
     });
   }
 
@@ -182,6 +183,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
           address: res?.address,
           country: res?.country,
           product: res?.product?.map((product: any) => product.id),
+          maxUsers: res?.max_number_of_users,
         });
 
         this.gs.breadcrumbs[1].title = res?.company_name;
@@ -210,6 +212,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       address: formValue.address,
       country: formValue.country,
       product: formValue.product,
+      max_number_of_users: formValue.maxUsers,
     };
 
     if (this.isEdit) {

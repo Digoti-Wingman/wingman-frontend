@@ -195,6 +195,33 @@
                 </nz-form-item>
               </div>
 
+              <!-- Max No. of users -->
+              <div class="col-md-6 col-xl-5 offset-xl-1">
+                <nz-form-label nzNoColon>
+                  Max No. of Users
+                  <span class="text-danger">*</span>
+                </nz-form-label>
+                <nz-form-item>
+                  <nz-form-control [nzErrorTip]="maxUserError">
+                    <input
+                      nz-input
+                      type="number"
+                      placeholder="Enter Number"
+                      formControlName="maxUsers"
+                      class="form-input"
+                    />
+                  </nz-form-control>
+                  <ng-template #maxUserError let-control>
+                    @if (control.hasError("required")) {
+                      Max. users is required.
+                    }
+                    @if (control.hasError("patter")) {
+                      Invalid Number.
+                    }
+                  </ng-template>
+                </nz-form-item>
+              </div>
+
               <div class="col-12">
                 <hr class="solid-hr" />
 

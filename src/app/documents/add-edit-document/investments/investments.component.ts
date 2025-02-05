@@ -14,7 +14,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
-import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-investments',
@@ -58,7 +58,7 @@ export class InvestmentsComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
-      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
         this.documentId = +route['document-id'];
         this.clientAdminId = +route['id'];
       } else {
@@ -226,7 +226,11 @@ export class InvestmentsComponent implements OnInit {
 
   onProceed() {
     this.router.navigate([], {
-      queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+      queryParams: {
+        tab:
+          +this.route.snapshot.queryParams['tab'] +
+          (this.documentService.documentDetails?.show_summary ? 1 : 2), // If summary is not ready yet then user will get to the settings page
+      },
     });
   }
 }

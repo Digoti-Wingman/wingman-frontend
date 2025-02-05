@@ -6,6 +6,8 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
+import {NzModalService} from 'ng-zorro-antd/modal';
+import {clients} from '../../../clients/shared/ClientApiPaths';
 
 @Component({
   selector: 'app-settings',
@@ -17,6 +19,7 @@ export class SettingsComponent implements OnInit {
   readonly router = inject(Router);
   readonly http = inject(HttpService);
   readonly message = inject(NzMessageService);
+  readonly modal = inject(NzModalService);
   readonly fb = inject(FormBuilder);
 
   readonly documentService = inject(DocumentsService);
@@ -43,6 +46,17 @@ export class SettingsComponent implements OnInit {
     });
   }
 
+  changeMode(mode: string) {
+    if(mode === 'Create a Copy') {
+      this.isCopyModalVisible = true;
+      this.currentMode = undefined;
+      return;
+    }
+
+    this.currentMode = mode;
+    this.patchForms();
+  }
+
   patchForms() {
     if (this.currentMode === 'Financial Settings') {
       this.financialSettingsForm.patchValue({
@@ -62,9 +76,9 @@ export class SettingsComponent implements OnInit {
     implementationSpeed: [null],
     capitalCost: [null],
   });
-
   onSubmitFinancialSettings() {
     if (this.financialSettingsForm.invalid) {
+      this.message.error("Marked fields are mandatory");
       this.financialSettingsForm.markAllAsTouched();
       return;
     }
@@ -117,6 +131,25 @@ export class SettingsComponent implements OnInit {
       email: 'singhvipul96@gmail.com',
     },
   ];
+
+  // Copy Modal
+  isCopyModalVisible: boolean = false;
+  onCopyDocument() {
+    this.http.postApi(`${documentsApiPaths.createCopy}/${this.documentId}/`, {}).subscribe({
+      next: (res: any) => {
+        this.message.success('Document copied successfully');
+        this.onModalClose();
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.message.error(err?.error?.message ?? 'Something went wrong.');
+      },
+    });
+  }
+
+  onModalClose() {
+    this.modal.closeAll();
+  }
 
   settings: any[] = [
     {
