@@ -15,57 +15,80 @@ const globalRoutes = new RoutePaths();
 
 const routes: Routes = [
   {
-    path: globalRoutes.users,
-    component: UsersComponent,
-    canActivate: [routeGuard],
-    data: {
-      module: 'user',
-      path: '/' + globalRoutes.client_admin + '/' + globalRoutes.users,
-    },
-  },
-  {
-    path: globalRoutes.documents,
-    component: DocumentsListComponent,
-    canActivate: [routeGuard],
-    data: {
-      module: 'document',
-      path: '/' + globalRoutes.client_admin + '/' + globalRoutes.documents,
-    },
-  },
-  {
-    path: globalRoutes.documents,
+    path: '',
     children: [
       {
-        path: clientAdminRoutePaths.viewDocument + '/:document-id',
-        component: AddEditDocumentComponent,
+        path: globalRoutes.users,
+        component: UsersComponent,
+        canActivate: [routeGuard],
+        data: {
+          module: 'user',
+          path: '/' + globalRoutes.client_admin + '/' + globalRoutes.users,
+        },
       },
       {
-        path: clientAdminRoutePaths.editDocument + '/:document-id',
-        component: AddEditDocumentComponent,
+        path: globalRoutes.documents,
+        component: DocumentsListComponent,
+        canActivate: [routeGuard],
+        data: {
+          module: 'document',
+          path: '/' + globalRoutes.client_admin + '/' + globalRoutes.documents,
+        },
       },
     ],
   },
   {
-    path: globalRoutes.documents,
+    path: '',
     children: [
       {
-        path: clientAdminRoutePaths.editDocument + '/:document-id',
+        path: globalRoutes.documents,
         children: [
           {
-            path: ':category-id/' + clientAdminRoutePaths.addComponent,
-            component: AddEditCategoryComponentComponent,
+            path: clientAdminRoutePaths.viewDocument + '/:document-id',
+            component: AddEditDocumentComponent,
           },
           {
-            path: clientAdminRoutePaths.editComponent + '/:component-id',
-            component: AddEditCategoryComponentComponent,
-          },
-          {
-            path: clientAdminRoutePaths.viewComponent + '/:component-id',
-            component: ViewCategoryComponentComponent,
+            path: clientAdminRoutePaths.editDocument + '/:document-id',
+            component: AddEditDocumentComponent,
           },
         ],
+        data: {
+          module: 'document',
+          path: '/' + globalRoutes.client_admin + '/' + globalRoutes.documents,
+        },
       },
-    ],
+    ]
+  },
+  {
+    path: '',
+    children: [
+      {
+        path: globalRoutes.documents,
+        children: [
+          {
+            path: clientAdminRoutePaths.editDocument + '/:document-id',
+            children: [
+              {
+                path: ':category-id/' + clientAdminRoutePaths.addComponent,
+                component: AddEditCategoryComponentComponent,
+              },
+              {
+                path: clientAdminRoutePaths.editComponent + '/:component-id',
+                component: AddEditCategoryComponentComponent,
+              },
+              {
+                path: clientAdminRoutePaths.viewComponent + '/:component-id',
+                component: ViewCategoryComponentComponent,
+              },
+            ],
+          },
+        ],
+        data: {
+          module: 'document',
+          path: '/' + globalRoutes.client_admin + '/' + globalRoutes.documents,
+        },
+      },
+    ]
   },
   {
     path: '**',

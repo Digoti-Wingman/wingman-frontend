@@ -6,7 +6,7 @@ import { RoutePaths } from '../../shared/RoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { documentRoutePaths } from '../shared/DocumentRoutePaths';
 import { DocumentsService } from '../shared/services/documents.service';
-import {clientAdminRoutePaths} from '../../client-admin/shared/ClientAdminRoutePaths';
+import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-add-edit-document',
@@ -36,20 +36,25 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
     this.gs.gOptions = [];
 
     this.route.params.subscribe((route) => {
-      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
-
-        const clientAdminId = +this.gs.userDetails?.id ?? +JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        const clientAdminId =
+          +this.gs.userDetails?.id ??
+          +JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
         const documentId = +route['document-id'];
 
-        if(isNaN(clientAdminId) || isNaN(documentId)) {
+        if (isNaN(documentId)) {
           this.router.navigate([`/404`]);
           return;
         }
 
         this.gs.breadcrumbs = [
           {
-            title: 'Client',
-            routerLink: `/${this.globalRoutes.client_admin}/${clientAdminId}`,
+            title: 'User',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.users}`,
+          },
+          {
+            title: 'Document',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}`,
           },
         ];
 
@@ -60,9 +65,6 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
         this.documentService.clientAdminId = clientAdminId;
 
         this.gs.breadcrumbs.push(
-          {
-            title: 'Edit Document',
-          },
           {
             title: '-',
           },
@@ -129,7 +131,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
 
   onTabChange(index: number) {
     // console.log(index);
-    if(this.isClientAdmin) {
+    if (this.isClientAdmin) {
       this.documentService.getDocumentDetails(this.editId, true);
       this.documentService.isEdit = false;
       this.documentService.editId = this.editId;

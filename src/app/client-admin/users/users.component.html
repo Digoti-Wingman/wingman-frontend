@@ -49,8 +49,8 @@
         <th nzWidth="8rem">User Role</th>
         <th nzWidth="12rem">Email ID</th>
         <th nzWidth="10rem">Contact No.</th>
-        <th nzWidth="8rem">Documents</th>
-        <th nzWidth="10rem">Last Login</th>
+        <th nzWidth="8rem" class="text-center">Documents</th>
+        <th nzWidth="11rem" class="text-center">Last Login</th>
         <th>Status</th>
         <th nzWidth="6rem"></th>
       </tr>
@@ -65,9 +65,9 @@
         <td>{{ (data?.client_user_role?.split('_')?.join(' ') | titlecase) ?? '-' }}</td>
         <td>{{ (data?.client_email_id ) ?? '-' }}</td>
         <td>{{ (data?.client_mobile_no ) ?? '-' }}</td>
-        <td class="text-underline">{{ (data?.total_document_count ) ?? '-' }}</td>
-        <td>{{ (data?.last_login | date: "dd/MM/yy | hh:mm a") ?? '-' }}</td>
-        <td>
+        <td class="text-center text-underline">{{ (data?.total_document_count ) ?? '-' }}</td>
+        <td class="text-center">{{ (data?.last_login | date: "dd/MM/yy | hh:mm a") ?? '-' }}</td>
+        <td class="text-center">
           <nz-switch
             [ngModel]="!data?.is_deleted"
             (ngModelChange)="onChangeStatus(data, $event)"

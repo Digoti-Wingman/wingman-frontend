@@ -95,10 +95,9 @@ export class AppComponent implements OnInit {
               this.gs.userDetails = response;
               localStorage.setItem('userDetails', JSON.stringify(response));
 
-              const documentIndex = this.sideNav.findIndex((item: SideNavItem)=> item.routerLink === this.routePath.documents);
-
-              if(response.user === 'clientadmin' && documentIndex !== -1) {
-                this.sideNav[documentIndex].routerLink = `${this.routePath.client_admin}/${this.routePath.documents}`;
+              if(response.user === 'clientadmin') {
+                const documentIndex = this.sideNav.findIndex((item: SideNavItem)=> item.routerLink === this.routePath.documents);
+                if(documentIndex !== -1) this.sideNav[documentIndex].routerLink = `${this.routePath.client_admin}/${this.routePath.documents}`;
               }
             },
             error: (err: any) => {

@@ -181,7 +181,7 @@ export class ValueDriversComponent implements OnInit {
         '/' +
           this.globalRoutes.client_admin +
           '/' +
-          this.clientAdminId +
+          this.globalRoutes.documents +
           '/' +
           clientAdminRoutePaths.editDocument +
           '/' +
@@ -273,7 +273,7 @@ export class ValueDriversComponent implements OnInit {
         '/' +
           this.globalRoutes.client_admin +
           '/' +
-          this.clientAdminId +
+          this.globalRoutes.documents +
           '/' +
           clientAdminRoutePaths.editDocument +
           '/' +
