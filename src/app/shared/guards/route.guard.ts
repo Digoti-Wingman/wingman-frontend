@@ -19,21 +19,36 @@ export const routeGuard: CanActivateFn = (route, state) => {
 
   const userDetails = JSON.parse(<string>localStorage?.getItem('userDetails'));
   if (userDetails) {
-    if (userDetails?.access_modules?.[moduleName]) {
-      return true;
-    } else {
-      if (userDetails?.access_modules?.[moduleName] === false) {
-        if (userDetails?.user?.toLowerCase() === 'superuser') {
-          router.navigate(['/', globalRoutes.masters, globalRoutes.industry]);
-        } else if (userDetails?.user?.toLowerCase() === 'clientadmin') {
-          router.navigate(['/' + globalRoutes.client_admin + '/' + globalRoutes.users]);
-        } else {
-          router.navigate(['/', globalRoutes.documents]);
-        }
-        return false;
+    if (userDetails?.access_modules?.[moduleName] === false) {
+      if (userDetails?.user?.toLowerCase() === 'superuser') {
+        router.navigate(['/', globalRoutes.masters, globalRoutes.industry]);
+      } else if (userDetails?.user?.toLowerCase() === 'clientadmin') {
+        router.navigate([
+          '/' + globalRoutes.client_admin + '/' + globalRoutes.users,
+        ]);
       } else {
-        return true;
+        router.navigate(['/', globalRoutes.documents]);
       }
+      return false;
+    } else {
+      // console.log(moduleName, userDetails?.user?.toLowerCase(), route.url[0].path);
+      if (
+        moduleName === 'document' &&
+        userDetails?.user?.toLowerCase() === 'clientadmin' &&
+        route?.data['path'] !== '/' + globalRoutes.client_admin + '/' + globalRoutes.documents
+      ) {
+        router.navigate(['/' + globalRoutes.client_admin + '/' + globalRoutes.documents]);
+        return false;
+      }
+      if (
+        moduleName === 'document' &&
+        userDetails?.user?.toLowerCase() === 'user' &&
+        route?.data['path'] !== globalRoutes.documents
+      ) {
+        router.navigate(['/', globalRoutes.documents]);
+        return false;
+      }
+      return true;
     }
   } else {
     return true;

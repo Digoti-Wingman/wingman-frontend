@@ -161,7 +161,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         undefined,
         [Validators.required, Validators.pattern(phonePattern)],
       ],
-      email: [undefined, [Validators.email]],
+      email: [undefined, [Validators.email, Validators.required]],
       website: [undefined, [Validators.pattern(websitePattern)]],
       companySize: [undefined, []],
       address: [undefined, []],

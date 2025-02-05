@@ -276,7 +276,8 @@ export class IndustryComponent implements OnInit, OnDestroy {
           this.getIndustryList();
         },
         error: (error: any) => {
-          this.message.error('Something went wrong');
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+          console.log(error)
         },
       });
   }

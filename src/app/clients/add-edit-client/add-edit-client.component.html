@@ -76,7 +76,9 @@
 
               <!-- Email -->
               <div class="col-md-6 col-xl-5">
-                <nz-form-label nzNoColon> Email </nz-form-label>
+                <nz-form-label nzNoColon>
+                  Email<span class="text-danger">*</span>
+                </nz-form-label>
                 <nz-form-item>
                   <nz-form-control [nzErrorTip]="emailError">
                     <input
@@ -292,8 +294,8 @@
         <p class="text-primary font-20 font-500">User List</p>
 
         <div class="bordered-table-container mt-4">
-          <div class="row row-gap-12 justify-content-between align-items-center">
-            <div class="col-md-4">
+          <div class="row row-gap-12 align-items-center">
+            <div class="col-md-4 col-xl-3">
               <input
                 nz-input
                 type="text"
@@ -303,7 +305,7 @@
                 (ngModelChange)="onFilterUser()"
               />
             </div>
-            <div class="col-md-3">
+            <div class="col-md-3 col-xl-2">
               <nz-select
                 class="form-select"
                 nzPlaceHolder="Status"
@@ -341,12 +343,12 @@
                 <th nzWidth="16em" class="text-center">Email ID</th>
                 <th nzWidth="12em" class="text-center">Contact No.</th>
               } @else {
-                <th nzWidth="12em" class="text-center">Last Login</th>
-                <th nzWidth="12em" class="text-center">Created On</th>
+                <th nzWidth="12rem" class="text-center">Last Login</th>
+                <th nzWidth="10rem" class="text-center">Created On</th>
               }
-              <th nzWidth="8em" class="text-center">Status</th>
+              <th nzWidth="8rem" class="text-center">Status</th>
               @if(isClientAdmin) {
-                <th nzWidth="7em" class="text-center"></th>
+                <th nzWidth="6rem" class="text-center"></th>
               }
             </tr>
           </thead>
@@ -372,18 +374,20 @@
                   </td>
                 } @else {
                   <td class="text-center">
-                    {{ (data?.last_login | date: 'dd/MM/yyyy | hh:mm a') ?? "-" }}
+                    {{ (data?.last_login | date: 'dd MMM yyyy | hh:mm a') ?? "-" }}
                   </td>
                   <td class="text-center">
                     {{ (data?.created_at | date: 'dd/MM/yyyy') ?? "-" }}
                   </td>
                 }
                 <td class="text-center">
-                  <nz-switch
-                    [ngModel]="!data?.is_deleted"
-                    (ngModelChange)="onUserStatusChange(data, $event)"
-                    [nzDisabled]="isView && !isClientAdmin"
-                  ></nz-switch>
+                  <span
+                    nz-icon
+                    nzTheme="outline"
+                    [nzType]="data?.is_deleted ? 'close-circle' : 'check-circle'"
+                    [class]="!data?.is_deleted ? 'text-secondary' : 'text-danger'"
+                  ></span>
+                  {{ !data?.is_deleted ? "Active" : "Inactive" }}
                 </td>
                 @if(isClientAdmin) {
                   <td class="text-center">

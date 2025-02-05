@@ -1,3 +1,3 @@
-export class TeamsApiPaths{
-    
+export const teamsApiPaths = {
+  internalTeams: 'internal-team',
 }

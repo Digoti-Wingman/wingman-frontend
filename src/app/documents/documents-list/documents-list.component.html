@@ -48,12 +48,12 @@
     >
       <thead>
         <tr>
-          <th nzWidth="96px">Sr. No.</th>
-          <th>Account Name</th>
-          <th>Products</th>
-          <th>Document Name</th>
-          <th>Collaborators</th>
-          <th>Created On</th>
+          <th nzWidth="6rem">Sr. No.</th>
+          <th nzWidth="12rem">Account Name</th>
+          <th class="text-center" nzWidth="6rem">Products</th>
+          <th nzWidth="16rem">Document Name</th>
+          <th nzWidth="8rem">Collaborators</th>
+          <th nzWidth="10rem">Created On @if(isClientAdmin) {/ By} </th>
           <th nzWidth="84px"></th>
         </tr>
       </thead>
@@ -64,7 +64,7 @@
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
           <td>{{ data?.account_name ?? "-" }}</td>
-          <td>
+          <td class="text-center">
             <span
               nz-popover
               [nzPopoverContent]="productList"
@@ -80,7 +80,14 @@
           </td>
           <td>{{ data?.document_name ?? "-" }}</td>
           <td>{{ data?.collaborators ?? "-" }}</td>
-          <td>{{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }}</td>
+          <td>
+            @if(isClientAdmin) {
+              <p> {{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }} </p>
+              <p class="text-overflow-ellipsis"> {{ (data?.created_by?.email) ?? '-' }} </p>
+            } @else {
+              {{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }}
+            }
+          </td>
           <td>
             <span class="table-operation">
               <a

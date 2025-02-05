@@ -4,7 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { TeamComponent } from './team.component';
 import { RoutePaths } from '../shared/RoutePaths';
 import { NgZorroAntdModule } from '../ng-zorro.module';
-import { FormsModule } from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 
 const globalRoutes = new RoutePaths();
 
@@ -28,6 +28,12 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [TeamComponent],
-  imports: [CommonModule,NgZorroAntdModule,FormsModule, RouterModule.forChild(routes)],
+  imports: [
+    CommonModule,
+    NgZorroAntdModule,
+    FormsModule,
+    RouterModule.forChild(routes),
+    ReactiveFormsModule,
+  ],
 })
 export class TeamModule {}

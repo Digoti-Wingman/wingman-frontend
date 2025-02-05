@@ -7,7 +7,7 @@ import { AddEditDocumentComponent } from './add-edit-document/add-edit-document.
 import { AddEditCategoryComponentComponent } from '../masters/value-driver-category/add-edit-category-component/add-edit-category-component.component';
 import { ViewCategoryComponentComponent } from '../masters/value-driver-category/view-category-component/view-category-component.component';
 
-const routePaths = new RoutePaths();
+const globalRoutes = new RoutePaths();
 
 const routes: Routes = [
   {
@@ -16,9 +16,8 @@ const routes: Routes = [
     component: DocumentsListComponent,
     // canActivate: [],
     data: {
-      // permissions: {
-      //   only: ['Document_List']
-      // }
+      // module: 'document',
+      // path: globalRoutes.documents,
     },
   },
   // First Child
@@ -86,7 +85,7 @@ const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: `/${routePaths.documents}`,
+    redirectTo: `/${globalRoutes.documents}`,
   },
 ];
 
