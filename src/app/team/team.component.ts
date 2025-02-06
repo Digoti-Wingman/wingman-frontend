@@ -218,7 +218,7 @@ export class TeamComponent implements OnInit, OnDestroy {
       nzContent: DeleteConfirmationComponent,
       nzFooter: null,
       nzData: {
-        title: 'Industry',
+        title: 'Team Member',
         onConfirm: () => this.onDelete(data),
         onCancel: () => modal.destroy(),
       },
@@ -233,7 +233,7 @@ export class TeamComponent implements OnInit, OnDestroy {
 
   onDelete(data: any) {
     this.http
-      .deleteApi(`${teamsApiPaths.internalTeams}${data.id}/delete/`)
+      .deleteApi(`${teamsApiPaths.internalTeams}/delete/${data.id}/`)
       .subscribe({
         next: (res: any) => {
           this.message.success('Deleted successfully');

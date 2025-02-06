@@ -62,7 +62,9 @@
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
           <td>{{ data?.id ?? "-" }}</td>
           <td>{{ data?.username ?? "-" }}</td>
-          <td>{{ (data?.designation?.split('_')?.join(' ') | titlecase) ?? "-" }}</td>
+          <td>
+            {{ (data?.designation?.split("_")?.join(" ") | titlecase) ?? "-" }}
+          </td>
           <td>{{ (data?.user_type | titlecase) ?? "-" }}</td>
           <td>{{ data?.mobile_no ?? "-" }}</td>
           <td>{{ data?.email_id ?? "-" }}</td>
@@ -86,7 +88,7 @@
                 <ul nz-menu class="table-dropdown-menu">
                   <li nz-menu-item (click)="onViewMember(data)">View</li>
                   <li nz-menu-item (click)="editIndustry(data)">Edit</li>
-                  <!--                  <li nz-menu-item>Delete</li>-->
+                  <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>
             </span>

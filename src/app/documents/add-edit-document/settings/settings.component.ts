@@ -164,12 +164,6 @@ export class SettingsComponent implements OnInit {
       description: 'Duplicate this document to create a new version.',
     },
     {
-      icon: 'document-properties.svg',
-      title: 'Document Properties',
-      description:
-        "View and update details related to the document's metadata.",
-    },
-    {
       icon: 'advance-settings.svg',
       title: 'Advanced Settings',
       description:
