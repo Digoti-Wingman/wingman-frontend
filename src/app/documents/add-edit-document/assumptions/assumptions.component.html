@@ -231,32 +231,59 @@
   nzMaskClosable
 >
   <ng-container *nzModalContent>
-    <p class="font-16 font-500 text-primary">Default Value:</p>
-    <p class="font-14 font-400">{{ currentAssumption?.client_converted_value ?? "-" }}</p>
-    <p class="font-16 font-500 text-primary mt-4">Current Value:</p>
-    <input
-      nz-input
-      type="number"
-      class="form-input font-12 font-400 mt-1 w-50"
-      placeholder="Enter Value"
-      [(ngModel)]="documentValue"
-    />
-    <p class="font-16 font-500 mt-4">Comment:</p>
-    <input
-      nz-input
-      type="text"
-      class="form-input font-12 font-400 mt-1"
-      placeholder="Enter Comment"
-      [(ngModel)]="commentInput"
-    />
+    <form [formGroup]="addEditAssumptionForm" (ngSubmit)="onSaveAssumption()">
+      <p class="font-16 font-500 text-primary">Default Value:</p>
+      <p class="font-14 font-400">{{ currentAssumption?.client_converted_value ?? "-" }}</p>
+      <nz-form-label class="mt-4">
+        Current Value
+      </nz-form-label>
+      <nz-form-item>
+        <nz-form-control [nzErrorTip]="valueError">
+          <input
+            nz-input
+            type="number"
+            class="form-input"
+            placeholder="Enter Value"
+            formControlName="value"
+          />
+          <ng-template #valueError let-control>
+            @if(control?.hasError('required')) {
+              Value is required.
+            }
+            @if(control?.hasError('pattern') || control?.hasError('min')) {
+              Invalid value.
+            }
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-label>
+        Comment
+      </nz-form-label>
+      <nz-form-item>
+        <nz-form-control [nzErrorTip]="commentError">
+          <input
+            nz-input
+            type="text"
+            class="form-input"
+            placeholder="Enter Comment"
+            formControlName="comment"
+          />
+          <ng-template #commentError let-control>
+            @if(control?.hasError('required')) {
+              Comment is required.
+            }
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
 
-    <div class="d-flex justify-content-end col-gap-12 row-gap-8 flex-wrap mt-4">
-      <button nz-button class="form-secondary-btn" (click)="onModalClose()">
-        Cancel
-      </button>
-      <button nz-button class="form-primary-btn" (click)="onSaveAssumption()">
-        Save
-      </button>
-    </div>
+      <div class="d-flex justify-content-end col-gap-12 row-gap-8 flex-wrap">
+        <button nz-button type="button" class="form-secondary-btn" (click)="onModalClose()">
+          Cancel
+        </button>
+        <button nz-button class="form-primary-btn">
+          Save
+        </button>
+      </div>
+    </form>
   </ng-container>
 </nz-modal>
