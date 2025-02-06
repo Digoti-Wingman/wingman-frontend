@@ -6,6 +6,7 @@ import { RoutePaths } from '../../shared/RoutePaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { documentRoutePaths } from '../shared/DocumentRoutePaths';
 import { DocumentsService } from '../shared/services/documents.service';
+import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-add-edit-document',
@@ -26,18 +27,65 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
   isEdit: boolean = false;
   editId!: number;
 
+  isClientAdmin: boolean = false;
+  clientAdminId!: number;
+
   tabIndex: number = 0;
 
   ngOnInit() {
-    this.gs.breadcrumbs = [
-      {
-        title: 'Document',
-        routerLink: `/${this.globalRoutes.documents}`,
-      },
-    ];
     this.gs.gOptions = [];
 
     this.route.params.subscribe((route) => {
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        const clientAdminId =
+          +this.gs.userDetails?.id ??
+          +JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
+        const documentId = +route['document-id'];
+
+        if (isNaN(documentId)) {
+          this.router.navigate([`/404`]);
+          return;
+        }
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'User',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.users}`,
+          },
+          {
+            title: 'Document',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}`,
+          },
+        ];
+
+        this.isClientAdmin = true;
+        this.clientAdminId = clientAdminId;
+        this.editId = documentId;
+        this.documentService.isClientEdit = true;
+        this.documentService.clientAdminId = clientAdminId;
+
+        this.gs.breadcrumbs.push(
+          {
+            title: '-',
+          },
+          {
+            title: 'Edit',
+          },
+        );
+
+        this.documentService.getDocumentDetails(this.editId, true);
+        this.documentService.isEdit = true;
+        this.documentService.editId = this.editId;
+        return;
+      }
+
+      this.gs.breadcrumbs = [
+        {
+          title: 'Document',
+          routerLink: `/${this.globalRoutes.documents}`,
+        },
+      ];
+
       if (this.router.url.includes(documentRoutePaths.createDocument)) {
         this.isEdit = false;
 
@@ -83,14 +131,20 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
 
   onTabChange(index: number) {
     // console.log(index);
-    if (this.isEdit) {
-      this.documentService.getDocumentDetails(this.editId);
-      this.documentService.isEdit = true;
+    if (this.isClientAdmin) {
+      this.documentService.getDocumentDetails(this.editId, true);
+      this.documentService.isEdit = false;
       this.documentService.editId = this.editId;
     } else {
-      this.documentService.updateDetails(undefined);
-      this.documentService.isEdit = false;
-      this.documentService.editId = undefined;
+      if (this.isEdit) {
+        this.documentService.getDocumentDetails(this.editId);
+        this.documentService.isEdit = true;
+        this.documentService.editId = this.editId;
+      } else {
+        this.documentService.updateDetails(undefined);
+        this.documentService.isEdit = false;
+        this.documentService.editId = undefined;
+      }
     }
     this.router.navigate([], {
       relativeTo: this.route,

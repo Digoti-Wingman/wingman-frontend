@@ -68,21 +68,27 @@
   background-color: rgba(255, 255, 255, 0.2); // 50% opacity
 }
 
-.sidebar-logo img {
-  display: inline-block;
-  height: 32px;
-  width: 32px;
-  vertical-align: middle;
-}
+.sidebar-logo {
+  a {
+    text-wrap: nowrap;
+  }
 
-.sidebar-logo h1 {
-  display: inline-block;
-  margin: 0 0 0 5px;
-  color: #fff;
-  font-weight: 600;
-  font-size: 18px;
-  font-family: Avenir,Helvetica Neue,Arial,Helvetica,sans-serif;
-  vertical-align: middle;
+  img {
+    display: inline-block;
+    height: 32px;
+    width: 32px;
+    vertical-align: middle;
+  }
+
+  h1 {
+    display: inline-block;
+    margin: 0 0 0 5px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 18px;
+    font-family: Avenir,Helvetica Neue,Arial,Helvetica,sans-serif;
+    vertical-align: middle;
+  }
 }
 
 .nav-links .nav-link{
@@ -90,11 +96,20 @@
   width: auto;
   border-radius: 10px;
   transition: all 0.4s;
+
+  .nav-icon {
+    height: 24px;
+    aspect-ratio: 1 !important;
+  }
 }
 
-.nav-links .nav-link .nav-icon {
-  height: 24px;
-  aspect-ratio: 1 !important;
+.nav-links.ant-menu-inline-collapsed .nav-link {
+  margin-left: 1rem !important;
+  padding-left: 0.8rem !important;
+
+  .nav-icon + span {
+    opacity: 0;
+  }
 }
 
 nz-header {
@@ -131,6 +146,12 @@ nz-header {
   nz-avatar {
     height: 40px;
     aspect-ratio: 1 !important;
+  }
+}
+
+@media (max-width: 424px) {
+  .d-xs-none {
+    display: none;
   }
 }
 

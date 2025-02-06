@@ -589,11 +589,11 @@ nz-select.table-filter-select nz-select-top-control {
   }
 }
 
-.ant-checkbox-indeterminate .ant-checkbox-inner::after {
+.ant-checkbox-indeterminate:not(.ant-checkbox-disabled) .ant-checkbox-inner::after {
   background-color: #327E5F;
 }
 
-.ant-checkbox-checked {
+.ant-checkbox-checked:not(.ant-checkbox-disabled) {
   .ant-checkbox-inner {
     background-color: #327E5F;
   }
@@ -817,12 +817,19 @@ button[nz-button].ant-btn-primary,
   border-radius: 40px;
   height: auto;
 
+  transition: border-color ease-in-out 0.4s, color ease-in-out 0.4s;
+
   span {
     text-wrap: auto;
   }
 
   &:disabled {
     background-color: rgba(0, 0, 0, 0.1);
+    border-color: rgba(0, 0, 0, 0.15);
+  }
+
+  &:hover:disabled {
+    border-color: rgba(0, 0, 0, 0.25);
   }
 }
 
@@ -875,6 +882,25 @@ button.secondary-btn, button[nz-button].secondary-btn {
   border-radius: 40px;
   padding-block: 6px;
   height: auto;
+}
+
+button[nz-button].cancel-btn,
+button[nz-button].delete-btn {
+  height: auto;
+  padding: 4px 12px;
+  border-radius: 10rem;
+  box-sizing: border-box;
+  border: 1px solid #327e5f;
+}
+
+button[nz-button].cancel-btn {
+  color: #327e5f;
+  background-color: #fff;
+}
+
+button[nz-button].delete-btn {
+  color: #fff;
+  background-color: #327e5f;
 }
 
 // Switch
@@ -1029,6 +1055,10 @@ hr.dashed-hr {
   font-size: 22px;
   font-weight: 600;
   color: #003a68;
+}
+
+.text-overflow-ellipsis {
+  text-overflow: ellipsis;
 }
 
 quill-view .ql-editor {

@@ -5,7 +5,7 @@
         <div class="col-md-6">
           <div
             class="setting-category cursor-pointer"
-            (click)="currentMode = setting?.title"
+            (click)="changeMode(setting?.title)"
           >
             <div class="d-flex col-gap-12">
               <span>
@@ -34,7 +34,7 @@
       <span
         nz-icon
         nzType="left"
-        (click)="currentMode = undefined"
+        (click)="currentMode = undefined; this.financialSettingsForm.reset()"
         class="cursor-pointer"
       ></span>
       Financial Settings
@@ -42,85 +42,87 @@
 
     <hr class="dashed-hr" />
 
-    <div class="row">
-      <!-- Financial Horizon -->
-      <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon> Financial Horizon </nz-form-label>
-        <nz-form-item>
-          <nz-form-control>
-            <nz-select
-              class="form-select"
-              nzPlaceHolder="Select"
-              [nzAllowClear]="false"
-              [(ngModel)]="financialHorizon"
-            >
-              <nz-option nzLabel="1 Year" [nzValue]="1"></nz-option>
-              <nz-option nzLabel="2 Years" [nzValue]="2"></nz-option>
-              <nz-option nzLabel="3 Years" [nzValue]="3"></nz-option>
-              <nz-option nzLabel="4 Years" [nzValue]="4"></nz-option>
-              <nz-option nzLabel="5 Years" [nzValue]="5"></nz-option>
-              <nz-option nzLabel="6 Years" [nzValue]="6"></nz-option>
-              <nz-option nzLabel="7 Years" [nzValue]="7"></nz-option>
-            </nz-select>
-          </nz-form-control>
-        </nz-form-item>
-      </div>
-      <div class="col-12"></div>
+    <form [formGroup]="financialSettingsForm" (ngSubmit)="onSubmitFinancialSettings()">
+      <div class="row">
+        <!-- Financial Horizon -->
+        <div class="col-md-6 col-xl-5">
+          <nz-form-label nzNoColon> Financial Horizon </nz-form-label>
+          <nz-form-item>
+            <nz-form-control>
+              <nz-select
+                class="form-select"
+                nzPlaceHolder="Select"
+                [nzAllowClear]="false"
+                formControlName="financialHorizon"
+              >
+                <nz-option nzLabel="1 Year" [nzValue]="1"></nz-option>
+                <nz-option nzLabel="2 Years" [nzValue]="2"></nz-option>
+                <nz-option nzLabel="3 Years" [nzValue]="3"></nz-option>
+                <nz-option nzLabel="4 Years" [nzValue]="4"></nz-option>
+                <nz-option nzLabel="5 Years" [nzValue]="5"></nz-option>
+                <nz-option nzLabel="6 Years" [nzValue]="6"></nz-option>
+                <nz-option nzLabel="7 Years" [nzValue]="7"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12"></div>
 
-      <!-- Benefit Range -->
-      <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon> Benefit Range </nz-form-label>
-        <nz-form-item>
-          <nz-form-control>
-            <input
-              nz-input
-              type="number"
-              placeholder="Enter %"
-              class="form-input"
-              [(ngModel)]="benefitRange"
-            />
-          </nz-form-control>
-        </nz-form-item>
-      </div>
-      <div class="col-12"></div>
+        <!-- Benefit Range -->
+        <div class="col-md-6 col-xl-5">
+          <nz-form-label nzNoColon> Benefit Range </nz-form-label>
+          <nz-form-item>
+            <nz-form-control>
+              <input
+                nz-input
+                type="number"
+                placeholder="Enter %"
+                class="form-input"
+                formControlName="benefitRange"
+              />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12"></div>
 
-      <!-- Implementation Speed -->
-      <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon> Implementation Speed (Months) </nz-form-label>
-        <nz-form-item>
-          <nz-form-control>
-            <input
-              nz-input
-              type="number"
-              placeholder="Enter Months"
-              class="form-input"
-              [(ngModel)]="implementationSpeed"
-            />
-          </nz-form-control>
-        </nz-form-item>
-      </div>
-      <div class="col-12"></div>
+        <!-- Implementation Speed -->
+        <div class="col-md-6 col-xl-5">
+          <nz-form-label nzNoColon> Implementation Speed (Months) </nz-form-label>
+          <nz-form-item>
+            <nz-form-control>
+              <input
+                nz-input
+                type="number"
+                placeholder="Enter Months"
+                class="form-input"
+                formControlName="implementationSpeed"
+              />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12"></div>
 
-      <!-- Cost of Capital -->
-      <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon> Cost of Capital </nz-form-label>
-        <nz-form-item>
-          <nz-form-control>
-            <input
-              nz-input
-              type="number"
-              placeholder="Enter Cost"
-              class="form-input"
-              [(ngModel)]="capitalCost"
-            />
-          </nz-form-control>
-        </nz-form-item>
-      </div>
+        <!-- Cost of Capital -->
+        <div class="col-md-6 col-xl-5">
+          <nz-form-label nzNoColon> Cost of Capital </nz-form-label>
+          <nz-form-item>
+            <nz-form-control>
+              <input
+                nz-input
+                type="number"
+                placeholder="Enter Cost"
+                class="form-input"
+                formControlName="capitalCost"
+              />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
 
-      <div class="col-12 d-flex justify-content-end">
-        <button nz-button nzType="default" class="px-5">Save</button>
+        <div class="col-12 d-flex justify-content-end">
+          <button nz-button nzType="default" class="px-5">Save</button>
+        </div>
       </div>
-    </div>
+    </form>
   }
 
   @if (currentMode === "Manage Collaborators") {
@@ -208,3 +210,22 @@
     </nz-table>
   }
 </nz-card>
+
+<nz-modal
+  [(nzVisible)]="isCopyModalVisible"
+  [nzWidth]="450"
+  [nzTitle]="'Create Copy'"
+  [nzFooter]="null"
+  [nzClosable]="true"
+  [nzCentered]="true"
+  (nzOnCancel)="onModalClose()"
+>
+  <ng-container *nzModalContent>
+    <p class="font-14 font-400"> Are you sure you want to make a copy of the document? </p>
+
+    <div class="d-flex justify-content-end mt-4">
+      <button nz-button class="cancel-btn mr-2" (click)="onModalClose()">Cancel</button>
+      <button nz-button class="delete-btn" (click)="onCopyDocument()">Copy</button>
+    </div>
+  </ng-container>
+</nz-modal>

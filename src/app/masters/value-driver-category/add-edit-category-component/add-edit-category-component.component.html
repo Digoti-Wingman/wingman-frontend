@@ -32,7 +32,7 @@
 
       <div class="col-12"></div>
 
-      @if(!isDocumentAdd) {
+      @if (!isDocumentAdd) {
         <!-- Product -->
         <div class="col-md-6 col-xl-4">
           <nz-form-label nzNoColon> Product </nz-form-label>
@@ -72,7 +72,9 @@
               <nz-select
                 class="form-select"
                 nzPlaceHolder="Select Industry"
-                [nzMode]="(isDocumentEdit || isDocumentAdd) ? 'default' : 'multiple'"
+                [nzMode]="
+                  isDocumentEdit || isDocumentAdd ? 'default' : 'multiple'
+                "
                 [nzMaxTagCount]="1"
                 formControlName="industry"
                 nzAllowClear
@@ -104,7 +106,9 @@
               <nz-select
                 class="form-select"
                 nzPlaceHolder="Select Geography"
-                [nzMode]="(isDocumentEdit || isDocumentAdd) ? 'default' : 'multiple'"
+                [nzMode]="
+                  isDocumentEdit || isDocumentAdd ? 'default' : 'multiple'
+                "
                 [nzMaxTagCount]="1"
                 formControlName="geography"
                 nzAllowClear
@@ -226,14 +230,14 @@
     >
       <thead>
         <tr>
-          <th nzWidth="96px">ID</th>
-          <th nzWidth="360px">Metrics</th>
-          <th nzWidth="160px" class="text-center">UoM</th>
-          <th nzWidth="180px" class="text-center">Value</th>
-          <th nzWidth="180px" class="text-center">Formulae</th>
-          <th nzWidth="180px" class="text-center">Remarks</th>
+          <th nzWidth="6rem">ID</th>
+          <th nzWidth="25rem">Metrics</th>
+          <th nzWidth="10rem" class="text-center">UoM</th>
+          <th nzWidth="12rem" class="text-center">Value</th>
+          <th nzWidth="12rem" class="text-center">Formulae</th>
+          <th nzWidth="12rem" class="text-center">Remarks</th>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <th nzWidth="180px"></th>
+            <th nzWidth="12rem"></th>
           </ng-container>
         </tr>
       </thead>
@@ -286,11 +290,19 @@
                     baseline
                       .at(j)
                       ?.get('value')
-                      ?.patchValue((isDocumentAdd || isDocumentEdit) ? (+$event?.document_value) : (+$event?.value));
+                      ?.patchValue(
+                        isDocumentAdd || isDocumentEdit
+                          ? +$event?.document_value
+                          : +$event?.value
+                      );
                     baseline
                       .at(j)
                       ?.get('uom')
-                      ?.patchValue((isDocumentAdd || isDocumentEdit) ? (+$event?.uom?.id) : (+$event?.uom))
+                      ?.patchValue(
+                        isDocumentAdd || isDocumentEdit
+                          ? +$event?.uom?.id
+                          : +$event?.uom
+                      )
                   "
                 >
                   @for (option of inputAssumptions; track option) {
@@ -301,7 +313,7 @@
                   }
                 </nz-select>
                 <ng-template #customBaseline>
-                  @if(!(isDocumentEdit || isDocumentAdd)) {
+                  @if (!(isDocumentEdit || isDocumentAdd)) {
                     <button
                       nz-button
                       nzType="link"
@@ -332,7 +344,7 @@
                 formControlName="uom"
                 nzShowArrow
               >
-                @if(isDocumentEdit || isDocumentAdd) {
+                @if (isDocumentEdit || isDocumentAdd) {
                   @for (option of documentUoMs; track option) {
                     <nz-option
                       [nzValue]="+option.id"
@@ -359,15 +371,26 @@
             <nz-form-control [nzErrorTip]="valueError">
               <input
                 nz-input
-                type="text"
+                type="number"
                 formControlName="value"
                 placeholder="Enter Value"
                 class="font-14"
+                (input)="
+                  calculateTotalBaseline(
+                    addEditComponentForm?.get('totalBaselineFormula')?.value
+                  );
+                  calculateBenefitEquation(
+                    addEditComponentForm?.get('benefitFormulae')?.value
+                  )
+                "
               />
             </nz-form-control>
             <ng-template #valueError let-control>
               <ng-container *ngIf="control?.hasError('required')">
                 Value is required.
+              </ng-container>
+              <ng-container *ngIf="control?.hasError('pattern')">
+                Invalid value.
               </ng-container>
             </ng-template>
           </td>
@@ -419,7 +442,13 @@
               >
             </td>
             <td class="pb-5">Baseline Value</td>
-            <td class="pb-5">{{ isDocumentAdd || isDocumentEdit ? documentDetails?.currency : 'USD' }}</td>
+            <td class="pb-5">
+              {{
+                isDocumentAdd || isDocumentEdit
+                  ? documentDetails?.currency
+                  : "USD"
+              }}
+            </td>
             <td class="pb-5">
               {{ (totalBaselineComputedValue | number: "1.0-2") ?? "-" }}
             </td>
@@ -507,18 +536,29 @@
           </td>
           <td class="pb-5">%</td>
           <td class="pb-5">
-            <nz-form-control [nzErrorTip]="valueError">
+            <nz-form-control [nzErrorTip]="impValueError">
               <input
                 nz-input
                 type="number"
                 placeholder="Enter Value"
                 formControlName="improvementValue"
                 class="font-14"
+                (input)="
+                  calculateTotalBaseline(
+                    addEditComponentForm?.get('totalBaselineFormula')?.value
+                  );
+                  calculateBenefitEquation(
+                    addEditComponentForm?.get('benefitFormulae')?.value
+                  )
+                "
               />
             </nz-form-control>
-            <ng-template #valueError let-control>
+            <ng-template #impValueError let-control>
               <ng-container *ngIf="control?.hasError('required')">
                 Value is required.
+              </ng-container>
+              <ng-container *ngIf="control?.hasError('pattern')">
+                Invalid value.
               </ng-container>
             </ng-template>
           </td>
@@ -571,7 +611,11 @@
             <span class="font-12"> Annual Steady State Benefit </span>
           </td>
           <td class="pb-5">
-            {{ isDocumentAdd || isDocumentEdit ? documentDetails?.currency : 'USD' }}
+            {{
+              isDocumentAdd || isDocumentEdit
+                ? documentDetails?.currency
+                : "USD"
+            }}
           </td>
           <td class="pb-5">
             <nz-form-control [nzErrorTip]="benefitValueError">
@@ -725,6 +769,9 @@
               >
                 Invalid value.
               </ng-container>
+              <ng-container *ngIf="control?.hasError('pattern')">
+                Invalid value.
+              </ng-container>
             </ng-template>
           </td>
           @if (selectedPhase < 3) {
@@ -829,7 +876,7 @@
                 formControlName="uom"
                 nzShowArrow
               >
-                @if(isDocumentEdit || isDocumentAdd) {
+                @if (isDocumentEdit || isDocumentAdd) {
                   @for (option of documentUoMs; track option) {
                     <nz-option
                       [nzValue]="+option.id"
@@ -903,7 +950,11 @@
             <span class="font-16 font-600 text-primary">Business Value</span>
           </td>
           <td class="pb-4">
-            {{ isDocumentAdd || isDocumentEdit ? documentDetails?.currency : 'USD' }}
+            {{
+              isDocumentAdd || isDocumentEdit
+                ? documentDetails?.currency
+                : "USD"
+            }}
           </td>
           <td
             class="pb-4"

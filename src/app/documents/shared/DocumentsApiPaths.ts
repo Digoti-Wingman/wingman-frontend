@@ -9,4 +9,13 @@ export const documentsApiPaths = {
   documentValueDrivers: 'customer-document-category',
   documentValueDriversMapping: 'customer-document-category-mapping',
   documentValueDriversComponent: 'document-value-driver-category-component',
+  documentInvestmentOverview: 'customer-document-investment-overview',
+  documentValueDriverAnalysis: 'document-value-driver-analysis',
+  monetaryAndOperationalBenefits: 'monetary-operational',
+  monetaryBenefits: 'monetary-benefits',
+  operationalBenefits: 'operational-benefits',
+  financialSettings: 'financial-settings',
+  nonMonetizedSummary: 'non-monetized-value-driver-summary',
+  nonMonetizedCategory: 'non-monetized-value-driver-category',
+  createCopy: 'create-document-copy',
 };

@@ -8,7 +8,8 @@ import { HttpService } from '../../shared/services/http.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { valueDriverCategoryRoute } from '../../masters/shared/MastersRoutePaths';
 import {
-  client, clientApiPaths,
+  client,
+  clientApiPaths,
   clientInputAssumptions,
   clients,
   clientUser,
@@ -18,11 +19,12 @@ import {
   saveClientValueDriverComponent,
   userDetailsList,
 } from '../shared/ClientApiPaths';
-import { phonePattern, websitePattern } from '../../shared/global.variables';
+import {phonePattern, positiveNumberPattern, websitePattern} from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { filter } from 'rxjs';
 import { documentsApiPaths } from '../../documents/shared/DocumentsApiPaths';
+import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -44,6 +46,9 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   isEdit: boolean = false;
   isView: boolean = false;
   editViewId!: number;
+
+  isClientAdmin: boolean = false;
+  clientAdminId!: number;
 
   tabIndex = 0;
 
@@ -118,7 +123,6 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         this.getClientUsers();
         this.getClientInputAssumptions();
         this.getClientValueDrivers();
-        this.getDocuments();
       });
     } else {
       this.gs.breadcrumbs.push({
@@ -147,12 +151,13 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         undefined,
         [Validators.required, Validators.pattern(phonePattern)],
       ],
-      email: [undefined, [Validators.email]],
+      email: [undefined, [Validators.email, Validators.required]],
       website: [undefined, [Validators.pattern(websitePattern)]],
       companySize: [undefined, []],
       address: [undefined, []],
       country: [undefined, []],
       product: [undefined, [Validators.required]],
+      maxUsers: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern)]],
     });
   }
 
@@ -168,6 +173,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
           address: res?.address,
           country: res?.country,
           product: res?.product?.map((product: any) => product.id),
+          maxUsers: res?.max_number_of_users,
         });
 
         this.gs.breadcrumbs[1].title = res?.company_name;
@@ -180,6 +186,11 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   onSubmitGeneralForm() {
+    if(this.isView) {
+      this.tabIndex += 1;
+      return;
+    }
+
     if (this.generalInformationForm.invalid) {
       this.gs.markAllFieldsAsDirtyAndTouched(this.generalInformationForm);
       this.message.error('Marked fields are mandatory');
@@ -196,6 +207,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       address: formValue.address,
       country: formValue.country,
       product: formValue.product,
+      max_number_of_users: formValue.maxUsers,
     };
 
     if (this.isEdit) {
@@ -239,7 +251,9 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   filterUserStatus: any;
   getClientUsers() {
     this.http
-      .getApi(`${client}/${this.editViewId}/${userDetailsList}/`)
+      .getApi(
+        `${client}/${this.isClientAdmin ? this.clientAdminId : this.editViewId}/${userDetailsList}/`,
+      )
       .subscribe({
         next: (res: any) => {
           this.usersList = res;
@@ -785,63 +799,6 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       this.clientRoutes.viewComponent,
       clientComponent?.id,
     ]);
-  }
-
-  documents: any[] = [];
-  displayDocuments: any[] = [];
-  filterDocumentSearch: string = '';
-  filterDocumentProduct: any = '';
-  totalDocumentCount = 0;
-  documentPageIndex = 1;
-  documentpageSize = 10;
-  isDocumentLoading = false;
-  getDocuments() {
-    this.isDocumentLoading = true;
-    this.http
-      .getApi(`${clientApiPaths.clientDocumentDetails}/${this.editViewId}/`)
-      .subscribe({
-        next: (res: any) => {
-          this.documents = res;
-
-          this.documents?.forEach((data: any) => {
-            data.productList = data?.product?.map(
-              (product: any) => product?.name,
-            );
-          });
-
-          this.onFilterDocuments();
-          this.isDocumentLoading = false;
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.message.error(err?.error?.message ?? 'Something went wrong');
-          this.isDocumentLoading = false;
-        },
-      });
-  }
-
-  onFilterDocuments() {
-    let filteredData = this.documents?.filter((data: any) => {
-      return data?.document_name
-        ?.toLowerCase()
-        ?.includes(this.filterDocumentSearch?.toLowerCase());
-    });
-
-    if (this.filterDocumentProduct) {
-      filteredData = filteredData?.filter((data: any) => {
-        return (
-          data?.product?.findIndex(
-            (product: any) => product.id === this.filterDocumentProduct,
-          ) !== -1
-        );
-      });
-    }
-
-    this.totalDocumentCount = filteredData.length;
-    this.displayDocuments = filteredData.slice(
-      (this.documentPageIndex - 1) * this.documentpageSize,
-      this.documentPageIndex * this.documentpageSize,
-    );
   }
 
   onModalClose() {

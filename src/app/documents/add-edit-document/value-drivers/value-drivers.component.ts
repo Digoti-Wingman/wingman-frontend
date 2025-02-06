@@ -7,6 +7,7 @@ import { DocumentsService } from '../../shared/services/documents.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { RoutePaths } from '../../../shared/RoutePaths';
 import { documentRoutePaths } from '../../shared/DocumentRoutePaths';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-value-drivers',
@@ -24,10 +25,18 @@ export class ValueDriversComponent implements OnInit {
   globalRoutes = new RoutePaths();
 
   documentId!: number;
+  clientAdminId!: number;
+  isClientAdmin = false;
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
-      this.documentId = +route['id'];
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        this.documentId = +route['document-id'];
+        this.clientAdminId = +route['id'];
+        this.isClientAdmin = true;
+      } else {
+        this.documentId = +route['id'];
+      }
       this.getDocumentValueDrivers();
     });
   }
@@ -167,14 +176,31 @@ export class ValueDriversComponent implements OnInit {
         ?.client_value_driver_category_master?.components[componentIndex]
         ?.data_in_document[0]?.id;
 
-    this.router.navigate([
-      '/',
-      this.globalRoutes.documents,
-      documentRoutePaths.editDocument,
-      this.documentId,
-      documentRoutePaths.viewComponent,
-      componentId,
-    ]);
+    if (this.isClientAdmin) {
+      this.router.navigate([
+        '/' +
+          this.globalRoutes.client_admin +
+          '/' +
+          this.globalRoutes.documents +
+          '/' +
+          clientAdminRoutePaths.editDocument +
+          '/' +
+          this.documentId +
+          '/' +
+          clientAdminRoutePaths.viewComponent +
+          '/' +
+          componentId,
+      ]);
+    } else {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.documents,
+        documentRoutePaths.editDocument,
+        this.documentId,
+        documentRoutePaths.viewComponent,
+        componentId,
+      ]);
+    }
   }
 
   checkAllSelection(productIndex: number, categoryIndex: number) {
@@ -242,14 +268,31 @@ export class ValueDriversComponent implements OnInit {
       this.displayValueDrivers[productIndex]?.categories[categoryIndex]
         ?.client_value_driver_category_master?.dvdc_id;
 
-    this.router.navigate([
-      '/',
-      this.globalRoutes.documents,
-      documentRoutePaths.editDocument,
-      this.documentId,
-      categoryId,
-      documentRoutePaths.addComponent,
-    ]);
+    if (this.isClientAdmin) {
+      this.router.navigate([
+        '/' +
+          this.globalRoutes.client_admin +
+          '/' +
+          this.globalRoutes.documents +
+          '/' +
+          clientAdminRoutePaths.editDocument +
+          '/' +
+          this.documentId +
+          '/' +
+          categoryId +
+          '/' +
+          clientAdminRoutePaths.addComponent,
+      ]);
+    } else {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.documents,
+        documentRoutePaths.editDocument,
+        this.documentId,
+        categoryId,
+        documentRoutePaths.addComponent,
+      ]);
+    }
   }
 
   onProceed() {

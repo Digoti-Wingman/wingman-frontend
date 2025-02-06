@@ -8,6 +8,9 @@ import { RoutePaths } from '../../shared/RoutePaths';
 import { documentsApiPaths } from '../shared/DocumentsApiPaths';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { ActivatedRoute, Router } from '@angular/router';
+import {clientAdminApiPaths} from '../../client-admin/shared/ClientAdminApiPaths';
+import {clientAdminRoutePaths} from '../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-documents-list',
@@ -17,25 +20,15 @@ import { NzModalService } from 'ng-zorro-antd/modal';
 export class DocumentsListComponent implements OnInit, OnDestroy {
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
 
   protected readonly globalRoutes = new RoutePaths();
 
-  documents: any[] = [
-    {
-      account_name: 'Person-1',
-      products: [
-        { name: 'Product 1', product_id: 'P1' },
-        { name: 'Product 2', product_id: 'P2' },
-        { name: 'Product 3', product_id: 'P3' },
-      ],
-      doc_name: 'DOC-1',
-      collaborators: 89,
-      created_at: new Date(),
-    },
-  ];
+  documents: any[] = [];
   isLoading: boolean = false;
   displayDocuments: any[] = [];
   filterSearch: string = '';
@@ -44,19 +37,34 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
   pageIndex: number = 1;
   pageSize: number = 10;
 
+  isClientAdmin: boolean = false;
+  clientId!: number;
+
   ngOnInit() {
+    if (this.router.url.includes(this.globalRoutes.client_admin)) {
+      this.isClientAdmin = true;
+
+      const clientId =
+        this.gs.userDetails ?
+          this.gs.userDetails.id :
+          JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
+      this.clientId = clientId;
+    }
+
     this.gs.breadcrumbs = [
       {
-        title: 'Document List',
+        title: 'Documents',
       },
     ];
-    this.gs.gOptions = [
-      {
-        title: '+ Create Document',
-        type: 'button',
-        routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.createDocument}`,
-      },
-    ];
+    this.gs.gOptions = this.isClientAdmin
+      ? []
+      : [
+          {
+            title: '+ Create Document',
+            type: 'button',
+            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.createDocument}`,
+          },
+        ];
 
     this.documents?.forEach((document: any) => {
       document.productList = document.product?.map(
@@ -74,21 +82,23 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
   }
 
   getDocumentLists() {
-    this.http.getApi(`${documentsApiPaths.documentDetails}/`).subscribe({
-      next: (res: any) => {
-        this.documents = res;
-        this.documents.forEach((document: any) => {
-          document.productList = document?.product?.map(
-            (product: any) => product?.name,
-          );
-        });
-        this.onFilter();
-      },
-      error: (error: any) => {
-        console.log(error);
-        this.message.error(error?.error?.message ?? 'Something went wrong.');
-      },
-    });
+    this.http
+      .getApi(this.isClientAdmin ? `${clientAdminApiPaths.clientDocuments}/${this.clientId}/` : `${documentsApiPaths.documentDetails}/`)
+      .subscribe({
+        next: (res: any) => {
+          this.documents = res;
+          this.documents.forEach((document: any) => {
+            document.productList = document?.product?.map(
+              (product: any) => product?.name,
+            );
+          });
+          this.onFilter();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong.');
+        },
+      });
   }
 
   onFilter() {
@@ -149,10 +159,23 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
       });
   }
 
+  onClickEdit(id: number) {
+    if(this.isClientAdmin) {
+      this.router.navigate([
+        `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${id}`
+      ]);
+    } else {
+      this.router.navigate([
+        `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${id}`
+      ]);
+    }
+  }
+
   ngOnDestroy() {
     this.gs.breadcrumbs = [];
     this.gs.gOptions = [];
   }
 
   protected readonly documentRoutePaths = documentRoutePaths;
+  protected readonly clientAdminRoutePaths = clientAdminRoutePaths;
 }

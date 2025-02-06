@@ -7,6 +7,8 @@ export class RoutePaths {
   public documents = 'documents';
   public masters = 'masters';
   public clients = 'clients';
+  public client_admin = 'client/admin';
+  public users = 'users';
   public teams = 'teams';
   public industry = 'industry';
   public change_language = 'change-language';

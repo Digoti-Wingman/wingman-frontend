@@ -15,6 +15,7 @@ import {
 } from '../../../clients/shared/ClientApiPaths';
 import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
 import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 interface Metric {
   id: string;
@@ -51,11 +52,71 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   documentId!: number;
   documentDetails: any;
 
+  isClientAdmin: boolean = false;
+  clientAdminId!: number;
+
   selectedPhase!: number;
   selectedPhaseArray: any[] = [];
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+        console.log(route);
+        const clientAdminId =
+          +this.gs.userDetails?.id ??
+          +JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
+        const documentId = +route['document-id'];
+        const componentId = +route['component-id'];
+
+        if (isNaN(documentId) || isNaN(componentId)) {
+          this.router.navigate(['/404']);
+          return;
+        }
+
+        this.isDocumentView = true;
+        this.isClientAdmin = true;
+        this.clientAdminId = clientAdminId;
+        this.documentId = documentId;
+        this.componentId = componentId;
+
+        this.gs.breadcrumbs = [
+          {
+            title: 'User',
+            routerLink: `/${this.globalRoutes.documents}/`,
+          },
+          {
+            title: 'Document',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}`,
+          },
+          {
+            title: '-',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}`,
+          },
+          {
+            title: 'Value Driver',
+          },
+          {
+            title: '-',
+          },
+          {
+            title: 'View',
+          },
+        ];
+        this.gs.gOptions = [
+          {
+            type: 'button',
+            title: 'Edit Component',
+            isEditIcon: true,
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}/${clientAdminRoutePaths.editComponent}/${this.componentId}`,
+          },
+        ];
+
+        this.getDocumentDetails();
+        this.getDocumentComponentDetails();
+
+        return;
+      }
+
       if (this.router.url.includes(documentRoutePaths.viewComponent)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.router.navigate(['/', this.globalRoutes.documents]);
@@ -371,7 +432,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.documentDetails = res;
-          this.gs.breadcrumbs[1].title = res?.document_name;
+
+          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title =
+            res?.document_name;
 
           this.onChangePhase(res?.planning_range);
         },
@@ -391,7 +454,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.valueDriverComponentDetails = res?.data;
-          this.gs.breadcrumbs[2].title = res?.data?.name;
+
+          this.gs.breadcrumbs[this.isClientAdmin ? 4 : 2].title =
+            res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
             this.gs.convertDeltaToHtml(res?.data?.challenges);
@@ -451,12 +516,6 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       });
   }
 
-  getLists() {
-    this.gs.getIndustryList();
-    this.gs.getProductList();
-    this.gs.getGeographyList();
-  }
-
   onChangePhase(phase: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) {
     this.selectedPhase = phase;
     this.selectedPhaseArray = [];
@@ -474,6 +533,51 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       if (nameA > nameB) return 1; // a comes after b
       return 0; // names are equal
     });
+  }
+
+  onGoBack() {
+    if (this.isClientAdmin) {
+      this.router.navigate(
+        [
+          '/' +
+            this.globalRoutes.client_admin +
+            '/' +
+            this.globalRoutes.documents +
+            '/' +
+            clientAdminRoutePaths.editDocument +
+            '/' +
+            this.documentId,
+        ],
+        { queryParams: { tab: 3 } },
+      );
+    } else if (this.isDocumentView) {
+      this.router.navigate(
+        [
+          '/',
+          this.globalRoutes.documents,
+          documentRoutePaths.editDocument,
+          this.documentId,
+        ],
+        { queryParams: { tab: 3 } },
+      );
+    } else if (this.isClientView) {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.clients,
+        this.router.url?.includes(this.clientRoutePaths.viewClient)
+          ? this.clientRoutePaths.viewClient
+          : this.clientRoutePaths.editClient,
+        this.clientId,
+      ], { queryParams: { tab: 3 } });
+    } else {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.masters,
+        this.globalRoutes.value_driver_category,
+        'view',
+        this.categoryId,
+      ]);
+    }
   }
 
   ngOnDestroy() {

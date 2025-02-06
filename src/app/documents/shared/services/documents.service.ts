@@ -14,15 +14,17 @@ export class DocumentsService {
   isLoading: boolean = false;
   isEdit: boolean = false;
   editId: number | undefined = undefined;
+  isClientEdit: boolean = false;
+  clientAdminId: number | undefined = undefined;
   documentDetails: any;
   documentSubject = new BehaviorSubject<any>(undefined);
 
-  getDocumentDetails(id: number) {
+  getDocumentDetails(id: number, isClientAdmin: boolean = false) {
     this.isLoading = true;
     this.http.getApi(`${documentsApiPaths.documentDetails}/${id}/`).subscribe({
       next: (res: any) => {
         this.documentDetails = res;
-        this.gs.breadcrumbs[1].title = res?.document_name;
+        this.gs.breadcrumbs[!isClientAdmin ? 1 : 2].title = res?.document_name;
         this.updateDetails(res);
         this.isLoading = false;
       },

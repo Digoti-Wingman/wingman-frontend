@@ -8,7 +8,9 @@
           <div class="col-md-4">
             <div class="overview-cards">
               <p class="font-12 font-400 text-secondary">Payback Period</p>
-              <p class="font-16 font-600 text-secondary">2.5 Years</p>
+              <p class="font-16 font-600 text-secondary">
+                {{ paybackPeriod ?? "-" }}
+              </p>
             </div>
           </div>
           <div class="col-md-4">
@@ -17,7 +19,7 @@
                 NPV (Net Present Value)
               </p>
               <p class="font-16 font-600 text-secondary">
-                USD {{ 1111111 | number: "1.0-2" }}
+                {{ npv ?? "-" }}
               </p>
             </div>
           </div>
@@ -26,7 +28,7 @@
               <p class="font-12 font-400 text-secondary">
                 ROI ( Return on Investment)
               </p>
-              <p class="font-16 font-600 text-secondary">150%</p>
+              <p class="font-16 font-600 text-secondary">{{ roi ?? "-" }}</p>
             </div>
           </div>
         </div>
@@ -94,9 +96,11 @@
           <thead>
             <tr>
               <th>Category</th>
-              <th>{{ horizon }} Years Total</th>
+              <th nzWidth="12em" class="text-center">
+                {{ horizonValue }} Years Total
+              </th>
               @for (item of horizonArray; track item; let i = $index) {
-                <th>Year {{ i + 1 }}</th>
+                <th nzWidth="12em" class="text-center">Year {{ i + 1 }}</th>
               }
             </tr>
           </thead>
@@ -107,9 +111,13 @@
                 [class.colored-tr]="i % 2 != 0"
               >
                 <td>{{ data?.name ?? "-" }}</td>
-                <td>{{ (data?.total | number: "1.0-2") ?? "-" }}</td>
-                @for (item of data?.yearlyValues; track item; let j = $index) {
-                  <td>{{ (item | number: "1.0-2") ?? "-" }}</td>
+                <td class="text-center">
+                  {{ (data?.total | number: "1.0-2") ?? "-" }}
+                </td>
+                @for (item of data?.values; track item; let j = $index) {
+                  <td class="text-center">
+                    {{ (item | number: "1.0-2") ?? "-" }}
+                  </td>
                 }
               </tr>
             }
@@ -124,7 +132,9 @@
           ></add-view-comment>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3">
+        <div
+          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
+        >
           <button nz-button class="form-secondary-btn">Create Output</button>
           <button nz-button class="form-primary-btn">Proceed</button>
         </div>
@@ -133,23 +143,55 @@
 
     <nz-tab nzTitle="Value Driver Analysis">
       <ng-template nz-tab>
+        <div class="green-tabs mb-4" id="value-driver-analysis">
+          @if (
+            !(
+              valueDriverAnalysisData.length === 1 &&
+              valueDriverAnalysisData[0] &&
+              valueDriverAnalysisData[0]?.categories?.length === 0
+            )
+          ) {
+            @for (data of valueDriverAnalysisData; track data; let i = $index) {
+              <button
+                nz-button
+                [class.active]="analysisTabIndex === i"
+                (click)="analysisTabIndex = i; updateAnalysisCharts()"
+              >
+                {{
+                  data?.product_name !== "all_products"
+                    ? data?.product_name
+                    : (data?.product_name?.split("_")?.join(" ") | titlecase)
+                }}
+              </button>
+            }
+          } @else {
+            <p class="font-16 font-500 text-secondary px-3">
+              No Assumptions Found.
+            </p>
+          }
+        </div>
+
         <div class="tab-switch-container">
           <div class="tab-switch">
-            <p class="monetary cursor-pointer" [class.active]="!isOperationTab" (click)="isOperationTab = false">
-              <span class="">
-                Monetary Benefits
-              </span>
+            <p
+              class="monetary cursor-pointer"
+              [class.active]="!isOperationTab"
+              (click)="isOperationTab = false"
+            >
+              <span class=""> Monetary Benefits </span>
             </p>
-            <p class="operational cursor-pointer" [class.active]="isOperationTab" (click)="isOperationTab = true">
-              <span class="" >
-                Operational Benefits
-              </span>
+            <p
+              class="operational cursor-pointer"
+              [class.active]="isOperationTab"
+              (click)="isOperationTab = true"
+            >
+              <span class=""> Operational Benefits </span>
             </p>
           </div>
         </div>
 
         <div class="tab-contents">
-          @if(!isOperationTab) {
+          @if (!isOperationTab) {
             <div
               class="monetary-tab-content mt-4"
               [class.active-tab]="!isOperationTab"
@@ -187,62 +229,31 @@
                       </canvas>
                     </div>
 
-                    <p class="py-1 mt-3">
-                  <span nz-icon>
-                    <svg
-                      width="19"
-                      height="19"
-                      viewBox="0 0 19 19"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect width="19" height="19" rx="5" fill="#327E5F" />
-                    </svg>
-                  </span>
-                      Rationalize Existing Systems
-                    </p>
-                    <p class="py-1">
-                  <span nz-icon>
-                    <svg
-                      width="19"
-                      height="19"
-                      viewBox="0 0 19 19"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect width="19" height="19" rx="5" fill="#9492FF" />
-                    </svg>
-                  </span>
-                      Minimize Customer SLA Penalties
-                    </p>
-                    <p class="py-1">
-                  <span nz-icon>
-                    <svg
-                      width="19"
-                      height="19"
-                      viewBox="0 0 19 19"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect width="19" height="19" rx="5" fill="#0B70BF" />
-                    </svg>
-                  </span>
-                      Increase Process Automation
-                    </p>
-                    <p class="py-1">
-                  <span nz-icon>
-                    <svg
-                      width="19"
-                      height="19"
-                      viewBox="0 0 19 19"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect width="19" height="19" rx="5" fill="#003A68" />
-                    </svg>
-                  </span>
-                      Other Drivers
-                    </p>
+                    @for (
+                      label of doughnutChartData.labels;
+                      track label;
+                      let i = $index
+                    ) {
+                      <p class="py-1" [class.mt-3]="i === 0">
+                        <span nz-icon>
+                          <svg
+                            width="19"
+                            height="19"
+                            viewBox="0 0 19 19"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <rect
+                              width="19"
+                              height="19"
+                              rx="5"
+                              [attr.fill]="doughnutChartColors[i]"
+                            />
+                          </svg>
+                        </span>
+                        {{ label ?? "-" }}
+                      </p>
+                    }
                   </div>
                 </div>
               </div>
@@ -251,8 +262,14 @@
                 <p class="font-16 font-600 text-secondary">
                   Yearly Financial Summary
                 </p>
-                @for (data of yearlyFinancialSummary; track data; let i = $index) {
-                  <p class="font-14 font-500 mb-3 mt-4">{{ data?.category_name ?? "-" }}</p>
+                @for (
+                  data of valueDriverAnalysisData[analysisTabIndex]?.categories;
+                  track data;
+                  let i = $index
+                ) {
+                  <p class="font-14 font-500 mb-3 mt-4">
+                    {{ data?.name ?? "-" }}
+                  </p>
 
                   <nz-table
                     [nzData]="data?.components"
@@ -262,26 +279,61 @@
                     class="view-table"
                   >
                     <thead>
-                    <tr>
-                      <th>Value Driver</th>
-                      <th nzWidth="12rem" class="text-center">Steady State</th>
-                      <th nzWidth="12rem" class="text-center">Business Value</th>
-                    </tr>
+                      <tr>
+                        <th>Value Driver</th>
+                        <th nzWidth="10rem" class="text-center">
+                          Annual Value
+                        </th>
+                        <th nzWidth="10rem" class="text-center">
+                          Total Value (Multi-Year)
+                        </th>
+                        <th nzWidth="12rem" class="text-center">
+                          % of Total Benefits
+                        </th>
+                      </tr>
                     </thead>
                     <tbody>
-                      @for (item of data?.components; track item; let j = $index) {
+                      @for (
+                        item of data?.components;
+                        track item;
+                        let j = $index
+                      ) {
                         <tr
                           [class.last-tr]="j === data?.components?.length - 1"
                           [class.colored-tr]="j % 2 !== 0"
                         >
-                          <td> {{ item?.name ?? '-' }}</td>
+                          <td>{{ item?.name ?? "-" }}</td>
                           <td class="text-center">
-                            {{ documentService?.documentDetails?.currency ?? "-" }}
-                            {{ item?.steady_state ?? "-" }}
+                            @if (
+                              !item?.annual_value
+                                ?.trim()
+                                ?.startsWith(
+                                  documentService?.documentDetails?.currency
+                                )
+                            ) {
+                              {{
+                                documentService?.documentDetails?.currency ??
+                                  "-"
+                              }}
+                            }
+                            {{ item?.annual_value ?? "-" }}
                           </td>
                           <td class="text-center">
-                            {{ documentService?.documentDetails?.currency ?? "-" }}
-                            {{ item?.annual_value ?? "-" }}
+                            @if (
+                              item?.min_multi_year_value &&
+                              item?.max_multi_year_value
+                            ) {
+                              {{ item?.multi_year_value ?? "-" }}
+                            } @else {
+                              {{
+                                documentService?.documentDetails?.currency ??
+                                  "-"
+                              }}
+                              {{ item?.actual_multi_year_value ?? "-" }}
+                            }
+                          </td>
+                          <td class="text-center">
+                            {{ item?.percentage_benefits ?? "-" }}%
                           </td>
                         </tr>
                       }
@@ -299,8 +351,14 @@
                 <p class="font-16 font-600 text-secondary">
                   Yearly Financial Summary
                 </p>
-                @for (data of yearlyFinancialSummary; track data; let i = $index) {
-                  <p class="font-14 font-500 mb-3 mt-4">{{ data?.category_name ?? "-" }}</p>
+                @for (
+                  data of valueDriverAnalysisData[analysisTabIndex]?.categories;
+                  track data;
+                  let i = $index
+                ) {
+                  <p class="font-14 font-500 mb-3 mt-4">
+                    {{ data?.name ?? "-" }}
+                  </p>
 
                   <nz-table
                     [nzData]="data?.components"
@@ -310,21 +368,47 @@
                     class="view-table"
                   >
                     <thead>
-                    <tr>
-                      <th>Value Driver</th>
-                      <th nzWidth="12rem" class="text-center">Operational Benefits</th>
-                    </tr>
+                      <tr>
+                        <th nzWidth="20em">Value Driver</th>
+                        <th nzWidth="6em" class="text-center">UoM</th>
+                        @for (
+                          item of horizonArray;
+                          track item;
+                          let i = $index
+                        ) {
+                          <th nzWidth="8em" class="text-center">
+                            Year {{ i + 1 }}
+                          </th>
+                        }
+                      </tr>
                     </thead>
                     <tbody>
-                      @for (item of data?.components; track item; let j = $index) {
+                      @for (
+                        item of data?.components;
+                        track item;
+                        let j = $index
+                      ) {
                         <tr
                           [class.last-tr]="j === data?.components?.length - 1"
                           [class.colored-tr]="j % 2 !== 0"
                         >
-                          <td> {{ item?.name ?? '-' }}</td>
-                          <td class="text-center">
-                            {{ (item?.operational_benefit | number: '1.0-2') ?? "-" }} %
-                          </td>
+                          <td>{{ item?.name ?? "-" }}</td>
+                          <td class="text-center">{{ item?.uom ?? "-" }}</td>
+                          @for (
+                            value of item?.years;
+                            track value;
+                            let k = $index
+                          ) {
+                            <td class="text-center">
+                              {{
+                                value
+                                  ? value?.toString()?.endsWith("%")
+                                    ? value
+                                    : value + "%"
+                                  : "-"
+                              }}
+                            </td>
+                          }
                         </tr>
                       }
                     </tbody>
@@ -343,7 +427,9 @@
           ></add-view-comment>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3">
+        <div
+          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
+        >
           <button nz-button class="form-secondary-btn">Create Output</button>
           <button nz-button class="form-primary-btn">Proceed</button>
         </div>
@@ -352,70 +438,91 @@
 
     <nz-tab nzTitle="Non-Monetized Value Drivers">
       <ng-template nz-tab>
-        <p class="font-16 font-600 text-secondary mb-2"> Summary </p>
+        <p class="font-16 font-600 text-secondary mb-2">Summary</p>
 
         <nz-table
           [nzData]="summaryTable"
           [nzShowSizeChanger]="false"
           [nzShowPagination]="false"
-          [nzScroll]="{x: 'auto'}"
+          [nzScroll]="{ x: 'auto' }"
           class="view-table"
         >
           <thead>
             <tr>
-              <th> Name </th>
-              <th nzWidth="15rem" class="text-center"> Value </th>
-              <th nzWidth="8rem" class="text-center">
-                <span nz-icon nzType="plus-circle" nzTheme="outline" class="text-white"></span>
+              <th>Value Driver</th>
+              <th nzWidth="16em" class="text-center">Value</th>
+              <th nzWidth="8em" class="text-center">
+                <span
+                  nz-icon
+                  nzType="plus-circle"
+                  nzTheme="outline"
+                  class="text-white font-16 cursor-pointer"
+                  (click)="onOpenAddEditNonMonetizedSummaryModal(false)"
+                ></span>
               </th>
             </tr>
           </thead>
           <tbody>
-            @for(data of summaryTable; track data; let i = $index) {
+            @for (data of summaryTable; track data; let i = $index) {
               <tr
                 [class.last-tr]="i === summaryTable.length - 1"
                 [class.colored-tr]="i % 2 !== 0"
               >
-                <td> {{ data?.name ?? '-'}} </td>
-                <td class="text-center"> {{ data?.value ?? '-'}} </td>
+                <td>{{ data?.value_driver ?? "-" }}</td>
+                <td class="text-center">{{ data?.value ?? "-" }}</td>
                 <td class="text-center">
-                  <edit-icon color="#0B70BF" [size]="18"></edit-icon>
-                  <delete-icon color="#DF4949" [size]="18"></delete-icon>
+                  <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedSummaryModal(true, data)"></edit-icon>
+                  <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteSummary(data)"></delete-icon>
                 </td>
               </tr>
             }
           </tbody>
         </nz-table>
 
-        <p class="font-16 font-600 text-secondary mb-2 mt-4"> Yearly Values by Category </p>
+        <p class="font-16 font-600 text-secondary mb-2 mt-4">
+          Yearly Values by Category
+        </p>
 
         <nz-table
           [nzData]="yearlyValuesByCategory"
           [nzShowSizeChanger]="false"
           [nzShowPagination]="false"
-          [nzScroll]="{x: 'auto'}"
+          [nzScroll]="{ x: 'auto' }"
           class="view-table"
         >
           <thead>
             <tr>
-              <th> Benefit Category </th>
-              <th nzWidth="15rem" class=""> Value Driver </th>
-              @for(item of horizonArray; track item; let i = $index) {
-                <th nzWidth="8rem" class="text-center"> Year {{ i + 1 }} </th>
+              <th nzWidth="18em">Benefit Category</th>
+              <th nzWidth="15em" class="">Value Driver</th>
+              @for (item of horizonArray; track item; let i = $index) {
+                <th nzWidth="8em" class="text-center">Year {{ i + 1 }}</th>
               }
+              <th nzWidth="8em" class="text-center">
+                <span
+                  nz-icon
+                  nzType="plus-circle"
+                  nzTheme="outline"
+                  class="text-white font-16 cursor-pointer"
+                  (click)="onOpenAddEditNonMonetizedCategoryModal(false)"
+                ></span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            @for(data of yearlyValuesByCategory; track data; let i = $index) {
+            @for (data of yearlyValuesByCategory; track data; let i = $index) {
               <tr
                 [class.last-tr]="i === yearlyValuesByCategory.length - 1"
                 [class.colored-tr]="i % 2 !== 0"
               >
-                <td> {{ data?.category ?? '-'}} </td>
-                <td class=""> {{ data?.value_driver ?? '-'}} </td>
-                @for(item of data?.yearlyValues; track item; let i = $index) {
-                  <td class="text-center"> {{ item ?? '-' }} </td>
+                <td>{{ data?.benefit_category ?? "-" }}</td>
+                <td class="">{{ data?.value_driver ?? "-" }}</td>
+                @for (item of data?.years; track item; let i = $index) {
+                  <td class="text-center">{{ item ?? "-" }}</td>
                 }
+                <td class="text-center">
+                  <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedCategoryModal(true, data)"></edit-icon>
+                  <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteCategory(data)"></delete-icon>
+                </td>
               </tr>
             }
           </tbody>
@@ -429,7 +536,9 @@
           ></add-view-comment>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3">
+        <div
+          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
+        >
           <button nz-button class="form-secondary-btn">Create Output</button>
           <button nz-button class="form-primary-btn">Proceed</button>
         </div>
@@ -437,3 +546,152 @@
     </nz-tab>
   </nz-tabset>
 </nz-card>
+
+<nz-modal
+  [(nzVisible)]="isAddEditNonMonetizedSummaryModal"
+  [nzTitle]="
+    isEditNonMonetizedSummaryModal ? 'Edit Summary' : 'Create New Summary'
+  "
+  [nzFooter]="null"
+  [nzMaskClosable]="false"
+  [nzWidth]="450"
+  (nzOnCancel)="onModalClose()"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="addEditNonMonetizedSummaryForm" (ngSubmit)="onSaveNonMonetizedSummary()">
+      <div class="row">
+        <div class="col-12">
+          <nz-form-label nzNoColon> Value Driver Name </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="nameError">
+              <input
+                nz-input
+                type="text"
+                formControlName="name"
+                placeholder="Enter Value Driver Name"
+                class="form-input"
+              />
+            </nz-form-control>
+            <ng-template #nameError let-control>
+              @if (control?.hasError("required")) {
+                Name is required.
+              }
+            </ng-template>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label nzNoColon> Value </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="valueError">
+              <input
+                nz-input
+                type="text"
+                formControlName="value"
+                placeholder="Enter Value"
+                class="form-input"
+              />
+            </nz-form-control>
+            <ng-template #valueError let-control>
+              @if (control?.hasError("required")) {
+                Value is required.
+              }
+            </ng-template>
+          </nz-form-item>
+        </div>
+        <div class="col-12 d-flex justify-content-end col-gap-12">
+          <button nz-button type="button" class="form-secondary-btn" (click)="onModalClose()">
+            Cancel
+          </button>
+          <button nz-button type="submit" class="form-primary-btn">
+            {{ isEditNonMonetizedSummaryModal ? "Save" : "Create" }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [(nzVisible)]="isAddEditNonMonetizedCategoryModal"
+  [nzTitle]="
+    isEditNonMonetizedCategoryModal ? 'Edit Category' : 'Create New Category'
+  "
+  [nzFooter]="null"
+  [nzMaskClosable]="false"
+  [nzWidth]="450"
+  (nzOnCancel)="onModalClose()"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="addEditNonMonetizedCategoryForm" (ngSubmit)="onSaveNonMonetizedCategory()">
+      <div class="row">
+        <div class="col-12">
+          <nz-form-label nzNoColon> Category Name </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="nameError">
+              <input
+                nz-input
+                type="text"
+                formControlName="name"
+                placeholder="Enter Category Name"
+                class="form-input"
+              />
+            </nz-form-control>
+            <ng-template #nameError let-control>
+              @if (control?.hasError("required")) {
+                Name is required.
+              }
+            </ng-template>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label nzNoColon> Value Driver Name </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="valueError">
+              <input
+                nz-input
+                type="text"
+                formControlName="valueDriver"
+                placeholder="Enter Value Driver Name"
+                class="form-input"
+              />
+            </nz-form-control>
+            <ng-template #valueError let-control>
+              @if (control?.hasError("required")) {
+                Value is required.
+              }
+            </ng-template>
+          </nz-form-item>
+        </div>
+        <div *ngFor="let control of nonMonetizedCategoryYears.controls; let i = index" formArrayName="years" class="col-12">
+          <nz-form-label nzNoColon> Year {{ i + 1 }} </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="valueError">
+              <input
+                nz-input
+                type="text"
+                [formControlName]="i"
+                placeholder="Enter Value"
+                class="form-input"
+              />
+            </nz-form-control>
+            <ng-template #valueError let-control>
+              @if (control?.hasError("required")) {
+                Value is required.
+              }
+            </ng-template>
+          </nz-form-item>
+        </div>
+        <div class="col-12 d-flex justify-content-end col-gap-12">
+          <button nz-button type="button" class="form-secondary-btn" (click)="onModalClose()">
+            Cancel
+          </button>
+          <button nz-button type="submit" class="form-primary-btn">
+            {{ isEditNonMonetizedCategoryModal ? "Save" : "Create" }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>
