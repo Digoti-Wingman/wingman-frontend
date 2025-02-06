@@ -80,6 +80,9 @@
               @if (control?.hasError("required")) {
                 Value is required.
               }
+              @if (control?.hasError("pattern")) {
+                Invalid value.
+              }
             </ng-template>
           </nz-form-control>
         </td>

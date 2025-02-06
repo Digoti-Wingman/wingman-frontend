@@ -5,6 +5,8 @@ import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+import {FormBuilder, Validators} from '@angular/forms';
+import {positiveNumberPattern} from '../../../shared/global.variables';
 
 @Component({
   selector: 'app-assumptions',
@@ -15,6 +17,7 @@ export class AssumptionsComponent implements OnInit {
   route = inject(ActivatedRoute);
   router = inject(Router);
   message = inject(NzMessageService);
+  fb = inject(FormBuilder);
 
   gs = inject(GlobalService);
   http = inject(HttpService);
@@ -137,37 +140,38 @@ export class AssumptionsComponent implements OnInit {
   }
 
   currentAssumption: any;
-  documentValue: number | undefined;
-  commentInput: string = '';
+  addEditAssumptionForm = this.fb.group({
+    value: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern), Validators.min(1)]],
+    comment: [undefined, [Validators.required]]
+  });
   isEditAssumptionModal: boolean = false;
   onOpenEditAssumptionModal(data: any) {
     this.currentAssumption = data;
-    this.documentValue = data?.document_value;
-    this.commentInput = data?.comment;
+    this.addEditAssumptionForm.patchValue({
+      value: data?.document_value,
+      comment: data?.comment,
+    });
     this.isEditAssumptionModal = true;
   }
 
   onModalClose() {
     this.currentAssumption = undefined;
     this.isEditAssumptionModal = false;
-    this.documentValue = undefined;
-    this.commentInput = '';
+    this.addEditAssumptionForm.reset();
   }
 
   onSaveAssumption() {
-    if (!this.documentValue || this.documentValue === 0) {
-      this.message.error('Value cannot be zero.');
+    if (this.addEditAssumptionForm.invalid) {
+      this.message.error('Marked fields are mandatory');
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditAssumptionForm);
       return;
     }
 
-    if (this.commentInput?.trim().length === 0) {
-      this.message.error('Comment cannot be empty');
-      return;
-    }
+    const formValue = this.addEditAssumptionForm.value;
 
     const data = {
-      document_value: this.documentValue,
-      comment: this.commentInput,
+      document_value: formValue?.value,
+      comment: formValue?.comment,
     };
 
     this.http

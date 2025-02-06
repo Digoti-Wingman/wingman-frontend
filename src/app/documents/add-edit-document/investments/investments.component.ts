@@ -15,6 +15,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
+import {positiveNumberPattern} from '../../../shared/global.variables';
 
 @Component({
   selector: 'app-investments',
@@ -76,7 +77,7 @@ export class InvestmentsComponent implements OnInit {
           this.horizonTable.push(i);
           this.categoryCreate.listOfYears.push('');
           this.yearlyValues.push(
-            new FormControl(undefined, [Validators.required]),
+            new FormControl(undefined, [Validators.required, Validators.pattern(positiveNumberPattern)]),
           );
         }
 
