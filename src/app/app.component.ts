@@ -60,7 +60,7 @@ export class AppComponent implements OnInit {
       title: 'Internal Teams',
       routerLink: this.routePath.teams,
       submenu: [],
-      accessName: '',
+      accessName: 'internal_teams',
     },
     {
       icon: 'users.svg',

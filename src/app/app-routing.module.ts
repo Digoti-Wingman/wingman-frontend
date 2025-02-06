@@ -52,6 +52,10 @@ const routes: Routes = [
     path: globalRoutes.teams,
     loadChildren: () => import('./team/team.module').then((m) => m.TeamModule),
     canActivate: [authGuard],
+    data: {
+      module: 'internal_teams',
+      path: globalRoutes.teams,
+    }
   },
   {
     path: globalRoutes.documents,

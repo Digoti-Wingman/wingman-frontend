@@ -23,6 +23,7 @@ import {
 import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
 import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
 import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+import {positiveNumberPattern} from '../../../shared/global.variables';
 
 @Component({
   selector: 'app-add-edit-category-component',
@@ -718,7 +719,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           this.valueDriverComponentDetails = res?.data;
           this.patchForm(res?.data);
 
-          this.gs.breadcrumbs[1].title = res?.data?.name;
+          this.gs.breadcrumbs[2].title = res?.data?.name;
         },
         error: (error: any) => {
           console.log(error);
@@ -758,12 +759,12 @@ export class AddEditCategoryComponentComponent implements OnInit {
         Validators.required,
       ]),
       improvementValue: new FormControl<string | undefined>(undefined, [
-        Validators.required,
+        Validators.required, Validators.pattern(positiveNumberPattern)
       ]),
       improvementRemark: new FormControl<string | undefined>(undefined, []),
       benefitId: new FormControl<string | undefined>(undefined, []),
       benefitUom: new FormControl<string | undefined>(undefined, []),
-      benefitValue: new FormControl<string | undefined>(undefined, []),
+      benefitValue: new FormControl<string | undefined>(undefined, [Validators.pattern(positiveNumberPattern)]),
       benefitFormulae: new FormControl<string | undefined>(undefined, []),
       benefitRemark: new FormControl<string | undefined>(undefined, []),
       phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined>(7, [
@@ -1079,7 +1080,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       id: [data?.id ?? undefined, []],
       title: [data?.title ?? undefined, [Validators.required]],
       uom: [data?.uom ?? undefined, [Validators.required]],
-      value: [data?.value ?? undefined, []],
+      value: [data?.value ?? undefined, [Validators.required, Validators.pattern(positiveNumberPattern)]],
       formulae: [data?.formulae ?? undefined, []],
       remark: [data?.remark ?? undefined, []],
       dvdccs_id: [data?.dvdccs_id ?? undefined, []],
@@ -1177,7 +1178,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       }
       this.phaseConfiguration.push(
         new FormControl(phaseConfigurationValues[i] ?? undefined, [
-          Validators.required,
+          Validators.required, Validators.pattern(positiveNumberPattern)
         ]),
       );
       this.annualBenefits.push(
