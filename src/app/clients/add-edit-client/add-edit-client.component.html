@@ -6,276 +6,276 @@
       [(nzSelectedIndex)]="tabIndex"
       (nzSelectedIndexChange)="onTabChange($event)"
     >
-      @if(!isClientAdmin) {
-        <!-- Client Details Tab -->
-        <nz-tab [nzTitle]="generalTabTemplate">
-          <ng-template #generalTabTemplate>
+      <!-- Client Details Tab -->
+      <nz-tab [nzTitle]="generalTabTemplate">
+        <ng-template #generalTabTemplate>
           <span
             class="font-20"
             nz-icon
             nzType="info-circle"
             nzTheme="outline"
           ></span>
-            {{ "General Information" }}
-          </ng-template>
-          <p class="text-primary font-20 font-500">Company Details</p>
+          {{ "General Information" }}
+        </ng-template>
+        <p class="text-primary font-20 font-500">Company Details</p>
 
-          <form
-            [formGroup]="generalInformationForm"
-            (ngSubmit)="onSubmitGeneralForm()"
-          >
-            <div class="row mt-1">
-              <!-- Company Name -->
-              <div class="col-md-6 col-xl-5">
-                <nz-form-label nzNoColon>
-                  Company Name<span class="text-danger">*</span>
-                </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="nameError">
-                    <input
-                      nz-input
-                      type="text"
-                      placeholder="Enter Name"
-                      formControlName="name"
-                      class="form-input"
-                    />
-                  </nz-form-control>
-                  <ng-template #nameError let-control>
-                    @if (control.hasError("required")) {
-                      Name is required.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <!-- Contact No -->
-              <div class="col-md-6 col-xl-5 offset-xl-1">
-                <nz-form-label nzNoColon>
-                  Contact No<span class="text-danger">*</span>
-                </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="contactError">
-                    <input
-                      nz-input
-                      type="text"
-                      placeholder="Enter Contact No."
-                      formControlName="contactNo"
-                      class="form-input"
-                    />
-                  </nz-form-control>
-                  <ng-template #contactError let-control>
-                    @if (control.hasError("required")) {
-                      Contact No. is required.
-                    }
-                    @if (control.hasError("pattern")) {
-                      Please enter valid contact no.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <!-- Email -->
-              <div class="col-md-6 col-xl-5">
-                <nz-form-label nzNoColon>
-                  Email<span class="text-danger">*</span>
-                </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="emailError">
-                    <input
-                      nz-input
-                      type="text"
-                      placeholder="Enter email"
-                      formControlName="email"
-                      class="form-input"
-                    />
-                  </nz-form-control>
-                  <ng-template #emailError let-control>
-                    @if (control.hasError("required")) {
-                      Email is required.
-                    }
-                    @if (control.hasError("email")) {
-                      Enter valid email.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <!-- Website -->
-              <div class="col-md-6 col-xl-5 offset-xl-1">
-                <nz-form-label nzNoColon> Website </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="websiteError">
-                    <input
-                      nz-input
-                      type="text"
-                      placeholder="Enter Website Link"
-                      formControlName="website"
-                      class="form-input"
-                    />
-                  </nz-form-control>
-                  <ng-template #websiteError let-control>
-                    @if (control.hasError("required")) {
-                      Website is required.
-                    }
-                    @if (control.hasError("pattern")) {
-                      Please enter valid website link.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <!-- Company Size -->
-              <div class="col-md-6 col-xl-5">
-                <nz-form-label nzNoColon> Company Size </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="companySizeError">
-                    <nz-select
-                      nzPlaceHolder="Select Company Size"
-                      formControlName="companySize"
-                      class="form-select"
-                    >
-                      <nz-option nzLabel="1-50" nzValue="1-50"></nz-option>
-                      <nz-option nzLabel="51-100" nzValue="51-100"></nz-option>
-                      <nz-option nzLabel="101-150" nzValue="101-150"></nz-option>
-                      <nz-option nzLabel="151-200" nzValue="151-200"></nz-option>
-                      <nz-option nzLabel="201-300" nzValue="201-300"></nz-option>
-                      <nz-option nzLabel="301-400" nzValue="301-400"></nz-option>
-                    </nz-select>
-                  </nz-form-control>
-                  <ng-template #companySizeError let-control>
-                    @if (control.hasError("required")) {
-                      Company Size is required.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <!-- Address -->
-              <div class="col-md-6 col-xl-5 offset-xl-1">
-                <nz-form-label nzNoColon> Address </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="addressError">
-                    <input
-                      nz-input
-                      type="text"
-                      placeholder="Enter Address"
-                      formControlName="address"
-                      class="form-input"
-                    />
-                  </nz-form-control>
-                  <ng-template #addressError let-control>
-                    @if (control.hasError("required")) {
-                      Address is required.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <!-- Country -->
-              <div class="col-md-6 col-xl-5">
-                <nz-form-label nzNoColon> Country </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="countryError">
-                    <nz-select
-                      class="form-select"
-                      formControlName="country"
-                      nzPlaceHolder="Select Country"
-                    >
-                      @for (country of countryList; track country) {
-                        <nz-option
-                          [nzLabel]="country"
-                          [nzValue]="country"
-                        ></nz-option>
-                      }
-                    </nz-select>
-                  </nz-form-control>
-                  <ng-template #countryError let-control>
-                    @if (control.hasError("required")) {
-                      Country is required.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <!-- Max No. of users -->
-              <div class="col-md-6 col-xl-5 offset-xl-1">
-                <nz-form-label nzNoColon>
-                  Max No. of Users
-                  <span class="text-danger">*</span>
-                </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="maxUserError">
-                    <input
-                      nz-input
-                      type="number"
-                      placeholder="Enter Number"
-                      formControlName="maxUsers"
-                      class="form-input"
-                    />
-                  </nz-form-control>
-                  <ng-template #maxUserError let-control>
-                    @if (control.hasError("required")) {
-                      Max. users is required.
-                    }
-                    @if (control.hasError("patter")) {
-                      Invalid Number.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <div class="col-12">
-                <hr class="solid-hr" />
-
-                <p class="font-20 font-500 text-primary mb-1">Service Details</p>
-              </div>
-
-              <!-- Product -->
-              <div class="col-md-6 col-xl-5">
-                <nz-form-label nzNoColon>
-                  Choose Product<span class="text-danger">*</span>
-                </nz-form-label>
-                <nz-form-item>
-                  <nz-form-control [nzErrorTip]="productError">
-                    <nz-select
-                      nzMode="multiple"
-                      [nzMaxTagCount]="1"
-                      class="form-select"
-                      formControlName="product"
-                      nzPlaceHolder="Select Product"
-                    >
-                      @for (product of gs.productList; track product) {
-                        <nz-option
-                          [nzLabel]="product?.name"
-                          [nzValue]="product?.id"
-                        ></nz-option>
-                      }
-                    </nz-select>
-                  </nz-form-control>
-                  <ng-template #productError let-control>
-                    @if (control.hasError("required")) {
-                      Product is required.
-                    }
-                  </ng-template>
-                </nz-form-item>
-              </div>
-
-              <div class="col-12">
-                <hr class="solid-hr" />
-              </div>
-
-              <div class="col-12 d-flex flex-wrap justify-content-end">
-                <button nz-button nzType="primary" class="form-primary-btn">
-                  {{ isEdit ? "Save" : "Create" }}
-                </button>
-              </div>
+        <form
+          [formGroup]="generalInformationForm"
+          (ngSubmit)="onSubmitGeneralForm()"
+        >
+          <div class="row mt-1">
+            <!-- Company Name -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon>
+                Company Name<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="nameError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Name"
+                    formControlName="name"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #nameError let-control>
+                  @if (control.hasError("required")) {
+                    Name is required.
+                  }
+                </ng-template>
+              </nz-form-item>
             </div>
-          </form>
-        </nz-tab>
-      }
+
+            <!-- Contact No -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon>
+                Contact No<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="contactError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Contact No."
+                    formControlName="contactNo"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #contactError let-control>
+                  @if (control.hasError("required")) {
+                    Contact No. is required.
+                  }
+                  @if (control.hasError("pattern")) {
+                    Please enter valid contact no.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Email -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon>
+                Email<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="emailError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter email"
+                    formControlName="email"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #emailError let-control>
+                  @if (control.hasError("required")) {
+                    Email is required.
+                  }
+                  @if (control.hasError("email")) {
+                    Enter valid email.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Website -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon> Website </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="websiteError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Website Link"
+                    formControlName="website"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #websiteError let-control>
+                  @if (control.hasError("required")) {
+                    Website is required.
+                  }
+                  @if (control.hasError("pattern")) {
+                    Please enter valid website link.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Company Size -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon> Company Size </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="companySizeError">
+                  <nz-select
+                    nzPlaceHolder="Select Company Size"
+                    formControlName="companySize"
+                    class="form-select"
+                  >
+                    <nz-option nzLabel="1-50" nzValue="1-50"></nz-option>
+                    <nz-option nzLabel="51-100" nzValue="51-100"></nz-option>
+                    <nz-option nzLabel="101-150" nzValue="101-150"></nz-option>
+                    <nz-option nzLabel="151-200" nzValue="151-200"></nz-option>
+                    <nz-option nzLabel="201-300" nzValue="201-300"></nz-option>
+                    <nz-option nzLabel="301-400" nzValue="301-400"></nz-option>
+                    <nz-option nzLabel="401-500" nzValue="401-500"></nz-option>
+                    <nz-option nzLabel="500+" nzValue="500+"></nz-option>
+                  </nz-select>
+                </nz-form-control>
+                <ng-template #companySizeError let-control>
+                  @if (control.hasError("required")) {
+                    Company Size is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Address -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon> Address </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="addressError">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Enter Address"
+                    formControlName="address"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #addressError let-control>
+                  @if (control.hasError("required")) {
+                    Address is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Country -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon> Country </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="countryError">
+                  <nz-select
+                    class="form-select"
+                    formControlName="country"
+                    nzPlaceHolder="Select Country"
+                  >
+                    @for (country of countryList; track country) {
+                      <nz-option
+                        [nzLabel]="country"
+                        [nzValue]="country"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </nz-form-control>
+                <ng-template #countryError let-control>
+                  @if (control.hasError("required")) {
+                    Country is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <!-- Max No. of users -->
+            <div class="col-md-6 col-xl-5 offset-xl-1">
+              <nz-form-label nzNoColon>
+                Max No. of Users
+                <span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="maxUserError">
+                  <input
+                    nz-input
+                    type="number"
+                    placeholder="Enter Number"
+                    formControlName="maxUsers"
+                    class="form-input"
+                  />
+                </nz-form-control>
+                <ng-template #maxUserError let-control>
+                  @if (control.hasError("required")) {
+                    Max. users is required.
+                  }
+                  @if (control.hasError("patter")) {
+                    Invalid Number.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <div class="col-12">
+              <hr class="solid-hr" />
+
+              <p class="font-20 font-500 text-primary mb-1">Service Details</p>
+            </div>
+
+            <!-- Product -->
+            <div class="col-md-6 col-xl-5">
+              <nz-form-label nzNoColon>
+                Choose Product<span class="text-danger">*</span>
+              </nz-form-label>
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="productError">
+                  <nz-select
+                    nzMode="multiple"
+                    [nzMaxTagCount]="1"
+                    class="form-select"
+                    formControlName="product"
+                    nzPlaceHolder="Select Product"
+                  >
+                    @for (product of gs.productList; track product) {
+                      <nz-option
+                        [nzLabel]="product?.name"
+                        [nzValue]="product?.id"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </nz-form-control>
+                <ng-template #productError let-control>
+                  @if (control.hasError("required")) {
+                    Product is required.
+                  }
+                </ng-template>
+              </nz-form-item>
+            </div>
+
+            <div class="col-12">
+              <hr class="solid-hr" />
+            </div>
+
+            <div class="col-12 d-flex flex-wrap justify-content-end">
+              <button nz-button nzType="primary" class="form-primary-btn">
+                {{ isView ? "Next" : isEdit ? "Save" : "Create" }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </nz-tab>
 
       <!-- Users Tab -->
-      <nz-tab [nzTitle]="userTabTemplate" [nzDisabled]="!(isEdit || isView) && !isClientAdmin">
+      <nz-tab [nzTitle]="userTabTemplate" [nzDisabled]="!(isEdit || isView)">
         <ng-template #userTabTemplate>
           <span class="font-20" nz-icon>
             <svg
@@ -315,10 +315,7 @@
                 [(ngModel)]="filterUserStatus"
                 (ngModelChange)="onFilterUser()"
               >
-                <nz-option
-                  [nzValue]="'active'"
-                  nzLabel="Active"
-                ></nz-option>
+                <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
                 <nz-option
                   [nzValue]="'inactive'"
                   nzLabel="Inactive"
@@ -336,20 +333,13 @@
         >
           <thead>
             <tr>
-              <th nzWidth="7em">Sr. No.</th>
-              <th nzWidth="auto">User Name</th>
-              <th nzWidth="10em" class="text-center">User Role</th>
-              @if(isClientAdmin) {
-                <th nzWidth="16em" class="text-center">Email ID</th>
-                <th nzWidth="12em" class="text-center">Contact No.</th>
-              } @else {
-                <th nzWidth="12rem" class="text-center">Last Login</th>
-                <th nzWidth="10rem" class="text-center">Created On</th>
-              }
+              <th nzWidth="6rem">Sr. No.</th>
+              <th nzWidth="12rem">User Name</th>
+              <th nzWidth="8rem" class="text-center">User Role</th>
+              <th nzWidth="12rem" class="text-center">Documents Created</th>
+              <th nzWidth="12rem" class="text-center">Last Login</th>
+              <th nzWidth="10rem" class="text-center">Created On</th>
               <th nzWidth="8rem" class="text-center">Status</th>
-              @if(isClientAdmin) {
-                <th nzWidth="6rem" class="text-center"></th>
-              }
             </tr>
           </thead>
           <tbody>
@@ -363,40 +353,35 @@
                   {{ data?.client_username }}
                 </td>
                 <td class="text-center">
-                  {{ (data?.client_user_role?.split('_')?.join(' ') | titlecase) ?? "-" }}
+                  {{
+                    (data?.client_user_role?.split("_")?.join(" ")
+                      | titlecase) ?? "-"
+                  }}
                 </td>
-                @if(isClientAdmin) {
-                  <td class="text-center">
-                    {{ data?.client_email_id ?? "-" }}
-                  </td>
-                  <td class="text-center">
-                    {{ data?.client_mobile_no ?? "-" }}
-                  </td>
-                } @else {
-                  <td class="text-center">
-                    {{ (data?.last_login | date: 'dd MMM yyyy | hh:mm a') ?? "-" }}
-                  </td>
-                  <td class="text-center">
-                    {{ (data?.created_at | date: 'dd/MM/yyyy') ?? "-" }}
-                  </td>
-                }
+                <td class="text-center">
+                  {{ data?.total_document_count ?? "-" }}
+                </td>
+                <td class="text-center">
+                  {{
+                    (data?.last_login | date: "dd MMM yyyy | hh:mm a") ?? "-"
+                  }}
+                </td>
+                <td class="text-center">
+                  {{ (data?.created_at | date: "dd/MM/yyyy") ?? "-" }}
+                </td>
                 <td class="text-center">
                   <span
                     nz-icon
                     nzTheme="outline"
-                    [nzType]="data?.is_deleted ? 'close-circle' : 'check-circle'"
-                    [class]="!data?.is_deleted ? 'text-secondary' : 'text-danger'"
+                    [nzType]="
+                      data?.is_deleted ? 'close-circle' : 'check-circle'
+                    "
+                    [class]="
+                      !data?.is_deleted ? 'text-secondary' : 'text-danger'
+                    "
                   ></span>
                   {{ !data?.is_deleted ? "Active" : "Inactive" }}
                 </td>
-                @if(isClientAdmin) {
-                  <td class="text-center">
-                    <!-- Edit Icon -->
-                    <edit-icon (click)="onOpenAddEditUserModal(data)"></edit-icon>
-                    <!-- Delete Icon -->
-                    <delete-icon (click)="onClickDeleteUser(data)"></delete-icon>
-                  </td>
-                }
               </tr>
             }
           </tbody>
@@ -409,105 +394,104 @@
         </div>
       </nz-tab>
 
-      @if(!isClientAdmin) {
-        <!-- Assumptions Tab -->
-        <nz-tab
-          [nzTitle]="assumptionsTabTemplate"
-          [nzDisabled]="!(isEdit || isView)"
-        >
-          <ng-template #assumptionsTabTemplate>
-            <assumption-icon color=""></assumption-icon>
-            {{ "Assumptions" }}
-          </ng-template>
+      <!-- Assumptions Tab -->
+      <nz-tab
+        [nzTitle]="assumptionsTabTemplate"
+        [nzDisabled]="!(isEdit || isView)"
+      >
+        <ng-template #assumptionsTabTemplate>
+          <assumption-icon color=""></assumption-icon>
+          {{ "Assumptions" }}
+        </ng-template>
 
-          <p class="blue-note">
-            Based on the selected products in the general information, Assumptions
-            will be shown. You can select the assumptions that you want the client
-            to view.
-          </p>
+        <p class="blue-note">
+          Based on the selected products in the general information, Assumptions
+          will be shown. You can select the assumptions that you want the client
+          to view.
+        </p>
 
-          <div class="green-tabs mt-4">
-            @for (data of assumptionData; track data; let i = $index) {
-              <button
-                nz-button
-                [class.active]="assumptionTabIndex === i"
-                (click)="assumptionTabIndex = i"
-              >
-                {{ data?.product?.name }}
-              </button>
-            }
-          </div>
+        <div class="green-tabs mt-4">
+          @for (data of assumptionData; track data; let i = $index) {
+            <button
+              nz-button
+              [class.active]="assumptionTabIndex === i"
+              (click)="assumptionTabIndex = i"
+            >
+              {{ data?.product?.name }}
+            </button>
+          }
+        </div>
 
-          <section class="tab mt-4">
-            @for (data of assumptionData; track data; let i = $index) {
-              @if (assumptionTabIndex === i) {
-                <div class="row">
-                  <div class="col-md-4 col-xl-3">
-                    <nz-input-group
-                      nzPrefixIcon="search"
-                      class="filter-input-group"
-                    >
-                      <input
-                        nz-input
-                        type="text"
-                        placeholder="Search By Name"
-                        [(ngModel)]="filterAssumptionSearch"
-                        (ngModelChange)="filterAssumptions()"
-                      />
-                    </nz-input-group>
-                  </div>
-
-                  <div class="col-md-4 col-xl-3">
-                    <nz-select
-                      nzMode="multiple"
-                      [nzMaxTagCount]="1"
-                      [(ngModel)]="filterAssumptionIndustry"
+        <section class="tab mt-4">
+          @for (data of assumptionData; track data; let i = $index) {
+            @if (assumptionTabIndex === i) {
+              <div class="row">
+                <div class="col-md-4 col-xl-3">
+                  <nz-input-group
+                    nzPrefixIcon="search"
+                    class="filter-input-group"
+                  >
+                    <input
+                      nz-input
+                      type="text"
+                      placeholder="Search By Name"
+                      [(ngModel)]="filterAssumptionSearch"
                       (ngModelChange)="filterAssumptions()"
-                      nzPlaceHolder="Search By Industry"
-                      nzAllowClear
-                      nzShowSearch
-                      nzShowArrow
-                      class="filter-select"
-                    >
-                      @for (industry of gs.industryList; track industry) {
-                        <nz-option
-                          [nzLabel]="industry?.name"
-                          [nzValue]="industry?.id"
-                        ></nz-option>
-                      }
-                    </nz-select>
-                  </div>
-
-                  <div class="col-md-4 col-xl-3">
-                    <nz-select
-                      nzMode="multiple"
-                      [nzMaxTagCount]="1"
-                      [(ngModel)]="filterAssumptionGeography"
-                      (ngModelChange)="filterAssumptions()"
-                      nzPlaceHolder="Search By Geography"
-                      nzAllowClear
-                      nzShowSearch
-                      nzShowArrow
-                      class="filter-select"
-                    >
-                      @for (geography of gs.geographyList; track geography) {
-                        <nz-option
-                          [nzLabel]="geography?.name"
-                          [nzValue]="geography?.id"
-                        ></nz-option>
-                      }
-                    </nz-select>
-                  </div>
+                    />
+                  </nz-input-group>
                 </div>
 
-                <nz-table
-                  #assumptionTable
-                  [nzData]="displayAssumptionData[i]?.input_assumptions"
-                  [nzShowPagination]="false"
-                  [nzScroll]="{ x: 'auto' }"
-                  class="mt-3 view-table no-left-right-borders"
-                >
-                  <thead>
+                <div class="col-md-4 col-xl-3">
+                  <nz-select
+                    nzMode="multiple"
+                    [nzMaxTagCount]="1"
+                    [(ngModel)]="filterAssumptionIndustry"
+                    (ngModelChange)="filterAssumptions()"
+                    nzPlaceHolder="Search By Industry"
+                    nzAllowClear
+                    nzShowSearch
+                    nzShowArrow
+                    class="filter-select"
+                  >
+                    @for (industry of gs.industryList; track industry) {
+                      <nz-option
+                        [nzLabel]="industry?.name"
+                        [nzValue]="industry?.id"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </div>
+
+                <div class="col-md-4 col-xl-3">
+                  <nz-select
+                    nzMode="multiple"
+                    [nzMaxTagCount]="1"
+                    [(ngModel)]="filterAssumptionGeography"
+                    (ngModelChange)="filterAssumptions()"
+                    nzPlaceHolder="Search By Geography"
+                    nzAllowClear
+                    nzShowSearch
+                    nzShowArrow
+                    class="filter-select"
+                  >
+                    @for (geography of gs.geographyList; track geography) {
+                      <nz-option
+                        [nzLabel]="geography?.name"
+                        [nzValue]="geography?.id"
+                      ></nz-option>
+                    }
+                  </nz-select>
+                </div>
+              </div>
+
+              <nz-table
+                #assumptionTable
+                [nzData]="displayAssumptionData[i]?.input_assumptions"
+                [nzShowPagination]="false"
+                [nzScroll]="{ x: 'auto' }"
+                class="mt-3 view-table no-left-right-borders"
+              >
+                <thead>
                   <tr>
                     <th
                       [nzChecked]="data.checked"
@@ -524,178 +508,178 @@
                     <th>Unit</th>
                     <!--                    <th></th>-->
                   </tr>
-                  </thead>
-                  <tbody>
-                    @for (
-                        item of displayAssumptionData[i]?.input_assumptions;
-                      track item;
-                      let j = $index
-                      ) {
-                      <tr [class.colored-tr]="j % 2 != 0">
-                        <td
-                          [nzChecked]="setOfCheckedId[i].has(item.id)"
-                          [nzLabel]="item.name"
-                          (nzCheckedChange)="onItemChecked(i, item.id, $event)"
-                          [nzDisabled]="isView"
-                        ></td>
-                        <td>{{ j + 1 }}.</td>
-                        <td>
-                          {{
-                            item?.industryNames?.length > 0
-                              ? item?.industryNames?.join(", ")
-                              : "-"
-                          }}
-                        </td>
-                        <td>
-                          {{
-                            item?.geographyNames?.length > 0
-                              ? item?.geographyNames?.join(", ")
-                              : "-"
-                          }}
-                        </td>
-                        <td>{{ item?.name ?? "-" }}</td>
-                        <td>{{ item?.value ?? "-" }}</td>
-                        <td>{{ (item?.uom?.name | uppercase) ?? "-" }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </nz-table>
-              }
-            }
-
-            <div class="d-flex justify-content-end mt-4">
-              <button nz-button nzType="primary" (click)="saveAssumptions()">
-                {{ !isView ? "Save" : "Next" }}
-              </button>
-            </div>
-          </section>
-        </nz-tab>
-
-        <!-- Value Drivers Tab -->
-        <nz-tab
-          [nzTitle]="valueDriversTabTemplate"
-          [nzDisabled]="!(isEdit || isView)"
-        >
-          <ng-template #valueDriversTabTemplate>
-            <value-driver-icon color=""></value-driver-icon>
-            {{ "Value Drivers" }}
-          </ng-template>
-
-          <p class="blue-note">
-            Based on the selected products in the general information, Value
-            drivers will be shown. You can select the value drivers and the value
-            driver components that you want the client to view.
-          </p>
-
-          <div class="green-tabs mt-4">
-            @for (data of displayValueDrivers; track data; let i = $index) {
-              <button
-                nz-button
-                [class.active]="valueDriverTabIndex === i"
-                (click)="valueDriverTabIndex = i"
-              >
-                {{ data?.product?.name ?? "-" }}
-              </button>
-              @if (data?.value_driver_categories?.length > 0) {}
-            }
-          </div>
-
-          <section class="mt-4">
-            @for (data of displayValueDrivers; track data; let i = $index) {
-              @if (valueDriverTabIndex === i) {
-                <div class="row">
-                  <div class="col-md-6">
-                    <nz-form-label nzNoColon
-                    >Industry <span class="text-danger">*</span></nz-form-label
-                    >
-                    <nz-form-item>
-                      <nz-form-control>
-                        <nz-select
-                          [(ngModel)]="filterValueDriverIndustry"
-                          [nzPlaceHolder]="'Select Industry'"
-                          [nzAllowClear]="true"
-                          [nzShowSearch]="true"
-                          [nzShowArrow]="true"
-                          [nzDisabled]="data.disabled"
-                          (ngModelChange)="onFilterValueDrivers()"
-                        >
-                          @for (item of data?.industry; track item) {
-                            <nz-option
-                              [nzLabel]="item?.name"
-                              [nzValue]="item?.industry_id"
-                            ></nz-option>
-                          }
-                        </nz-select>
-                      </nz-form-control>
-                    </nz-form-item>
-                  </div>
-                  <div class="col-md-6">
-                    <nz-form-label nzNoColon
-                    >Geography <span class="text-danger">*</span></nz-form-label
-                    >
-                    <nz-form-item>
-                      <nz-form-control>
-                        <nz-select
-                          [(ngModel)]="filterValueDriverGeography"
-                          [nzPlaceHolder]="'Select Geography'"
-                          [nzAllowClear]="true"
-                          [nzShowSearch]="true"
-                          [nzShowArrow]="true"
-                          [nzDisabled]="data.disabled"
-                          (ngModelChange)="onFilterValueDrivers()"
-                        >
-                          @for (item of data?.geography; track item) {
-                            <nz-option
-                              [nzLabel]="item?.name"
-                              [nzValue]="item?.geography_id"
-                            ></nz-option>
-                          }
-                        </nz-select>
-                      </nz-form-control>
-                    </nz-form-item>
-                  </div>
-                </div>
-
-                <nz-collapse nzGhost id="collapsible-value-drivers" class="mt-4">
+                </thead>
+                <tbody>
                   @for (
-                      item of displayValueDrivers[i]?.value_driver_categories;
+                    item of displayAssumptionData[i]?.input_assumptions;
                     track item;
                     let j = $index
-                    ) {
-                    <nz-collapse-panel
-                      [nzHeader]="item?.name"
-                      [nzActive]="true"
-                      [nzDisabled]="data.disabled"
-                    >
-                      <div class="bordered-table-container">
-                        <div class="row">
-                          <div class="col-md-4 col-xl-3">
-                            <input
-                              #valueDriverSearchInput
-                              nz-input
-                              type="text"
-                              placeholder="Search by Value Drivers"
-                              class="form-input"
-                              (input)="
+                  ) {
+                    <tr [class.colored-tr]="j % 2 != 0">
+                      <td
+                        [nzChecked]="setOfCheckedId[i].has(item.id)"
+                        [nzLabel]="item.name"
+                        (nzCheckedChange)="onItemChecked(i, item.id, $event)"
+                        [nzDisabled]="isView"
+                      ></td>
+                      <td>{{ j + 1 }}.</td>
+                      <td>
+                        {{
+                          item?.industryNames?.length > 0
+                            ? item?.industryNames?.join(", ")
+                            : "-"
+                        }}
+                      </td>
+                      <td>
+                        {{
+                          item?.geographyNames?.length > 0
+                            ? item?.geographyNames?.join(", ")
+                            : "-"
+                        }}
+                      </td>
+                      <td>{{ item?.name ?? "-" }}</td>
+                      <td>{{ item?.value ?? "-" }}</td>
+                      <td>{{ (item?.uom?.name | uppercase) ?? "-" }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </nz-table>
+            }
+          }
+
+          <div class="d-flex justify-content-end mt-4">
+            <button nz-button nzType="primary" (click)="saveAssumptions()">
+              {{ !isView ? "Save" : "Next" }}
+            </button>
+          </div>
+        </section>
+      </nz-tab>
+
+      <!-- Value Drivers Tab -->
+      <nz-tab
+        [nzTitle]="valueDriversTabTemplate"
+        [nzDisabled]="!(isEdit || isView)"
+      >
+        <ng-template #valueDriversTabTemplate>
+          <value-driver-icon color=""></value-driver-icon>
+          {{ "Value Drivers" }}
+        </ng-template>
+
+        <p class="blue-note">
+          Based on the selected products in the general information, Value
+          drivers will be shown. You can select the value drivers and the value
+          driver components that you want the client to view.
+        </p>
+
+        <div class="green-tabs mt-4">
+          @for (data of displayValueDrivers; track data; let i = $index) {
+            <button
+              nz-button
+              [class.active]="valueDriverTabIndex === i"
+              (click)="valueDriverTabIndex = i"
+            >
+              {{ data?.product?.name ?? "-" }}
+            </button>
+            @if (data?.value_driver_categories?.length > 0) {}
+          }
+        </div>
+
+        <section class="mt-4">
+          @for (data of displayValueDrivers; track data; let i = $index) {
+            @if (valueDriverTabIndex === i) {
+              <div class="row">
+                <div class="col-md-6">
+                  <nz-form-label nzNoColon
+                    >Industry <span class="text-danger">*</span></nz-form-label
+                  >
+                  <nz-form-item>
+                    <nz-form-control>
+                      <nz-select
+                        [(ngModel)]="filterValueDriverIndustry"
+                        [nzPlaceHolder]="'Select Industry'"
+                        [nzAllowClear]="true"
+                        [nzShowSearch]="true"
+                        [nzShowArrow]="true"
+                        [nzDisabled]="data.disabled"
+                        (ngModelChange)="onFilterValueDrivers()"
+                      >
+                        @for (item of data?.industry; track item) {
+                          <nz-option
+                            [nzLabel]="item?.name"
+                            [nzValue]="item?.industry_id"
+                          ></nz-option>
+                        }
+                      </nz-select>
+                    </nz-form-control>
+                  </nz-form-item>
+                </div>
+                <div class="col-md-6">
+                  <nz-form-label nzNoColon
+                    >Geography <span class="text-danger">*</span></nz-form-label
+                  >
+                  <nz-form-item>
+                    <nz-form-control>
+                      <nz-select
+                        [(ngModel)]="filterValueDriverGeography"
+                        [nzPlaceHolder]="'Select Geography'"
+                        [nzAllowClear]="true"
+                        [nzShowSearch]="true"
+                        [nzShowArrow]="true"
+                        [nzDisabled]="data.disabled"
+                        (ngModelChange)="onFilterValueDrivers()"
+                      >
+                        @for (item of data?.geography; track item) {
+                          <nz-option
+                            [nzLabel]="item?.name"
+                            [nzValue]="item?.geography_id"
+                          ></nz-option>
+                        }
+                      </nz-select>
+                    </nz-form-control>
+                  </nz-form-item>
+                </div>
+              </div>
+
+              <nz-collapse nzGhost id="collapsible-value-drivers" class="mt-4">
+                @for (
+                  item of displayValueDrivers[i]?.value_driver_categories;
+                  track item;
+                  let j = $index
+                ) {
+                  <nz-collapse-panel
+                    [nzHeader]="item?.name"
+                    [nzActive]="true"
+                    [nzDisabled]="data.disabled"
+                  >
+                    <div class="bordered-table-container">
+                      <div class="row">
+                        <div class="col-md-4 col-xl-3">
+                          <input
+                            #valueDriverSearchInput
+                            nz-input
+                            type="text"
+                            placeholder="Search by Value Drivers"
+                            class="form-input"
+                            (input)="
                               searchValueDriver(
                                 i,
                                 j,
                                 valueDriverSearchInput.value
                               )
                             "
-                            />
-                          </div>
+                          />
                         </div>
                       </div>
+                    </div>
 
-                      <nz-table
-                        #valueDriverComponentTable
-                        [nzData]="item?.displayComponents"
-                        [nzShowPagination]="false"
-                        class="view-table"
-                        [nzScroll]="{ x: 'auto' }"
-                      >
-                        <thead>
+                    <nz-table
+                      #valueDriverComponentTable
+                      [nzData]="item?.displayComponents"
+                      [nzShowPagination]="false"
+                      class="view-table"
+                      [nzScroll]="{ x: 'auto' }"
+                    >
+                      <thead>
                         <tr>
                           <th nzWidth="120px" class="text-center">Sr. No.</th>
                           <th>Value Drivers Components</th>
@@ -717,209 +701,73 @@
                           </th>
                           <th nzWidth="180px" class="text-center"></th>
                         </tr>
-                        </thead>
-                        <tbody>
-                          @for (
-                              component of item?.displayComponents;
-                            track component;
-                            let k = $index
-                            ) {
-                            <tr
-                              [class.colored-tr]="k % 2 != 0"
-                              [class.last-tr]="
+                      </thead>
+                      <tbody>
+                        @for (
+                          component of item?.displayComponents;
+                          track component;
+                          let k = $index
+                        ) {
+                          <tr
+                            [class.colored-tr]="k % 2 != 0"
+                            [class.last-tr]="
                               k === item?.displayComponents?.length - 1
                             "
-                            >
-                              <td class="text-center">{{ k + 1 }}</td>
-                              <td>{{ component?.name ?? "-" }}</td>
-                              <td class="text-center">
-                                <nz-switch
-                                  [ngModel]="checkSelection(i, j, k)"
-                                  (ngModelChange)="
+                          >
+                            <td class="text-center">{{ k + 1 }}</td>
+                            <td>{{ component?.name ?? "-" }}</td>
+                            <td class="text-center">
+                              <nz-switch
+                                [ngModel]="checkSelection(i, j, k)"
+                                (ngModelChange)="
                                   postSaveValueDriverComponent(i, j, k, $event)
                                 "
-                                  [nzDisabled]="
+                                [nzDisabled]="
                                   isView ||
                                   !(
                                     filterValueDriverIndustry &&
                                     filterValueDriverGeography
                                   )
                                 "
-                                ></nz-switch>
-                              </td>
-                              <td class="text-center">
-                                @if (checkSelection(i, j, k)) {
-                                  <span
-                                    class="text-underline text-primary cursor-pointer"
-                                    (click)="onViewClientComponent(i, j, k)"
-                                  >
+                              ></nz-switch>
+                            </td>
+                            <td class="text-center">
+                              @if (checkSelection(i, j, k)) {
+                                <span
+                                  class="text-underline text-primary cursor-pointer"
+                                  (click)="onViewClientComponent(i, j, k)"
+                                >
                                   View
                                 </span>
-                                } @else {
-                                  <span class="text-be"> Not Selected </span>
-                                }
-                              </td>
-                            </tr>
-                          }
-                        </tbody>
-                      </nz-table>
+                              } @else {
+                                <span class="text-be"> Not Selected </span>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </nz-table>
 
-                      @if (
-                        displayValueDrivers[i]?.value_driver_categories?.length -
+                    @if (
+                      displayValueDrivers[i]?.value_driver_categories?.length -
                         1 !==
-                        j
-                        ) {
-                        <hr class="value-driver-separator" />
-                      }
-                    </nz-collapse-panel>
-                  }
-                </nz-collapse>
-              }
-            }
-          </section>
-        </nz-tab>
-      } @else {
-        <!-- Documents Tab -->
-        <nz-tab
-          [nzTitle]="documentsTabTemplate"
-          [nzDisabled]="!(isEdit || isView) && !isClientAdmin"
-        >
-          <ng-template #documentsTabTemplate>
-            <document-icon color=""></document-icon>
-            {{ "Documents" }}
-          </ng-template>
-
-          <div class="row row-gap-12">
-            <div class="col-md-4 col-xl-3">
-              <nz-input-group
-                class="filter-input-group"
-                [nzPrefixIcon]="'search'"
-              >
-                <input
-                  nz-input
-                  type="text"
-                  placeholder="Search By Document Name, Product"
-                  [(ngModel)]="filterDocumentSearch"
-                  (ngModelChange)="onFilterDocuments()"
-                />
-              </nz-input-group>
-            </div>
-            <div class="col-md-4 col-xl-3">
-              <nz-select
-                [(ngModel)]="filterDocumentProduct"
-                (ngModelChange)="onFilterDocuments()"
-                nzPlaceHolder="Search By Product"
-                nzAllowClear
-                nzShowSearch
-                nzShowArrow
-                class="filter-select"
-              >
-                @for (product of gs.productList; track product) {
-                  <nz-option
-                    [nzLabel]="product?.name"
-                    [nzValue]="product?.id"
-                  ></nz-option>
+                      j
+                    ) {
+                      <hr class="value-driver-separator" />
+                    }
+                  </nz-collapse-panel>
                 }
-              </nz-select>
-            </div>
-          </div>
-
-          <nz-table
-            #documentsTable
-            [nzData]="displayDocuments"
-            [nzShowPagination]="false"
-            class="mt-4 inline-border-table"
-            [nzScroll]="{ x: 'auto' }"
-          >
-            <thead>
-            <tr>
-              <th nzWidth="7em">Sr. No.</th>
-              <th nzWidth="16em">Document Name</th>
-              <th nzWidth="7em">Products</th>
-              <th nzWidth="8em">Collaborators</th>
-              <th nzWidth="10em" class="text-center">Created At</th>
-              <th nzWidth="4em"></th>
-            </tr>
-            </thead>
-            <tbody>
-              @for (data of displayDocuments; track data; let i = $index) {
-                <tr [class.colored-tr]="i % 2 === 0">
-                  <td>{{ (documentPageIndex - 1) * documentpageSize + i + 1 }}</td>
-                  <td>{{ data?.document_name ?? "-" }}</td>
-                  <td class="text-underline">
-                  <span
-                    nz-popover
-                    [nzPopoverOverlayClassName]="'table-popover'"
-                    [nzPopoverContent]="productPopover"
-                    [nzPopoverPlacement]="'right'"
-                    class="cursor-pointer"
-                  >
-                    {{ data?.productList?.length ?? "-" }}
-                  </span>
-                    <ng-template #productPopover>
-                      {{ data?.productList?.length > 0 ? data?.productList?.join(', ') : "-" }}
-                    </ng-template>
-                  </td>
-                  <td class="">{{ data?.collaborators?.length ?? "-" }}</td>
-                  <td class="text-center">
-                    {{ (data?.created_at | date: "dd/MM/yyyy") ?? "-" }}
-                  </td>
-                  <td class="text-center">
-                  <span class="table-operation">
-                    <a
-                      nz-dropdown
-                      nzTrigger="click"
-                      class="operation"
-                      [nzDropdownMenu]="menu"
-                    >
-                      <span nz-icon nzType="ellipsis" class="font-20"></span>
-                    </a>
-                    <nz-dropdown-menu #menu="nzDropdownMenu">
-                      <ul nz-menu class="table-dropdown-menu">
-                        <li nz-menu-item [nzDisabled]="true">View</li>
-                        <li
-                          nz-menu-item
-                          (click)="onClickDocumentEdit(data)"
-                        >Edit</li>
-                      </ul>
-                    </nz-dropdown-menu>
-                  </span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </nz-table>
-          <nz-pagination
-            [nzPageIndex]="documentPageIndex"
-            [nzPageSize]="documentpageSize"
-            [nzTotal]="totalDocumentCount"
-            [nzShowTotal]="showTotalCount"
-            [nzItemRender]="renderItemTemplate"
-            (nzPageSizeChange)="documentpageSize = $event; onFilterDocuments()"
-            (nzPageIndexChange)="documentPageIndex = $event; onFilterDocuments()"
-          ></nz-pagination>
-          <ng-template #showTotalCount><span class="font-12 font-400"><span class="font-600">{{totalDocumentCount}}</span> results found.</span></ng-template>
-          <ng-template #renderItemTemplate let-type let-page="page">
-            @switch (type) {
-              @case ("page") {
-                <a class="font-12 font-400">{{ page }}</a>
-              }
-              @case ("prev") {
-                <a class="font-12 font-400"><span class="font-14" nz-icon nzType="left"></span> Previous</a>
-              }
-              @case ("next") {
-                <a class="font-12 font-400">Next <span class="font-14" nz-icon nzType="right"></span></a>
-              }
-              @case ("prev_5") {
-                <a class="font-12 font-400"><<</a>
-              }
-              @case ("next_5") {
-                <a class="font-12 font-400">>></a>
-              }
+              </nz-collapse>
             }
-          </ng-template>
-        </nz-tab>
-      }
+          }
+        </section>
+
+        <div class="d-flex justify-content-end">
+          <button nz-button class="form-primary-btn" [routerLink]="['/', globalRoutes.clients]">
+            {{ isView ? "Okay" : "Save" }}
+          </button>
+        </div>
+      </nz-tab>
     </nz-tabset>
   </nz-card>
 </section>

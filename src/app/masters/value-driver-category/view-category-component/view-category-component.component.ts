@@ -15,7 +15,7 @@ import {
 } from '../../../clients/shared/ClientApiPaths';
 import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
 import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
-import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 interface Metric {
   id: string;
@@ -60,7 +60,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
-      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
         console.log(route);
         const clientAdminId =
           +this.gs.userDetails?.id ??
@@ -68,7 +68,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         const documentId = +route['document-id'];
         const componentId = +route['component-id'];
 
-        if(isNaN(documentId) || isNaN(componentId)) {
+        if (isNaN(documentId) || isNaN(componentId)) {
           this.router.navigate(['/404']);
           return;
         }
@@ -90,7 +90,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           },
           {
             title: '-',
-            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}`
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}`,
           },
           {
             title: 'Value Driver',
@@ -433,7 +433,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.documentDetails = res;
 
-          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.document_name;
+          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title =
+            res?.document_name;
 
           this.onChangePhase(res?.planning_range);
         },
@@ -454,7 +455,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.valueDriverComponentDetails = res?.data;
 
-          this.gs.breadcrumbs[this.isClientAdmin ? 4 : 2].title = res?.data?.name;
+          this.gs.breadcrumbs[this.isClientAdmin ? 4 : 2].title =
+            res?.data?.name;
 
           this.valueDriverComponentDetails.challenge_details =
             this.gs.convertDeltaToHtml(res?.data?.challenges);
@@ -534,37 +536,39 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   }
 
   onGoBack() {
-    if(this.isClientAdmin) {
-      this.router.navigate([
-        '/' +
-        this.globalRoutes.client_admin + '/' +
-        this.globalRoutes.documents + '/' +
-        clientAdminRoutePaths.editDocument + '/' +
-        this.documentId
-      ], { queryParams: { tab: 3 } });
+    if (this.isClientAdmin) {
+      this.router.navigate(
+        [
+          '/' +
+            this.globalRoutes.client_admin +
+            '/' +
+            this.globalRoutes.documents +
+            '/' +
+            clientAdminRoutePaths.editDocument +
+            '/' +
+            this.documentId,
+        ],
+        { queryParams: { tab: 3 } },
+      );
     } else if (this.isDocumentView) {
+      this.router.navigate(
+        [
+          '/',
+          this.globalRoutes.documents,
+          documentRoutePaths.editDocument,
+          this.documentId,
+        ],
+        { queryParams: { tab: 3 } },
+      );
+    } else if (this.isClientView) {
       this.router.navigate([
         '/',
-        this.globalRoutes.documents,
-        documentRoutePaths.editDocument,
-        this.documentId,
+        this.globalRoutes.clients,
+        this.router.url?.includes(this.clientRoutePaths.viewClient)
+          ? this.clientRoutePaths.viewClient
+          : this.clientRoutePaths.editClient,
+        this.clientId,
       ], { queryParams: { tab: 3 } });
-    } else if (this.isClientView) {
-      if(this.router.url?.includes(this.clientRoutePaths.viewClient)) {
-        this.router.navigate([
-          '/',
-          this.globalRoutes.clients,
-          this.clientRoutePaths.viewClient,
-          this.clientId,
-        ]);
-      } else {
-        this.router.navigate([
-          '/',
-          this.globalRoutes.clients,
-          this.clientRoutePaths.editClient,
-          this.clientId,
-        ]);
-      }
     } else {
       this.router.navigate([
         '/',

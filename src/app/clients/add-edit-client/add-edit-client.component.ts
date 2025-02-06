@@ -85,15 +85,6 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     ];
     this.gs.gOptions = [];
 
-    if (this.router.url?.includes(this.globalRoutes.client_admin)) {
-      this.isClientAdmin = true;
-      this.clientAdminId = this.route.snapshot.params['id'];
-
-      this.getClientUsers();
-      this.getDocuments();
-      return;
-    }
-
     if (
       this.router.url?.includes(this.clientRoutes.editClient) ||
       this.router.url?.includes(this.clientRoutes.viewClient)
@@ -132,7 +123,6 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         this.getClientUsers();
         this.getClientInputAssumptions();
         this.getClientValueDrivers();
-        this.getDocuments();
       });
     } else {
       this.gs.breadcrumbs.push({
@@ -196,6 +186,11 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   }
 
   onSubmitGeneralForm() {
+    if(this.isView) {
+      this.tabIndex += 1;
+      return;
+    }
+
     if (this.generalInformationForm.invalid) {
       this.gs.markAllFieldsAsDirtyAndTouched(this.generalInformationForm);
       this.message.error('Marked fields are mandatory');
@@ -803,71 +798,6 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       this.editViewId,
       this.clientRoutes.viewComponent,
       clientComponent?.id,
-    ]);
-  }
-
-  documents: any[] = [];
-  displayDocuments: any[] = [];
-  filterDocumentSearch: string = '';
-  filterDocumentProduct: any = '';
-  totalDocumentCount = 0;
-  documentPageIndex = 1;
-  documentpageSize = 10;
-  isDocumentLoading = false;
-  getDocuments() {
-    this.isDocumentLoading = true;
-    this.http
-      .getApi(
-        `${clientApiPaths.clientDocumentDetails}/${this.isClientAdmin ? this.clientAdminId : this.editViewId}/`,
-      )
-      .subscribe({
-        next: (res: any) => {
-          this.documents = res;
-
-          this.documents?.forEach((data: any) => {
-            data.productList = data?.product?.map(
-              (product: any) => product?.name,
-            );
-          });
-
-          this.onFilterDocuments();
-          this.isDocumentLoading = false;
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.message.error(err?.error?.message ?? 'Something went wrong');
-          this.isDocumentLoading = false;
-        },
-      });
-  }
-
-  onFilterDocuments() {
-    let filteredData = this.documents?.filter((data: any) => {
-      return data?.document_name
-        ?.toLowerCase()
-        ?.includes(this.filterDocumentSearch?.toLowerCase());
-    });
-
-    if (this.filterDocumentProduct) {
-      filteredData = filteredData?.filter((data: any) => {
-        return (
-          data?.product?.findIndex(
-            (product: any) => product.id === this.filterDocumentProduct,
-          ) !== -1
-        );
-      });
-    }
-
-    this.totalDocumentCount = filteredData.length;
-    this.displayDocuments = filteredData.slice(
-      (this.documentPageIndex - 1) * this.documentpageSize,
-      this.documentPageIndex * this.documentpageSize,
-    );
-  }
-
-  onClickDocumentEdit(data: any) {
-    this.router.navigate([
-      `/${this.globalRoutes.client_admin}/${this.clientAdminId}/${clientAdminRoutePaths.editDocument}/${data?.id}`,
     ]);
   }
 
