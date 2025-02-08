@@ -2,12 +2,14 @@ import { Component, inject, OnInit } from '@angular/core';
 import { HttpService } from '../../../shared/services/http.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { DocumentsService } from '../../shared/services/documents.service';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { ActivatedRoute, Router } from '@angular/router';
 import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
-import {NzModalService} from 'ng-zorro-antd/modal';
-import {clients} from '../../../clients/shared/ClientApiPaths';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { clients } from '../../../clients/shared/ClientApiPaths';
+import { GlobalService } from '../../../shared/services/global.service';
+import { RoutePaths } from '../../../shared/RoutePaths';
 
 @Component({
   selector: 'app-settings',
@@ -21,8 +23,11 @@ export class SettingsComponent implements OnInit {
   readonly message = inject(NzMessageService);
   readonly modal = inject(NzModalService);
   readonly fb = inject(FormBuilder);
+  readonly gs = inject(GlobalService);
 
   readonly documentService = inject(DocumentsService);
+
+  globalRoutes = new RoutePaths();
 
   currentMode: string | undefined;
   documentId!: number;
@@ -30,6 +35,7 @@ export class SettingsComponent implements OnInit {
   isClientAdmin: boolean = false;
 
   ngOnInit() {
+    this.getUserList();
     this.route.params.subscribe((route: any) => {
       if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
         this.documentId = +route['document-id'];
@@ -47,8 +53,13 @@ export class SettingsComponent implements OnInit {
   }
 
   changeMode(mode: string) {
-    if(mode === 'Create a Copy') {
+    if (mode === 'Create a Copy') {
       this.isCopyModalVisible = true;
+      this.currentMode = undefined;
+      return;
+    } else if (mode === 'Transfer Ownership') {
+      this.transferOwnershipForm.reset();
+      this.isTransferModal = true;
       this.currentMode = undefined;
       return;
     }
@@ -78,7 +89,7 @@ export class SettingsComponent implements OnInit {
   });
   onSubmitFinancialSettings() {
     if (this.financialSettingsForm.invalid) {
-      this.message.error("Marked fields are mandatory");
+      this.message.error('Marked fields are mandatory');
       this.financialSettingsForm.markAllAsTouched();
       return;
     }
@@ -98,7 +109,7 @@ export class SettingsComponent implements OnInit {
       )
       .subscribe({
         next: (res) => {
-          this.documentService.getDocumentDetails(this.documentId, );
+          this.documentService.getDocumentDetails(this.documentId);
           this.message.success('Saved successfully');
           this.currentMode = undefined;
           this.financialSettingsForm.reset();
@@ -135,20 +146,126 @@ export class SettingsComponent implements OnInit {
   // Copy Modal
   isCopyModalVisible: boolean = false;
   onCopyDocument() {
-    this.http.postApi(`${documentsApiPaths.createCopy}/${this.documentId}/`, {}).subscribe({
-      next: (res: any) => {
-        this.message.success('Document copied successfully');
-        this.onModalClose();
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.message.error(err?.error?.message ?? 'Something went wrong.');
-      },
-    });
+    this.http
+      .postApi(`${documentsApiPaths.createCopy}/${this.documentId}/`, {})
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Document copied successfully');
+          this.onModalClose();
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong.');
+        },
+      });
   }
 
   onModalClose() {
     this.modal.closeAll();
+    this.addCollaboratorForm.reset();
+  }
+
+  // Collaborator Modal
+  isAddCollaboratorModal = false;
+  addCollaboratorForm = this.fb.group({
+    userId: [undefined, [Validators.required]],
+    type: ['read', [Validators.required]],
+  });
+  userList: any[] = [];
+  getUserList() {
+    this.http.getApi(`${documentsApiPaths.clientUserList}/`).subscribe({
+      next: (res: any) => {
+        this.userList = res;
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
+  }
+  onOpenModal() {
+    this.isAddCollaboratorModal = true;
+    this.addCollaboratorForm.reset();
+  }
+
+  onClickDeleteCollaborator(data: any) {}
+
+  onAddCollaborator() {
+    if (this.addCollaboratorForm.invalid) {
+      this.message.error('Marked fields are mandatory.');
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addCollaboratorForm);
+      return;
+    }
+
+    const formValue = this.addCollaboratorForm.value;
+
+    const data = {
+      client_user_id: formValue.userId,
+      read_collaborators: formValue.type === 'read',
+      write_collaborators: formValue.type === 'edit',
+    };
+
+    this.http
+      .postApi(
+        `${documentsApiPaths.manageCollaborators}/${this.documentId}/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Added collaborator successfully.');
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+
+    // console.log(this.addCollaboratorForm.value);
+  }
+
+  // Transfer Ownership
+  isTransferModal = false;
+  transferOwnershipForm = this.fb.group({
+    userId: [undefined, [Validators.required]],
+    confirm: [false, [Validators.required]],
+  });
+  onTransferOwnership() {
+    if (this.transferOwnershipForm.invalid) {
+      this.message.error('Marked fields are mandatory.');
+      this.gs.markAllFieldsAsDirtyAndTouched(this.transferOwnershipForm);
+      return;
+    }
+
+    const formValue = this.transferOwnershipForm.value;
+
+    if (!formValue.confirm) {
+      this.message.error('Please confirm');
+      return;
+    }
+
+    const data = {
+      new_client_user_id: formValue.userId,
+    };
+
+    this.http
+      .postApi(
+        `${documentsApiPaths.transferOwnership}/${this.documentId}/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Ownership transferred successfully.');
+          this.onModalClose();
+          if (!this.isClientAdmin) {
+            this.router.navigate(['/', this.globalRoutes.documents]);
+          }
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   settings: any[] = [
@@ -164,20 +281,9 @@ export class SettingsComponent implements OnInit {
       description: 'Duplicate this document to create a new version.',
     },
     {
-      icon: 'advance-settings.svg',
-      title: 'Advanced Settings',
-      description:
-        'Access and modify advanced configurations for this document.',
-    },
-    {
       icon: 'collaborators.svg',
       title: 'Manage Collaborators',
       description: 'Add, edit, or remove collaborators and assign their roles.',
-    },
-    {
-      icon: 'document-sharing.svg',
-      title: 'Document Sharing',
-      description: 'Set sharing options and permissions for this document.',
     },
     {
       icon: 'transfer.svg',
