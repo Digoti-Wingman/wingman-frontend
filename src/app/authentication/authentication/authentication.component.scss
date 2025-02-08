@@ -1,52 +1,68 @@
 .auth-container {
-    position: absolute;
-    top: 10%;
-    bottom: 10%;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .header {
-    font-size: 27.93px;
-    font-weight: 600;
-    line-height: 32.43px;
-    letter-spacing: 0.02em;
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #327e5f;
-    display: flex;
-    align-items: center;
+  font-size: 27.93px;
+  font-weight: 600;
+  line-height: 32.43px;
+  letter-spacing: 0.02em;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  color: #327e5f;
+  display: flex;
+  align-items: center;
 }
 
 .sub-header {
-    font-family: Poppins;
-    font-size: 32px;
-    font-weight: 600;
-    line-height: 48px;
-    letter-spacing: 0.30000001192092896px;
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 48px;
+  letter-spacing: 0.30000001192092896px;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
 }
 
 .note {
-    font-family: Poppins;
-    color: #5D5C5D;
-    font-weight: 300;
+  color: #5d5c5d;
+  font-weight: 300;
 }
 
-.lable {
-    font-family: Poppins;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 21px;
-    letter-spacing: -0.30000001192092896px;
-    text-align: left;
-    text-underline-position: from-font;
-    text-decoration-skip-ink: none;
-    color: #0E0E0E;
+.label {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: -0.30000001192092896px;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  color: #0e0e0e;
 }
 
 .text-end {
-    text-align: end;
+  text-align: end;
+}
+
+.otp-container {
+  display: flex;
+  gap: 10px; /* space between input boxes */
+  border: none;
+}
+
+.otp-container input {
+  width: 64px;
+  height: 64px;
+  text-align: center;
+  font-size: 24px;
+  outline: none !important;
+  border: 1px solid #CFCFCF;
+  border-radius: 4px;
+}
+
+.text-link {
+  color: #E7552F;
 }
