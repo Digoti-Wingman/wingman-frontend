@@ -7,7 +7,7 @@ export const positiveNumberPattern = /^[1-9]\d*(\.\d+)?$/;
 export const alphaNumericPattern = /^[a-zA-Z0-9]+$/g;
 export const alphaPattern = /^[a-zA-Z]+$/g;
 export const passwordPattern =
-  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/g;
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 export const datePattern = /^\d{4}-\d{2}-\d{2}$/g;
 export const timePattern = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/g;
 export const dateTimePattern =

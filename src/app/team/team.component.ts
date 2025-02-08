@@ -58,7 +58,7 @@ export class TeamComponent implements OnInit, OnDestroy {
     this.gs.gOptions = [
       {
         type: 'button',
-        title: '+ Create ',
+        title: '+ Invite ',
         // routerLink: '/masters/focus-geography/add',
         function: () => this.showModal(),
       },
