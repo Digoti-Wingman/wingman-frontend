@@ -80,6 +80,16 @@ export class SettingsComponent implements OnInit {
     }
   }
 
+  a= {
+    success: true,//boolean,
+    data: {
+      min: 10,
+      max: 20,
+      products: []
+    },
+    message: ''
+  };
+
   // Financial Settings
   financialSettingsForm: FormGroup = this.fb.group({
     financialHorizon: [null],

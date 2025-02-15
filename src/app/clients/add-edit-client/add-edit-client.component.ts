@@ -19,7 +19,7 @@ import {
   saveClientValueDriverComponent,
   userDetailsList,
 } from '../shared/ClientApiPaths';
-import {phonePattern, positiveNumberPattern, websitePattern} from '../../shared/global.variables';
+import {exportDataApiPath, phonePattern, positiveNumberPattern, websitePattern} from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { filter } from 'rxjs';
@@ -405,6 +405,27 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         this.message.error(error?.error?.message ?? 'Something went wrong');
       },
     });
+  }
+
+  onExportUserDetails() {
+    this.http
+      .getApi(`${clientApiPaths.client}/${this.editViewId}/${clientApiPaths.userDetailsExport}/`, {}, 'blob')
+      .subscribe({
+        next: (res: any) => {
+          const url = window.URL.createObjectURL(res);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${this.gs.breadcrumbs[1].title} Users.xlsx`;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   onSaveUserTab() {
