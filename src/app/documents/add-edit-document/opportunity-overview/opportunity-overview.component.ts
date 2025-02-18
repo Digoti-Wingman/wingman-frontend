@@ -62,10 +62,10 @@ export class OpportunityOverviewComponent implements OnInit {
       .getApi(`${documentsApiPaths.opportunityOverview}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.objectives = res?.objectives;
-          this.challenges = res?.challenges;
-          this.solutionCapabilities = res?.solution_capabilities;
-          this.customerStories = res?.customer_stories;
+          this.objectives = res?.data?.objectives;
+          this.challenges = res?.data?.challenges;
+          this.solutionCapabilities = res?.data?.solution_capabilities;
+          this.customerStories = res?.data?.customer_stories;
         },
         error: (error: any) => {
           if (error?.status !== 404) {

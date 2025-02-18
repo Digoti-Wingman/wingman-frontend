@@ -5,7 +5,7 @@
         router.url.includes(authRoutePath.first_time_login) ||
         router.url.includes(authRoutePath.login)
       ) {
-        <div class="col-md-6 d-md-block d-none">
+        <div class="col-md-6 d-md-flex justify-content-center align-items-center d-none">
           <nz-carousel
             nzAutoPlay
             nzDots
@@ -138,7 +138,7 @@
           </nz-card>
         </div>
       } @else {
-        <div class="col-md-6 d-md-block d-none">
+        <div class="col-md-6 d-md-flex justify-content-center align-items-center d-none">
           <img src="assets/images/forgot_password.svg" height="544" alt="" />
         </div>
         <div class="col-md-6">
@@ -318,7 +318,7 @@
                         <p>Password must contain at least 8 characters.</p>
                         <p>Password must contain at least one number.</p>
                         <p>Password must contain at least one uppercase letter, and one lowercase character.</p>
-                        <p>Password must contain at least one special character.</p>
+                        <p>Password must contain at least one special character({{ '@$!%*?&#' }}).</p>
                       </ng-container>
                     </ng-template>
                     <ng-template #suffixIconEyeNew>

@@ -185,7 +185,7 @@ export class DocumentPropertiesComponent implements OnInit {
                 '/',
                 this.globalRoutes.documents,
                 documentRoutePaths.editDocument,
-                res.id,
+                res.data?.id,
               ],
               {
                 queryParams: {

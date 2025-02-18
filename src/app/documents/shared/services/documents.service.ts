@@ -23,9 +23,9 @@ export class DocumentsService {
     this.isLoading = true;
     this.http.getApi(`${documentsApiPaths.documentDetails}/${id}/`).subscribe({
       next: (res: any) => {
-        this.documentDetails = res;
-        this.gs.breadcrumbs[!isClientAdmin ? 1 : 2].title = res?.document_name;
-        this.updateDetails(res);
+        this.documentDetails = res?.data;
+        this.gs.breadcrumbs[!isClientAdmin ? 1 : 2].title = res?.data?.document_name;
+        this.updateDetails(res?.data);
         this.isLoading = false;
       },
       error: (error: any) => {
