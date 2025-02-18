@@ -10,6 +10,7 @@ import { UsersComponent } from './users/users.component';
 import { RoutePaths } from '../shared/RoutePaths';
 import { DocumentsListComponent } from '../documents/documents-list/documents-list.component';
 import { routeGuard } from '../shared/guards/route.guard';
+import {TeamComponent} from '../team/team.component';
 
 const globalRoutes = new RoutePaths();
 
@@ -23,7 +24,7 @@ const routes: Routes = [
         canActivate: [routeGuard],
         data: {
           module: 'user',
-          path: '/' + globalRoutes.client_admin + '/' + globalRoutes.users,
+          path: `/${globalRoutes.client_admin}/${globalRoutes.users}`,
         },
       },
       {
@@ -32,9 +33,18 @@ const routes: Routes = [
         canActivate: [routeGuard],
         data: {
           module: 'document',
-          path: '/' + globalRoutes.client_admin + '/' + globalRoutes.documents,
+          path: `/${globalRoutes.client_admin}/${globalRoutes.documents}`,
         },
       },
+      {
+        path: globalRoutes.teams,
+        component: TeamComponent,
+        canActivate: [routeGuard],
+        data: {
+          module: 'internal_teams',
+          path: `/${globalRoutes.client_admin}/${globalRoutes.teams}`,
+        },
+      }
     ],
   },
   {

@@ -34,57 +34,10 @@ export class AppComponent implements OnInit {
   private readonly routePath = new RoutePaths();
 
   // Side navigation structure
-  sideNav: SideNavItem[] = [
-    // {
-    //   icon: 'dashboard.svg',
-    //   title: 'Dashboard',
-    //   routerLink: this.routePath.dashboard,
-    //   submenu: [],
-    // },
-    {
-      icon: 'masters.svg',
-      title: 'Master',
-      routerLink: this.routePath.masters,
-      submenu: this.getMasterSubmenu(),
-      accessName: 'master',
-    },
-    {
-      icon: 'clients.svg',
-      title: 'Clients',
-      routerLink: this.routePath.clients,
-      submenu: [],
-      accessName: 'client',
-    },
-    {
-      icon: 'team.svg',
-      title: 'Internal Teams',
-      routerLink: this.routePath.teams,
-      submenu: [],
-      accessName: 'internal_teams',
-    },
-    {
-      icon: 'users.svg',
-      title: 'Users',
-      routerLink: `${this.routePath.client_admin}/${this.routePath.users}`,
-      submenu: [],
-      accessName: 'user',
-    },
-    {
-      icon: 'documents.svg',
-      title: 'Documents',
-      routerLink: this.routePath.documents,
-      submenu: [],
-      accessName: 'document',
-    },
-    // {
-    //   icon: 'globe.svg',
-    //   title: 'Change Language',
-    //   routerLink: this.routePath.change_language,
-    //   submenu: [],
-    // },
-  ];
+  sideNav: SideNavItem[] = [];
 
   ngOnInit() {
+    this.sideNav = this.getMenuItems();
     this.titleService.setTitle(this.title);
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
@@ -95,15 +48,32 @@ export class AppComponent implements OnInit {
               this.gs.userDetails = response;
               localStorage.setItem('userDetails', JSON.stringify(response));
 
-              if(response.user === 'clientadmin') {
-                const documentIndex = this.sideNav.findIndex((item: SideNavItem)=> item.routerLink === this.routePath.documents);
-                if(documentIndex !== -1) this.sideNav[documentIndex].routerLink = `${this.routePath.client_admin}/${this.routePath.documents}`;
+              if (response.user === 'clientadmin' || response.user === 'clientinternalteam' ) {
+                const documentIndex = this.sideNav.findIndex(
+                  (item: SideNavItem) =>
+                    item.routerLink === this.routePath.documents,
+                );
+                if (documentIndex !== -1)
+                  this.sideNav[documentIndex].routerLink =
+                    `${this.routePath.client_admin}/${this.routePath.documents}`;
+
+                const teamsIndex = this.sideNav.findIndex(
+                  (item: SideNavItem) =>
+                    item.routerLink === this.routePath.teams,
+                );
+                if (teamsIndex !== -1) {
+                  this.sideNav[teamsIndex].routerLink =
+                    `${this.routePath.client_admin}/${this.routePath.teams}`;
+
+                  this.sideNav[teamsIndex].title = 'Team';
+                }
               }
             },
             error: (err: any) => {
               console.log(err);
               this.message.error(
-                err?.error?.message ?? 'Something went wrong while verifying user',
+                err?.error?.message ??
+                  'Something went wrong while verifying user',
               );
             },
           });
@@ -112,6 +82,58 @@ export class AppComponent implements OnInit {
         }
       }
     });
+  }
+
+  getMenuItems(): SideNavItem[] {
+    return [
+      // {
+      //   icon: 'dashboard.svg',
+      //   title: 'Dashboard',
+      //   routerLink: this.routePath.dashboard,
+      //   submenu: [],
+      // },
+      {
+        icon: 'masters.svg',
+        title: 'Master',
+        routerLink: this.routePath.masters,
+        submenu: this.getMasterSubmenu(),
+        accessName: 'master',
+      },
+      {
+        icon: 'clients.svg',
+        title: 'Clients',
+        routerLink: this.routePath.clients,
+        submenu: [],
+        accessName: 'client',
+      },
+      {
+        icon: 'users.svg',
+        title: 'Users',
+        routerLink: `${this.routePath.client_admin}/${this.routePath.users}`,
+        submenu: [],
+        accessName: 'user',
+      },
+      {
+        icon: 'documents.svg',
+        title: 'Documents',
+        routerLink: this.routePath.documents,
+        submenu: [],
+        accessName: 'document',
+      },
+      {
+        icon: 'team.svg',
+        title: 'Internal Teams',
+        routerLink: this.routePath.teams,
+        submenu: [],
+        accessName: 'internal_teams',
+      },
+      // {
+      //   icon: 'globe.svg',
+      //   title: 'Change Language',
+      //   routerLink: this.routePath.change_language,
+      //   submenu: [],
+      // },
+    ];
   }
 
   // Helper method to generate the submenu for "Master"
@@ -161,5 +183,7 @@ export class AppComponent implements OnInit {
 
   onLogout() {
     this.auth.logout('Logged out successfully');
+    this.sideNav = this.getMenuItems();
+    // window.location.reload();
   }
 }

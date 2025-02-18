@@ -20,9 +20,15 @@ export const routeGuard: CanActivateFn = (route, state) => {
   const userDetails = JSON.parse(<string>localStorage?.getItem('userDetails'));
   if (userDetails) {
     if (userDetails?.access_modules?.[moduleName] === false) {
-      if (userDetails?.user?.toLowerCase() === 'superuser') {
+      if (
+        userDetails?.user?.toLowerCase() === 'superuser' ||
+        userDetails?.user?.toLowerCase() === 'superuserinternalteam'
+      ) {
         router.navigate(['/', globalRoutes.masters, globalRoutes.industry]);
-      } else if (userDetails?.user?.toLowerCase() === 'clientadmin') {
+      } else if (
+        userDetails?.user?.toLowerCase() === 'clientadmin' ||
+        userDetails?.user?.toLowerCase() === 'clientinternalteam'
+      ) {
         router.navigate([
           '/' + globalRoutes.client_admin + '/' + globalRoutes.users,
         ]);
@@ -34,10 +40,27 @@ export const routeGuard: CanActivateFn = (route, state) => {
       // console.log(moduleName, userDetails?.user?.toLowerCase(), route.url[0].path);
       if (
         moduleName === 'document' &&
-        userDetails?.user?.toLowerCase() === 'clientadmin' &&
-        route?.data['path'] !== '/' + globalRoutes.client_admin + '/' + globalRoutes.documents
+        (
+          userDetails?.user?.toLowerCase() === 'clientadmin' ||
+          userDetails?.user?.toLowerCase() === 'clientinternalteam'
+        ) &&
+        route?.data['path'] !==
+          '/' + globalRoutes.client_admin + '/' + globalRoutes.documents
       ) {
-        router.navigate(['/' + globalRoutes.client_admin + '/' + globalRoutes.documents]);
+        router.navigate([
+          '/' + globalRoutes.client_admin + '/' + globalRoutes.documents,
+        ]);
+        return false;
+      }
+      if (
+        moduleName === 'teams' &&
+        userDetails?.user?.toLowerCase() === 'clientadmin' &&
+        route?.data['path'] !==
+          '/' + globalRoutes.client_admin + '/' + globalRoutes.users
+      ) {
+        router.navigate([
+          '/' + globalRoutes.client_admin + '/' + globalRoutes.users,
+        ]);
         return false;
       }
       if (

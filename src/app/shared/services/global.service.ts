@@ -122,7 +122,7 @@ export class GlobalService {
   getDocumentProductList() {
     this.http.getApi(`pro-ind-geo/`, { list: 'products' }).subscribe({
       next: (res: any) => {
-        this.productList = res?.products?.filter(
+        this.productList = res?.data?.products?.filter(
           (product: any) => !product.is_deleted,
         );
       },
@@ -139,7 +139,7 @@ export class GlobalService {
   getDocumentIndustryList() {
     this.http.getApi(`pro-ind-geo/`, { list: 'industries' }).subscribe({
       next: (res: any) => {
-        this.industryList = res?.industries?.filter(
+        this.industryList = res?.data?.industries?.filter(
           (industry: any) => !industry.is_deleted,
         );
       },
@@ -156,7 +156,7 @@ export class GlobalService {
   getDocumentGeographyList() {
     this.http.getApi(`pro-ind-geo/`, { list: 'geographies' }).subscribe({
       next: (res: any) => {
-        this.geographyList = res?.geographies?.filter(
+        this.geographyList = res?.data?.geographies?.filter(
           (geography: any) => !geography.is_deleted,
         );
       },
