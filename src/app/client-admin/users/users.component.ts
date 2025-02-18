@@ -152,7 +152,7 @@ export class UsersComponent implements OnInit, OnDestroy {
 
     const formValue = this.addEditUserForm.value;
     const data: any = {
-      client: this.clientId,
+      // client: this.clientId,
       client_username: formValue.name,
       client_user_role: formValue.role,
       client_mobile_no: formValue.mobileNo,

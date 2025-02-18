@@ -1,15 +1,16 @@
-import {Component, inject, OnDestroy, OnInit} from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MastersService } from '../masters/shared/services/masters.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../shared/services/global.service';
 import { Subscription } from 'rxjs';
 import { RoutePaths } from '../shared/RoutePaths';
-import {teamsApiPaths} from './shared/teamsApiPaths';
-import {HttpService} from '../shared/services/http.service';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {phonePattern} from '../shared/global.variables';
-import {NzModalService} from 'ng-zorro-antd/modal';
-import {DeleteConfirmationComponent} from '../shared/components/delete-confirmation/delete-confirmation.component';
+import { teamsApiPaths } from './shared/teamsApiPaths';
+import { HttpService } from '../shared/services/http.service';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import { phonePattern } from '../shared/global.variables';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { DeleteConfirmationComponent } from '../shared/components/delete-confirmation/delete-confirmation.component';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-team',
@@ -21,6 +22,8 @@ export class TeamComponent implements OnInit, OnDestroy {
   message = inject(NzMessageService);
   modal = inject(NzModalService);
   fb = inject(FormBuilder);
+  route = inject(ActivatedRoute);
+  router = inject(Router);
 
   gs = inject(GlobalService);
 
@@ -41,19 +44,40 @@ export class TeamComponent implements OnInit, OnDestroy {
   addEditMemberForm: FormGroup = this.fb.group({
     id: [undefined],
     username: [undefined, [Validators.required]],
-    designation: [undefined, [Validators.required]],
-    userType: [undefined, [Validators.required]],
-    mobileNo: [undefined, [Validators.required, Validators.pattern(phonePattern)]],
+    designation: [undefined, []],
+    // userType: [undefined, [Validators.required]],
+    mobileNo: [
+      undefined,
+      [Validators.required, Validators.pattern(phonePattern)],
+    ],
     email: [undefined, [Validators.required, Validators.email]],
   });
 
+  isClientAdmin = false;
+
   ngOnInit() {
-    this.gs.breadcrumbs = [
-      {
-        title: 'Internal Teams',
-        routerLink: `/${this.globalRoutes.teams}`,
-      },
-    ];
+    if (this.router.url.includes(this.globalRoutes.client_admin)) {
+      this.isClientAdmin = true;
+
+      this.gs.breadcrumbs = [
+        {
+          title: 'Teams',
+          routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.teams}`,
+        },
+      ];
+
+      this.getClientTeamMembers();
+    } else {
+      this.gs.breadcrumbs = [
+        {
+          title: 'Internal Teams',
+          routerLink: `/${this.globalRoutes.teams}`,
+        },
+      ];
+
+      this.getTeamMembers();
+      this.addEditMemberForm.addControl('isSuperUser', new FormControl(false, [Validators.required]));
+    }
 
     this.gs.gOptions = [
       {
@@ -63,7 +87,6 @@ export class TeamComponent implements OnInit, OnDestroy {
         function: () => this.showModal(),
       },
     ];
-    this.getTeamMembers();
   }
 
   getTeamMembers() {
@@ -80,6 +103,27 @@ export class TeamComponent implements OnInit, OnDestroy {
         );
       },
     });
+  }
+
+  getClientTeamMembers() {
+    const clientId =
+      this.gs.userDetails?.client_id ??
+      JSON.parse(<string>localStorage.getItem('userDetails'))?.client_id;
+    this.http
+      .getApi(`${teamsApiPaths.clientInternalTeams}/${clientId}`)
+      .subscribe({
+        next: (res: any) => {
+          this.teamMembers = res;
+          this.onFilter();
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(
+            err?.error?.message ??
+              'Something went wrong while fetching team members',
+          );
+        },
+      });
   }
 
   onFilter() {
@@ -124,7 +168,7 @@ export class TeamComponent implements OnInit, OnDestroy {
       id: data?.id,
       username: data?.username,
       designation: data?.designation,
-      userType: data?.user_type,
+      // userType: data?.user_type,
       mobileNo: data?.mobile_no,
       email: data?.email_id,
     });
@@ -133,21 +177,27 @@ export class TeamComponent implements OnInit, OnDestroy {
   }
 
   onChangeStatus(data: any, status: boolean) {
-    this.http
-      .postApi(
-        `${teamsApiPaths.internalTeams}/${data.id}/${status ? 'active' : 'inactive'}/`,
-        {},
-      )
-      .subscribe({
-        next: (res: any) => {
-          this.message.success('Status updated successfully');
-          this.getTeamMembers();
-        },
-        error: (error: any) => {
-          this.message.error(error?.error?.message ?? 'Something went wrong');
-          console.log(error)
-        },
-      });
+    let endpoint = '';
+    if (this.isClientAdmin) {
+      const clientId =
+        this.gs.userDetails?.client_id ??
+        JSON.parse(<string>localStorage.getItem('userDetails'))?.client_id;
+      endpoint = `${teamsApiPaths.clientInternalTeams}/${clientId}/${data.id}/${status ? 'active' : 'inactive'}/`;
+    } else {
+      endpoint = `${teamsApiPaths.internalTeams}/${data.id}/${status ? 'active' : 'inactive'}/`;
+    }
+    this.http.postApi(endpoint, {}).subscribe({
+      next: (res: any) => {
+        this.message.success('Status updated successfully');
+        this.isClientAdmin
+          ? this.getClientTeamMembers()
+          : this.getTeamMembers();
+      },
+      error: (error: any) => {
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+        console.log(error);
+      },
+    });
   }
 
   // Show modal
@@ -164,7 +214,7 @@ export class TeamComponent implements OnInit, OnDestroy {
   }
 
   onSubmit() {
-    if(this.isViewModal) {
+    if (this.isViewModal) {
       this.onModalClose();
       return;
     }
@@ -185,29 +235,53 @@ export class TeamComponent implements OnInit, OnDestroy {
     };
 
     if (this.isEditModal) {
-      this.http
-        .putApi(`${teamsApiPaths.internalTeams}/update/${formValue.id}/`, formData)
-        .subscribe({
-          next: (res: any) => {
-            this.message.success('Edited successfully');
-            this.getTeamMembers();
-            this.onModalClose();
-          },
-          error: (error: any) => {
-            this.message.error(error?.error?.message ?? 'Something went wrong');
-            console.log(error)
-          },
-        });
-    } else {
-      this.http.postApi(`${teamsApiPaths.internalTeams}/create/`, formData).subscribe({
+      let endpoint = '';
+      if (this.isClientAdmin) {
+        const clientId =
+          this.gs.userDetails?.client_id ??
+          JSON.parse(<string>localStorage.getItem('userDetails'))?.client_id;
+        endpoint = `${teamsApiPaths.clientInternalTeams}/${clientId}/${formValue.id}/update/`;
+        formData.client = clientId;
+      } else {
+        endpoint = `${teamsApiPaths.internalTeams}/update/${formValue.id}/`;
+        formData.is_superuser_internal_team = formValue.isSuperUser;
+      }
+      this.http.putApi(endpoint, formData).subscribe({
         next: (res: any) => {
-          this.message.success('Invited successfully');
-          this.getTeamMembers();
+          this.message.success('Edited successfully');
+          this.isClientAdmin
+            ? this.getClientTeamMembers()
+            : this.getTeamMembers();
           this.onModalClose();
         },
         error: (error: any) => {
           this.message.error(error?.error?.message ?? 'Something went wrong');
-          console.log(error)
+          console.log(error);
+        },
+      });
+    } else {
+      let endpoint = '';
+      if (this.isClientAdmin) {
+        const clientId =
+          this.gs.userDetails?.client_id ??
+          JSON.parse(<string>localStorage.getItem('userDetails'))?.client_id;
+        endpoint = `${teamsApiPaths.clientInternalTeams}/${clientId}/create/`;
+        formData.client = clientId;
+      } else {
+        endpoint = `${teamsApiPaths.internalTeams}/create/`;
+        formData.is_superuser_internal_team = formValue.isSuperUser;
+      }
+      this.http.postApi(endpoint, formData).subscribe({
+        next: (res: any) => {
+          this.message.success('Invited successfully');
+          this.isClientAdmin
+            ? this.getClientTeamMembers()
+            : this.getTeamMembers();
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+          console.log(error);
         },
       });
     }
@@ -232,18 +306,27 @@ export class TeamComponent implements OnInit, OnDestroy {
   }
 
   onDelete(data: any) {
-    this.http
-      .deleteApi(`${teamsApiPaths.internalTeams}/delete/${data.id}/`)
-      .subscribe({
-        next: (res: any) => {
-          this.message.success('Deleted successfully');
-          this.getTeamMembers();
-          this.modal.closeAll();
-        },
-        error: (error: any) => {
-          this.message.error(error?.error?.message ?? 'Something went wrong');
-        },
-      });
+    let endpoint = '';
+    if (this.isClientAdmin) {
+      const clientId =
+        this.gs.userDetails?.client_id ??
+        JSON.parse(<string>localStorage.getItem('userDetails'))?.client_id;
+      endpoint = `${teamsApiPaths.clientInternalTeams}/${clientId}/${data.id}/delete/`;
+    } else {
+      endpoint = `${teamsApiPaths.internalTeams}/delete/${data.id}/`;
+    }
+    this.http.deleteApi(endpoint).subscribe({
+      next: (res: any) => {
+        this.message.success('Deleted successfully');
+        this.isClientAdmin
+          ? this.getClientTeamMembers()
+          : this.getTeamMembers();
+        this.modal.closeAll();
+      },
+      error: (error: any) => {
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   ngOnDestroy(): void {

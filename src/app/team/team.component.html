@@ -39,19 +39,19 @@
       [nzShowSizeChanger]="false"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
-      [nzScroll]="{ x: 'auto' }"
+      [nzScroll]="{ x: '72rem' }"
     >
       <thead>
         <tr>
-          <th>Sr. No.</th>
-          <th>ID</th>
-          <th>User Name</th>
-          <th>Designation</th>
-          <th>User Type</th>
-          <th>Mobile No.</th>
-          <th>Email ID</th>
-          <th>Status</th>
-          <th></th>
+          <th nzWidth="6rem">Sr. No.</th>
+          <!-- <th> ID </th> -->
+          <th nzWidth="15rem">User Name</th>
+          <th nzWidth="9rem">Designation</th>
+          <th nzWidth="9rem">User Type</th>
+          <th nzWidth="10rem">Mobile No.</th>
+          <th nzWidth="15rem">Email ID</th>
+          <th nzWidth="6rem">Status</th>
+          <th nzWidth="5rem"></th>
         </tr>
       </thead>
       <tbody>
@@ -60,12 +60,21 @@
           [class.colored-tr]="i % 2 == 0"
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-          <td>{{ data?.id ?? "-" }}</td>
+          <!--          <td>{{ data?.id ?? "-" }}</td>-->
           <td>{{ data?.username ?? "-" }}</td>
-          <td>
-            {{ (data?.designation?.split("_")?.join(" ") | titlecase) ?? "-" }}
+          <td class="no-wrap">
+            <span
+              nz-tooltip
+              [nzTooltipColor]="'#FFF'"
+              [nzTooltipTitle]="designationTemplate"
+            >
+              {{ (data?.designation) ?? "-" }}
+            </span>
+            <ng-template #designationTemplate>
+              <span class="text-dark"> {{ data?.designation ?? '-' }} </span>
+            </ng-template>
           </td>
-          <td>{{ (data?.user_type | titlecase) ?? "-" }}</td>
+          <td>{{ data?.is_superuser_internal_team ? "Superuser" : "Normal User" }}</td>
           <td>{{ data?.mobile_no ?? "-" }}</td>
           <td>{{ data?.email_id ?? "-" }}</td>
           <td>
@@ -165,55 +174,42 @@
           </nz-form-item>
         </div>
 
-        <div class="col-12">
-          <nz-form-label nzNoColon>
-            Designation<span class="text-danger">*</span>
-          </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="designationError">
-              <nz-select
-                class="form-select"
-                nzPlaceHolder="Select Designation"
-                formControlName="designation"
-              >
-                <nz-option nzValue="superuser" nzLabel="Superuser"></nz-option>
-                <nz-option
-                  nzValue="normal_user"
-                  nzLabel="Normal User"
-                ></nz-option>
-                <nz-option nzValue="manager" nzLabel="Manager"></nz-option>
-              </nz-select>
-              <ng-template #designationError let-control>
-                @if (control?.hasError("required")) {
-                  Designation is required.
-                }
-              </ng-template>
-            </nz-form-control>
-          </nz-form-item>
-        </div>
+        @if(!isClientAdmin) {
+          <div class="col-12">
+            <nz-form-item>
+              <nz-form-control [nzErrorTip]="isSuperUserError">
+                <label
+                  nz-checkbox
+                  formControlName="isSuperUser"
+                >
+                  Is Superuser
+                </label>
+                <ng-template #isSuperUserError let-control>
+                  @if (control?.hasError("required")) {
+                    User Name is required.
+                  }
+                </ng-template>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        }
 
         <div class="col-12">
           <nz-form-label nzNoColon>
-            User Type<span class="text-danger">*</span>
+            Designation
           </nz-form-label>
           <nz-form-item>
-            <nz-form-control [nzErrorTip]="userTypeError">
-              <nz-select
-                class="form-select"
-                nzPlaceHolder="Select Type"
-                formControlName="userType"
-              >
-                <nz-option nzValue="developer" nzLabel="Developer"></nz-option>
-                <nz-option nzValue="qa" nzLabel="Quality Assurance"></nz-option>
-                <nz-option nzValue="support" nzLabel="Support"></nz-option>
-                <nz-option
-                  nzValue="operations"
-                  nzLabel="Operations"
-                ></nz-option>
-              </nz-select>
-              <ng-template #userTypeError let-control>
+            <nz-form-control [nzErrorTip]="designationError">
+              <input
+                nz-input
+                type="text"
+                placeholder="Enter designation"
+                class="form-input"
+                formControlName="designation"
+              />
+              <ng-template #designationError let-control>
                 @if (control?.hasError("required")) {
-                  User Type is required.
+                  Designation is required.
                 }
               </ng-template>
             </nz-form-control>

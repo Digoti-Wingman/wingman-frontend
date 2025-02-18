@@ -302,6 +302,12 @@ nz-table {
   .ant-table-thead > tr > th {
     padding: 6px 24px;
     border-bottom: none;
+    text-wrap: wrap;
+
+    &.no-wrap {
+      text-wrap: nowrap;
+      text-overflow: ellipsis;
+    }
   }
 
   .ant-table-tbody.border-top-tbody > tr > td{
