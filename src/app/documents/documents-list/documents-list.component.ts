@@ -86,7 +86,7 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
       .getApi(this.isClientAdmin ? `${clientAdminApiPaths.clientDocuments}/${this.clientId}/` : `${documentsApiPaths.documentDetails}/`)
       .subscribe({
         next: (res: any) => {
-          this.documents = res;
+          this.documents = res?.data ?? res;
           this.documents.forEach((document: any) => {
             document.productList = document?.product?.map(
               (product: any) => product?.name,

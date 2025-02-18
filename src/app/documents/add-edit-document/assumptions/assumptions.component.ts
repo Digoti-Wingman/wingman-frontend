@@ -61,8 +61,8 @@ export class AssumptionsComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          this.assumptionData = res;
-          this.totalVisibleProducts = res?.length;
+          this.assumptionData = res?.data ?? res;
+          this.totalVisibleProducts = res?.data?.length ?? res?.length;
           this.formatAssumptions();
           this.onFilter();
         },

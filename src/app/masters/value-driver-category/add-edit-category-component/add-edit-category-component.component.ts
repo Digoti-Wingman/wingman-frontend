@@ -514,7 +514,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
     this.http.getApi(`uom-assumptions/`, data).subscribe({
       next: (res: any) => {
-        this.documentUoMs = res.uoms;
+        this.documentUoMs = res.data?.uoms;
       },
       error: (error: any) => {
         console.log(error);
