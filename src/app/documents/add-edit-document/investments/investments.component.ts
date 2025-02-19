@@ -95,7 +95,7 @@ export class InvestmentsComponent implements OnInit {
       .getApi(`${documentsApiPaths.documentInvestments}/${this.documentId}`)
       .subscribe({
         next: (res: any) => {
-          this.investments = res?.investments;
+          this.investments = res?.data?.investments;
 
           [this.totalInvestments] = this.investments.splice(
             this.investments?.findIndex(

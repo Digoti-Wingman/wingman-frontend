@@ -426,7 +426,7 @@ export class SummaryComponent implements OnInit {
       .getApi(`${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.summaryTable = res;
+          this.summaryTable = res?.data?.non_monetized_value_driver_summaries ?? res?.non_monetized_value_driver_summaries;
         },
         error: (error: any) => {
           console.log(error);
@@ -557,7 +557,7 @@ export class SummaryComponent implements OnInit {
       .getApi(`${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.yearlyValuesByCategory = res;
+          this.yearlyValuesByCategory = res?.data?.non_monetized_value_driver_categories ?? res?.non_monetized_value_driver_categories;
         },
         error: (error: any) => {
           console.log(error);

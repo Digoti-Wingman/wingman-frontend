@@ -140,7 +140,7 @@ export class AddViewCommentComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          this.comments = res;
+          this.comments = res?.data ?? res;
         },
         error: (error: any) => {
           console.log(error);

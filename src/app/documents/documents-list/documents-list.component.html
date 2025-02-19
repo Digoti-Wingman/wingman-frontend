@@ -85,7 +85,7 @@
           @if(!isClientAdmin) {
             <td class="text-center"> {{ data?.self ? 'Yes' : 'No' }} </td>
           }
-          <td class="text-center">{{ (data?.total_collaborators | number: '1.0-0') ?? "-" }}</td>
+          <td class="text-center">{{ isClientAdmin ? ((data?.read_collaborators_list?.length ?? 0) + (data?.write_collaborators_list?.length ?? 0) ) : (data?.total_collaborators | number: '1.0-0') ?? "-" }}</td>
           <td class="text-center">
             @if(isClientAdmin) {
               <p> {{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }} </p>

@@ -431,12 +431,12 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       .getApi(`${documentsApiPaths.documentDetails}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.documentDetails = res;
+          this.documentDetails = res?.data;
 
           this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title =
-            res?.document_name;
+            res?.data?.document_name;
 
-          this.onChangePhase(res?.planning_range);
+          this.onChangePhase(res?.data?.planning_range);
         },
         error: (error: any) => {
           console.log(error);

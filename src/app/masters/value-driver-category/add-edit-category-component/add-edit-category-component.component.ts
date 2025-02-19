@@ -159,26 +159,27 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
         this.gs.gOptions = [];
 
-        this.searchChange$
-          .pipe(
-            debounceTime(500),
-            switchMap((name) => this.onSearchInputAssumption(name)),
-          )
-          .subscribe({
-            next: (res: any) => {
-              this.inputAssumptions = res?.data;
-            },
-            error: (error: any) => {
-              console.log(error);
-              // this.message.error(error?.error?.message ?? 'Something went wrong');
-            },
-          });
+        // this.searchChange$
+        //   .pipe(
+        //     debounceTime(500),
+        //     switchMap((name) => this.onSearchInputAssumption(name)),
+        //   )
+        //   .subscribe({
+        //     next: (res: any) => {
+        //       this.inputAssumptions = res?.data?.assumptions?.assumptions;
+        //       console.log('res add component', res)
+        //     },
+        //     error: (error: any) => {
+        //       console.log(error);
+        //       // this.message.error(error?.error?.message ?? 'Something went wrong');
+        //     },
+        //   });
         this.getDocumentDetails();
         return;
       }
 
       if (
-        this.router.url.includes(documentRoutePaths.editDocument) ||
+        this.router.url.includes(documentRoutePaths.editComponent) ||
         this.router.url.includes(clientAdminRoutePaths.editComponent)
       ) {
         if(this.router.url.includes(clientAdminRoutePaths.editComponent)) {
@@ -262,25 +263,10 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
         this.getDocumentDetails();
         this.getDocumentComponentDetails();
-
-        this.searchChange$
-          .pipe(
-            debounceTime(500),
-            switchMap((name) => this.onSearchInputAssumption(name)),
-          )
-          .subscribe({
-            next: (res: any) => {
-              this.inputAssumptions = res?.data;
-            },
-            error: (error: any) => {
-              console.log(error);
-              // this.message.error(error?.error?.message ?? 'Something went wrong');
-            },
-          });
         return;
       }
 
-      if (this.router.url.includes(this.clientRoutePaths.editClient)) {
+      if (this.router.url.includes(this.clientRoutePaths.editComponent)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.message.error('Invalid Operation');
           this.router.navigate(['/', this.globalRoutes.clients]);
@@ -489,7 +475,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
             )
             .subscribe({
               next: (res: any) => {
-                this.inputAssumptions = res?.assumptions;
+                this.inputAssumptions = res?.data?.assumptions?.assumptions;
               },
               error: (error: any) => {
                 console.log(error);
@@ -1814,6 +1800,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       data['dvdc_id'] = this.isDocumentAdd
         ? this.categoryId
         : this.valueDriverComponentDetails?.dvdc_id;
+      data['name'] = text;
 
       return this.http.getApi(`uom-assumptions/`, data);
     } else {
