@@ -10,6 +10,9 @@ import { NzModalService } from 'ng-zorro-antd/modal';
 import { clients } from '../../../clients/shared/ClientApiPaths';
 import { GlobalService } from '../../../shared/services/global.service';
 import { RoutePaths } from '../../../shared/RoutePaths';
+import {
+  DeleteConfirmationComponent
+} from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 
 @Component({
   selector: 'app-settings',
@@ -48,6 +51,7 @@ export class SettingsComponent implements OnInit {
 
     this.documentService.documentSubject.subscribe((value) => {
       if (value) {
+        this.collaborators = value?.collaborators;
       }
     });
   }
@@ -122,26 +126,7 @@ export class SettingsComponent implements OnInit {
   }
 
   // Collaborators
-  collaborators: any[] = [
-    {
-      name: 'Vipul Singh',
-      role: 'editor',
-      is_deleted: false,
-      email: 'singhvipul96@gmail.com',
-    },
-    {
-      name: 'Shyam Kunal',
-      role: 'viewer',
-      is_deleted: false,
-      email: 'singhvipul96@gmail.com',
-    },
-    {
-      name: 'Dheeraj Kumar',
-      role: 'editor',
-      is_deleted: false,
-      email: 'singhvipul96@gmail.com',
-    },
-  ];
+  collaborators: any[] = [];
 
   // Copy Modal
   isCopyModalVisible: boolean = false;
@@ -183,12 +168,11 @@ export class SettingsComponent implements OnInit {
       },
     });
   }
+
   onOpenModal() {
     this.isAddCollaboratorModal = true;
     this.addCollaboratorForm.reset();
   }
-
-  onClickDeleteCollaborator(data: any) {}
 
   onAddCollaborator() {
     if (this.addCollaboratorForm.invalid) {
@@ -213,6 +197,10 @@ export class SettingsComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.message.success('Added collaborator successfully.');
+          this.documentService.getDocumentDetails(
+            this.documentId,
+            this.documentService.isClientEdit
+          );
           this.onModalClose();
         },
         error: (error: any) => {
@@ -220,8 +208,64 @@ export class SettingsComponent implements OnInit {
           this.message.error(error?.error?.message ?? 'Something went wrong');
         },
       });
+  }
 
-    // console.log(this.addCollaboratorForm.value);
+  onChangeCollaboratorStatus(id: any, status: string) {
+    const data = {
+      client_user_id: id,
+      read_collaborators: status === 'viewer',
+      write_collaborators: status === 'editor',
+    };
+
+    this.http
+      .postApi(
+        `${documentsApiPaths.manageCollaborators}/${this.documentId}/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Updated successfully.');
+          this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientEdit);
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onClickDeleteCollaborator(data: any) {
+    const modal = this.modal.create({
+      nzContent: DeleteConfirmationComponent,
+      nzFooter: null,
+      nzData: {
+        title: 'Collaborator',
+        onConfirm: () => this.onDelete(data),
+        onCancel: () => modal.destroy(),
+      },
+      nzClosable: true,
+      nzCentered: true,
+      nzClassName: '',
+      nzTitle: 'Confirmation',
+      nzWidth: 450,
+      nzMaskClosable: true,
+    });
+  }
+
+  onDelete(data: any) {
+    this.http
+      .deleteApi(`${documentsApiPaths.manageCollaborators}/${this.documentId}/${data.id}/delete/`)
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Deleted successfully');
+          this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientEdit);
+          this.modal.closeAll();
+        },
+        error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
   }
 
   // Transfer Ownership

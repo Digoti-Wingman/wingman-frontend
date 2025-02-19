@@ -153,16 +153,16 @@
       [nzData]="collaborators"
       [nzShowPagination]="false"
       [nzShowSizeChanger]="false"
-      [nzScroll]="{ x: '50rem' }"
+      [nzScroll]="{ x: '480px' }"
+      [nzTableLayout]="'auto'"
       class="view-table"
     >
       <thead>
         <tr>
           <th class="text-center" nzWidth="6rem">Sr. No.</th>
-          <th>Collaborator Name</th>
-          <th class="text-center" nzWidth="7rem">Role</th>
-          <th class="text-center" nzWidth="7rem">Status</th>
+          <th nzWidth="auto">Collaborator Name</th>
           <th nzWidth="14rem">Email ID</th>
+          <th class="text-center" nzWidth="7rem">Role</th>
           <th class="text-center" nzWidth="4rem"></th>
         </tr>
       </thead>
@@ -173,30 +173,20 @@
             [class.last-tr]="i === collaborators.length - 1"
           >
             <td class="text-center">{{ i + 1 }}</td>
-            <td>{{ data?.name ?? "-" }}</td>
+            <td>{{ data?.client_username ?? "-" }}</td>
+            <td>{{ data?.client_email_id ?? "-" }}</td>
             <td class="px-2 text-center">
               <nz-select
                 class=""
                 nzPlaceHolder="Role"
                 nzBorderless
-                [ngModel]="data?.role"
+                [ngModel]="!data?.is_write ? 'viewer' : 'editor'"
+                (ngModelChange)="onChangeCollaboratorStatus(data?.id, $event)"
               >
                 <nz-option nzLabel="Editor" nzValue="editor"></nz-option>
                 <nz-option nzLabel="Viewer" nzValue="viewer"></nz-option>
               </nz-select>
             </td>
-            <td class="px-2 text-center">
-              <nz-select
-                class=""
-                nzPlaceHolder="Role"
-                nzBorderless
-                [ngModel]="data?.is_deleted"
-              >
-                <nz-option nzLabel="Active" [nzValue]="false"></nz-option>
-                <nz-option nzLabel="Inactive" [nzValue]="true"></nz-option>
-              </nz-select>
-            </td>
-            <td>{{ data?.email ?? "-" }}</td>
             <td class="text-center">
               <delete-icon
                 (click)="onClickDeleteCollaborator(data)"
@@ -209,6 +199,7 @@
   }
 </nz-card>
 
+<!-- Create Copy Modal -->
 <nz-modal
   [(nzVisible)]="isCopyModalVisible"
   [nzWidth]="450"
@@ -234,6 +225,7 @@
   </ng-container>
 </nz-modal>
 
+<!-- Transfer Ownership Modal -->
 <nz-modal
   nzCentered
   nzTitle="Transfer Ownership"
@@ -284,6 +276,7 @@
   </ng-container>
 </nz-modal>
 
+<!-- Add Collaborator Modal -->
 <nz-modal
   nzCentered
   nzTitle="Add Collaborator"

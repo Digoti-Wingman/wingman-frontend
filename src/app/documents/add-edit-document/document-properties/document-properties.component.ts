@@ -127,6 +127,7 @@ export class DocumentPropertiesComponent implements OnInit {
           if (this.documentService.editId) {
             this.documentService.getDocumentDetails(
               this.documentService.editId,
+              this.documentService.isClientEdit
             );
           }
         },
