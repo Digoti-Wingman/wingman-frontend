@@ -9,7 +9,7 @@
 
   <p class="font-16 font-500 mb-2">
     Total Monetary Benefits = &nbsp;
-    {{ (annualBenefit?.uom?.name | uppercase) ?? "-" }}
+    {{ isDocumentView ? (documentDetails?.currency | uppercase) :  (annualBenefit?.uom?.name | uppercase) ?? "-" }}
     {{ annualBenefit?.value ?? "-" }}
   </p>
   <p class="font-16 font-500">
@@ -115,7 +115,7 @@
               (item?.temporary_id !== "BLT"
                 ? isDocumentView
                   ? item?.document_input_assumption?.name
-                  : isClientView
+                  : isClientEdit
                     ? item?.client_input_assumption?.name
                     : item?.input_assumption_details?.name
                 : "Baseline Value") ?? "-"
@@ -129,7 +129,7 @@
               ((item?.temporary_id !== "BLT"
                 ? isDocumentView
                   ? item?.value
-                  : isClientView
+                  : isClientEdit
                     ? item?.client_input_assumption?.value
                     : item?.input_assumption_details?.value
                 : item?.value
@@ -273,7 +273,7 @@
         >
           <td>
             {{
-              isClientView
+              isClientEdit
                 ? phasingConfiguration?.client_phasing_details[0]
                     ?.phasing_config[i]
                 : phasingConfiguration?.phasing_details[0]?.phasing_config[i]
@@ -298,7 +298,7 @@
           >
             <td>
               {{
-                isClientView
+                isClientEdit
                   ? phase?.client_phasing_details[0]?.phasing_config?.length > 0
                     ? phase?.client_phasing_details[0]?.phasing_config[j]
                     : "-"
@@ -328,7 +328,8 @@
         >
           <td>
             {{
-              ((isClientView
+              ((
+                isClientEdit
                 ? annualBenefit?.client_phasing_details[0]?.phasing_config[i]
                 : annualBenefit?.phasing_details[0]?.phasing_config[i]
               ) | number: "1.0-2") ?? "-"

@@ -35,7 +35,7 @@
 
   <div class="table-container">
     <nz-table
-      #industryTable
+      #documentTable
       [nzData]="displayDocuments"
       [nzFrontPagination]="false"
       [nzPageIndex]="pageIndex"
@@ -48,15 +48,20 @@
     >
       <thead>
         <tr>
-          <th class="text-center" nzWidth="5rem">Sr. No.</th>
+          <th class="text-center" nzWidth="6rem">Sr. No.</th>
           <th nzWidth="11rem">Account Name</th>
           <th class="text-center" nzWidth="7rem">Products</th>
           <th nzWidth="12rem" class="text-wrap">Document Name</th>
-          @if(!isClientAdmin) {
-            <th class="text-center" nzWidth="5rem"> Owner </th>
+          @if (!isClientAdmin) {
+            <th class="text-center" nzWidth="6rem">Owner</th>
           }
-          <th class="text-center" nzWidth="8rem">Collaborators</th>
-          <th class="text-center" nzWidth="12rem">Created On @if(isClientAdmin) {/ By} </th>
+          <th class="text-center" nzWidth="10rem">Collaborators</th>
+          <th class="" nzWidth="12rem">
+            Created On
+            @if (isClientAdmin) {
+              / By
+            }
+          </th>
           <th class="text-center" nzWidth="4rem"></th>
         </tr>
       </thead>
@@ -82,16 +87,25 @@
             </ng-template>
           </td>
           <td>{{ data?.document_name ?? "-" }}</td>
-          @if(!isClientAdmin) {
-            <td class="text-center"> {{ data?.self ? 'Yes' : 'No' }} </td>
+          @if (!isClientAdmin) {
+            <td class="text-center">{{ data?.self ? "Yes" : "No" }}</td>
           }
-          <td class="text-center">{{ isClientAdmin ? ((data?.read_collaborators_list?.length ?? 0) + (data?.write_collaborators_list?.length ?? 0) ) : (data?.total_collaborators | number: '1.0-0') ?? "-" }}</td>
           <td class="text-center">
-            @if(isClientAdmin) {
-              <p> {{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }} </p>
-              <p class="text-overflow-ellipsis"> {{ (data?.created_by?.email) ?? '-' }} </p>
+            {{
+              isClientAdmin
+                ? (data?.read_collaborators_list?.length ?? 0) +
+                  (data?.write_collaborators_list?.length ?? 0)
+                : ((data?.total_collaborators | number: "1.0-0") ?? "-")
+            }}
+          </td>
+          <td class="">
+            @if (isClientAdmin) {
+              <p>{{ (data?.created_at | date: "dd/MM/yyyy") ?? "-" }}</p>
+              <p class="text-overflow-ellipsis">
+                {{ data?.created_by?.email ?? "-" }}
+              </p>
             } @else {
-              {{ (data?.created_at | date: "dd/MM/yyyy") ?? '-' }}
+              {{ (data?.created_at | date: "dd/MM/yyyy") ?? "-" }}
             }
           </td>
           <td class="text-center">
@@ -107,12 +121,21 @@
               <nz-dropdown-menu #menu="nzDropdownMenu">
                 <ul nz-menu class="table-dropdown-menu">
                   <!--                  <li nz-menu-item >View</li>-->
-                  <li
-                    nz-menu-item
-                    (click)="onClickEdit(data?.id)"
-                  >
-                    Edit
-                  </li>
+                  @if (
+                    data?.self ||
+                    isClientAdmin ||
+                    data?.read_collaborators ||
+                    data?.write_collaborators
+                  ) {
+                    <li nz-menu-item (click)="onClickView(data?.id)">View</li>
+                  }
+                  @if (
+                    data?.self ||
+                    isClientAdmin ||
+                    data?.write_collaborators
+                    ) {
+                    <li nz-menu-item (click)="onClickEdit(data?.id)">Edit</li>
+                  }
                   <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                 </ul>
               </nz-dropdown-menu>

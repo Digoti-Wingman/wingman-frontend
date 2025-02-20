@@ -44,15 +44,19 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   subCategoryName: string = '';
   componentId!: number;
 
+  isClientEdit: boolean = false;
   isClientView: boolean = false;
   clientId!: number;
   clientDetails: any;
 
   isDocumentView: boolean = false;
+  isDocumentEdit: boolean = false;
   documentId!: number;
   documentDetails: any;
 
   isClientAdmin: boolean = false;
+  isClientAdminView: boolean = false;
+  isClientAdminEdit: boolean = false;
   clientAdminId!: number;
 
   selectedPhase!: number;
@@ -60,7 +64,10 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
-      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (
+        this.router.url.includes(clientAdminRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.viewComponent)
+      ) {
         console.log(route);
         const clientAdminId =
           +this.gs.userDetails?.id ??
@@ -71,6 +78,14 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         if (isNaN(documentId) || isNaN(componentId)) {
           this.router.navigate(['/404']);
           return;
+        }
+
+        if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+          this.isClientAdminView = false;
+          this.isClientAdminEdit = true;
+        } else {
+          this.isClientAdminView = true;
+          this.isClientAdminEdit = false;
         }
 
         this.isDocumentView = true;
@@ -123,6 +138,10 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           return;
         }
 
+        if (this.router.url.includes(documentRoutePaths.editDocument)) {
+          this.isDocumentEdit = true;
+        }
+
         this.isDocumentView = true;
         this.documentId = +route['id'];
         this.componentId = +route['component-id'];
@@ -163,7 +182,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.isClientView = true;
+        this.isClientEdit = true;
         this.clientId = +route['id'];
         this.componentId = +route['component-id'];
 
@@ -188,7 +207,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
             type: 'button',
             title: 'Edit Component',
             isEditIcon: true,
-            routerLink: !this.isClientView
+            routerLink: !this.isClientEdit
               ? `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.componentId}`
               : `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}/${this.clientRoutePaths.editComponent}/${this.componentId}`,
           },
@@ -213,8 +232,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       this.getCategoryComponentDetails();
       this.getValueDriverCategoryDetails();
 
-      this.categoryName = 'Operational Efficiency';
-      this.subCategoryName = 'Rationalize Existing Systems';
+      this.categoryName = '-';
+      this.subCategoryName = '-';
 
       this.gs.breadcrumbs = [
         {
@@ -544,7 +563,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
             '/' +
             this.globalRoutes.documents +
             '/' +
-            clientAdminRoutePaths.editDocument +
+            (this.isClientAdminEdit
+              ? clientAdminRoutePaths.editDocument
+              : clientAdminRoutePaths.viewDocument) +
             '/' +
             this.documentId,
         ],
@@ -555,20 +576,25 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         [
           '/',
           this.globalRoutes.documents,
-          documentRoutePaths.editDocument,
+          this.isDocumentEdit
+            ? documentRoutePaths.editDocument
+            : documentRoutePaths.viewDocument,
           this.documentId,
         ],
         { queryParams: { tab: 3 } },
       );
-    } else if (this.isClientView) {
-      this.router.navigate([
-        '/',
-        this.globalRoutes.clients,
-        this.router.url?.includes(this.clientRoutePaths.viewClient)
-          ? this.clientRoutePaths.viewClient
-          : this.clientRoutePaths.editClient,
-        this.clientId,
-      ], { queryParams: { tab: 3 } });
+    } else if (this.isClientEdit) {
+      this.router.navigate(
+        [
+          '/',
+          this.globalRoutes.clients,
+          this.router.url?.includes(this.clientRoutePaths.viewClient)
+            ? this.clientRoutePaths.viewClient
+            : this.clientRoutePaths.editClient,
+          this.clientId,
+        ],
+        { queryParams: { tab: 3 } },
+      );
     } else {
       this.router.navigate([
         '/',

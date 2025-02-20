@@ -12,7 +12,7 @@
     </ng-template>
   </nz-tab>
   <nz-tab
-    [nzDisabled]="!isEdit && !isClientAdmin"
+    [nzDisabled]="!isEdit && !isView && !isClientAdmin"
     [nzTitle]="opportunityTabTemplate"
   >
     <ng-template #opportunityTabTemplate>
@@ -24,7 +24,7 @@
     </ng-template>
   </nz-tab>
   <nz-tab
-    [nzDisabled]="!isEdit && !isClientAdmin"
+    [nzDisabled]="!isEdit && !isView && !isClientAdmin"
     [nzTitle]="assumptionTabTemplate"
   >
     <ng-template #assumptionTabTemplate>
@@ -36,7 +36,7 @@
     </ng-template>
   </nz-tab>
   <nz-tab
-    [nzDisabled]="!isEdit && !isClientAdmin"
+    [nzDisabled]="!isEdit && !isView && !isClientAdmin"
     [nzTitle]="valueDriverTabTemplate"
   >
     <ng-template #valueDriverTabTemplate>
@@ -52,7 +52,7 @@
     </ng-template>
   </nz-tab>
   <nz-tab
-    [nzDisabled]="!isEdit && !isClientAdmin"
+    [nzDisabled]="!isEdit && !isView && !isClientAdmin"
     [nzTitle]="investmentTabTemplate"
   >
     <ng-template #investmentTabTemplate>
@@ -66,7 +66,7 @@
   <nz-tab
     [nzDisabled]="
       !documentService.documentDetails?.show_summary ||
-      (!isEdit && !isClientAdmin)
+      (!isEdit && !isView && !isClientAdmin)
     "
     [nzTitle]="summaryTabTemplate"
   >
@@ -89,17 +89,19 @@
       <app-summary></app-summary>
     </ng-template>
   </nz-tab>
-  <nz-tab
-    [nzDisabled]="!isEdit && !isClientAdmin"
-    [nzTitle]="settingsTabTemplate"
-  >
-    <ng-template #settingsTabTemplate>
-      <settings-icon [size]="18" color="" classes="mr-1"></settings-icon>
-      {{ "Settings" }}
-    </ng-template>
+  @if(!isView) {
+    <nz-tab
+      [nzDisabled]="!isEdit && !isClientAdmin"
+      [nzTitle]="settingsTabTemplate"
+    >
+      <ng-template #settingsTabTemplate>
+        <settings-icon [size]="18" color="" classes="mr-1"></settings-icon>
+        {{ "Settings" }}
+      </ng-template>
 
-    <ng-template nz-tab>
-      <app-settings></app-settings>
-    </ng-template>
-  </nz-tab>
+      <ng-template nz-tab>
+        <app-settings></app-settings>
+      </ng-template>
+    </nz-tab>
+  }
 </nz-tabset>

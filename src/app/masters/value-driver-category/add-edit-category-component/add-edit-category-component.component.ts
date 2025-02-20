@@ -1412,7 +1412,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           section_heading: 'phasing',
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
-          uom: phase?.uom,
+          uom: this.gs.units?.find((uom: any) => uom?.name === '%')?.id,
           phasing: this.selectedPhase > 0,
         };
 
@@ -1696,7 +1696,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           section_heading: 'phasing',
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
-          uom: phase?.uom,
+          uom: this.documentUoMs?.find((uom: any) => uom?.name === '%')?.id,
           phasing: this.selectedPhase > 0,
           phasing_details: [
             {

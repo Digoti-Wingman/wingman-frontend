@@ -171,6 +171,18 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
     }
   }
 
+  onClickView(id: number) {
+    if(this.isClientAdmin) {
+      this.router.navigate([
+        `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.viewDocument}/${id}`
+      ]);
+    } else {
+      this.router.navigate([
+        `/${this.globalRoutes.documents}/${documentRoutePaths.viewDocument}/${id}`
+      ]);
+    }
+  }
+
   ngOnDestroy() {
     this.gs.breadcrumbs = [];
     this.gs.gOptions = [];

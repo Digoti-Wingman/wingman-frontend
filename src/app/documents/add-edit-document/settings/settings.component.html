@@ -73,17 +73,27 @@
 
         <!-- Benefit Range -->
         <div class="col-md-6 col-xl-5">
-          <nz-form-label nzNoColon> Benefit Range </nz-form-label>
+          <nz-form-label nzNoColon> Benefit Range (%) </nz-form-label>
           <nz-form-item>
-            <nz-form-control>
+            <nz-form-control [nzErrorTip]="benefitRangeError">
               <input
                 nz-input
                 type="number"
                 placeholder="Enter %"
                 class="form-input"
                 formControlName="benefitRange"
+                min="0"
+                max="100"
               />
             </nz-form-control>
+            <ng-template #benefitRangeError let-control>
+              @if(control?.hasError('min')) {
+                Min value is 0.
+              }
+              @if(control?.hasError('max')) {
+                Max value is 100.
+              }
+            </ng-template>
           </nz-form-item>
         </div>
         <div class="col-12"></div>
@@ -109,17 +119,27 @@
 
         <!-- Cost of Capital -->
         <div class="col-md-6 col-xl-5">
-          <nz-form-label nzNoColon> Cost of Capital </nz-form-label>
+          <nz-form-label nzNoColon> Cost of Capital (%) </nz-form-label>
           <nz-form-item>
-            <nz-form-control>
+            <nz-form-control [nzErrorTip]="cocError">
               <input
                 nz-input
                 type="number"
                 placeholder="Enter Cost"
                 class="form-input"
                 formControlName="capitalCost"
+                min="0"
+                max="100"
               />
             </nz-form-control>
+            <ng-template #cocError let-control>
+              @if(control?.hasError('min')) {
+                Min value is 0.
+              }
+              @if(control?.hasError('max')) {
+                Max value is 100.
+              }
+            </ng-template>
           </nz-form-item>
         </div>
 

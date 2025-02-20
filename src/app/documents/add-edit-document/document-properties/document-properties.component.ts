@@ -8,6 +8,7 @@ import { documentRoutePaths } from '../../shared/DocumentRoutePaths';
 import { DocumentsService } from '../../shared/services/documents.service';
 import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-document-properties',
@@ -33,6 +34,10 @@ export class DocumentPropertiesComponent implements OnInit {
   ngOnInit() {
     this.createForm();
     this.getLists();
+
+    if(this.documentService.isView) {
+      this.propertiesForm.disable();
+    }
 
     this.documentService.documentSubject.subscribe((value: any) => {
       if (value) {
@@ -118,15 +123,15 @@ export class DocumentPropertiesComponent implements OnInit {
   onDeleteLogo() {
     this.http
       .deleteApi(
-        `${documentsApiPaths.documentDetails}/${this.documentService.editId}/delete-logo/`,
+        `${documentsApiPaths.documentDetails}/${this.documentService.editViewId}/delete-logo/`,
       )
       .subscribe({
         next: (res: any) => {
           this.selectedFile = null;
           this.propertiesForm.get('logo')?.patchValue(undefined);
-          if (this.documentService.editId) {
+          if (this.documentService.editViewId) {
             this.documentService.getDocumentDetails(
-              this.documentService.editId,
+              this.documentService.editViewId,
               this.documentService.isClientEdit
             );
           }
@@ -139,6 +144,37 @@ export class DocumentPropertiesComponent implements OnInit {
   }
 
   onSubmit() {
+    if(this.documentService.isView) {
+      if(this.documentService.isClientView) {
+
+        this.router.navigate(
+          [
+            `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.viewDocument}/${this.documentService.editViewId}`
+          ],
+          {
+            queryParams: {
+              tab: 1,
+            },
+          },
+        );
+      } else {
+        this.router.navigate(
+          [
+            '/',
+            this.globalRoutes.documents,
+            documentRoutePaths.viewDocument,
+            this.documentService.editViewId,
+          ],
+          {
+            queryParams: {
+              tab: 1,
+            },
+          },
+        );
+      }
+      return;
+    }
+
     if (this.propertiesForm.invalid) {
       this.message.error('Marked fields are mandatory');
       this.gs.markAllFieldsAsDirtyAndTouched(this.propertiesForm);
@@ -203,7 +239,7 @@ export class DocumentPropertiesComponent implements OnInit {
     } else {
       this.http
         .putApi(
-          `${documentsApiPaths.documentDetails}/${this.documentService.editId}/update/`,
+          `${documentsApiPaths.documentDetails}/${this.documentService.editViewId}/update/`,
           formData,
         )
         .subscribe({

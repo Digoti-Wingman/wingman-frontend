@@ -444,22 +444,24 @@
           [nzData]="summaryTable"
           [nzShowSizeChanger]="false"
           [nzShowPagination]="false"
-          [nzScroll]="{ x: 'auto' }"
+          [nzScroll]="{ x: '400' }"
           class="view-table"
         >
           <thead>
             <tr>
-              <th>Value Driver</th>
-              <th nzWidth="16em" class="text-center">Value</th>
-              <th nzWidth="8em" class="text-center">
-                <span
-                  nz-icon
-                  nzType="plus-circle"
-                  nzTheme="outline"
-                  class="text-white font-16 cursor-pointer"
-                  (click)="onOpenAddEditNonMonetizedSummaryModal(false)"
-                ></span>
-              </th>
+              <th nzWidth="16rem">Value Driver</th>
+              <th nzWidth="10rem" class="text-center">Value</th>
+              @if(!documentService.isView) {
+                <th nzWidth="8rem" class="text-center">
+                  <span
+                    nz-icon
+                    nzType="plus-circle"
+                    nzTheme="outline"
+                    class="text-white font-16 cursor-pointer"
+                    (click)="onOpenAddEditNonMonetizedSummaryModal(false)"
+                  ></span>
+                </th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -470,10 +472,12 @@
               >
                 <td>{{ data?.value_driver ?? "-" }}</td>
                 <td class="text-center">{{ data?.value ?? "-" }}</td>
-                <td class="text-center">
-                  <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedSummaryModal(true, data)"></edit-icon>
-                  <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteSummary(data)"></delete-icon>
-                </td>
+                @if(!documentService.isView) {
+                  <td class="text-center">
+                    <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedSummaryModal(true, data)"></edit-icon>
+                    <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteSummary(data)"></delete-icon>
+                  </td>
+                }
               </tr>
             }
           </tbody>
@@ -487,25 +491,27 @@
           [nzData]="yearlyValuesByCategory"
           [nzShowSizeChanger]="false"
           [nzShowPagination]="false"
-          [nzScroll]="{ x: 'auto' }"
+          [nzScroll]="{ x: '840px' }"
           class="view-table"
         >
           <thead>
             <tr>
-              <th nzWidth="18em">Benefit Category</th>
-              <th nzWidth="15em" class="">Value Driver</th>
+              <th nzWidth="18rem">Benefit Category</th>
+              <th nzWidth="15rem" class="">Value Driver</th>
               @for (item of horizonArray; track item; let i = $index) {
-                <th nzWidth="8em" class="text-center">Year {{ i + 1 }}</th>
+                <th nzWidth="8rem" class="text-center">Year {{ i + 1 }}</th>
               }
-              <th nzWidth="8em" class="text-center">
-                <span
-                  nz-icon
-                  nzType="plus-circle"
-                  nzTheme="outline"
-                  class="text-white font-16 cursor-pointer"
-                  (click)="onOpenAddEditNonMonetizedCategoryModal(false)"
-                ></span>
-              </th>
+              @if(!documentService.isView) {
+                <th nzWidth="8rem" class="text-center">
+                  <span
+                    nz-icon
+                    nzType="plus-circle"
+                    nzTheme="outline"
+                    class="text-white font-16 cursor-pointer"
+                    (click)="onOpenAddEditNonMonetizedCategoryModal(false)"
+                  ></span>
+                </th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -519,10 +525,12 @@
                 @for (item of data?.years; track item; let i = $index) {
                   <td class="text-center">{{ item ?? "-" }}</td>
                 }
-                <td class="text-center">
-                  <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedCategoryModal(true, data)"></edit-icon>
-                  <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteCategory(data)"></delete-icon>
-                </td>
+                @if(!documentService.isView) {
+                  <td class="text-center">
+                    <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedCategoryModal(true, data)"></edit-icon>
+                    <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteCategory(data)"></delete-icon>
+                  </td>
+                }
               </tr>
             }
           </tbody>

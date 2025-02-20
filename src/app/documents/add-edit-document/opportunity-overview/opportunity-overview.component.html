@@ -12,13 +12,15 @@
     } @else {
       <p class="text-be">(No Data)</p>
     }
-    <span
-      class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-      (click)="onOpenAddEditPointModal('objectives')"
-    >
-      <edit-icon [size]="14" color=""></edit-icon>
-      Edit
-    </span>
+    @if(!documentService.isView) {
+      <span
+        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+        (click)="onOpenAddEditPointModal('objectives')"
+      >
+        <edit-icon [size]="14" color=""></edit-icon>
+        Edit
+      </span>
+    }
   </div>
 
   <p class="text-secondary font-18 font-600"> Challenges </p>
@@ -28,13 +30,15 @@
     } @else {
       <p class="text-be">(No Data)</p>
     }
-    <span
-      class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-      (click)="onOpenAddEditPointModal('challenges')"
-    >
-      <edit-icon [size]="14" color=""></edit-icon>
-      Edit
-    </span>
+    @if(!documentService.isView) {
+      <span
+        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+        (click)="onOpenAddEditPointModal('challenges')"
+      >
+        <edit-icon [size]="14" color=""></edit-icon>
+        Edit
+      </span>
+    }
   </div>
 
   <p class="text-secondary font-18 font-600"> Solution Capabilities </p>
@@ -44,13 +48,15 @@
     } @else {
       <p class="text-be">(No Data)</p>
     }
-    <span
-      class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-      (click)="onOpenAddEditPointModal('solution_capabilities')"
-    >
-      <edit-icon [size]="14" color=""></edit-icon>
-      Edit
-    </span>
+    @if(!documentService.isView) {
+      <span
+        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+        (click)="onOpenAddEditPointModal('solution_capabilities')"
+      >
+        <edit-icon [size]="14" color=""></edit-icon>
+        Edit
+      </span>
+    }
   </div>
 
   <p class="text-secondary font-18 font-600"> Customer Stories </p>
@@ -60,13 +66,15 @@
     } @else {
       <p class="text-be">(No Data)</p>
     }
-    <span
-      class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-      (click)="onOpenAddEditPointModal('customer_stories')"
-    >
-      <edit-icon [size]="14" color=""></edit-icon>
-      Edit
-    </span>
+    @if(!documentService.isView) {
+      <span
+        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+        (click)="onOpenAddEditPointModal('customer_stories')"
+      >
+        <edit-icon [size]="14" color=""></edit-icon>
+        Edit
+      </span>
+    }
   </div>
 
   <div class="col-md-6 px-0">
