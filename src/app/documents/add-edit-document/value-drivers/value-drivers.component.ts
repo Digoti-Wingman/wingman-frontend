@@ -161,6 +161,7 @@ export class ValueDriversComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.getDocumentValueDrivers();
+          this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
         },
         error: (error: any) => {
           console.log(error);
@@ -266,6 +267,7 @@ export class ValueDriversComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.getDocumentValueDrivers();
+          this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
         },
         error: (error: any) => {
           console.log(error);
