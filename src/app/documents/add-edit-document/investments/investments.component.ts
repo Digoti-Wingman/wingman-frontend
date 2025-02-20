@@ -157,6 +157,7 @@ export class InvestmentsComponent implements OnInit {
             this.message.success('Added successfully');
             this.addEditInvestmentForm.reset();
             this.getInvestmentsData();
+            this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
             this.totalCalculatedAmount = 0;
           },
           error: (error: any) => {
@@ -177,6 +178,7 @@ export class InvestmentsComponent implements OnInit {
             this.addEditInvestmentForm.reset();
             this.isEditInvestment = false;
             this.getInvestmentsData();
+            this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
             this.totalCalculatedAmount = 0;
           },
           error: (error: any) => {

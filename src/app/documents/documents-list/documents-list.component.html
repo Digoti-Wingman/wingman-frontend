@@ -136,7 +136,9 @@
                     ) {
                     <li nz-menu-item (click)="onClickEdit(data?.id)">Edit</li>
                   }
-                  <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
+                  @if(data?.self) {
+                    <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
+                  }
                 </ul>
               </nz-dropdown-menu>
             </span>

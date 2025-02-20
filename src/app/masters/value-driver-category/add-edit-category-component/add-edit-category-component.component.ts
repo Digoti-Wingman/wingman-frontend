@@ -460,8 +460,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
           if (this.isDocumentAdd) {
             this.addEditComponentForm.patchValue({
-              industry: res?.industry[0]?.industry_id ?? undefined,
-              geography: res?.geography[0]?.geography_id ?? undefined,
+              industry: res?.data?.industry[0]?.industry_id ?? undefined,
+              geography: res?.data?.geography[0]?.geography_id ?? undefined,
             });
           }
 
