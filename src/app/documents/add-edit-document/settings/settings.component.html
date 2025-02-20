@@ -42,7 +42,10 @@
 
     <hr class="dashed-hr" />
 
-    <form [formGroup]="financialSettingsForm" (ngSubmit)="onSubmitFinancialSettings()">
+    <form
+      [formGroup]="financialSettingsForm"
+      (ngSubmit)="onSubmitFinancialSettings()"
+    >
       <div class="row">
         <!-- Financial Horizon -->
         <div class="col-md-6 col-xl-5">
@@ -70,24 +73,36 @@
 
         <!-- Benefit Range -->
         <div class="col-md-6 col-xl-5">
-          <nz-form-label nzNoColon> Benefit Range </nz-form-label>
+          <nz-form-label nzNoColon> Benefit Range (%) </nz-form-label>
           <nz-form-item>
-            <nz-form-control>
+            <nz-form-control [nzErrorTip]="benefitRangeError">
               <input
                 nz-input
                 type="number"
                 placeholder="Enter %"
                 class="form-input"
                 formControlName="benefitRange"
+                min="0"
+                max="100"
               />
             </nz-form-control>
+            <ng-template #benefitRangeError let-control>
+              @if(control?.hasError('min')) {
+                Min value is 0.
+              }
+              @if(control?.hasError('max')) {
+                Max value is 100.
+              }
+            </ng-template>
           </nz-form-item>
         </div>
         <div class="col-12"></div>
 
         <!-- Implementation Speed -->
         <div class="col-md-6 col-xl-5">
-          <nz-form-label nzNoColon> Implementation Speed (Months) </nz-form-label>
+          <nz-form-label nzNoColon>
+            Implementation Speed (Months)
+          </nz-form-label>
           <nz-form-item>
             <nz-form-control>
               <input
@@ -104,17 +119,27 @@
 
         <!-- Cost of Capital -->
         <div class="col-md-6 col-xl-5">
-          <nz-form-label nzNoColon> Cost of Capital </nz-form-label>
+          <nz-form-label nzNoColon> Cost of Capital (%) </nz-form-label>
           <nz-form-item>
-            <nz-form-control>
+            <nz-form-control [nzErrorTip]="cocError">
               <input
                 nz-input
                 type="number"
                 placeholder="Enter Cost"
                 class="form-input"
                 formControlName="capitalCost"
+                min="0"
+                max="100"
               />
             </nz-form-control>
+            <ng-template #cocError let-control>
+              @if(control?.hasError('min')) {
+                Min value is 0.
+              }
+              @if(control?.hasError('max')) {
+                Max value is 100.
+              }
+            </ng-template>
           </nz-form-item>
         </div>
 
@@ -138,21 +163,27 @@
 
     <hr class="dashed-hr" />
 
+    <div class="d-flex justify-content-end mb-3">
+      <button nz-button class="cancel-btn" (click)="onOpenModal()">
+        + Add Collaborator
+      </button>
+    </div>
+
     <nz-table
       [nzData]="collaborators"
       [nzShowPagination]="false"
       [nzShowSizeChanger]="false"
-      [nzScroll]="{ x: 'auto' }"
+      [nzScroll]="{ x: '480px' }"
+      [nzTableLayout]="'auto'"
       class="view-table"
     >
       <thead>
         <tr>
-          <th>Sr. No.</th>
-          <th>Collaborator Name</th>
-          <th>Role</th>
-          <th>Status</th>
-          <th>Email ID</th>
-          <th></th>
+          <th class="text-center" nzWidth="6rem">Sr. No.</th>
+          <th nzWidth="auto">Collaborator Name</th>
+          <th nzWidth="14rem">Email ID</th>
+          <th class="text-center" nzWidth="7rem">Role</th>
+          <th class="text-center" nzWidth="4rem"></th>
         </tr>
       </thead>
       <tbody>
@@ -161,48 +192,25 @@
             [class.colored-tr]="i % 2 !== 0"
             [class.last-tr]="i === collaborators.length - 1"
           >
-            <td>{{ i + 1 }}</td>
-            <td>{{ data?.name ?? "-" }}</td>
-            <td>
+            <td class="text-center">{{ i + 1 }}</td>
+            <td>{{ data?.client_username ?? "-" }}</td>
+            <td>{{ data?.client_email_id ?? "-" }}</td>
+            <td class="px-2 text-center">
               <nz-select
                 class=""
                 nzPlaceHolder="Role"
                 nzBorderless
-                [ngModel]="data?.role"
+                [ngModel]="!data?.is_write ? 'viewer' : 'editor'"
+                (ngModelChange)="onChangeCollaboratorStatus(data?.id, $event)"
               >
                 <nz-option nzLabel="Editor" nzValue="editor"></nz-option>
                 <nz-option nzLabel="Viewer" nzValue="viewer"></nz-option>
               </nz-select>
             </td>
-            <td>
-              <nz-select
-                class=""
-                nzPlaceHolder="Role"
-                nzBorderless
-                [ngModel]="data?.is_deleted"
-              >
-                <nz-option nzLabel="Active" [nzValue]="false"></nz-option>
-                <nz-option nzLabel="Inactive" [nzValue]="true"></nz-option>
-              </nz-select>
-            </td>
-            <td>{{ data?.email ?? "-" }}</td>
-            <td>
-              <span class="table-operation">
-                <a
-                  nz-dropdown
-                  nzTrigger="click"
-                  class="operation"
-                  [nzDropdownMenu]="menu"
-                >
-                  <span nz-icon nzType="ellipsis" class="font-20"></span>
-                </a>
-                <nz-dropdown-menu #menu="nzDropdownMenu">
-                  <ul nz-menu class="table-dropdown-menu">
-                    <li nz-menu-item>Activity Log</li>
-                    <li nz-menu-item>Delete</li>
-                  </ul>
-                </nz-dropdown-menu>
-              </span>
+            <td class="text-center">
+              <delete-icon
+                (click)="onClickDeleteCollaborator(data)"
+              ></delete-icon>
             </td>
           </tr>
         }
@@ -211,6 +219,7 @@
   }
 </nz-card>
 
+<!-- Create Copy Modal -->
 <nz-modal
   [(nzVisible)]="isCopyModalVisible"
   [nzWidth]="450"
@@ -221,11 +230,131 @@
   (nzOnCancel)="onModalClose()"
 >
   <ng-container *nzModalContent>
-    <p class="font-14 font-400"> Are you sure you want to make a copy of the document? </p>
+    <p class="font-14 font-400">
+      Are you sure you want to make a copy of the document?
+    </p>
 
     <div class="d-flex justify-content-end mt-4">
-      <button nz-button class="cancel-btn mr-2" (click)="onModalClose()">Cancel</button>
-      <button nz-button class="delete-btn" (click)="onCopyDocument()">Copy</button>
+      <button nz-button class="cancel-btn mr-2" (click)="onModalClose()">
+        Cancel
+      </button>
+      <button nz-button class="delete-btn" (click)="onCopyDocument()">
+        Copy
+      </button>
     </div>
+  </ng-container>
+</nz-modal>
+
+<!-- Transfer Ownership Modal -->
+<nz-modal
+  nzCentered
+  nzTitle="Transfer Ownership"
+  [(nzVisible)]="isTransferModal"
+  [nzWidth]="450"
+  [nzFooter]="null"
+  [nzMaskClosable]="false"
+  (nzOnCancel)="onModalClose()"
+>
+  <ng-container *nzModalContent>
+    <form
+      [formGroup]="transferOwnershipForm"
+      (ngSubmit)="onTransferOwnership()"
+    >
+      <nz-form-label nzNoColon> Transfer Ownership To </nz-form-label>
+      <nz-form-item>
+        <nz-form-control>
+          <nz-select
+            class="form-select"
+            nzPlaceHolder="Select User"
+            formControlName="userId"
+            [nzAllowClear]="false"
+          >
+            @for (user of userList; track user; let i = $index) {
+              <nz-option
+                [nzLabel]="
+                  user?.client_username + ' | ' + user?.client_email_id
+                "
+                [nzValue]="user?.id"
+              ></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-control>
+          <label nz-checkbox formControlName="confirm">
+            I confirm, that I no longer will be the owner of this document.
+          </label>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="d-flex justify-content-end mt-4">
+        <button nz-button class="delete-btn">Transfer</button>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<!-- Add Collaborator Modal -->
+<nz-modal
+  nzCentered
+  nzTitle="Add Collaborator"
+  [(nzVisible)]="isAddCollaboratorModal"
+  [nzWidth]="500"
+  [nzFooter]="null"
+  [nzMaskClosable]="false"
+  (nzOnCancel)="onModalClose()"
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="addCollaboratorForm" (ngSubmit)="onAddCollaborator()">
+      <nz-form-label nzNoColon> Select User </nz-form-label>
+      <nz-form-item>
+        <nz-form-control>
+          <nz-select
+            class="form-select"
+            nzPlaceHolder="Select User"
+            formControlName="userId"
+            [nzAllowClear]="false"
+          >
+            @for (user of userList; track user; let i = $index) {
+              <nz-option
+                [nzLabel]="
+                  user?.client_username + ' | ' + user?.client_email_id
+                "
+                [nzValue]="user?.id"
+              ></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-label nzNoColon> Choose Role </nz-form-label>
+      <hr class="mt-0" />
+      <nz-form-item>
+        <nz-form-control>
+          <nz-radio-group formControlName="type">
+            <label nz-radio nzValue="read" class="d-flex">
+              <span class="font-16 font-500"> Read </span>
+              <p class="font-12 text-be">
+                Recommended for users who want to view or discuss their
+                document.
+              </p>
+            </label>
+            <label nz-radio nzValue="edit" class="d-flex mt-2">
+              <span class="font-16 font-500"> Editor </span>
+              <p class="font-12 text-be">
+                Recommended for users who want to edit/make changes to the
+                document
+              </p>
+            </label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="d-flex justify-content-end mt-4">
+        <button nz-button class="delete-btn">Add</button>
+      </div>
+    </form>
   </ng-container>
 </nz-modal>

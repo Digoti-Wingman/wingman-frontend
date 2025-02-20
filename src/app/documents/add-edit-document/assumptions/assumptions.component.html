@@ -103,7 +103,9 @@
                 <th class="text-center" nzWidth="108px">Geography</th>
                 <th class="text-center" nzWidth="120px">Value</th>
                 <th class="text-center" nzWidth="108px">Unit</th>
-                <th nzWidth="56px"></th>
+                @if(!documentService.isView) {
+                  <th nzWidth="56px"></th>
+                }
               </tr>
             </thead>
             <tbody>
@@ -191,11 +193,13 @@
                   <td class="text-center">
                     {{ (item?.uom?.name | uppercase) ?? "-" }}
                   </td>
-                  <td>
-                    <edit-icon
-                      (click)="onOpenEditAssumptionModal(item)"
-                    ></edit-icon>
-                  </td>
+                  @if(!documentService.isView) {
+                    <td>
+                      <edit-icon
+                        (click)="onOpenEditAssumptionModal(item)"
+                      ></edit-icon>
+                    </td>
+                  }
                 </tr>
               }
             </tbody>

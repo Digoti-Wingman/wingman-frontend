@@ -30,7 +30,7 @@ const routes: Routes = [
         },
       },
       {
-        path: route_path.forgot_password,
+        path: route_path.forgot_reset_password,
         component: AuthenticationComponent,
         // canActivate: [CustomPermissionsGuard],
         data: {
@@ -40,7 +40,7 @@ const routes: Routes = [
         },
       },
       {
-        path: route_path.reset_password,
+        path: route_path.otp_verification,
         component: AuthenticationComponent,
         // canActivate: [CustomPermissionsGuard],
         data: {

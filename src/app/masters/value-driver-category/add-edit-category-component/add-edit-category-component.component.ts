@@ -159,26 +159,27 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
         this.gs.gOptions = [];
 
-        this.searchChange$
-          .pipe(
-            debounceTime(500),
-            switchMap((name) => this.onSearchInputAssumption(name)),
-          )
-          .subscribe({
-            next: (res: any) => {
-              this.inputAssumptions = res?.data;
-            },
-            error: (error: any) => {
-              console.log(error);
-              // this.message.error(error?.error?.message ?? 'Something went wrong');
-            },
-          });
+        // this.searchChange$
+        //   .pipe(
+        //     debounceTime(500),
+        //     switchMap((name) => this.onSearchInputAssumption(name)),
+        //   )
+        //   .subscribe({
+        //     next: (res: any) => {
+        //       this.inputAssumptions = res?.data?.assumptions?.assumptions;
+        //       console.log('res add component', res)
+        //     },
+        //     error: (error: any) => {
+        //       console.log(error);
+        //       // this.message.error(error?.error?.message ?? 'Something went wrong');
+        //     },
+        //   });
         this.getDocumentDetails();
         return;
       }
 
       if (
-        this.router.url.includes(documentRoutePaths.editDocument) ||
+        this.router.url.includes(documentRoutePaths.editComponent) ||
         this.router.url.includes(clientAdminRoutePaths.editComponent)
       ) {
         if(this.router.url.includes(clientAdminRoutePaths.editComponent)) {
@@ -214,6 +215,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
             },
             {
               title: 'Value Driver',
+              routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${documentId}`,
+              queryParams: { tab: 3 }
             },
             {
               title: '-',
@@ -262,25 +265,10 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
         this.getDocumentDetails();
         this.getDocumentComponentDetails();
-
-        this.searchChange$
-          .pipe(
-            debounceTime(500),
-            switchMap((name) => this.onSearchInputAssumption(name)),
-          )
-          .subscribe({
-            next: (res: any) => {
-              this.inputAssumptions = res?.data;
-            },
-            error: (error: any) => {
-              console.log(error);
-              // this.message.error(error?.error?.message ?? 'Something went wrong');
-            },
-          });
         return;
       }
 
-      if (this.router.url.includes(this.clientRoutePaths.editClient)) {
+      if (this.router.url.includes(this.clientRoutePaths.editComponent)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.message.error('Invalid Operation');
           this.router.navigate(['/', this.globalRoutes.clients]);
@@ -465,15 +453,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.documentDetails = res;
-          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.document_name;
+          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.data?.document_name;
 
           this.getDocumentUoMs();
           this.addEditComponentForm.get('phase')?.patchValue(res?.planning_range);
 
           if (this.isDocumentAdd) {
             this.addEditComponentForm.patchValue({
-              industry: res?.industry[0]?.industry_id ?? undefined,
-              geography: res?.geography[0]?.geography_id ?? undefined,
+              industry: res?.data?.industry[0]?.industry_id ?? undefined,
+              geography: res?.data?.geography[0]?.geography_id ?? undefined,
             });
           }
 
@@ -489,7 +477,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
             )
             .subscribe({
               next: (res: any) => {
-                this.inputAssumptions = res?.assumptions;
+                this.inputAssumptions = res?.data?.assumptions?.assumptions;
               },
               error: (error: any) => {
                 console.log(error);
@@ -514,7 +502,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
     this.http.getApi(`uom-assumptions/`, data).subscribe({
       next: (res: any) => {
-        this.documentUoMs = res.uoms;
+        this.documentUoMs = res.data?.uoms;
       },
       error: (error: any) => {
         console.log(error);
@@ -1426,7 +1414,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           section_heading: 'phasing',
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
-          uom: phase?.uom,
+          uom: this.gs.units?.find((uom: any) => uom?.name === '%')?.id,
           phasing: this.selectedPhase > 0,
         };
 
@@ -1710,7 +1698,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           section_heading: 'phasing',
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
-          uom: phase?.uom,
+          uom: this.documentUoMs?.find((uom: any) => uom?.name === '%')?.id,
           phasing: this.selectedPhase > 0,
           phasing_details: [
             {
@@ -1814,6 +1802,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       data['dvdc_id'] = this.isDocumentAdd
         ? this.categoryId
         : this.valueDriverComponentDetails?.dvdc_id;
+      data['name'] = text;
 
       return this.http.getApi(`uom-assumptions/`, data);
     } else {
@@ -1847,7 +1836,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   createAssumptionForm(data?: any) {
     return this.fb.group({
       name: [undefined, [Validators.required]],
-      value: [undefined, [Validators.required]],
+      value: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern)]],
       uom: [undefined, [Validators.required]],
       industry: [
         [...this.addEditComponentForm.get('industry')?.value],

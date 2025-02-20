@@ -2,17 +2,18 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthenticationAPIPaths } from '../../authentication/shared/AuthenticationAPIPaths';
+import { authenticationApiPaths } from '../../authentication/shared/AuthenticationAPIPaths';
 import { AuthService } from '../services/auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
 
-  const authApiPath = new AuthenticationAPIPaths();
-
   if (
-    req.url.includes(authApiPath.post_register_user) ||
-    req.url.includes(authApiPath.post_login)
+    req.url.includes(authenticationApiPaths.post_register_user) ||
+    req.url.includes(authenticationApiPaths.post_login) ||
+    req.url.includes(authenticationApiPaths.reset_password) ||
+    req.url.includes(authenticationApiPaths.resend_otp) ||
+    req.url.includes(authenticationApiPaths.password_verify)
   ) {
     return next(req);
   }

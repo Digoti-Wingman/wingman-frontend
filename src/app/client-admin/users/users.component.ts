@@ -7,7 +7,7 @@ import {GlobalService} from '../../shared/services/global.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {clientAdminApiPaths} from '../shared/ClientAdminApiPaths';
 import {RoutePaths} from '../../shared/RoutePaths';
-import {clientUser} from '../../clients/shared/ClientApiPaths';
+import {clientApiPaths, clientUser} from '../../clients/shared/ClientApiPaths';
 import {phonePattern} from '../../shared/global.variables';
 
 @Component({
@@ -50,6 +50,12 @@ export class UsersComponent implements OnInit, OnDestroy {
     ];
 
     this.gs.gOptions = [
+      {
+        type: 'link',
+        title: 'Export',
+        icon: 'download',
+        function: () => this.onExportUserDetails(),
+      },
       {
         type: 'button',
         title: 'Add User',
@@ -123,7 +129,6 @@ export class UsersComponent implements OnInit, OnDestroy {
 
     this.addEditUserForm = this.fb.group({
       name: [data?.client_username ?? undefined, [Validators.required]],
-      role: [data?.client_user_role ?? undefined, [Validators.required]],
       mobileNo: [
         data?.client_mobile_no ?? undefined,
         [Validators.pattern(phonePattern)],
@@ -146,9 +151,8 @@ export class UsersComponent implements OnInit, OnDestroy {
 
     const formValue = this.addEditUserForm.value;
     const data: any = {
-      client: this.clientId,
+      // client: this.clientId,
       client_username: formValue.name,
-      client_user_role: formValue.role,
       client_mobile_no: formValue.mobileNo,
       client_email_id: formValue.email,
       is_deleted: false,
@@ -212,6 +216,27 @@ export class UsersComponent implements OnInit, OnDestroy {
           this.modal.closeAll();
         },
         error: (error: any) => {
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  onExportUserDetails() {
+    this.http
+      .getApi(`${clientApiPaths.client}/${this.clientId}/${clientApiPaths.userDetailsExport}/`, {}, 'blob')
+      .subscribe({
+        next: (res: any) => {
+          const url = window.URL.createObjectURL(res);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Wingman - Users.xlsx`;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+        },
+        error: (error: any) => {
+          console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
         },
       });

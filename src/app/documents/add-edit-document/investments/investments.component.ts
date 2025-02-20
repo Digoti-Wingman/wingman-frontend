@@ -59,7 +59,10 @@ export class InvestmentsComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
-      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (
+        this.router.url.includes(clientAdminRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.viewDocument)
+      ) {
         this.documentId = +route['document-id'];
         this.clientAdminId = +route['id'];
       } else {
@@ -95,7 +98,7 @@ export class InvestmentsComponent implements OnInit {
       .getApi(`${documentsApiPaths.documentInvestments}/${this.documentId}`)
       .subscribe({
         next: (res: any) => {
-          this.investments = res?.investments;
+          this.investments = res?.data?.investments;
 
           [this.totalInvestments] = this.investments.splice(
             this.investments?.findIndex(
@@ -125,6 +128,11 @@ export class InvestmentsComponent implements OnInit {
   }
 
   onAddSaveInvestment() {
+    if(this.documentService.isView) {
+      this.message.error('Cannot add or edit investments in view mode!');
+      return;
+    }
+
     if (this.addEditInvestmentForm.invalid) {
       this.message.error('Marked fields are mandatory.');
       this.gs.markAllFieldsAsDirtyAndTouched(this.addEditInvestmentForm);
@@ -149,6 +157,7 @@ export class InvestmentsComponent implements OnInit {
             this.message.success('Added successfully');
             this.addEditInvestmentForm.reset();
             this.getInvestmentsData();
+            this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
             this.totalCalculatedAmount = 0;
           },
           error: (error: any) => {
@@ -169,6 +178,7 @@ export class InvestmentsComponent implements OnInit {
             this.addEditInvestmentForm.reset();
             this.isEditInvestment = false;
             this.getInvestmentsData();
+            this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
             this.totalCalculatedAmount = 0;
           },
           error: (error: any) => {

@@ -86,7 +86,7 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
       .getApi(this.isClientAdmin ? `${clientAdminApiPaths.clientDocuments}/${this.clientId}/` : `${documentsApiPaths.documentDetails}/`)
       .subscribe({
         next: (res: any) => {
-          this.documents = res;
+          this.documents = res?.data ?? res;
           this.documents.forEach((document: any) => {
             document.productList = document?.product?.map(
               (product: any) => product?.name,
@@ -167,6 +167,18 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
     } else {
       this.router.navigate([
         `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${id}`
+      ]);
+    }
+  }
+
+  onClickView(id: number) {
+    if(this.isClientAdmin) {
+      this.router.navigate([
+        `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.viewDocument}/${id}`
+      ]);
+    } else {
+      this.router.navigate([
+        `/${this.globalRoutes.documents}/${documentRoutePaths.viewDocument}/${id}`
       ]);
     }
   }

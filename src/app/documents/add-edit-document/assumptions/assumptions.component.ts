@@ -7,6 +7,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
 import {FormBuilder, Validators} from '@angular/forms';
 import {positiveNumberPattern} from '../../../shared/global.variables';
+import {DocumentsService} from '../../shared/services/documents.service';
 
 @Component({
   selector: 'app-assumptions',
@@ -21,6 +22,7 @@ export class AssumptionsComponent implements OnInit {
 
   gs = inject(GlobalService);
   http = inject(HttpService);
+  documentService = inject(DocumentsService);
 
   documentId!: number;
   clientAdminId!: number;
@@ -38,7 +40,10 @@ export class AssumptionsComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
-      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if(
+        this.router.url.includes(clientAdminRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.viewDocument)
+      ) {
         this.documentId = +route['document-id'];
         this.clientAdminId = +route['id'];
       } else {
@@ -61,8 +66,8 @@ export class AssumptionsComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          this.assumptionData = res;
-          this.totalVisibleProducts = res?.length;
+          this.assumptionData = res?.data ?? res;
+          this.totalVisibleProducts = res?.data?.length ?? res?.length;
           this.formatAssumptions();
           this.onFilter();
         },

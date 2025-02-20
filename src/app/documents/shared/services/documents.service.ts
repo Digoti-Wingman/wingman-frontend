@@ -13,8 +13,10 @@ export class DocumentsService {
 
   isLoading: boolean = false;
   isEdit: boolean = false;
-  editId: number | undefined = undefined;
+  isView: boolean = false;
+  editViewId: number | undefined = undefined;
   isClientEdit: boolean = false;
+  isClientView: boolean = false;
   clientAdminId: number | undefined = undefined;
   documentDetails: any;
   documentSubject = new BehaviorSubject<any>(undefined);
@@ -23,9 +25,9 @@ export class DocumentsService {
     this.isLoading = true;
     this.http.getApi(`${documentsApiPaths.documentDetails}/${id}/`).subscribe({
       next: (res: any) => {
-        this.documentDetails = res;
-        this.gs.breadcrumbs[!isClientAdmin ? 1 : 2].title = res?.document_name;
-        this.updateDetails(res);
+        this.documentDetails = res?.data;
+        this.gs.breadcrumbs[!isClientAdmin ? 1 : 2].title = res?.data?.document_name;
+        this.updateDetails(res?.data);
         this.isLoading = false;
       },
       error: (error: any) => {

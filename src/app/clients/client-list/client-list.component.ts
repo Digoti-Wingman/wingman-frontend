@@ -43,13 +43,6 @@ export class ClientListComponent implements OnInit, OnDestroy {
     ];
     this.gs.gOptions = [
       {
-        type: 'link',
-        title: 'Import/Export',
-        icon: 'upload',
-        function: () => null,
-        routerLink: this.routePaths.addClient,
-      },
-      {
         type: 'button',
         title: '+ Add New Client ',
         routerLink:

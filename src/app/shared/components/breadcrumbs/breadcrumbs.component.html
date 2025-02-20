@@ -4,6 +4,7 @@
       @for (item of globalService.breadcrumbs; track item) {
         <nz-breadcrumb-item
           [routerLink]="item.routerLink ? [item.routerLink] : []"
+          [queryParams]="item.queryParams ?? {}"
           class="cursor-pointer"
         >
           {{ item.title }}

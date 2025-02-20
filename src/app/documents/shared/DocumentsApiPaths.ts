@@ -18,4 +18,7 @@ export const documentsApiPaths = {
   nonMonetizedSummary: 'non-monetized-value-driver-summary',
   nonMonetizedCategory: 'non-monetized-value-driver-category',
   createCopy: 'create-document-copy',
+  clientUserList: 'client-users-details-list',
+  manageCollaborators: 'manage-collaborators',
+  transferOwnership: 'document-transfer-ownership',
 };

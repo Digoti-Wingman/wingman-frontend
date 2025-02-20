@@ -7,6 +7,7 @@ import { RoutePaths } from '../../../shared/RoutePaths';
 import { HttpService } from '../../../shared/services/http.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import {positiveNumberPattern} from '../../../shared/global.variables';
 
 @Component({
   selector: 'app-add-edit-assumption',
@@ -32,7 +33,6 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
   readonly globalRoutes = new RoutePaths();
   readonly mastersApiPaths = new MastersApiPaths();
 
-  uomOptions = ['Kilograms', 'Liters', 'Meters', 'Pieces'];
   products = ['CRM', 'HRMS', 'APP'];
   industries = [
     'Manufacturing',
@@ -104,7 +104,7 @@ export class AddEditAssumptionComponent implements OnInit, OnDestroy {
     return this.fb.group({
       name: [undefined, Validators.required],
       uom: [undefined, Validators.required],
-      value: [undefined, Validators.required],
+      value: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern)]],
       product: [undefined, Validators.required],
       industry: [undefined, Validators.required],
       geography: [undefined, Validators.required],

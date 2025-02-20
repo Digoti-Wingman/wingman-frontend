@@ -7,8 +7,8 @@
   </div> -->
 
 <nz-card nzBorderless nzHoverable>
-  <div class="row align-items-center mb-3">
-    <div class="col-md-4">
+  <div class="row row-gap-12 align-items-center mb-3">
+    <div class="col-md-4 col-xl-3">
       <nz-input-group [nzPrefix]="suffixIconSearch" class="filter-input-group">
         <input
           type="text"
@@ -22,7 +22,7 @@
         <span nz-icon nzType="search"></span>
       </ng-template>
     </div>
-    <div class="col-md-2">
+    <div class="col-md-4 col-xl-3">
       <nz-select
         nzMode="multiple"
         [nzMaxTagCount]="1"
@@ -41,7 +41,7 @@
         </nz-option>
       </nz-select>
     </div>
-    <div class="col-md-2">
+    <div class="col-md-4 col-xl-3">
       <nz-select
         nzMode="multiple"
         [nzMaxTagCount]="1"
@@ -60,7 +60,7 @@
         </nz-option>
       </nz-select>
     </div>
-    <div class="col-md-2">
+    <div class="col-md-4 col-xl-3">
       <nz-select
         nzMode="multiple"
         [nzMaxTagCount]="1"
@@ -79,7 +79,7 @@
         </nz-option>
       </nz-select>
     </div>
-    <div class="col-md-2">
+    <div class="col-md-4 col-xl-3">
       <nz-select
         class="filter-select w-100"
         nzPlaceHolder="Filter by Status"
@@ -100,21 +100,21 @@
       [nzData]="displayList"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
-      [nzScroll]="{ x: 'auto' }"
+      [nzScroll]="{ x: '1400px' }"
     >
       <thead>
         <tr>
-          <th>Sr. No.</th>
-          <th>ID</th>
-          <th>Name</th>
-          <th>UoM</th>
-          <th>Value</th>
-          <th>Products</th>
-          <th>Industry</th>
-          <th>Focus Geography</th>
-          <th>Created On/By</th>
-          <th>Status</th>
-          <th></th>
+          <th nzWidth="6rem">Sr. No.</th>
+          <th nzWidth="6rem">ID</th>
+          <th nzWidth="15rem">Name</th>
+          <th nzWidth="6rem">UoM</th>
+          <th nzWidth="8rem">Value</th>
+          <th nzWidth="8rem">Products</th>
+          <th nzWidth="8rem">Industry</th>
+          <th nzWidth="8rem">Geography</th>
+          <th nzWidth="12rem">Created On/By</th>
+          <th nzWidth="6rem">Status</th>
+          <th nzWidth="5rem"></th>
         </tr>
       </thead>
       <tbody>

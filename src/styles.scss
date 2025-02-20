@@ -302,6 +302,12 @@ nz-table {
   .ant-table-thead > tr > th {
     padding: 6px 24px;
     border-bottom: none;
+    text-wrap: wrap;
+
+    &.no-wrap {
+      text-wrap: nowrap;
+      text-overflow: ellipsis;
+    }
   }
 
   .ant-table-tbody.border-top-tbody > tr > td{
@@ -987,14 +993,14 @@ nz-tabset.green-tabs {
   border: 1px solid #CFCFCF !important;
 }
 
-.otp-container {
-  width: 83px !important;
-  height: 79px !important;
-  border-radius: 5px !important;
-  border: 1px solid #CFCFCF !important;
-  font-size: 50px !important;
-  text-align: center;
-}
+//.otp-container {
+//  width: 83px !important;
+//  height: 79px !important;
+//  border-radius: 5px !important;
+//  border: 1px solid #CFCFCF !important;
+//  font-size: 50px !important;
+//  text-align: center;
+//}
 
 .blue-note {
   background-color: #0B70BF12;

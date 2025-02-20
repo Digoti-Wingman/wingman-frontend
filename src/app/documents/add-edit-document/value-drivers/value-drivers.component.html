@@ -82,13 +82,15 @@
                       "
                     />
                   </div>
-                  <div class="col-auto">
-                    <button
-                      nz-button
-                      nzType="primary"
-                      (click)="onClickAddValueDriver(i, j)"
-                    > + Add Value Driver </button>
-                  </div>
+                  @if(!documentService.isView) {
+                    <div class="col-auto">
+                      <button
+                        nz-button
+                        nzType="primary"
+                        (click)="onClickAddValueDriver(i, j)"
+                      > + Add Value Driver </button>
+                    </div>
+                  }
                 </div>
               </div>
 
@@ -114,6 +116,7 @@
                       <nz-switch
                         [ngModel]="checkAllSelection(i, j)"
                         (ngModelChange)="postSaveAllComponents(i, j, $event)"
+                        [nzDisabled]="documentService.isView"
                       ></nz-switch>
                     </th>
                   </tr>
@@ -182,6 +185,7 @@
                           (ngModelChange)="
                             postSaveValueDriverComponent(i, j, k, $event)
                           "
+                          [nzDisabled]="documentService.isView"
                         ></nz-switch>
                       </td>
                     </tr>

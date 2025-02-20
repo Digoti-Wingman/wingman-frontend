@@ -133,14 +133,12 @@
                     formControlName="companySize"
                     class="form-select"
                   >
-                    <nz-option nzLabel="1-50" nzValue="1-50"></nz-option>
-                    <nz-option nzLabel="51-100" nzValue="51-100"></nz-option>
-                    <nz-option nzLabel="101-150" nzValue="101-150"></nz-option>
-                    <nz-option nzLabel="151-200" nzValue="151-200"></nz-option>
-                    <nz-option nzLabel="201-300" nzValue="201-300"></nz-option>
-                    <nz-option nzLabel="301-400" nzValue="301-400"></nz-option>
-                    <nz-option nzLabel="401-500" nzValue="401-500"></nz-option>
-                    <nz-option nzLabel="500+" nzValue="500+"></nz-option>
+                    <nz-option nzLabel="1-100" nzValue="1-100"></nz-option>
+                    <nz-option nzLabel="100-500" nzValue="100-500"></nz-option>
+                    <nz-option nzLabel="500-1000" nzValue="500-1000"></nz-option>
+                    <nz-option nzLabel="1000-2500" nzValue="1000-2500"></nz-option>
+                    <nz-option nzLabel="2500-5000" nzValue="2500-5000"></nz-option>
+                    <nz-option nzLabel="5000+" nzValue="5000+"></nz-option>
                   </nz-select>
                 </nz-form-control>
                 <ng-template #companySizeError let-control>
@@ -294,33 +292,46 @@
         <p class="text-primary font-20 font-500">User List</p>
 
         <div class="bordered-table-container mt-4">
-          <div class="row row-gap-12 align-items-center">
-            <div class="col-md-4 col-xl-3">
-              <input
-                nz-input
-                type="text"
-                placeholder="Search By Name"
-                class="form-input font-14 flex-grow-1"
-                [(ngModel)]="filterUserSearch"
-                (ngModelChange)="onFilterUser()"
-              />
+          <div class="row row-gap-12 justify-content-between align-items-center">
+            <div class="col-md-8 col-xl-6">
+              <div class="row row-gap-12 align-items-center">
+                <div class="col-md-7">
+                  <input
+                    nz-input
+                    type="text"
+                    placeholder="Search By Name"
+                    class="form-input font-14 flex-grow-1"
+                    [(ngModel)]="filterUserSearch"
+                    (ngModelChange)="onFilterUser()"
+                  />
+                </div>
+                <div class="col-md-5">
+                  <nz-select
+                    class="form-select"
+                    nzPlaceHolder="Status"
+                    nzShowArrow
+                    nzAllowClear
+                    nzShowSearch
+                    [(ngModel)]="filterUserStatus"
+                    (ngModelChange)="onFilterUser()"
+                  >
+                    <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+                    <nz-option
+                      [nzValue]="'inactive'"
+                      nzLabel="Inactive"
+                    ></nz-option>
+                  </nz-select>
+                </div>
+              </div>
             </div>
-            <div class="col-md-3 col-xl-2">
-              <nz-select
-                class="form-select"
-                nzPlaceHolder="Status"
-                nzShowArrow
-                nzAllowClear
-                nzShowSearch
-                [(ngModel)]="filterUserStatus"
-                (ngModelChange)="onFilterUser()"
+            <div class="col-md-auto col-12">
+              <a
+                class="text-primary font-16 font-600 text-underline"
+                (click)="onExportUserDetails()"
               >
-                <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
-                <nz-option
-                  [nzValue]="'inactive'"
-                  nzLabel="Inactive"
-                ></nz-option>
-              </nz-select>
+                <span nz-icon nzType="download"></span>
+                Export User Details
+              </a>
             </div>
           </div>
         </div>

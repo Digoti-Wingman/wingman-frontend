@@ -46,12 +46,12 @@
       <tr>
         <th nzWidth="6rem">Sr. No.</th>
         <th nzWidth="15rem">User Name</th>
-        <th nzWidth="8rem">User Role</th>
+<!--        <th nzWidth="8rem">User Role</th>-->
         <th nzWidth="12rem">Email ID</th>
         <th nzWidth="10rem">Contact No.</th>
         <th nzWidth="8rem" class="text-center">Documents</th>
         <th nzWidth="11rem" class="text-center">Last Login</th>
-        <th>Status</th>
+        <th nzWidth="8rem">Status</th>
         <th nzWidth="6rem"></th>
       </tr>
       </thead>
@@ -62,7 +62,7 @@
       >
         <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
         <td>{{ data?.client_username ?? '-' }}</td>
-        <td>{{ (data?.client_user_role?.split('_')?.join(' ') | titlecase) ?? '-' }}</td>
+<!--        <td>{{ (data?.client_user_role?.split('_')?.join(' ') | titlecase) ?? '-' }}</td>-->
         <td>{{ (data?.client_email_id ) ?? '-' }}</td>
         <td>{{ (data?.client_mobile_no ) ?? '-' }}</td>
         <td class="text-center text-underline">{{ (data?.total_document_count ) ?? '-' }}</td>
@@ -141,37 +141,6 @@
               <ng-template let-control #nameError>
                 <ng-container *ngIf="control?.hasError('required')">
                   Name is required
-                </ng-container>
-              </ng-template>
-            </nz-form-control>
-          </nz-form-item>
-        </div>
-
-        <!-- Role -->
-        <div class="col-12">
-          <nz-form-label nzNoColon>
-            Role<span class="text-danger">*</span>
-          </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="roleError">
-              <nz-select
-                nzPlaceHolder="Select Role"
-                nzShowSearch
-                nzShowArrow
-                nzAllowClear
-                class="form-select"
-                formControlName="role"
-              >
-                <nz-option nzLabel="User" nzValue="normal_user"></nz-option>
-                <nz-option nzLabel="Manager" nzValue="manager"></nz-option>
-                <nz-option
-                  nzLabel="Superuser"
-                  nzValue="superuser"
-                ></nz-option>
-              </nz-select>
-              <ng-template let-control #roleError>
-                <ng-container *ngIf="control?.hasError('required')">
-                  Role is required
                 </ng-container>
               </ng-template>
             </nz-form-control>

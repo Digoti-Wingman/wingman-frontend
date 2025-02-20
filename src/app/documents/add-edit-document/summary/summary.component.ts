@@ -51,8 +51,12 @@ export class SummaryComponent implements OnInit {
   @ViewChildren(BaseChartDirective) charts!: QueryList<BaseChartDirective>;
 
   ngOnInit() {
+    console.log('isView', this.documentService.isView);
     this.route.params.subscribe((route: any) => {
-      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (
+        this.router.url.includes(clientAdminRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.viewDocument)
+      ) {
         this.documentId = +route['document-id'];
         this.clientAdminId = +route['id'];
       } else {
@@ -78,7 +82,7 @@ export class SummaryComponent implements OnInit {
           });
         }
 
-        this.charts.forEach((chart) => {
+        this.charts?.forEach((chart) => {
           chart?.update();
         });
 
@@ -426,7 +430,7 @@ export class SummaryComponent implements OnInit {
       .getApi(`${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.summaryTable = res;
+          this.summaryTable = res?.data?.non_monetized_value_driver_summaries ?? res?.non_monetized_value_driver_summaries;
         },
         error: (error: any) => {
           console.log(error);
@@ -557,7 +561,7 @@ export class SummaryComponent implements OnInit {
       .getApi(`${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.yearlyValuesByCategory = res;
+          this.yearlyValuesByCategory = res?.data?.non_monetized_value_driver_categories ?? res?.non_monetized_value_driver_categories;
         },
         error: (error: any) => {
           console.log(error);
@@ -577,8 +581,8 @@ export class SummaryComponent implements OnInit {
         valueDriver: data?.value_driver,
       });
       this.nonMonetizedCategoryYears.clear();
-      data?.years?.forEach((value: any) =>
-        this.nonMonetizedCategoryYears.push(this.fb.control(value)),
+      this.horizonArray?.forEach((value: any, index: number) =>
+        this.nonMonetizedCategoryYears.push(this.fb.control(data?.years[index])),
       );
     } else {
       this.nonMonetizedCategoryYears.clear();

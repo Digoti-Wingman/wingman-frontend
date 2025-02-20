@@ -1,432 +1,446 @@
 <div class="auth-container">
   <div class="container-fluid svw-100">
     <div class="row">
-      <div class="col-md-6">
-        <nz-carousel
-          nzAutoPlay
-          [nzDotRender]="dot"
-          (nzAfterChange)="onIndexChange($event)"
-        >
-          <div
-            nz-carousel-content
-            *ngFor="let img of carousel_img; let i = index"
-            class="d-flex justify-content-center align-items-center"
+      @if (
+        router.url.includes(authRoutePath.first_time_login) ||
+        router.url.includes(authRoutePath.login)
+      ) {
+        <div class="col-md-6 d-md-flex justify-content-center align-items-center d-none">
+          <nz-carousel
+            nzAutoPlay
+            nzDots
+            nzDotPosition="bottom"
+            (nzAfterChange)="onIndexChange($event)"
+            style="max-height: 50svh"
           >
-            <img
-              [src]="img"
-              [alt]="'Carousel image ' + (i + 1)"
-              width="100%"
-              height="90%"
-            />
-          </div>
-        </nz-carousel>
-        <ng-template #dot let-index="index">
-          <div class="dot" [class.active]="index === activeIndex"></div>
-        </ng-template>
-      </div>
-      <div class="col-md-6">
-        <!-- first time login and login -->
-        <nz-card
-          *ngIf="
-            this.router_url.includes(authRoutePath.first_time_login) ||
-            this.router_url.includes(authRoutePath.login)
-          "
-          class="p-4"
-        >
-          <div class="header">
-            <img
-              src="assets/logos/wingman_logo.svg"
-              alt="wingman"
-              width="48px"
-              height="35px"
-            />
-            Wingman
-          </div>
-          <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="mt-5">
-            <div class="sub-header">Login</div>
-            <div class="lable mt-3">Enter Email Address or Mobile Number</div>
-            <nz-form-item class="mt-2">
-              <nz-form-control [nzErrorTip]="emailError">
-                <input
-                  placeholder="Enter your email"
-                  nzAllowClear
-                  nz-input
-                  type="text"
-                  class="login-form-input"
-                  formControlName="email"
-                />
-                <ng-template #emailError let-control>
-                  <ng-container *ngIf="control.hasError('required')">
-                    Please enter your email
-                  </ng-container>
-                  <ng-container *ngIf="control.hasError('email')">
-                    Please enter a valid email
-                  </ng-container>
-                </ng-template>
-              </nz-form-control>
-            </nz-form-item>
-            <div class="lable mt-3">
-              {{
-                this.router_url.includes(authRoutePath.first_time_login)
-                  ? "Set"
-                  : ""
-              }}
-              Password
-            </div>
-            <nz-form-item class="mt-2">
-              <nz-form-control [nzErrorTip]="passwordError">
-                <nz-input-group
-                  [nzSuffix]="suffixIconEye"
-                  class="login-form-input"
-                >
-                  <input
-                    placeholder="Enter your password"
-                    nzAllowClear
-                    nz-input
-                    [type]="show_pass ? 'text' : 'password'"
-                    formControlName="password"
-                  />
-                </nz-input-group>
-                <ng-template #passwordError let-control>
-                  <ng-container *ngIf="control.hasError('required')">
-                    Please enter your email
-                  </ng-container>
-                </ng-template>
-                <ng-template #suffixIconEye>
-                  <span
-                    *ngIf="show_pass"
-                    (click)="show_pass = !show_pass"
-                    nz-icon
-                    nzType="eye"
-                    nzTheme="outline"
-                    class="text-secondary cursor-pointer"
-                  ></span>
-                  <span
-                    *ngIf="!show_pass"
-                    (click)="show_pass = !show_pass"
-                    nz-icon
-                    nzType="eye-invisible"
-                    nzTheme="outline"
-                    class="text-secondary cursor-pointer"
-                  ></span>
-                </ng-template>
-              </nz-form-control>
-            </nz-form-item>
             <div
-              *ngIf="this.router_url.includes(authRoutePath.login)"
-              [routerLink]="[
-                '/' + globalRoutePath.authentication,
-                authRoutePath.forgot_password,
-              ]"
-              class="mt-3 text-end cursor-pointer text-secondary font-weight-500"
+              nz-carousel-content
+              *ngFor="let img of carousel_img; let i = index"
+              class="d-flex justify-content-center align-items-center"
             >
-              Forgot Password?
+              <img
+                [src]="img"
+                [alt]="'Carousel image ' + (i + 1)"
+                width="100%"
+                height="100%"
+              />
             </div>
-            <div class="mt-4">
-              <button
-                nz-button
-                class="bg-secondary common-btn text-white w-100"
-                type="submit"
-              >
-                Login
-              </button>
+          </nz-carousel>
+          <ng-template #dot let-index="index">
+            <div class="dot" [class.active]="index === activeIndex"></div>
+          </ng-template>
+        </div>
+        <div class="col-md-6">
+          <!-- first time login and login -->
+          <nz-card class="p-md-4">
+            <div class="header">
+              <img
+                src="assets/logos/wingman_logo.svg"
+                alt="wingman"
+                width="48px"
+                height="35px"
+              />
+              Wingman
             </div>
-            <div class="mt-3 cursor-pointer text-secondary font-weight-500">
-              Privacy Policy
-            </div>
-          </form>
-        </nz-card>
-
-        <!-- fogot password -->
-        <nz-card
-          *ngIf="this.router_url.includes(authRoutePath.forgot_password)"
-          class="p-4"
-        >
-          <div class="header">
-            <span
-              (click)="onBack()"
-              nz-icon
-              nzType="arrow-left"
-              nzTheme="outline"
-              class="mr-3 text-black cursor-pointer"
-            ></span>
-            <img
-              src="assets/logos/wingman_logo.svg"
-              alt="wingman"
-              width="48px"
-              height="35px"
-            />
-            Wingman
-          </div>
-          <form class="mt-5">
-            <div class="sub-header">Forgot Password?</div>
-            <div class="note mt-2">
-              We will send you a One Time Password on this email address
-            </div>
-            <div class="lable mt-3">Enter Email Address or Mobile Number</div>
-            <nz-form-item class="mt-2">
-              <nz-form-control [nzErrorTip]="emailError">
-                <nz-input-group
-                  [nzPrefix]="prefixIconMail"
-                  class="login-form-input"
-                >
+            <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="mt-5">
+              <div class="sub-header">Login</div>
+              <div class="label mt-3">Enter Email Address or Mobile Number</div>
+              <nz-form-item class="mt-2">
+                <nz-form-control [nzErrorTip]="emailError">
                   <input
                     placeholder="Enter your email"
                     nzAllowClear
                     nz-input
                     type="text"
+                    class="login-form-input"
+                    formControlName="email"
                   />
-                </nz-input-group>
-                <ng-template #emailError let-control>
-                  <ng-container *ngIf="control.hasError('required')">
-                    Please enter your email
-                  </ng-container>
-                  <ng-container *ngIf="control.hasError('email')">
-                    Please enter a valid email
-                  </ng-container>
-                </ng-template>
-                <ng-template #prefixIconMail>
-                  <span
-                    nz-icon
-                    nzType="mail"
-                    nzTheme="outline"
-                    class="text-07575B pr-2"
-                  ></span>
-                </ng-template>
-              </nz-form-control>
-            </nz-form-item>
-            <div class="mt-5">
-              <button
-                nz-button
-                class="bg-secondary common-btn text-white w-100"
-              >
-                Send
-              </button>
-            </div>
-          </form>
-        </nz-card>
-
-        <!-- reset password -->
-        <nz-card
-          *ngIf="this.router_url.includes(authRoutePath.reset_password)"
-          class="p-4"
-        >
-          <div class="header">
-            <span
-              (click)="onBack()"
-              nz-icon
-              nzType="arrow-left"
-              nzTheme="outline"
-              class="mr-3 text-black cursor-pointer"
-            ></span>
-            <img
-              src="assets/logos/wingman_logo.svg"
-              alt="wingman"
-              width="48px"
-              height="35px"
-            />
-            Wingman
-          </div>
-          <form class="mt-5">
-            <div class="sub-header">Enter OTP</div>
-            <div class="note mt-2">
-              Enter OTP received on registered email address
-            </div>
-            <nz-form-item class="mt-2 mb-0">
-              <nz-form-control [nzErrorTip]="OTPERROR">
-                <div class="d-flex">
-                  <input
-                    #otp1
-                    (keyup)="moveFocus($event, otp1, otp2)"
-                    maxlength="1"
-                    nzAllowClear
-                    nz-input
-                    type="text"
-                    autocomplete="one-time-code"
-                    class="otp-container mr-2"
-                  />
-                  <input
-                    #otp2
-                    (keyup)="moveFocus($event, otp2, otp3)"
-                    maxlength="1"
-                    nzAllowClear
-                    nz-input
-                    type="text"
-                    autocomplete="one-time-code"
-                    class="otp-container mr-2"
-                  />
-                  <input
-                    #otp3
-                    (keyup)="moveFocus($event, otp3, otp4)"
-                    maxlength="1"
-                    nzAllowClear
-                    nz-input
-                    type="text"
-                    autocomplete="one-time-code"
-                    class="otp-container mr-2"
-                  />
-                  <input
-                    #otp4
-                    (keyup)="moveFocus($event, otp4, null)"
-                    maxlength="1"
-                    nzAllowClear
-                    nz-input
-                    type="text"
-                    autocomplete="one-time-code"
-                    class="otp-container"
-                  />
-                </div>
-                <ng-template #OTPERROR let-control>
-                  <ng-container *ngIf="control.hasError('required')">
-                    Pleaes enter otp
-                  </ng-container>
-                </ng-template>
-              </nz-form-control>
-            </nz-form-item>
-            <div class="note mt-2">
-              Didn’t receive an OTP?
-              <u class="text-E7552F cursor-pointer"> Resend OTP </u>
-            </div>
-            <div class="sub-header mt-3">Change Password</div>
-            <div class="lable mt-3">Enter Password</div>
-            <nz-form-item class="mt-2">
-              <nz-form-control [nzErrorTip]="passwordError">
-                <nz-input-group
-                  [nzSuffix]="suffixIconEye"
-                  class="login-form-input"
-                >
-                  <input
-                    placeholder="Enter your password"
-                    nzAllowClear
-                    nz-input
-                    [type]="show_pass ? 'text' : 'password'"
-                  />
-                </nz-input-group>
-                <ng-template #passwordError let-control>
-                  <ng-container *ngIf="control.hasError('required')">
-                    Please enter your password
-                  </ng-container>
-                  <ng-container *ngIf="control.hasError('pattern')">
-                    Your password must be alphanumeric and atleast 8 characters
-                    long including a special character
-                  </ng-container>
-                </ng-template>
-                <ng-template #suffixIconEye>
-                  <span
-                    *ngIf="show_pass"
-                    (click)="show_pass = !show_pass"
-                    nz-icon
-                    nzType="eye"
-                    nzTheme="outline"
-                    class="text-secondary cursor-pointer"
-                  ></span>
-                  <span
-                    *ngIf="!show_pass"
-                    (click)="show_pass = !show_pass"
-                    nz-icon
-                    nzType="eye-invisible"
-                    nzTheme="outline"
-                    class="text-secondary cursor-pointer"
-                  ></span>
-                </ng-template>
-              </nz-form-control>
-            </nz-form-item>
-            <div class="lable mt-3">Confirm Password</div>
-            <nz-form-item class="mt-2">
-              <nz-form-control [nzErrorTip]="passwordError">
-                <nz-input-group
-                  [nzSuffix]="suffixIconEye"
-                  class="login-form-input"
-                >
-                  <input
-                    placeholder="Confirm Password"
-                    nzAllowClear
-                    nz-input
-                    [type]="show_pass ? 'text' : 'password'"
-                  />
-                </nz-input-group>
-                <ng-template #passwordError let-control>
-                  <ng-container *ngIf="control.hasError('required')">
-                    Please enter your password
-                  </ng-container>
-                  <ng-container *ngIf="control.hasError('pattern')">
-                    Your password must be alphanumeric and atleast 8 characters
-                    long including a special character
-                  </ng-container>
-                  <ng-container *ngIf="control.hasError('match')">
-                    Passwords do not match
-                  </ng-container>
-                </ng-template>
-                <ng-template #suffixIconEye>
-                  <span
-                    *ngIf="show_pass"
-                    (click)="show_pass = !show_pass"
-                    nz-icon
-                    nzType="eye"
-                    nzTheme="outline"
-                    class="text-secondary cursor-pointer"
-                  ></span>
-                  <span
-                    *ngIf="!show_pass"
-                    (click)="show_pass = !show_pass"
-                    nz-icon
-                    nzType="eye-invisible"
-                    nzTheme="outline"
-                    class="text-secondary cursor-pointer"
-                  ></span>
-                </ng-template>
-              </nz-form-control>
-            </nz-form-item>
-            <div class="mt-5">
-              <button
-                nz-button
-                class="bg-secondary common-btn text-white w-100"
-              >
-                Change Password
-              </button>
-            </div>
-          </form>
-        </nz-card>
-
-        <!-- reset password success -->
-        <nz-card
-          *ngIf="this.router_url.includes(authRoutePath.reset_password_success)"
-          class="p-4"
-        >
-          <div class="header">
-            <span
-              (click)="onBack()"
-              nz-icon
-              nzType="arrow-left"
-              nzTheme="outline"
-              class="mr-3 text-black cursor-pointer"
-            ></span>
-            <img
-              src="assets/logos/wingman_logo.svg"
-              alt="wingman"
-              width="48px"
-              height="35px"
-            />
-            Wingman
-          </div>
-          <form class="mt-5">
-            <div class="sub-header">Password changed successfully</div>
-            <div class="note mt-2">Please Login with your new password</div>
-            <div class="mt-5">
-              <button
+                  <ng-template #emailError let-control>
+                    <ng-container *ngIf="control.hasError('required')">
+                      Please enter your email
+                    </ng-container>
+                    <ng-container *ngIf="control.hasError('email')">
+                      Please enter a valid email
+                    </ng-container>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+              <div class="label mt-3">
+                {{
+                  router.url.includes(authRoutePath.first_time_login)
+                    ? "Set"
+                    : ""
+                }}
+                Password
+              </div>
+              <nz-form-item class="mt-2">
+                <nz-form-control [nzErrorTip]="passwordError">
+                  <nz-input-group
+                    [nzSuffix]="suffixIconEye"
+                    class="login-form-input"
+                  >
+                    <input
+                      placeholder="Enter your password"
+                      nzAllowClear
+                      nz-input
+                      [type]="show_pass ? 'text' : 'password'"
+                      formControlName="password"
+                    />
+                  </nz-input-group>
+                  <ng-template #passwordError let-control>
+                    <ng-container *ngIf="control.hasError('required')">
+                      Please enter your email
+                    </ng-container>
+                  </ng-template>
+                  <ng-template #suffixIconEye>
+                    <span
+                      *ngIf="show_pass"
+                      (click)="show_pass = !show_pass"
+                      nz-icon
+                      nzType="eye"
+                      nzTheme="outline"
+                      class="text-secondary cursor-pointer"
+                    ></span>
+                    <span
+                      *ngIf="!show_pass"
+                      (click)="show_pass = !show_pass"
+                      nz-icon
+                      nzType="eye-invisible"
+                      nzTheme="outline"
+                      class="text-secondary cursor-pointer"
+                    ></span>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+              <div
+                *ngIf="router.url.includes(authRoutePath.login)"
                 [routerLink]="[
-                  '/' + globalRoutePath.authentication,
-                  authRoutePath.login,
+                  '/' + globalRoutes.authentication,
+                  authRoutePath.forgot_reset_password,
                 ]"
-                nz-button
-                class="bg-secondary common-btn text-white w-100"
+                class="mt-3 text-end cursor-pointer text-secondary font-weight-500"
               >
-                Back to login
-              </button>
-            </div>
-          </form>
-        </nz-card>
-      </div>
+                Forgot or Reset Password?
+              </div>
+              <div class="mt-4">
+                <button
+                  nz-button
+                  class="bg-secondary common-btn text-white w-100"
+                  type="submit"
+                >
+                  Login
+                </button>
+              </div>
+              <div class="mt-3 cursor-pointer text-secondary font-weight-500">
+                Privacy Policy
+              </div>
+            </form>
+          </nz-card>
+        </div>
+      } @else {
+        <div class="col-md-6 d-md-flex justify-content-center align-items-center d-none">
+          <img src="assets/images/forgot_password.svg" height="544" alt="" />
+        </div>
+        <div class="col-md-6">
+          @if (router.url.includes(authRoutePath.forgot_reset_password)) {
+            <!-- forgot password -->
+            <nz-card class="p-md-4">
+              <div class="header">
+                <span
+                  (click)="onBack()"
+                  nz-icon
+                  nzType="arrow-left"
+                  nzTheme="outline"
+                  class="mr-3 text-black cursor-pointer"
+                ></span>
+                <img
+                  src="assets/logos/wingman_logo.svg"
+                  alt="wingman"
+                  width="48px"
+                  height="35px"
+                />
+                Wingman
+              </div>
+              <form
+                class="mt-5"
+                [formGroup]="passwordResetForm"
+                (ngSubmit)="onPasswordReset()"
+              >
+                <div class="sub-header">Forgot/Reset Password?</div>
+                <div class="note mt-2">
+                  We will send you a One Time Password on this email address
+                </div>
+                <div class="label mt-3">Enter Email Address</div>
+                <nz-form-item class="mt-2">
+                  <nz-form-control [nzErrorTip]="emailError">
+                    <nz-input-group
+                      [nzPrefix]="prefixIconMail"
+                      class="login-form-input"
+                    >
+                      <input
+                        nz-input
+                        placeholder="Enter your email"
+                        type="text"
+                        formControlName="email"
+                      />
+                    </nz-input-group>
+                    <ng-template #emailError let-control>
+                      <ng-container *ngIf="control.hasError('required')">
+                        Please enter your email
+                      </ng-container>
+                      <ng-container *ngIf="control.hasError('email')">
+                        Please enter a valid email
+                      </ng-container>
+                    </ng-template>
+                    <ng-template #prefixIconMail>
+                      <span
+                        nz-icon
+                        nzType="mail"
+                        nzTheme="outline"
+                        class="text-07575B pr-2"
+                      ></span>
+                    </ng-template>
+                  </nz-form-control>
+                </nz-form-item>
+                <div class="mt-5">
+                  <button
+                    nz-button
+                    class="bg-secondary common-btn text-white w-100"
+                  >
+                    Send
+                  </button>
+                </div>
+              </form>
+            </nz-card>
+          }
+          @if (router.url.includes(authRoutePath.otp_verification)) {
+            <nz-card class="p-md-4">
+              <div class="header">
+                <span
+                  (click)="onBack()"
+                  nz-icon
+                  nzType="arrow-left"
+                  nzTheme="outline"
+                  class="mr-3 text-black cursor-pointer"
+                ></span>
+                <img
+                  src="assets/logos/wingman_logo.svg"
+                  alt="wingman"
+                  width="48px"
+                  height="35px"
+                />
+                Wingman
+              </div>
+              <div class="sub-header mt-4">Enter OTP</div>
+              <div class="note mt-2">
+                Enter OTP received on given email address
+              </div>
+
+              <div class="otp-container mt-2">
+                <!-- First Input: No previous element, next is input2 -->
+                <input
+                  nz-input
+                  type="number"
+                  #input1
+                  maxlength="1"
+                  (input)="onInput(input1, input2)"
+                  (keydown)="onKeyDown($event, input1, null)"
+                  [(ngModel)]="otp[0]"
+                  (paste)="onPasteOtp($event)"
+                />
+
+                <!-- Second Input: Previous is input1, next is input3 -->
+                <input
+                  nz-input
+                  type="number"
+                  #input2
+                  maxlength="1"
+                  (input)="onInput(input2, input3)"
+                  (keydown)="onKeyDown($event, input2, input1)"
+                  [(ngModel)]="otp[1]"
+                  (paste)="onPasteOtp($event)"
+                />
+
+                <!-- Third Input: Previous is input2, next is input4 -->
+                <input
+                  nz-input
+                  type="number"
+                  #input3
+                  maxlength="1"
+                  (input)="onInput(input3, input4)"
+                  (keydown)="onKeyDown($event, input3, input2)"
+                  [(ngModel)]="otp[2]"
+                  (paste)="onPasteOtp($event)"
+                />
+
+                <!-- Fourth Input: Previous is input3, no next element -->
+                <input
+                  nz-input
+                  type="number"
+                  #input4
+                  maxlength="1"
+                  (input)="onInput(input4, null)"
+                  (keydown)="onKeyDown($event, input4, input3)"
+                  [(ngModel)]="otp[3]"
+                  (paste)="onPasteOtp($event)"
+                />
+              </div>
+
+              <p class="font-14 font-400 mt-3">
+                Didn’t receive an OTP? <span class="text-link cursor-pointer" (click)="onResendOTP()">Resend OTP</span>
+              </p>
+
+              <div class="sub-header mt-4">Change Password</div>
+
+              <form
+                [formGroup]="resetPasswordForm"
+                (ngSubmit)="onSubmitResetPassword()"
+              >
+                <div class="label mt-3">New Password</div>
+                <nz-form-item class="mt-2">
+                  <nz-form-control [nzErrorTip]="passwordError">
+                    <nz-input-group
+                      [nzSuffix]="suffixIconEyeNew"
+                      class="login-form-input"
+                    >
+                      <input
+                        placeholder="Enter new password"
+                        nz-input
+                        [type]="showNewPassword ? 'text' : 'password'"
+                        formControlName="newPassword"
+                      />
+                    </nz-input-group>
+                    <ng-template #passwordError let-control>
+                      <ng-container *ngIf="control.hasError('required')">
+                        Please enter new password
+                      </ng-container>
+                      <ng-container *ngIf="control.hasError('pattern')">
+                        <p>Password must contain at least 8 characters.</p>
+                        <p>Password must contain at least one number.</p>
+                        <p>Password must contain at least one uppercase letter, and one lowercase character.</p>
+                        <p>Password must contain at least one special character({{ '@$!%*?&#' }}).</p>
+                      </ng-container>
+                    </ng-template>
+                    <ng-template #suffixIconEyeNew>
+                      <span
+                        *ngIf="showNewPassword"
+                        (click)="showNewPassword = !showNewPassword"
+                        nz-icon
+                        nzType="eye"
+                        nzTheme="outline"
+                        class="text-secondary cursor-pointer"
+                      ></span>
+                      <span
+                        *ngIf="!showNewPassword"
+                        (click)="showNewPassword = !showNewPassword"
+                        nz-icon
+                        nzType="eye-invisible"
+                        nzTheme="outline"
+                        class="text-secondary cursor-pointer"
+                      ></span>
+                    </ng-template>
+                  </nz-form-control>
+                </nz-form-item>
+
+                <div class="label mt-3">Confirm New Password</div>
+                <nz-form-item class="mt-2">
+                  <nz-form-control [nzErrorTip]="confirmPasswordError">
+                    <nz-input-group
+                      [nzSuffix]="suffixIconEyeConfirm"
+                      class="login-form-input"
+                    >
+                      <input
+                        placeholder="Enter your password"
+                        nz-input
+                        [type]="showConfirmPassword ? 'text' : 'password'"
+                        formControlName="confirmPassword"
+                      />
+                    </nz-input-group>
+                    <ng-template #confirmPasswordError let-control>
+                      <ng-container *ngIf="control.hasError('required')">
+                        Please enter new password
+                      </ng-container>
+                    </ng-template>
+                    <ng-template #suffixIconEyeConfirm>
+                      <span
+                        *ngIf="showConfirmPassword"
+                        (click)="showConfirmPassword = !showConfirmPassword"
+                        nz-icon
+                        nzType="eye"
+                        nzTheme="outline"
+                        class="text-secondary cursor-pointer"
+                      ></span>
+                      <span
+                        *ngIf="!showConfirmPassword"
+                        (click)="showConfirmPassword = !showConfirmPassword"
+                        nz-icon
+                        nzType="eye-invisible"
+                        nzTheme="outline"
+                        class="text-secondary cursor-pointer"
+                      ></span>
+                    </ng-template>
+                    @if (
+                      !resetPasswordForm.untouched &&
+                      (resetPasswordForm.invalid ||
+                      resetPasswordForm.value?.newPassword !==
+                        resetPasswordForm.value?.confirmPassword)
+                    ) {
+                      <p class="font-14 font-400 text-error">
+                        Passwords do not match
+                      </p>
+                    }
+                  </nz-form-control>
+                </nz-form-item>
+                <div class="mt-5">
+                  <button
+                    nz-button
+                    class="bg-secondary common-btn text-white w-100"
+                  >
+                    Reset Password
+                  </button>
+                </div>
+              </form>
+            </nz-card>
+          }
+          @if (router.url.includes(authRoutePath.reset_password_success)) {
+            <!-- reset password success -->
+            <nz-card class="p-4">
+              <div class="header">
+                <span
+                  (click)="onBack()"
+                  nz-icon
+                  nzType="arrow-left"
+                  nzTheme="outline"
+                  class="mr-3 text-black cursor-pointer"
+                ></span>
+                <img
+                  src="assets/logos/wingman_logo.svg"
+                  alt="wingman"
+                  width="48px"
+                  height="35px"
+                />
+                Wingman
+              </div>
+              <form class="mt-5">
+                <div class="sub-header">Password changed successfully</div>
+                <div class="note mt-2">Please Login with your new password</div>
+                <div class="mt-5">
+                  <button
+                    [routerLink]="[
+                      '/' + globalRoutes.authentication,
+                      authRoutePath.login,
+                    ]"
+                    nz-button
+                    class="bg-secondary common-btn text-white w-100"
+                  >
+                    Back to login
+                  </button>
+                </div>
+              </form>
+            </nz-card>
+          }
+        </div>
+      }
     </div>
   </div>
 </div>
