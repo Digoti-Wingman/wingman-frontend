@@ -23,15 +23,15 @@
         nzAllowClear
         nzShowSearch
       >
-        <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
-        <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
+        <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+        <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
       </nz-select>
     </div>
   </div>
 
   <div class="table-container">
     <nz-table
-      [nzData]="teamMembers"
+      [nzData]="displayTeamMembers"
       [nzFrontPagination]="false"
       [nzPageIndex]="pageIndex"
       [nzPageSize]="pageSize"
@@ -56,7 +56,7 @@
       </thead>
       <tbody>
         <tr
-          *ngFor="let data of teamMembers; let i = index"
+          *ngFor="let data of displayTeamMembers; let i = index"
           [class.colored-tr]="i % 2 == 0"
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>

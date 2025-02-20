@@ -231,7 +231,7 @@
       <thead>
         <tr>
           <th nzWidth="8rem">ID</th>
-          <th nzWidth="25rem">Metrics</th>
+          <th nzWidth="25rem" class="pr-5">Metrics</th>
           <th nzWidth="10rem" class="text-center">UoM</th>
           <th nzWidth="12rem" class="text-center">Value</th>
           <th nzWidth="12rem" class="text-center">Formulae</th>
@@ -275,9 +275,9 @@
               >#{{ "bl" | uppercase }}{{ j + 1 }}</span
             >
           </td>
-          <td style="min-width: 25rem;" class="pb-4">
+          <td style="min-width: 25rem;" class="pb-4 pr-5">
             <div class="d-flex align-items-center">
-              <nz-form-control [nzErrorTip]="titleError">
+              <nz-form-control [nzErrorTip]="titleError" class="flex-grow-1 flex-shrink-0">
                 <nz-select
                   nzAllowClear
                   nzShowSearch
@@ -332,7 +332,7 @@
               <delete-icon
                 color="#448A6D"
                 (click)="onRemoveField('baseline', j)"
-                class="ml-2"
+                class="ml-2 flex-shrink-0"
               >
               </delete-icon>
             </div>
@@ -685,22 +685,22 @@
           <td style="min-width: 25rem;">
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-              @if (isDocumentAdd || isDocumentEdit) {
-                <nz-select
-                  nzPlaceHolder="Select"
-                  class="form-select flex-grow-1"
-                  nzAllowClear
-                  formControlName="phase"
-                  (ngModelChange)="onChangePhase($event)"
-                >
-                  <ng-container *ngFor="let phase of phaseOptions; index as i">
-                    <nz-option
-                      [nzValue]="phase"
-                      [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"
-                    ></nz-option>
-                  </ng-container>
-                </nz-select>
-              }
+<!--              @if (isDocumentAdd || isDocumentEdit) {-->
+<!--                <nz-select-->
+<!--                  nzPlaceHolder="Select"-->
+<!--                  class="form-select flex-grow-1"-->
+<!--                  nzAllowClear-->
+<!--                  formControlName="phase"-->
+<!--                  (ngModelChange)="onChangePhase($event)"-->
+<!--                >-->
+<!--                  <ng-container *ngFor="let phase of phaseOptions; index as i">-->
+<!--                    <nz-option-->
+<!--                      [nzValue]="phase"-->
+<!--                      [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
+<!--                    ></nz-option>-->
+<!--                  </ng-container>-->
+<!--                </nz-select>-->
+<!--              }-->
               @if (phases.length < 1) {
                 <span
                   nz-icon
@@ -1046,6 +1046,9 @@
               <ng-template #valueError let-control>
                 <ng-container *ngIf="control?.hasError('required')">
                   Value is required.
+                </ng-container>
+                <ng-container *ngIf="control?.hasError('pattern')">
+                  Invalid Value.
                 </ng-container>
               </ng-template>
             </nz-form-control>

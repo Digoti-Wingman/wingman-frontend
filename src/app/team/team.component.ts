@@ -131,14 +131,14 @@ export class TeamComponent implements OnInit, OnDestroy {
 
     if (this.filterStatus) {
       filterMembers = filterMembers.filter(
-        (industry: any) =>
-          industry.is_deleted === (this.filterStatus !== 'active'),
+        (teamMember: any) =>
+          teamMember.is_deleted === (this.filterStatus !== 'active'),
       );
     }
 
     if (this.filterSearch) {
-      filterMembers = filterMembers.filter((industry: any) =>
-        industry.name.toLowerCase().includes(this.filterSearch.toLowerCase()),
+      filterMembers = filterMembers.filter((teamMember: any) =>
+        teamMember.username.toLowerCase().includes(this.filterSearch.toLowerCase()),
       );
     }
 
@@ -177,6 +177,13 @@ export class TeamComponent implements OnInit, OnDestroy {
       mobileNo: data?.mobile_no,
       email: data?.email_id,
     });
+
+    if(!this.isClientAdmin) {
+      this.addEditMemberForm.patchValue({
+        isSuperUser: data?.is_superuser_internal_team ?? false
+      });
+    }
+
     this.isViewModal = true;
     this.showModal();
   }

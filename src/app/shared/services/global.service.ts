@@ -29,7 +29,7 @@ export class GlobalService {
   constructor() {}
 
   isAuthPage: boolean = true;
-  breadcrumbs: Array<{ title: string; routerLink?: string }> = [];
+  breadcrumbs: Array<{ title: string; routerLink?: string, queryParams?: any }> = [];
   gOptions: Array<{
     type: 'link' | 'button';
     title: string;
