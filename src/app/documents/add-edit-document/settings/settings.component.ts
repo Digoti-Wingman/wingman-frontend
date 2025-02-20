@@ -87,9 +87,9 @@ export class SettingsComponent implements OnInit {
   // Financial Settings
   financialSettingsForm: FormGroup = this.fb.group({
     financialHorizon: [null],
-    benefitRange: [null],
+    benefitRange: [null, [Validators.min(0), Validators.max(100)]],
     implementationSpeed: [null],
-    capitalCost: [null],
+    capitalCost: [null, [Validators.min(0), Validators.max(100)]],
   });
   onSubmitFinancialSettings() {
     if (this.financialSettingsForm.invalid) {
@@ -113,7 +113,7 @@ export class SettingsComponent implements OnInit {
       )
       .subscribe({
         next: (res) => {
-          this.documentService.getDocumentDetails(this.documentId);
+          this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientEdit);
           this.message.success('Saved successfully');
           this.currentMode = undefined;
           this.financialSettingsForm.reset();

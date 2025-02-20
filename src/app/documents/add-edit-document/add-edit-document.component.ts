@@ -25,7 +25,8 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
   protected readonly globalRoutes = new RoutePaths();
 
   isEdit: boolean = false;
-  editId!: number;
+  isView: boolean = false;
+  editViewId!: number;
 
   isClientAdmin: boolean = false;
   clientAdminId!: number;
@@ -36,7 +37,10 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
     this.gs.gOptions = [];
 
     this.route.params.subscribe((route) => {
-      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (
+        this.router.url.includes(clientAdminRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.viewDocument)
+      ) {
         const clientAdminId =
           this.gs.userDetails?.id ??
           JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
@@ -58,10 +62,23 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
           },
         ];
 
+        if(this.router.url.includes(clientAdminRoutePaths.viewDocument)) {
+          this.isView = true;
+          this.isEdit = false
+          this.documentService.isView = true;
+          this.documentService.isEdit = false;
+        } else {
+          this.isView = false;
+          this.isEdit = true
+          this.documentService.isView = false;
+          this.documentService.isEdit = true;
+        }
+
         this.isClientAdmin = true;
         this.clientAdminId = clientAdminId;
-        this.editId = documentId;
-        this.documentService.isClientEdit = true;
+        this.editViewId = documentId;
+        this.documentService.isClientEdit = this.isEdit;
+        this.documentService.isClientView = this.isView;
         this.documentService.clientAdminId = clientAdminId;
 
         this.gs.breadcrumbs.push(
@@ -69,13 +86,12 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
             title: '-',
           },
           {
-            title: 'Edit',
+            title: this.documentService.isView ? 'View' : 'Edit',
           },
         );
 
-        this.documentService.getDocumentDetails(this.editId, true);
-        this.documentService.isEdit = true;
-        this.documentService.editId = this.editId;
+        this.documentService.getDocumentDetails(this.editViewId, true);
+        this.documentService.editViewId = this.editViewId;
         return;
       }
 
@@ -95,7 +111,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
 
         this.documentService.updateDetails(undefined);
         this.documentService.isEdit = false;
-        this.documentService.editId = undefined;
+        this.documentService.editViewId = undefined;
 
         return;
       }
@@ -106,19 +122,30 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.isEdit = true;
-      this.editId = +route['id'];
+      if(this.router.url.includes(documentRoutePaths.viewDocument)) {
+        this.isEdit = false;
+        this.isView = true;
+        this.editViewId = +route['id'];
+        this.documentService.isEdit = false;
+        this.documentService.isView = true;
+        this.documentService.editViewId = this.editViewId;
+      } else {
+        this.isEdit = true;
+        this.isView = false;
+        this.editViewId = +route['id'];
+        this.documentService.isEdit = true;
+        this.documentService.isView = false;
+        this.documentService.editViewId = this.editViewId;
+      }
 
-      this.documentService.getDocumentDetails(this.editId);
-      this.documentService.isEdit = true;
-      this.documentService.editId = this.editId;
+      this.documentService.getDocumentDetails(this.editViewId);
 
       this.gs.breadcrumbs.push(
         {
           title: '-',
         },
         {
-          title: 'Edit',
+          title: this.isEdit ? 'Edit' : 'View',
         },
       );
     });
@@ -132,18 +159,26 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
   onTabChange(index: number) {
     // console.log(index);
     if (this.isClientAdmin) {
-      this.documentService.getDocumentDetails(this.editId, true);
+      this.documentService.getDocumentDetails(this.editViewId, true);
       this.documentService.isEdit = false;
-      this.documentService.editId = this.editId;
+      this.documentService.editViewId = this.editViewId;
     } else {
       if (this.isEdit) {
-        this.documentService.getDocumentDetails(this.editId);
+        this.documentService.getDocumentDetails(this.editViewId);
         this.documentService.isEdit = true;
-        this.documentService.editId = this.editId;
+        this.documentService.isView = false;
+        this.documentService.editViewId = this.editViewId;
+      }
+      else if (this.isView) {
+        this.documentService.getDocumentDetails(this.editViewId);
+        this.documentService.isEdit = false;
+        this.documentService.isView = true;
+        this.documentService.editViewId = this.editViewId;
       } else {
         this.documentService.updateDetails(undefined);
         this.documentService.isEdit = false;
-        this.documentService.editId = undefined;
+        this.documentService.isView = false;
+        this.documentService.editViewId = undefined;
       }
     }
     this.router.navigate([], {
@@ -151,6 +186,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
       queryParams: { tab: index },
       queryParamsHandling: 'merge', // Preserve other query params
     });
+    console.log('isview', this.documentService.isView);
   }
 
   ngOnDestroy() {

@@ -13,8 +13,10 @@ export class DocumentsService {
 
   isLoading: boolean = false;
   isEdit: boolean = false;
-  editId: number | undefined = undefined;
+  isView: boolean = false;
+  editViewId: number | undefined = undefined;
   isClientEdit: boolean = false;
+  isClientView: boolean = false;
   clientAdminId: number | undefined = undefined;
   documentDetails: any;
   documentSubject = new BehaviorSubject<any>(undefined);

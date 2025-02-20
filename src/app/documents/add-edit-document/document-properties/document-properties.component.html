@@ -13,6 +13,7 @@
           [nzShowUploadList]="false"
           (nzChange)="handleChange($event)"
           [nzAccept]="['.jpeg', '.jpg', '.png']"
+          [nzDisabled]="documentService.isView"
           class="d-block import-upload"
           [class.br-error]="isSubmitting && propertiesForm.get('logo')?.invalid"
         >
@@ -26,17 +27,19 @@
           } @else {
             <p class="ant-upload-text">
               {{ propertiesForm.get("logo")?.value?.name ?? "-" }}
-              <span
-                nz-icon
-                nzType="delete"
-                class="text-danger ml-2"
-                nz-popconfirm
-                nzPopconfirmTitle="Are you sure delete this logo?"
-                [nzPopconfirmTrigger]="'hover'"
-                [nzPopconfirmOverlayClassName]="'confirm-popover'"
-                (nzOnConfirm)="onClearFile()"
-                (click)="$event.stopPropagation();"
-              ></span>
+              @if(!documentService.isView) {
+                <span
+                  nz-icon
+                  nzType="delete"
+                  class="text-danger ml-2"
+                  nz-popconfirm
+                  nzPopconfirmTitle="Are you sure delete this logo?"
+                  [nzPopconfirmTrigger]="'hover'"
+                  [nzPopconfirmOverlayClassName]="'confirm-popover'"
+                  (nzOnConfirm)="onClearFile()"
+                  (click)="$event.stopPropagation();"
+                ></span>
+              }
             </p>
           }
         </nz-upload>

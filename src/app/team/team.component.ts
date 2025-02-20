@@ -149,15 +149,20 @@ export class TeamComponent implements OnInit, OnDestroy {
     );
   }
 
-  editIndustry(data: any) {
+  editTeamMember(data: any) {
     this.addEditMemberForm.patchValue({
       id: data?.id,
       username: data?.username,
       designation: data?.designation,
-      userType: data?.user_type,
       mobileNo: data?.mobile_no,
       email: data?.email_id,
     });
+
+    if(!this.isClientAdmin) {
+      this.addEditMemberForm.patchValue({
+        isSuperUser: data?.is_superuser_internal_team ?? false
+      });
+    }
     this.isEditModal = true;
     this.showModal();
   }
@@ -229,7 +234,6 @@ export class TeamComponent implements OnInit, OnDestroy {
     const formData: any = {
       username: formValue?.username,
       designation: formValue?.designation,
-      user_type: formValue?.userType,
       mobile_no: formValue?.mobileNo,
       email_id: formValue?.email,
     };

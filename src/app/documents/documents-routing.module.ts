@@ -42,6 +42,15 @@ const routes: Routes = [
           // }
         },
       },
+      {
+        path: documentRoutePaths.viewDocument + '/:id',
+        component: AddEditDocumentComponent,
+        data: {
+          // permissions: {
+          //   only: ['Document_List']
+          // }
+        },
+      },
     ],
   },
   // Second Child
@@ -78,6 +87,15 @@ const routes: Routes = [
             //   //   only: ['Document_List']
             //   // }
             // },
+          },
+        ],
+      },
+      {
+        path: documentRoutePaths.viewDocument + '/:id',
+        children: [
+          {
+            path: documentRoutePaths.viewComponent + '/:component-id',
+            component: ViewCategoryComponentComponent,
           },
         ],
       },

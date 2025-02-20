@@ -17,7 +17,9 @@
         @for (year of horizonTable; track year; let i = $index) {
           <th nzWidth="180px" class="border-0">Year {{ i + 1 }}</th>
         }
-        <th nzWidth="96px" class="br-r-6 border-0 text-center"></th>
+        @if(!documentService.isView) {
+          <th nzWidth="96px" class="br-r-6 border-0 text-center"></th>
+        }
       </tr>
     </thead>
     <tbody>
@@ -28,99 +30,105 @@
           @for (year of horizonTable; track year; let j = $index) {
             <td>{{ investment?.list_of_years[j] ?? "-" }}</td>
           }
-          <td class="text-center">
-            <edit-icon
-              [size]="20"
-              (click)="onClickEditInvestment(investment)"
-            ></edit-icon>
-            <delete-icon
-              [size]="20"
-              color="#DF4949"
-              (click)="onClickDelete(investment)"
-            ></delete-icon>
-          </td>
+          @if(!documentService.isView) {
+            <td class="text-center">
+              <edit-icon
+                [size]="20"
+                (click)="onClickEditInvestment(investment)"
+              ></edit-icon>
+              <delete-icon
+                [size]="20"
+                color="#DF4949"
+                (click)="onClickDelete(investment)"
+              ></delete-icon>
+            </td>
+          }
         </tr>
       }
     </tbody>
 
-    <tbody [formGroup]="addEditInvestmentForm">
-      <tr>
-        <td class="pb-4">
-          <nz-form-control [nzErrorTip]="nameError">
-            <input
-              nz-input
-              type="text"
-              placeholder="Enter Category"
-              formControlName="name"
-            />
-            <ng-template #nameError let-control>
-              @if (control?.hasError("required")) {
-                Name is required.
-              }
-            </ng-template>
-          </nz-form-control>
-        </td>
-        <td class="pb-4">
-          {{ totalCalculatedAmount | number: "1.0-2" }}
-        </td>
-        <td
-          formArrayName="yearlyValues"
-          *ngFor="let control of yearlyValues.controls; index as j"
-          class="pb-4"
-        >
-          <nz-form-control [nzErrorTip]="valueError">
-            <input
-              nz-input
-              type="number"
-              placeholder="Enter Value"
-              [formControlName]="j"
-              (input)="onInputAmount()"
-            />
-            <ng-template #valueError let-control>
-              @if (control?.hasError("required")) {
-                Value is required.
-              }
-              @if (control?.hasError("pattern")) {
-                Invalid value.
-              }
-            </ng-template>
-          </nz-form-control>
-        </td>
-        <td class="pb-4 text-center">
-          @if (isEditInvestment) {
-            <span
-              nz-icon
-              nzType="check"
-              (click)="onAddSaveInvestment()"
-              class="font-16 text-primary cursor-pointer"
-            ></span>
-            <span
-              nz-icon
-              nzType="close"
-              (click)="
-                addEditInvestmentForm.reset();
-                isEditInvestment = false;
-                totalCalculatedAmount = 0
-              "
-              class="font-16 ml-2 cursor-pointer"
-            ></span>
-          } @else {
-            <button nz-button nzType="primary" (click)="onAddSaveInvestment()">
-              Add
-            </button>
-          }
-        </td>
-      </tr>
-    </tbody>
+    @if(!documentService.isView) {
+      <tbody [formGroup]="addEditInvestmentForm">
+        <tr>
+          <td class="pb-4">
+            <nz-form-control [nzErrorTip]="nameError">
+              <input
+                nz-input
+                type="text"
+                placeholder="Enter Category"
+                formControlName="name"
+              />
+              <ng-template #nameError let-control>
+                @if (control?.hasError("required")) {
+                  Name is required.
+                }
+              </ng-template>
+            </nz-form-control>
+          </td>
+          <td class="pb-4">
+            {{ totalCalculatedAmount | number: "1.0-2" }}
+          </td>
+          <td
+            formArrayName="yearlyValues"
+            *ngFor="let control of yearlyValues.controls; index as j"
+            class="pb-4"
+          >
+            <nz-form-control [nzErrorTip]="valueError">
+              <input
+                nz-input
+                type="number"
+                placeholder="Enter Value"
+                [formControlName]="j"
+                (input)="onInputAmount()"
+              />
+              <ng-template #valueError let-control>
+                @if (control?.hasError("required")) {
+                  Value is required.
+                }
+                @if (control?.hasError("pattern")) {
+                  Invalid value.
+                }
+              </ng-template>
+            </nz-form-control>
+          </td>
+          <td class="pb-4 text-center">
+            @if (isEditInvestment) {
+              <span
+                nz-icon
+                nzType="check"
+                (click)="onAddSaveInvestment()"
+                class="font-16 text-primary cursor-pointer"
+              ></span>
+              <span
+                nz-icon
+                nzType="close"
+                (click)="
+                  addEditInvestmentForm.reset();
+                  isEditInvestment = false;
+                  totalCalculatedAmount = 0
+                "
+                class="font-16 ml-2 cursor-pointer"
+              ></span>
+            } @else {
+              <button nz-button nzType="primary" (click)="onAddSaveInvestment()">
+                Add
+              </button>
+            }
+          </td>
+        </tr>
+      </tbody>
+    }
 
     <tbody>
       <tr>
-        <td class="bt-1">{{ "Total" }}</td>
-        <td class="bt-1">{{ totalInvestments?.total_year ?? "-" }}</td>
+        <td class="border-top">{{ "Total" }}</td>
+        <td class="border-top">{{ totalInvestments?.total_year ?? "-" }}</td>
         @for (yearValue of horizonTable; track yearValue; let j = $index) {
-          <td class="bt-1">{{ totalInvestments?.list_of_years[j] ?? "-" }}</td>
+          <td class="border-top">{{ totalInvestments?.list_of_years[j] ?? "-" }}</td>
         }
-        <td class="bt-1 text-center"></td>
+        @if(!documentService.isView) {
+          <td class="border-top text-center"></td>
+        }
       </tr>
     </tbody>
   </nz-table>

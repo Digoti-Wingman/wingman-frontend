@@ -6,6 +6,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+import {DocumentsService} from '../../shared/services/documents.service';
 
 @Component({
   selector: 'app-opportunity-overview',
@@ -20,6 +21,7 @@ export class OpportunityOverviewComponent implements OnInit {
 
   protected readonly gs = inject(GlobalService);
   protected readonly http = inject(HttpService);
+  protected readonly documentService = inject(DocumentsService);
 
   objectives: any;
   challenges: any;
@@ -46,7 +48,10 @@ export class OpportunityOverviewComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route) => {
-      if(this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if(
+        this.router.url.includes(clientAdminRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.viewDocument)
+      ) {
         this.documentId = +route['document-id'];
         this.clientAdminId = +route['id'];
       } else {
@@ -62,6 +67,9 @@ export class OpportunityOverviewComponent implements OnInit {
       .getApi(`${documentsApiPaths.opportunityOverview}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
+          if(!res?.data) {
+            this.isCreateMode = true;
+          }
           this.objectives = res?.data?.objectives;
           this.challenges = res?.data?.challenges;
           this.solutionCapabilities = res?.data?.solution_capabilities;
@@ -86,6 +94,11 @@ export class OpportunityOverviewComponent implements OnInit {
       | 'customer_stories',
     data?: any,
   ) {
+    if(this.documentService.isView) {
+      this.message.error('Cannot edit while viewing.');
+      return;
+    }
+
     this.modalType = type;
 
     if (this.modalType === 'objectives') {
@@ -126,6 +139,13 @@ export class OpportunityOverviewComponent implements OnInit {
   }
 
   onProceed() {
+    if(this.documentService.isView) {
+      this.router.navigate([], {
+        queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
+      });
+      return;
+    }
+
     if (
       (this.objectives?.obs?.length === 1 &&
         this.objectives?.obs[0].insert === '\n') ||

@@ -30,7 +30,10 @@ export class ValueDriversComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
-      if (this.router.url.includes(clientAdminRoutePaths.editDocument)) {
+      if (
+        this.router.url.includes(clientAdminRoutePaths.editDocument) ||
+        this.router.url.includes(clientAdminRoutePaths.viewDocument)
+      ) {
         this.documentId = +route['document-id'];
         this.clientAdminId = +route['id'];
         this.isClientAdmin = true;
@@ -183,7 +186,11 @@ export class ValueDriversComponent implements OnInit {
           '/' +
           this.globalRoutes.documents +
           '/' +
-          clientAdminRoutePaths.editDocument +
+          (
+            this.documentService.isView
+              ? clientAdminRoutePaths.viewDocument
+              : clientAdminRoutePaths.editDocument
+          ) +
           '/' +
           this.documentId +
           '/' +
@@ -195,7 +202,11 @@ export class ValueDriversComponent implements OnInit {
       this.router.navigate([
         '/',
         this.globalRoutes.documents,
-        documentRoutePaths.editDocument,
+        (
+          this.documentService.isView
+            ? documentRoutePaths.viewDocument
+            : documentRoutePaths.editDocument
+        ),
         this.documentId,
         documentRoutePaths.viewComponent,
         componentId,

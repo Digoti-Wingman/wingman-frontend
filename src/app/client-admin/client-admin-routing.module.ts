@@ -92,6 +92,15 @@ const routes: Routes = [
               },
             ],
           },
+          {
+            path: clientAdminRoutePaths.viewDocument + '/:document-id',
+            children: [
+              {
+                path: clientAdminRoutePaths.viewComponent + '/:component-id',
+                component: ViewCategoryComponentComponent,
+              },
+            ],
+          },
         ],
         data: {
           module: 'document',
