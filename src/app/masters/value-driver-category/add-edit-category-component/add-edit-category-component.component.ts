@@ -215,6 +215,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
             },
             {
               title: 'Value Driver',
+              routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${documentId}`,
+              queryParams: { tab: 3 }
             },
             {
               title: '-',
@@ -451,7 +453,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.documentDetails = res;
-          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.document_name;
+          this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.data?.document_name;
 
           this.getDocumentUoMs();
           this.addEditComponentForm.get('phase')?.patchValue(res?.planning_range);
@@ -1834,7 +1836,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   createAssumptionForm(data?: any) {
     return this.fb.group({
       name: [undefined, [Validators.required]],
-      value: [undefined, [Validators.required]],
+      value: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern)]],
       uom: [undefined, [Validators.required]],
       industry: [
         [...this.addEditComponentForm.get('industry')?.value],

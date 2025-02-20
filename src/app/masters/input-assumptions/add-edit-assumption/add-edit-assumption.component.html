@@ -83,6 +83,9 @@
             <ng-container *ngIf="control?.hasError('required')">
               Value is required.
             </ng-container>
+            <ng-container *ngIf="control?.hasError('pattern')">
+              Invalid Value.
+            </ng-container>
           </ng-template>
         </nz-form-item>
       </div>

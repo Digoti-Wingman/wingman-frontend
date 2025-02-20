@@ -109,6 +109,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           },
           {
             title: 'Value Driver',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${ this.isClientAdminView ? clientAdminRoutePaths.viewDocument : clientAdminRoutePaths.editDocument}/${documentId}`,
+            queryParams: { tab: 3 }
           },
           {
             title: '-',

@@ -129,7 +129,6 @@ export class UsersComponent implements OnInit, OnDestroy {
 
     this.addEditUserForm = this.fb.group({
       name: [data?.client_username ?? undefined, [Validators.required]],
-      role: [data?.client_user_role ?? undefined, [Validators.required]],
       mobileNo: [
         data?.client_mobile_no ?? undefined,
         [Validators.pattern(phonePattern)],
@@ -154,7 +153,6 @@ export class UsersComponent implements OnInit, OnDestroy {
     const data: any = {
       // client: this.clientId,
       client_username: formValue.name,
-      client_user_role: formValue.role,
       client_mobile_no: formValue.mobileNo,
       client_email_id: formValue.email,
       is_deleted: false,

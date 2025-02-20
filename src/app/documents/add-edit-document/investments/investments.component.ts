@@ -128,7 +128,7 @@ export class InvestmentsComponent implements OnInit {
   }
 
   onAddSaveInvestment() {
-    if(!this.documentService.isView) {
+    if(this.documentService.isView) {
       this.message.error('Cannot add or edit investments in view mode!');
       return;
     }
