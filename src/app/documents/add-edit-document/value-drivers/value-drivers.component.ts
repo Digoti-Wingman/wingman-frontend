@@ -178,7 +178,9 @@ export class ValueDriversComponent implements OnInit {
     const componentId =
       this.displayValueDrivers[productIndex]?.categories[categoryIndex]
         ?.client_value_driver_category_master?.components[componentIndex]
-        ?.data_in_document[0]?.id;
+        ?.data_in_document?.[0]?.id ?? this.displayValueDrivers[productIndex]?.categories[categoryIndex]
+        ?.client_value_driver_category_master?.components[componentIndex]
+        ?.id;
 
     if (this.isClientAdmin) {
       this.router.navigate([
