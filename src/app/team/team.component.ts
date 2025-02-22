@@ -220,6 +220,9 @@ export class TeamComponent implements OnInit, OnDestroy {
   onModalClose() {
     this.modal.closeAll();
     this.addEditMemberForm.reset();
+    this.addEditMemberForm.patchValue({
+      isSuperUser: false
+    });
     this.addEditMemberForm.enable();
     this.isEditModal = false;
     this.isViewModal = false;
