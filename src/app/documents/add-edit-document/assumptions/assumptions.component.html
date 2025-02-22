@@ -149,7 +149,7 @@
                         </svg>
                       </span>
                       <ng-template #commentPopover>
-                        {{ item?.comment ?? "-" }}
+                        {{ item?.comment?.length > 0 ? item?.comment : "-" }}
                       </ng-template>
                     }
                   </td>

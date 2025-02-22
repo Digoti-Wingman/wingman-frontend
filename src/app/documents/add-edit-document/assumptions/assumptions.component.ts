@@ -147,7 +147,7 @@ export class AssumptionsComponent implements OnInit {
   currentAssumption: any;
   addEditAssumptionForm = this.fb.group({
     value: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern), Validators.min(1)]],
-    comment: [undefined, [Validators.required]]
+    comment: [undefined, []]
   });
   isEditAssumptionModal: boolean = false;
   onOpenEditAssumptionModal(data: any) {
