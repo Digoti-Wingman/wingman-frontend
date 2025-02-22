@@ -16,12 +16,12 @@ const routes: Routes = [
       ),
     // canActivate: [authGuard],
   },
-  {
-    path: globalRoutes.dashboard,
-    loadChildren: () =>
-      import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
-    canActivate: [authGuard],
-  },
+  // {
+  //   path: globalRoutes.dashboard,
+  //   loadChildren: () =>
+  //     import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
+  //   canActivate: [authGuard],
+  // },
   {
     path: globalRoutes.masters,
     loadChildren: () =>
