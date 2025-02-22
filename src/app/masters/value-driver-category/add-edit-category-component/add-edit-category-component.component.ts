@@ -452,11 +452,12 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .getApi(`${documentsApiPaths.documentDetails}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.documentDetails = res;
+          this.documentDetails = res?.data ?? res;
           this.gs.breadcrumbs[this.isClientAdmin ? 2 : 1].title = res?.data?.document_name;
 
           this.getDocumentUoMs();
-          this.addEditComponentForm.get('phase')?.patchValue(res?.planning_range);
+          this.addEditComponentForm.get('phase')?.patchValue(res?.data?.planning_range);
+          this.onChangePhase(res?.data?.planning_range);
 
           if (this.isDocumentAdd) {
             this.addEditComponentForm.patchValue({
@@ -755,9 +756,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       benefitValue: new FormControl<string | undefined>(undefined, [Validators.pattern(positiveNumberPattern)]),
       benefitFormulae: new FormControl<string | undefined>(undefined, []),
       benefitRemark: new FormControl<string | undefined>(undefined, []),
-      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined>(7, [
-        Validators.required,
-      ]),
+      phase: new FormControl<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | undefined>(7, []),
       phaseConfigurationId: new FormControl(undefined, []),
       phaseConfigurationSubId: new FormControl(undefined, []),
       clientPhasingConfigId: new FormControl(undefined, []),
@@ -1087,7 +1086,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
     return this.fb.group({
       id: [data?.id ?? undefined, []],
       title: [data?.title ?? undefined, [Validators.required]],
-      uom: [data?.uom ?? undefined, [Validators.required]],
+      uom: [data?.uom ?? undefined, []],
       values: this.fb.array(
         data?.values?.map((value: string) =>
           this.fb.control(value, [Validators.required]),
@@ -1961,7 +1960,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   calculateEquation(equation: string) {
-    if (!equation.startsWith('=')) {
+    if (!equation?.startsWith('=')) {
       return '';
     }
 
