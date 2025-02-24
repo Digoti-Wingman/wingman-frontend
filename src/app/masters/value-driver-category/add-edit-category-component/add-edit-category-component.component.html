@@ -375,14 +375,7 @@
                 formControlName="value"
                 placeholder="Enter Value"
                 class="font-14"
-                (input)="
-                  calculateTotalBaseline(
-                    addEditComponentForm?.get('totalBaselineFormula')?.value
-                  );
-                  calculateBenefitEquation(
-                    addEditComponentForm?.get('benefitFormulae')?.value
-                  )
-                "
+                (input)="calculateAllEquations()"
               />
             </nz-form-control>
             <ng-template #valueError let-control>
@@ -462,9 +455,34 @@
                   placeholder="Enter Formula"
                   class="font-14"
                   (input)="
-                    calculateTotalBaseline(totalBaselineFormulaInput.value)
+                    calculateEquationFormula(totalBaselineFormulaInput.value, 'totalBaseline');
+                    onInputFormula(totalBaselineFormulaInput.value);
                   "
+                  [nzAutocomplete]="auto"
                 />
+                <nz-autocomplete
+                  #auto
+                  [nzDataSource]="filteredAutoCompleteOptions"
+                  (selectionChange)="
+                    selectOption($event?.nzValue, 'totalBaseline');
+                    totalBaselineFormulaInput.focus()
+                  "
+                >
+                  <ng-container *ngIf="filteredAutoCompleteOptions.length > 0; else noResults">
+                    <nz-auto-option
+                      *ngFor="let option of filteredAutoCompleteOptions"
+                      [nzValue]="option"
+                    >
+                      {{ currentInputSegment | titlecase }}<strong>{{ option.slice(currentInputSegment.length) }}</strong>
+                    </nz-auto-option>
+                  </ng-container>
+
+                  <ng-template #noResults>
+                    <nz-auto-option disabled>
+                      No results found
+                    </nz-auto-option>
+                  </ng-template>
+                </nz-autocomplete>
               </nz-form-control>
               <ng-template #totalBaselineError let-control>
                 <ng-container *ngIf="control?.hasError('required')">
@@ -543,14 +561,7 @@
                 placeholder="Enter Value"
                 formControlName="improvementValue"
                 class="font-14"
-                (input)="
-                  calculateTotalBaseline(
-                    addEditComponentForm?.get('totalBaselineFormula')?.value ?? ''
-                  );
-                  calculateBenefitEquation(
-                    addEditComponentForm?.get('benefitFormulae')?.value ?? ''
-                  )
-                "
+                (input)="calculateAllEquations()"
               />
             </nz-form-control>
             <ng-template #impValueError let-control>
@@ -648,8 +659,35 @@
                 placeholder="Enter Formula"
                 formControlName="benefitFormulae"
                 class="font-14"
-                (input)="calculateBenefitEquation(benefitFormulaInput.value)"
+                (input)="
+                  calculateEquationFormula(benefitFormulaInput.value, 'benefit');
+                  onInputFormula(benefitFormulaInput.value);
+                "
+                [nzAutocomplete]="auto"
               />
+              <nz-autocomplete
+                #auto
+                [nzDataSource]="filteredAutoCompleteOptions"
+                (selectionChange)="
+                    selectOption($event?.nzValue, 'benefit');
+                    benefitFormulaInput.focus()
+                  "
+              >
+                <ng-container *ngIf="filteredAutoCompleteOptions.length > 0; else noResults">
+                  <nz-auto-option
+                    *ngFor="let option of filteredAutoCompleteOptions"
+                    [nzValue]="option"
+                  >
+                    {{ currentInputSegment | titlecase }}<strong>{{ option.slice(currentInputSegment.length) }}</strong>
+                  </nz-auto-option>
+                </ng-container>
+
+                <ng-template #noResults>
+                  <nz-auto-option disabled>
+                    No results found
+                  </nz-auto-option>
+                </ng-template>
+              </nz-autocomplete>
             </nz-form-control>
             <ng-template #benefitFormulaeError let-control>
               <ng-container *ngIf="control?.hasError('required')">
