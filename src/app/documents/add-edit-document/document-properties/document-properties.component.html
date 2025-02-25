@@ -2,51 +2,84 @@
   <form [formGroup]="propertiesForm" (ngSubmit)="onSubmit()">
     <div class="row">
       <div class="col-md-6 col-xl-5">
-        <nz-form-label nzNoColon>
-          Upload Company Logo
-          <span class="text-danger">*</span>
-        </nz-form-label>
-        <nz-upload
-          nzType="drag"
-          [nzMultiple]="false"
-          [nzCustomRequest]="undefined"
-          [nzShowUploadList]="false"
-          (nzChange)="handleChange($event)"
-          [nzAccept]="['.jpeg', '.jpg', '.png']"
-          [nzDisabled]="documentService.isView"
-          class="d-block import-upload"
-          [class.br-error]="isSubmitting && propertiesForm.get('logo')?.invalid"
-        >
-          <p class="ant-upload-drag-icon">
-            <span nz-icon nzType="inbox"></span>
-          </p>
-          @if (!propertiesForm.get("logo")?.value) {
-            <p class="ant-upload-text">
-              Click or drag an image file to this area
+        @if(!documentService.isView) {
+          <nz-form-label nzNoColon>
+            Upload Company Logo
+            <!-- <span class="text-danger">*</span>-->
+          </nz-form-label>
+          <nz-upload
+            nzType="drag"
+            [nzMultiple]="false"
+            [nzCustomRequest]="undefined"
+            [nzShowUploadList]="false"
+            (nzChange)="handleChange($event)"
+            [nzAccept]="['.jpeg', '.jpg', '.png']"
+            [nzDisabled]="documentService.isView"
+            class="d-block import-upload"
+            [class.br-error]="isSubmitting && propertiesForm.get('logo')?.invalid"
+          >
+            <p class="ant-upload-drag-icon">
+              <span nz-icon nzType="inbox"></span>
             </p>
-          } @else {
-            <p class="ant-upload-text">
-              {{ propertiesForm.get("logo")?.value?.name ?? "-" }}
-              @if(!documentService.isView) {
-                <span
-                  nz-icon
-                  nzType="delete"
-                  class="text-danger ml-2"
-                  nz-popconfirm
-                  nzPopconfirmTitle="Are you sure delete this logo?"
-                  [nzPopconfirmTrigger]="'hover'"
-                  [nzPopconfirmOverlayClassName]="'confirm-popover'"
-                  (nzOnConfirm)="onClearFile()"
-                  (click)="$event.stopPropagation();"
-                ></span>
-              }
-            </p>
+            @if (!propertiesForm.get("logo")?.value) {
+              <p class="ant-upload-text">
+                Click or drag an image file to this area
+              </p>
+            } @else {
+              <p class="ant-upload-text">
+                {{ propertiesForm.get("logo")?.value?.name ?? "-" }}
+                @if(!documentService.isView) {
+                  <span
+                    nz-icon
+                    nzType="delete"
+                    class="text-danger ml-2"
+                    nz-popconfirm
+                    nzPopconfirmTitle="Are you sure delete this logo?"
+                    [nzPopconfirmTrigger]="'hover'"
+                    [nzPopconfirmOverlayClassName]="'confirm-popover'"
+                    (nzOnConfirm)="onClearFile()"
+                    (click)="$event.stopPropagation();"
+                  ></span>
+                }
+              </p>
+            }
+          </nz-upload>
+          @if(isSubmitting && propertiesForm.get("logo")?.invalid) {
+            <p class="text-error font-14"> Logo is required. </p>
           }
-        </nz-upload>
-        @if(isSubmitting && propertiesForm.get("logo")?.invalid) {
-          <p class="text-error font-14"> Logo is required. </p>
+        } @else {
+          @if(documentService?.documentDetails?.company_logo_image) {
+            <nz-form-label nzNoColon>
+              Company Logo
+              <!-- <span class="text-danger">*</span>-->
+            </nz-form-label>
+            <img
+              nz-image
+              [nzSrc]="documentService?.documentDetails?.company_logo_image"
+              height="180px"
+              width="100%"
+              class="object-fit-contain"
+              alt=""
+            >
+          }
         }
       </div>
+
+      @if(!documentService.isView && documentService?.documentDetails?.company_logo_image) {
+        <div class="col-xl-5 col-md-6 offset-xl-1">
+          <nz-form-label nzNoColon>
+            Company Logo Preview
+          </nz-form-label>
+          <img
+            nz-image
+            [nzSrc]="documentService?.documentDetails?.company_logo_image"
+            height="160px"
+            width="100%"
+            class="object-fit-contain"
+            alt=""
+          >
+        </div>
+      }
       <div class="col-12 mt-3">
       </div>
 

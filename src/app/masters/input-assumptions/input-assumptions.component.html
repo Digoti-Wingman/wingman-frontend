@@ -127,7 +127,7 @@
           <td>{{ data?.name ?? "-" }}</td>
           <td>{{ (data?.uom?.name | uppercase) ?? "-" }}</td>
           <td>
-            {{ data?.value + (data?.uom?.name === "%" ? "%" : "") ?? "-" }}
+            {{ (data?.value | number: '1.0-2') + (data?.uom?.name === "%" ? "%" : "") ?? "-" }}
           </td>
           <td
             [ngClass]="{ 'text-underline': data?.product_details?.length > 0 }"

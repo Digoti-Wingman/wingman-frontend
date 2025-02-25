@@ -54,7 +54,7 @@ export class DocumentPropertiesComponent implements OnInit {
 
   createForm(data?: any) {
     this.propertiesForm = this.fb.group({
-      logo: [undefined, [Validators.required]],
+      logo: [undefined, []],
       accountName: [data?.account_name, [Validators.required]],
       opportunityId: [data?.opportunity_id, []],
       documentName: [data?.document_name, [Validators.required]],

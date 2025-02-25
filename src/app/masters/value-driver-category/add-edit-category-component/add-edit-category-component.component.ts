@@ -587,6 +587,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       totalBaselineFormula: totalBaseline?.formulae,
       totalBaselineRemark: totalBaseline?.remarks,
     });
+    this.totalBaselineFormula = totalBaseline?.formulae;
 
     // Patch Benefit
     const benefit =
@@ -600,6 +601,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       benefitFormulae: benefit?.formulae,
       benefitRemark: benefit?.remarks,
     });
+    this.benefitFormula = benefit?.formulae;
 
     // Patch Improvement
     const improvement =
@@ -680,6 +682,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       documentAnnualSubId: annualBenefit?.dvdccs_id,
       documentAnnualPhaseId: annualBenefit?.phasing_details[0]?.dvdccp_id,
     });
+
     this.calculateAllEquations();
   }
 
@@ -777,7 +780,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       ),
       annualBenefitValue: new FormControl<string | undefined>(
         { value: undefined, disabled: true },
-        [Validators.required],
+        [],
       ),
       annualBenefits: this.fb.array([]),
     });
@@ -901,6 +904,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       totalBaselineFormula: totalBaseline?.formulae,
       totalBaselineRemark: totalBaseline?.remarks,
     });
+    this.totalBaselineFormula = totalBaseline?.formulae;
 
     // Patch Benefit
     const benefit = this.isClientEdit
@@ -917,6 +921,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       benefitFormulae: benefit?.formulae,
       benefitRemark: benefit?.remarks,
     });
+    this.benefitFormula = benefit?.formulae;
 
     // Patch Improvement
     const improvement = this.isClientEdit
@@ -1144,8 +1149,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
       formData.values = val;
     }
 
-    console.log(data?.values);
-    console.log(formData.values);
+    // console.log(data?.values);
+    // console.log(formData.values);
 
     this.phases.push(this.createPhase(formData));
   }
@@ -1272,7 +1277,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'BLT',
       name: 'Baseline Value',
       uom: 3, // 3 is the id for currency (given from backend)
-      formulae: formData?.totalBaselineFormula,
+      formulae: this.totalBaselineFormula,
       remarks: formData?.totalBaselineRemark,
       input_assumption: null,
     };
@@ -1306,7 +1311,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'AB',
       name: 'Annual Steady State Benefit',
       uom: 3,
-      value: formData?.benefitValue,
+      value: this.benefitFormula,
       formulae: formData?.benefitFormulae,
       remarks: formData?.benefitRemark,
       input_assumption: null,
@@ -1428,7 +1433,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           section_heading: 'phasing',
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
-          uom: this.gs.units?.find((uom: any) => uom?.name === '%')?.id,
+          uom: phase?.uom,
           phasing: this.selectedPhase > 0,
         };
 
@@ -1607,7 +1612,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'BLT',
       name: 'Baseline Value',
       uom: formData?.totalBaselineUom, // 3 is the id for currency (given from backend)
-      formulae: formData?.totalBaselineFormula,
+      formulae: this.totalBaselineFormula,
       remarks: formData?.totalBaselineRemark,
       document_input_assumption: null,
       phasing: false,
@@ -1644,7 +1649,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'AB',
       name: 'Annual Steady State Benefit',
       uom: formData?.benefitUom,
-      value: formData?.benefitValue,
+      value: this.benefitFormula,
       formulae: formData?.benefitFormulae,
       remarks: formData?.benefitRemark,
       document_input_assumption: null,
@@ -1712,7 +1717,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
           section_heading: 'phasing',
           temporary_id: 'PH' + (index + 1),
           name: phase?.title,
-          uom: this.documentUoMs?.find((uom: any) => uom?.name === '%')?.id,
+          uom: phase?.uom,
           phasing: this.selectedPhase > 0,
           phasing_details: [
             {
@@ -1991,18 +1996,18 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   totalBaselineComputedValue: any = '';
-  calculateAllEquations() {
-    this.calculateEquationFormula(
-      this.addEditComponentForm?.get('totalBaselineFormula')?.value ?? '',
+  async calculateAllEquations() {
+    await this.calculateEquationFormula(
+      this.totalBaselineFormula,
       'totalBaseline'
     );
-    this.calculateEquationFormula(
-      this.addEditComponentForm?.get('benefitFormulae')?.value ?? '',
+    await this.calculateEquationFormula(
+      this.benefitFormula,
       'benefit'
     );
   }
 
-  calculateEquationFormula(
+  async calculateEquationFormula(
     equation: string,
     type: 'totalBaseline' | 'benefit' | 'phasingConfig' | 'phase' | 'annualBenefit',
     index?: number
@@ -2012,7 +2017,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
       equation = equation.substring(1);
     }
 
-    const result = (Math.round(this.solveEquation(equation, variables) * 100))/100 ?? 0;
+    const result = (Math.round(await this.solveEquation(equation, variables) * 100))/100 ?? 0;
+    // console.log(type, result, equation, variables);
     if(type === 'totalBaseline') {
       this.totalBaselineComputedValue = result;
     } else if(type === 'benefit') {
@@ -2022,24 +2028,26 @@ export class AddEditCategoryComponentComponent implements OnInit {
     }
   }
 
-  solveEquation(
+  async solveEquation(
     equation: string,
     variables: { [key: string]: number },
-  ): number {
-    for (const key in variables) {
-      if (variables.hasOwnProperty(key)) {
-        equation = equation.replace(
-          new RegExp(key, 'g'),
-          variables[key].toString(),
-        );
+  ): Promise<number> {
+    return new Promise<number>((resolve, reject) => {
+      for (const key in variables) {
+        if (variables.hasOwnProperty(key)) {
+          equation = equation.replace(
+            new RegExp(key, 'g'),
+            variables[key].toString(),
+          );
+        }
       }
-    }
 
-    try {
-      return eval(equation);
-    } catch (error) {
-      return 0;
-    }
+      try {
+        resolve(eval(equation));
+      } catch (error) {
+        reject(0);
+      }
+    })
   }
 
   getVariableValues(): { [key: string]: number } {
@@ -2075,6 +2083,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
     );
   }
 
+  totalBaselineFormula: string = '';
+  benefitFormula: string = '';
   selectOption(
     option: string,
     type: 'totalBaseline' | 'benefit' | 'phaseConfiguration' | 'phase' | 'annualBenefit',
@@ -2099,10 +2109,10 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
     if(type === 'totalBaseline') {
       this.addEditComponentForm.get('totalBaselineFormula')?.patchValue(newFormula);
-      this.calculateEquationFormula(newFormula, 'totalBaseline');
+      this.totalBaselineFormula = newFormula;
     } else if(type === 'benefit') {
       this.addEditComponentForm.get('benefitFormulae')?.patchValue(newFormula);
-      this.calculateEquationFormula(newFormula, 'benefit');
+      this.benefitFormula = newFormula;
     } else if(type === 'phaseConfiguration') {
       this.phaseConfiguration.at(<number>index)?.patchValue(newFormula);
     } else if(type === 'phase') {
@@ -2110,6 +2120,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
     } else {
       this.annualBenefits.at(<number>index)?.patchValue(newFormula);
     }
+
+    this.calculateAllEquations();
 
     this.filteredAutoCompleteOptions = []; // Clear suggestions after selection
   }
