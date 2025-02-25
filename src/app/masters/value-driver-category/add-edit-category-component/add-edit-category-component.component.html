@@ -245,8 +245,11 @@
       <!-- Baseline -->
       <tbody formArrayName="baseline">
         <tr class="colored-tr">
-          <td style="min-width: 8rem;"></td>
-          <td style="min-width: 25rem;" class="d-flex justify-content-between align-items-center">
+          <td style="min-width: 8rem"></td>
+          <td
+            style="min-width: 25rem"
+            class="d-flex justify-content-between align-items-center"
+          >
             <span class="font-16 font-600 text-primary">
               {{ "Baseline" }}
             </span>
@@ -258,26 +261,29 @@
               (click)="onAddBaselineField()"
             ></span>
           </td>
-          <td style="min-width: 10rem;"></td>
-          <td style="min-width: 12rem;"></td>
-          <td style="min-width: 12rem;"></td>
-          <td style="min-width: 12rem;"></td>
+          <td style="min-width: 10rem"></td>
+          <td style="min-width: 12rem"></td>
+          <td style="min-width: 12rem"></td>
+          <td style="min-width: 12rem"></td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td style="min-width: 12rem;"></td>
+            <td style="min-width: 12rem"></td>
           </ng-container>
         </tr>
         <tr
           *ngFor="let item of baseline.controls; let j = index"
           [formGroupName]="j"
         >
-          <td style="min-width: 8rem;" class="pb-4">
+          <td style="min-width: 8rem" class="pb-4">
             <span class="font-16 font-600 text-primary"
               >#{{ "bl" | uppercase }}{{ j + 1 }}</span
             >
           </td>
-          <td style="min-width: 25rem;" class="pb-4 pr-5">
+          <td style="min-width: 25rem" class="pb-4 pr-5">
             <div class="d-flex align-items-center">
-              <nz-form-control [nzErrorTip]="titleError" class="flex-grow-1 flex-shrink-0">
+              <nz-form-control
+                [nzErrorTip]="titleError"
+                class="flex-grow-1 flex-shrink-0"
+              >
                 <nz-select
                   nzAllowClear
                   nzShowSearch
@@ -337,7 +343,7 @@
               </delete-icon>
             </div>
           </td>
-          <td style="min-width: 10rem;" class="pb-4">
+          <td style="min-width: 10rem" class="pb-4">
             <nz-form-control [nzErrorTip]="baselineUomError">
               <nz-select
                 nzPlaceHolder="Select"
@@ -367,7 +373,7 @@
               </ng-container>
             </ng-template>
           </td>
-          <td style="min-width: 12rem;" class="pb-4">
+          <td style="min-width: 12rem" class="pb-4">
             <nz-form-control [nzErrorTip]="valueError">
               <input
                 nz-input
@@ -375,14 +381,7 @@
                 formControlName="value"
                 placeholder="Enter Value"
                 class="font-14"
-                (input)="
-                  calculateTotalBaseline(
-                    addEditComponentForm?.get('totalBaselineFormula')?.value
-                  );
-                  calculateBenefitEquation(
-                    addEditComponentForm?.get('benefitFormulae')?.value
-                  )
-                "
+                (input)="calculateAllEquations()"
               />
             </nz-form-control>
             <ng-template #valueError let-control>
@@ -394,7 +393,7 @@
               </ng-container>
             </ng-template>
           </td>
-          <td style="min-width: 12rem;" class="pb-4">
+          <td style="min-width: 12rem" class="pb-4">
             @if (!baseline.at(j).get("title")?.value?.id) {
               <nz-form-control [nzErrorTip]="valueError">
                 <input
@@ -413,7 +412,7 @@
               </ng-template>
             }
           </td>
-          <td style="min-width: 12rem;" class="pb-4">
+          <td style="min-width: 12rem" class="pb-4">
             <div class="d-flex justify-content-center">
               <span
                 nz-icon
@@ -427,7 +426,7 @@
             </div>
           </td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td style="min-width: 12rem;" class="pb-4"></td>
+            <td style="min-width: 12rem" class="pb-4"></td>
           </ng-container>
         </tr>
       </tbody>
@@ -436,23 +435,23 @@
       <tbody class="border-top-tbody">
         @if (baseline.controls.length > 0) {
           <tr>
-            <td style="min-width: 8rem;" class="pb-5">
+            <td style="min-width: 8rem" class="pb-5">
               <span class="font-16 font-600 text-primary"
                 >#{{ "BLT" | uppercase }}</span
               >
             </td>
-            <td style="min-width: 25rem;" class="pb-5">Baseline Value</td>
-            <td style="min-width: 10rem;" class="pb-5">
+            <td style="min-width: 25rem" class="pb-5">Baseline Value</td>
+            <td style="min-width: 10rem" class="pb-5">
               {{
                 isDocumentAdd || isDocumentEdit
                   ? documentDetails?.currency
                   : "USD"
               }}
             </td>
-            <td style="min-width: 12rem;" class="pb-5">
+            <td style="min-width: 12rem" class="pb-5">
               {{ (totalBaselineComputedValue | number: "1.0-2") ?? "-" }}
             </td>
-            <td style="min-width: 12rem;" class="pb-5">
+            <td style="min-width: 12rem" class="pb-5">
               <nz-form-control [nzErrorTip]="totalBaselineError">
                 <input
                   #totalBaselineFormulaInput
@@ -462,9 +461,40 @@
                   placeholder="Enter Formula"
                   class="font-14"
                   (input)="
-                    calculateTotalBaseline(totalBaselineFormulaInput.value)
+                    totalBaselineFormula = totalBaselineFormulaInput.value;
+                    calculateAllEquations();
+                    onInputFormula(totalBaselineFormulaInput.value)
                   "
+                  [nzAutocomplete]="auto"
                 />
+                <nz-autocomplete
+                  #auto
+                  [nzDataSource]="filteredAutoCompleteOptions"
+                  (selectionChange)="
+                    selectOption($event?.nzValue, 'totalBaseline');
+                  "
+                >
+                  <ng-container
+                    *ngIf="
+                      filteredAutoCompleteOptions.length > 0;
+                      else noResults
+                    "
+                  >
+                    <nz-auto-option
+                      *ngFor="let option of filteredAutoCompleteOptions"
+                      [nzValue]="option"
+                    >
+                      {{ currentInputSegment | titlecase
+                      }}<strong>{{
+                        option.slice(currentInputSegment.length)
+                      }}</strong>
+                    </nz-auto-option>
+                  </ng-container>
+
+                  <ng-template #noResults>
+                    <nz-auto-option disabled> No results found </nz-auto-option>
+                  </ng-template>
+                </nz-autocomplete>
               </nz-form-control>
               <ng-template #totalBaselineError let-control>
                 <ng-container *ngIf="control?.hasError('required')">
@@ -472,7 +502,7 @@
                 </ng-container>
               </ng-template>
             </td>
-            <td style="min-width: 12rem;" class="pb-5">
+            <td style="min-width: 12rem" class="pb-5">
               <div class="d-flex justify-content-center">
                 <span
                   nz-icon
@@ -489,7 +519,7 @@
               </div>
             </td>
             <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-              <td style="min-width: 12rem;"></td>
+              <td style="min-width: 12rem"></td>
             </ng-container>
           </tr>
         }
@@ -498,27 +528,30 @@
       <!-- Improvement -->
       <tbody>
         <tr class="colored-tr">
-          <td style="min-width: 8rem;"></td>
-          <td style="min-width: 25rem;" class="d-flex justify-content-between align-items-center">
+          <td style="min-width: 8rem"></td>
+          <td
+            style="min-width: 25rem"
+            class="d-flex justify-content-between align-items-center"
+          >
             <span class="font-16 font-600 text-primary">
               {{ "Improvement" }}
             </span>
           </td>
-          <td style="min-width: 10rem;"></td>
-          <td style="min-width: 12rem;"></td>
-          <td style="min-width: 12rem;"></td>
-          <td style="min-width: 12rem;"></td>
+          <td style="min-width: 10rem"></td>
+          <td style="min-width: 12rem"></td>
+          <td style="min-width: 12rem"></td>
+          <td style="min-width: 12rem"></td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td style="min-width: 12rem;"></td>
+            <td style="min-width: 12rem"></td>
           </ng-container>
         </tr>
         <tr>
-          <td style="min-width: 8rem;" class="pb-5">
+          <td style="min-width: 8rem" class="pb-5">
             <span class="font-16 font-600 text-primary"
               >#{{ "im" | uppercase }}</span
             >
           </td>
-          <td style="min-width: 25rem;" class="d-flex flex-grow-1 pb-5">
+          <td style="min-width: 25rem" class="d-flex flex-grow-1 pb-5">
             <nz-form-control [nzErrorTip]="titleError">
               <input
                 nz-input
@@ -534,8 +567,8 @@
               </ng-container>
             </ng-template>
           </td>
-          <td style="min-width: 10rem;" class="pb-5">%</td>
-          <td style="min-width: 12rem;" class="pb-5">
+          <td style="min-width: 10rem" class="pb-5">%</td>
+          <td style="min-width: 12rem" class="pb-5">
             <nz-form-control [nzErrorTip]="impValueError">
               <input
                 nz-input
@@ -543,14 +576,7 @@
                 placeholder="Enter Value"
                 formControlName="improvementValue"
                 class="font-14"
-                (input)="
-                  calculateTotalBaseline(
-                    addEditComponentForm?.get('totalBaselineFormula')?.value ?? ''
-                  );
-                  calculateBenefitEquation(
-                    addEditComponentForm?.get('benefitFormulae')?.value ?? ''
-                  )
-                "
+                (input)="calculateAllEquations()"
               />
             </nz-form-control>
             <ng-template #impValueError let-control>
@@ -562,8 +588,8 @@
               </ng-container>
             </ng-template>
           </td>
-          <td style="min-width: 12rem;" class="pb-5"></td>
-          <td style="min-width: 12rem;" class="pb-5">
+          <td style="min-width: 12rem" class="pb-5"></td>
+          <td style="min-width: 12rem" class="pb-5">
             <div class="d-flex justify-content-center">
               <span
                 nz-icon
@@ -579,7 +605,7 @@
             </div>
           </td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td style="min-width: 12rem;"></td>
+            <td style="min-width: 12rem"></td>
           </ng-container>
         </tr>
       </tbody>
@@ -587,59 +613,43 @@
       <!-- Benefit -->
       <tbody>
         <tr class="colored-tr">
-          <td style="min-width: 8rem;"></td>
-          <td style="min-width: 25rem;" class="d-flex justify-content-between align-items-center">
+          <td style="min-width: 8rem"></td>
+          <td
+            style="min-width: 25rem"
+            class="d-flex justify-content-between align-items-center"
+          >
             <span class="font-16 font-600 text-primary">
               {{ "Benefit" }}
             </span>
           </td>
-          <td style="min-width: 10rem;"></td>
-          <td style="min-width: 12rem;"></td>
-          <td style="min-width: 12rem;"></td>
-          <td style="min-width: 12rem;"></td>
+          <td style="min-width: 10rem"></td>
+          <td style="min-width: 12rem"></td>
+          <td style="min-width: 12rem"></td>
+          <td style="min-width: 12rem"></td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td style="min-width: 12rem;"></td>
+            <td style="min-width: 12rem"></td>
           </ng-container>
         </tr>
         <tr>
-          <td style="min-width: 6rem;" class="pb-5">
+          <td style="min-width: 6rem" class="pb-5">
             <span class="font-16 font-600 text-primary"
               >#{{ "ab" | uppercase }}</span
             >
           </td>
-          <td style="min-width: 25rem;" class="pb-5">
+          <td style="min-width: 25rem" class="pb-5">
             <span class="font-12"> Annual Steady State Benefit </span>
           </td>
-          <td style="min-width: 10rem;" class="pb-5">
+          <td style="min-width: 10rem" class="pb-5">
             {{
               isDocumentAdd || isDocumentEdit
                 ? documentDetails?.currency
                 : "USD"
             }}
           </td>
-          <td style="min-width: 12rem;" class="pb-5">
-            <nz-form-control [nzErrorTip]="benefitValueError">
-              <input
-                nz-input
-                type="text"
-                #benefitInput
-                placeholder="Enter Value"
-                formControlName="benefitValue"
-                class="font-14"
-                (ngModelChange)="
-                  addEditComponentForm
-                    .get('annualBenefitValue')
-                    ?.patchValue(benefitInput.value)
-                "
-              />
-            </nz-form-control>
-            <ng-template #benefitValueError let-control>
-              <ng-container *ngIf="control?.hasError('required')">
-                Value is required.
-              </ng-container>
-            </ng-template>
+          <td style="min-width: 12rem" class="pb-5">
+            {{ (addEditComponentForm.get("benefitValue")?.value | number: '1.0-2') ?? "-" }}
           </td>
-          <td style="min-width: 12rem;" class="pb-5">
+          <td style="min-width: 12rem" class="pb-5">
             <nz-form-control [nzErrorTip]="benefitFormulaeError">
               <input
                 #benefitFormulaInput
@@ -648,8 +658,39 @@
                 placeholder="Enter Formula"
                 formControlName="benefitFormulae"
                 class="font-14"
-                (input)="calculateBenefitEquation(benefitFormulaInput.value)"
+                (input)="
+                  benefitFormula = benefitFormulaInput.value;
+                  calculateAllEquations();
+                  onInputFormula(benefitFormulaInput.value)
+                "
+                [nzAutocomplete]="auto"
               />
+              <nz-autocomplete
+                #auto
+                [nzDataSource]="filteredAutoCompleteOptions"
+                (selectionChange)="
+                  selectOption($event?.nzValue, 'benefit');
+                  benefitFormulaInput.focus()
+                "
+              >
+                <ng-container
+                  *ngIf="filteredAutoCompleteOptions.length > 0; else noResults"
+                >
+                  <nz-auto-option
+                    *ngFor="let option of filteredAutoCompleteOptions"
+                    [nzValue]="option"
+                  >
+                    {{ currentInputSegment | titlecase
+                    }}<strong>{{
+                      option.slice(currentInputSegment.length)
+                    }}</strong>
+                  </nz-auto-option>
+                </ng-container>
+
+                <ng-template #noResults>
+                  <nz-auto-option disabled> No results found </nz-auto-option>
+                </ng-template>
+              </nz-autocomplete>
             </nz-form-control>
             <ng-template #benefitFormulaeError let-control>
               <ng-container *ngIf="control?.hasError('required')">
@@ -657,7 +698,7 @@
               </ng-container>
             </ng-template>
           </td>
-          <td style="min-width: 12rem;" class="pb-5">
+          <td style="min-width: 12rem" class="pb-5">
             <div class="d-flex justify-content-center">
               <span
                 nz-icon
@@ -673,7 +714,7 @@
             </div>
           </td>
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td style="min-width: 12rem;"></td>
+            <td style="min-width: 12rem"></td>
           </ng-container>
         </tr>
       </tbody>
@@ -681,26 +722,26 @@
       <!-- Phasing Configuration -->
       <tbody>
         <tr class="colored-tr">
-          <td style="min-width: 8rem;"></td>
-          <td style="min-width: 25rem;">
+          <td style="min-width: 8rem"></td>
+          <td style="min-width: 25rem">
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-<!--              @if (isDocumentAdd || isDocumentEdit) {-->
-<!--                <nz-select-->
-<!--                  nzPlaceHolder="Select"-->
-<!--                  class="form-select flex-grow-1"-->
-<!--                  nzAllowClear-->
-<!--                  formControlName="phase"-->
-<!--                  (ngModelChange)="onChangePhase($event)"-->
-<!--                >-->
-<!--                  <ng-container *ngFor="let phase of phaseOptions; index as i">-->
-<!--                    <nz-option-->
-<!--                      [nzValue]="phase"-->
-<!--                      [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
-<!--                    ></nz-option>-->
-<!--                  </ng-container>-->
-<!--                </nz-select>-->
-<!--              }-->
+              <!--              @if (isDocumentAdd || isDocumentEdit) {-->
+              <!--                <nz-select-->
+              <!--                  nzPlaceHolder="Select"-->
+              <!--                  class="form-select flex-grow-1"-->
+              <!--                  nzAllowClear-->
+              <!--                  formControlName="phase"-->
+              <!--                  (ngModelChange)="onChangePhase($event)"-->
+              <!--                >-->
+              <!--                  <ng-container *ngFor="let phase of phaseOptions; index as i">-->
+              <!--                    <nz-option-->
+              <!--                      [nzValue]="phase"-->
+              <!--                      [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
+              <!--                    ></nz-option>-->
+              <!--                  </ng-container>-->
+              <!--                </nz-select>-->
+              <!--              }-->
               @if (phases.length < 1) {
                 <span
                   nz-icon
@@ -712,30 +753,30 @@
               }
             </div>
           </td>
-          <td style="min-width: 10rem;"></td>
+          <td style="min-width: 10rem"></td>
           @if (selectedPhase >= 1) {
-            <td style="min-width: 12rem;">
+            <td style="min-width: 12rem">
               <span class="font-16 font-600 text-primary">Year 1 (Y1)</span>
             </td>
           } @else {
-            <td style="min-width: 12rem;"></td>
+            <td style="min-width: 12rem"></td>
           }
           @if (selectedPhase >= 2) {
-            <td style="min-width: 12rem;">
+            <td style="min-width: 12rem">
               <span class="font-16 font-600 text-primary">Year 2 (Y2)</span>
             </td>
           } @else {
-            <td style="min-width: 12rem;"></td>
+            <td style="min-width: 12rem"></td>
           }
           @if (selectedPhase >= 3) {
-            <td style="min-width: 12rem;">
+            <td style="min-width: 12rem">
               <span class="font-16 font-600 text-primary">Year 3 (Y3)</span>
             </td>
           } @else {
             <td></td>
           }
           <ng-container *ngFor="let phase of selectedPhaseArray; index as i">
-            <td style="min-width: 12rem;">
+            <td style="min-width: 12rem">
               <span class="font-16 font-600 text-primary"
                 >Year {{ i + 4 }} (Y{{ i + 4 }})</span
               >
@@ -743,14 +784,19 @@
           </ng-container>
         </tr>
         <tr formArrayName="phaseConfiguration">
-          <td style="min-width: 8rem;"><span class="font-16 font-600 text-primary mr-2"> #PC </span></td>
-          <td style="min-width: 25rem;">
+          <td style="min-width: 8rem">
+            <span class="font-16 font-600 text-primary mr-2"> #PC </span>
+          </td>
+          <td style="min-width: 25rem">
             <span class="font-16 font-600 text-primary mr-2">
               Benefit Phasing
             </span>
           </td>
-          <td style="min-width: 10rem;"></td>
-          <td style="min-width: 12rem;" *ngFor="let item of phaseConfiguration.controls; index as j">
+          <td style="min-width: 10rem"></td>
+          <td
+            style="min-width: 12rem"
+            *ngFor="let item of phaseConfiguration.controls; index as j"
+          >
             <nz-form-control [nzErrorTip]="phaseError">
               <input
                 nz-input
@@ -777,16 +823,16 @@
           @if (selectedPhase < 3) {
             @switch (selectedPhase) {
               @case (2) {
-                <td style="min-width: 12rem;"></td>
+                <td style="min-width: 12rem"></td>
               }
               @case (1) {
-                <td style="min-width: 12rem;"></td>
-                <td style="min-width: 12rem;"></td>
+                <td style="min-width: 12rem"></td>
+                <td style="min-width: 12rem"></td>
               }
               @default {
-                <td style="min-width: 12rem;"></td>
-                <td style="min-width: 12rem;"></td>
-                <td style="min-width: 12rem;"></td>
+                <td style="min-width: 12rem"></td>
+                <td style="min-width: 12rem"></td>
+                <td style="min-width: 12rem"></td>
               }
             }
           }
@@ -799,12 +845,12 @@
           *ngFor="let phase of phases.controls; index as phaseIndex"
           [formGroupName]="phaseIndex"
         >
-          <td style="min-width: 8rem;">
+          <td style="min-width: 8rem">
             <span class="font-16 font-600 text-primary mr-2"
               >#PH{{ phaseIndex + 1 }}</span
             >
           </td>
-          <td style="min-width: 25rem;">
+          <td style="min-width: 25rem">
             <div class="d-flex">
               <nz-form-control [nzErrorTip]="phaseTitleError">
                 <input
@@ -869,11 +915,31 @@
               </span>
             </div>
           </td>
-          <td style="min-width: 10rem;">
-            %
+          <td style="min-width: 10rem">
+            <nz-form-control [nzErrorTip]="baselineUomError">
+              <nz-select
+                nzPlaceHolder="Select"
+                formControlName="uom"
+                nzShowArrow
+              >
+                <nz-option
+                  [nzValue]="1"
+                  nzLabel="#"
+                ></nz-option>
+                <nz-option
+                  [nzValue]="2"
+                  nzLabel="%"
+                ></nz-option>
+              </nz-select>
+            </nz-form-control>
+            <ng-template #baselineUomError let-control>
+              <ng-container *ngIf="control?.hasError('required')">
+                UoM is required.
+              </ng-container>
+            </ng-template>
           </td>
           <td
-            style="min-width: 12rem;"
+            style="min-width: 12rem"
             *ngFor="
               let value of getValuesArray(phaseIndex).controls;
               index as valueIndex
@@ -898,16 +964,16 @@
           @if (selectedPhase < 3) {
             @switch (selectedPhase) {
               @case (2) {
-                <td style="min-width: 12rem;"></td>
+                <td style="min-width: 12rem"></td>
               }
               @case (1) {
-                <td style="min-width: 12rem;"></td>
-                <td style="min-width: 12rem;"></td>
+                <td style="min-width: 12rem"></td>
+                <td style="min-width: 12rem"></td>
               }
               @default {
-                <td style="min-width: 12rem;"></td>
-                <td style="min-width: 12rem;"></td>
-                <td style="min-width: 12rem;"></td>
+                <td style="min-width: 12rem"></td>
+                <td style="min-width: 12rem"></td>
+                <td style="min-width: 12rem"></td>
               }
             }
           }
@@ -917,13 +983,13 @@
       <!-- Phasing -> Annual Benefit -->
       <tbody>
         <tr class="last-tr">
-          <td style="min-width: 8rem;" class="pb-4">
+          <td style="min-width: 8rem" class="pb-4">
             <span class="font-16 font-600 text-primary mr-2">#PAB</span>
           </td>
-          <td style="min-width: 25rem;" class="pb-4">
+          <td style="min-width: 25rem" class="pb-4">
             <span class="font-16 font-600 text-primary">Business Value</span>
           </td>
-          <td style="min-width: 10rem;" class="pb-4">
+          <td style="min-width: 10rem" class="pb-4">
             {{
               isDocumentAdd || isDocumentEdit
                 ? documentDetails?.currency
@@ -931,7 +997,7 @@
             }}
           </td>
           <td
-            style="min-width: 12rem;"
+            style="min-width: 12rem"
             class="pb-4"
             formArrayName="annualBenefits"
             *ngFor="let value of annualBenefits.controls; index as i"
@@ -954,16 +1020,16 @@
           @if (selectedPhase < 3) {
             @switch (selectedPhase) {
               @case (2) {
-                <td style="min-width: 12rem;" class="pb-4"></td>
+                <td style="min-width: 12rem" class="pb-4"></td>
               }
               @case (1) {
-                <td style="min-width: 12rem;" class="pb-4"></td>
-                <td style="min-width: 12rem;" class="pb-4"></td>
+                <td style="min-width: 12rem" class="pb-4"></td>
+                <td style="min-width: 12rem" class="pb-4"></td>
               }
               @default {
-                <td style="min-width: 12rem;" class="pb-4"></td>
-                <td style="min-width: 12rem;" class="pb-4"></td>
-                <td style="min-width: 12rem;" class="pb-4"></td>
+                <td style="min-width: 12rem" class="pb-4"></td>
+                <td style="min-width: 12rem" class="pb-4"></td>
+                <td style="min-width: 12rem" class="pb-4"></td>
               }
             }
           }

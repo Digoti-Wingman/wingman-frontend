@@ -8,7 +8,10 @@ import { GlobalService } from '../../../shared/services/global.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { HttpService } from '../../../shared/services/http.service';
 import { valueDriverCategoryRoute } from '../../shared/MastersRoutePaths';
-import { ClientRoutePaths } from '../../../clients/shared/ClientRoutePaths';
+import {
+  ClientRoutePaths,
+  clientRoutePaths,
+} from '../../../clients/shared/ClientRoutePaths';
 import {
   clientCategoryComponent,
   clients,
@@ -37,14 +40,13 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
 
   globalRoutes = new RoutePaths();
   private readonly masterApiPaths = new MastersApiPaths();
-  protected readonly clientRoutePaths = new ClientRoutePaths();
+  // protected readonly clientRoutePaths = new ClientRoutePaths();
 
   categoryName: string = '';
   categoryId!: number;
   subCategoryName: string = '';
   componentId!: number;
 
-  isClientEdit: boolean = false;
   isClientView: boolean = false;
   clientId!: number;
   clientDetails: any;
@@ -66,9 +68,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
     this.route.params.subscribe((route) => {
       if (
         this.router.url.includes(clientAdminRoutePaths.editDocument) ||
-        this.router.url.includes(clientAdminRoutePaths.viewComponent)
+        this.router.url.includes(clientAdminRoutePaths.viewDocument)
       ) {
-        console.log(route);
+        // console.log(route);
         const clientAdminId =
           +this.gs.userDetails?.id ??
           +JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
@@ -108,9 +110,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
             routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}`,
           },
           {
-            title: 'Value Driver',
-            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${ this.isClientAdminView ? clientAdminRoutePaths.viewDocument : clientAdminRoutePaths.editDocument}/${documentId}`,
-            queryParams: { tab: 3 }
+            title: '-',
+            routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${this.isClientAdminView ? clientAdminRoutePaths.viewDocument : clientAdminRoutePaths.editDocument}/${documentId}`,
+            queryParams: { tab: 3 },
           },
           {
             title: '-',
@@ -159,32 +161,30 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           },
           {
             title: '-',
+            routerLink: `/${this.globalRoutes.documents}/${this.isDocumentEdit ? documentRoutePaths.editDocument : clientAdminRoutePaths.viewDocument}/${this.documentId}`,
+            queryParams: { tab: 3 },
+          },
+          {
+            title: '-',
           },
           {
             title: 'View',
           },
         ];
-        this.gs.gOptions = [
-          {
-            type: 'button',
-            title: 'Edit Component',
-            isEditIcon: true,
-            routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}/${documentRoutePaths.editComponent}/${this.componentId}`,
-          },
-        ];
+        this.gs.gOptions = [];
 
         this.getDocumentDetails();
         this.getDocumentComponentDetails();
         return;
       }
 
-      if (this.router.url.includes(this.clientRoutePaths.viewComponent)) {
+      if (this.router.url.includes(clientRoutePaths.viewComponent)) {
         if (isNaN(+route['id']) || isNaN(+route['component-id'])) {
           this.router.navigate(['/', this.globalRoutes.clients]);
           return;
         }
 
-        this.isClientEdit = true;
+        this.isClientView = true;
         this.clientId = +route['id'];
         this.componentId = +route['component-id'];
 
@@ -195,7 +195,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           },
           {
             title: this.categoryName,
-            routerLink: `/${this.globalRoutes.clients}/${this.clientRoutePaths.viewClient}/${this.clientId}`,
+            routerLink: `/${this.globalRoutes.clients}/${clientRoutePaths.viewClient}/${this.clientId}`,
           },
           {
             title: this.subCategoryName,
@@ -209,9 +209,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
             type: 'button',
             title: 'Edit Component',
             isEditIcon: true,
-            routerLink: !this.isClientEdit
+            routerLink: !this.isClientView
               ? `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/${this.categoryId}/edit/${this.componentId}`
-              : `/${this.globalRoutes.clients}/${this.clientRoutePaths.editClient}/${this.clientId}/${this.clientRoutePaths.editComponent}/${this.componentId}`,
+              : `/${this.globalRoutes.clients}/${clientRoutePaths.editClient}/${this.clientId}/${clientRoutePaths.editComponent}/${this.componentId}`,
           },
         ];
 
@@ -467,6 +467,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       });
   }
 
+  documentComponentDetails: any;
   getDocumentComponentDetails() {
     this.http
       .getApi(
@@ -475,9 +476,22 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.valueDriverComponentDetails = res?.data;
+          this.documentComponentDetails = res?.data;
 
-          this.gs.breadcrumbs[this.isClientAdmin ? 4 : 2].title =
+          if(!this.isClientAdmin && (this.isDocumentView || this.isDocumentEdit) && res?.data?.editable) {
+            this.gs.gOptions = [];
+            this.gs.gOptions.push({
+              type: 'button',
+              title: 'Edit Component',
+              isEditIcon: true,
+              routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}/${documentRoutePaths.editComponent}/${this.componentId}`,
+            })
+          }
+
+          this.gs.breadcrumbs[this.isClientAdmin ? 4 : 3].title =
             res?.data?.name;
+          this.gs.breadcrumbs[this.isClientAdmin ? 3 : 2].title =
+            res?.data?.document_value_driver_category_name;
 
           this.valueDriverComponentDetails.challenge_details =
             this.gs.convertDeltaToHtml(res?.data?.challenges);
@@ -585,14 +599,14 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         ],
         { queryParams: { tab: 3 } },
       );
-    } else if (this.isClientEdit) {
+    } else if (this.isClientView) {
       this.router.navigate(
         [
           '/',
           this.globalRoutes.clients,
-          this.router.url?.includes(this.clientRoutePaths.viewClient)
-            ? this.clientRoutePaths.viewClient
-            : this.clientRoutePaths.editClient,
+          this.router.url?.includes(clientRoutePaths.viewClient)
+            ? clientRoutePaths.viewClient
+            : clientRoutePaths.editClient,
           this.clientId,
         ],
         { queryParams: { tab: 3 } },
@@ -606,6 +620,210 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
         this.categoryId,
       ]);
     }
+  }
+
+  isEditBaselineValueModal = false;
+  editedBaselineValue: number | undefined = undefined;
+  editBaseline: any;
+  onOpenEditBaselineValueModal(baseline: any) {
+    this.editBaseline = baseline;
+    this.editedBaselineValue = baseline?.value ?? undefined;
+    this.isEditBaselineValueModal = true;
+  }
+
+  onSaveBaselineValue(id: number, value: number | undefined) {
+    const data: any = {
+      name: this.documentComponentDetails?.name,
+      challenges_label: this.documentComponentDetails?.challenges_label,
+      challenges: this.documentComponentDetails?.challenges,
+      solution_benefit_label:
+        this.documentComponentDetails?.solution_benefit_label,
+      solution_benefit: this.documentComponentDetails?.solution_benefit,
+      subcomponents: [],
+      document_value_driver_category:
+        this.documentComponentDetails?.document_value_driver_category,
+      dvdcc_id: this.documentComponentDetails?.dvdcc_id,
+      id: this.documentComponentDetails?.id
+    };
+
+    const baselines = this.documentComponentDetails?.subcomponents?.filter(
+      (subcomponent: any) =>
+        subcomponent?.temporary_id?.startsWith('BL') &&
+        subcomponent?.temporary_id !== 'BLT',
+    );
+    const baselineSubComponents = baselines.map(
+      (baseline: any, index: number) => {
+        const baselineEntry: any = {
+          section_heading: 'baseline',
+          temporary_id: baseline?.temporary_id,
+          document_input_assumption: baseline?.document_input_assumption?.id,
+          formulae: null,
+          remarks: baseline?.remarks?.length > 0 ? baseline?.remarks : null,
+          value: baseline?.id === this.editBaseline?.id ? this.editedBaselineValue : baseline?.value,
+          uom: baseline?.uom?.id,
+          phasing: false,
+          is_deleted: false,
+          id: baseline?.id,
+          document_value_driver_category_component: baseline?.document_value_driver_category_component,
+        };
+        return baselineEntry;
+      },
+    );
+    data?.subcomponents?.push(...baselineSubComponents);
+
+    const totalBaselineData = this.documentComponentDetails?.subcomponents?.find(
+      (subcomponent: any) =>
+        subcomponent?.temporary_id === 'BLT',
+    );
+    const totalBaseline: any = {
+      section_heading: 'baseline',
+      temporary_id: 'BLT',
+      name: 'Baseline Value',
+      uom: totalBaselineData?.uom?.id, // 3 is the id for currency (given from backend)
+      formulae: totalBaselineData?.formulae,
+      remarks: totalBaselineData?.remarks,
+      document_input_assumption: null,
+      phasing: false,
+      is_deleted: false,
+      id: totalBaselineData?.id,
+      document_value_driver_category_component: totalBaselineData?.document_value_driver_category_component,
+    };
+    data?.subcomponents?.push(totalBaseline);
+
+    const improvementData = this.documentComponentDetails?.subcomponents?.find(
+      (subcomponent: any) =>
+        subcomponent?.temporary_id === 'IM',
+    );
+    const improvement: any = {
+      section_heading: 'improvement',
+      temporary_id: 'IM',
+      name: improvementData?.name,
+      uom: improvementData?.uom?.id,
+      value: `${improvementData?.value}`,
+      remarks: improvementData?.remarks,
+      document_input_assumption: null,
+      phasing: false,
+      is_deleted: false,
+      id: improvementData?.id,
+      document_value_driver_category_component: improvementData?.document_value_driver_category_component,
+    };
+    data?.subcomponents?.push(improvement);
+
+    const benefitData = this.documentComponentDetails?.subcomponents?.find(
+      (subcomponent: any) =>
+        subcomponent?.temporary_id === 'AB',
+    );
+    const benefit: any = {
+      section_heading: 'benefit',
+      temporary_id: 'AB',
+      name: 'Annual Steady State Benefit',
+      uom: benefitData?.uom?.id,
+      value: benefitData?.value,
+      formulae: benefitData?.formulae,
+      remarks: benefitData?.remarks,
+      document_input_assumption: null,
+      // "dvdccs_id": "DVDCCS083",
+      phasing: false,
+      is_deleted: false,
+      id: benefitData?.id,
+      document_value_driver_category_component: benefitData?.document_value_driver_category_component,
+    };
+    data?.subcomponents?.push(benefit);
+
+    const phasingConfigData = this.documentComponentDetails?.subcomponents?.find(
+      (subcomponent: any) =>
+        subcomponent?.temporary_id === 'PC',
+    );
+    const phasingConfig: any = {
+      section_heading: 'phasing',
+      temporary_id: 'PC',
+      name: 'Phasing Configuration',
+      phasing: this.selectedPhase > 0,
+      phasing_details: [
+        {
+          financial_horizon_value: phasingConfigData?.phasing_details?.[0]?.financial_horizon_value,
+          financial_horizon_unit: 'Years',
+          phasing_config: phasingConfigData?.phasing_details?.[0]?.phasing_config,
+          id: phasingConfigData?.phasing_details?.[0]?.id,
+          dvdcm_phasing: phasingConfigData?.id,
+        },
+      ],
+      is_deleted: false,
+      id: phasingConfigData?.id,
+      document_value_driver_category_component: phasingConfigData?.document_value_driver_category_component,
+    };
+    data?.subcomponents?.push(phasingConfig);
+
+    const annualBenefitData = this.documentComponentDetails?.subcomponents?.find(
+      (subcomponent: any) =>
+        subcomponent?.temporary_id === 'PAB',
+    );
+    const annualBenefit: any = {
+      section_heading: 'phasing',
+      temporary_id: 'PAB',
+      name: 'Monetary Benefit',
+      uom: annualBenefitData?.uom?.id, // 3 is the id for currency (given from backend)
+      phasing: this.selectedPhase > 0,
+      phasing_details: [
+        {
+          financial_horizon_value: annualBenefitData?.phasing_details?.[0]?.financial_horizon_value,
+          financial_horizon_unit: 'Years',
+          formulae: annualBenefitData?.phasing_details?.[0]?.formulae,
+          id: annualBenefitData?.phasing_details?.[0]?.id,
+          dvdcm_phasing: annualBenefitData?.id,
+        },
+      ],
+      id: annualBenefitData?.id
+    };
+    data?.subcomponents?.push(annualBenefit);
+
+    const phases = this.documentComponentDetails?.subcomponents?.filter((phase: any) => phase?.temporary_id?.startsWith('PH'));
+    const phasingSubComponents = phases?.map(
+      (phase: any, index: number) => {
+        const phaseEntry: any = {
+          id: phase?.id,
+          section_heading: 'phasing',
+          temporary_id: 'PH' + (index + 1),
+          name: phase?.name,
+          uom: phase?.uom?.id,
+          phasing: phase?.phasing,
+          phasing_details: [
+            {
+              financial_horizon_value: phase?.phasing_details?.[0]?.financial_horizon_value,
+              financial_horizon_unit: 'Years',
+              formulae: phase?.phasing_details?.[0]?.formulae,
+              id: phase?.phasing_details?.[0]?.id,
+              dvdcm_phasing: phase?.id
+            },
+          ],
+        };
+        return phaseEntry;
+      },
+    );
+    data?.subcomponents?.push(...phasingSubComponents);
+
+    this.http
+      .putApi(
+        `${documentsApiPaths.documentValueDriversComponent}/${this.documentId}/${this.componentId}/update/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success(`Baseline value updated.`);
+          this.getDocumentComponentDetails();
+          this.onModalClose();
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.message.error(err?.error?.message ?? 'Something went wrong.');
+        },
+      });
+  }
+
+  onModalClose() {
+    this.isEditBaselineValueModal = false;
+    this.editedBaselineValue = undefined;
+    this.editBaseline = undefined;
   }
 
   ngOnDestroy() {

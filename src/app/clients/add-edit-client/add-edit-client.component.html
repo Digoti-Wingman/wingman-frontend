@@ -515,8 +515,8 @@
                     <th>Industry</th>
                     <th>Geography</th>
                     <th>Assumptions</th>
+                    <th>UoM</th>
                     <th>Value</th>
-                    <th>Unit</th>
                     <!--                    <th></th>-->
                   </tr>
                 </thead>
@@ -549,8 +549,8 @@
                         }}
                       </td>
                       <td>{{ item?.name ?? "-" }}</td>
-                      <td>{{ item?.value ?? "-" }}</td>
                       <td>{{ (item?.uom?.name | uppercase) ?? "-" }}</td>
+                      <td>{{ item?.value ?? "-" }}</td>
                     </tr>
                   }
                 </tbody>
