@@ -115,7 +115,7 @@
               (item?.temporary_id !== "BLT"
                 ? isDocumentView
                   ? item?.document_input_assumption?.name
-                  : isClientEdit
+                  : isClientView
                     ? item?.client_input_assumption?.name
                     : item?.input_assumption_details?.name
                 : "Baseline Value") ?? "-"
@@ -129,12 +129,18 @@
               ((item?.temporary_id !== "BLT"
                 ? isDocumentView
                   ? item?.value
-                  : isClientEdit
+                  : isClientView
                     ? item?.client_input_assumption?.value
                     : item?.input_assumption_details?.value
                 : item?.value
               ) | number: "1.0-2") ?? "-"
             }}
+            @if(
+              item?.temporary_id !== "BLT" &&
+              (isClientAdmin || isDocumentView || isDocumentEdit)
+            ) {
+              <edit-icon (click)="onOpenEditBaselineValueModal(item)"></edit-icon>
+            }
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -273,7 +279,7 @@
         >
           <td>
             {{
-              isClientEdit
+              isClientView
                 ? phasingConfiguration?.client_phasing_details[0]
                     ?.phasing_config[i]
                 : phasingConfiguration?.phasing_details[0]?.phasing_config[i]
@@ -298,7 +304,7 @@
           >
             <td>
               {{
-                isClientEdit
+                isClientView
                   ? phase?.client_phasing_details[0]?.phasing_config?.length > 0
                     ? phase?.client_phasing_details[0]?.phasing_config[j]
                     : "-"
@@ -329,7 +335,7 @@
           <td>
             {{
               ((
-                isClientEdit
+                isClientView
                 ? annualBenefit?.client_phasing_details[0]?.phasing_config[i]
                 : annualBenefit?.phasing_details[0]?.phasing_config[i]
               ) | number: "1.0-2") ?? "-"
@@ -340,3 +346,48 @@
     </tbody>
   </nz-table>
 </nz-card>
+
+<nz-modal
+  [(nzVisible)]="isEditBaselineValueModal"
+  [nzWidth]="480"
+  [nzMaskClosable]="true"
+  [nzClosable]="true"
+  [nzFooter]="null"
+  (nzOnCancel)="onModalClose()"
+  nzTitle="Edit Baseline Value"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <nz-form-label nzNoColon> Baseline </nz-form-label>
+    <p class="font-16 font-400 mb-4"> {{ editBaseline?.document_input_assumption?.name ?? '-' }} </p>
+
+    <nz-form-label nzNoColon> Value </nz-form-label>
+    <nz-form-item>
+      <nz-form-control>
+        <input
+          nz-input
+          type="number"
+          class="form-input"
+          placeholder="Enter Value"
+          [(ngModel)]="editedBaselineValue"
+        />
+      </nz-form-control>
+      @if(!editedBaselineValue) {
+        <p class="font-14 text-red"> Value is required. </p>
+      }
+    </nz-form-item>
+
+    <div class="d-flex justify-content-end">
+      <button
+        nz-button
+        class="form-secondary-btn"
+        (click)="onModalClose()"
+      > Cancel </button>
+      <button
+        nz-button
+        class="form-primary-btn ml-3"
+        (click)="onSaveBaselineValue(editBaseline?.id, editedBaselineValue)"
+      > Save </button>
+    </div>
+  </ng-container>
+</nz-modal>
