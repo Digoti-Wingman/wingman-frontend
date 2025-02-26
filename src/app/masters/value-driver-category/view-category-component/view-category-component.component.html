@@ -1,15 +1,45 @@
-<nz-card nzHoverable nzBorderless>
-  <p
-    class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
-    (click)="onGoBack()"
+<nz-card nzHoverable nzBorderless [nzLoading]="isLoading">
+  <div
+    class="d-flex align-items-center justify-content-between flex-wrap col-gap-12"
   >
-    <span nz-icon nzType="arrow-left" class="font-14"></span>
-    Go Back
-  </p>
+    <p
+      class="font-16 font-500 mr-2 mb-3 text-grey text-hover-dark cursor-pointer d-inline-block"
+      (click)="onGoBack()"
+    >
+      <span nz-icon nzType="arrow-left" class="font-14"></span>
+      Go Back
+    </p>
+    @if (isDocumentEdit || isDocumentView || isClientAdmin) {
+      <div class="d-flex align-items-center col-gap-8">
+        @if (documentComponentDetails?.previous_document_component) {
+          <a
+            class="font-16 font-500 mr-2 mb-3 text-hover-dark cursor-pointer d-inline-block"
+            (click)="onGoPrevious()"
+          >
+            <span nz-icon nzType="arrow-left" class="font-14"></span>
+            Previous
+          </a>
+        }
+        @if (documentComponentDetails?.next_document_component) {
+          <a
+            class="font-16 font-500 mr-2 mb-3 text-hover-dark cursor-pointer d-inline-block"
+            (click)="onGoNext()"
+          >
+            Next
+            <span nz-icon nzType="arrow-right" class="font-14"></span>
+          </a>
+        }
+      </div>
+    }
+  </div>
 
   <p class="font-16 font-500 mb-2">
     Total Monetary Benefits = &nbsp;
-    {{ isDocumentView ? (documentDetails?.currency | uppercase) :  (annualBenefit?.uom?.name | uppercase) ?? "-" }}
+    {{
+      isDocumentView
+        ? (documentDetails?.currency | uppercase)
+        : ((annualBenefit?.uom?.name | uppercase) ?? "-")
+    }}
     {{ annualBenefit?.value ?? "-" }}
   </p>
   <p class="font-16 font-500">
@@ -135,11 +165,13 @@
                 : item?.value
               ) | number: "1.0-2") ?? "-"
             }}
-            @if(
+            @if (
               item?.temporary_id !== "BLT" &&
-              (isClientAdmin || isDocumentView || isDocumentEdit)
+              (isClientAdminEdit || isDocumentEdit)
             ) {
-              <edit-icon (click)="onOpenEditBaselineValueModal(item)"></edit-icon>
+              <edit-icon
+                (click)="onOpenEditValueModal(item, 'baseline')"
+              ></edit-icon>
             }
           </td>
           <td [class.pb-5]="baselineAssumptions.length - 1 === i">
@@ -177,6 +209,11 @@
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">%</td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
             {{ item?.value ?? "-" }}{{ item?.value?.endsWith("%") ? "" : "%" }}
+            @if (isClientAdminEdit || isDocumentEdit) {
+              <edit-icon
+                (click)="onOpenEditValueModal(item, 'improvement')"
+              ></edit-icon>
+            }
           </td>
           <td [class.pb-5]="improvementAssumptions.length - 1 === i">
             {{ item?.remarks ?? "-" }}
@@ -284,6 +321,17 @@
                     ?.phasing_config[i]
                 : phasingConfiguration?.phasing_details[0]?.phasing_config[i]
             }}
+            @if (isClientAdminEdit || isDocumentEdit) {
+              <edit-icon
+                (click)="
+                  onOpenEditValueModal(
+                    phasingConfiguration?.phasing_details[0]?.phasing_config[i],
+                    'phaseConfig',
+                    i
+                  )
+                "
+              ></edit-icon>
+            }
           </td>
         </ng-container>
       </tr>
@@ -327,15 +375,20 @@
         <td>
           <span class="font-16 font-600 text-primary">Business Value</span>
         </td>
-        <td>{{ (isDocumentView ? documentDetails?.currency : (annualBenefit?.uom?.name | uppercase)) ?? "-" }}</td>
+        <td>
+          {{
+            (isDocumentView
+              ? documentDetails?.currency
+              : (annualBenefit?.uom?.name | uppercase)) ?? "-"
+          }}
+        </td>
         <td>{{ (annualBenefit?.value | number: "1.0-2") ?? "-" }}</td>
         <ng-container
           *ngFor="let phase of selectedPhaseArray.concat([1]); index as i"
         >
           <td>
             {{
-              ((
-                isClientView
+              ((isClientView
                 ? annualBenefit?.client_phasing_details[0]?.phasing_config[i]
                 : annualBenefit?.phasing_details[0]?.phasing_config[i]
               ) | number: "1.0-2") ?? "-"
@@ -348,7 +401,7 @@
 </nz-card>
 
 <nz-modal
-  [(nzVisible)]="isEditBaselineValueModal"
+  [(nzVisible)]="isEditValueModal"
   [nzWidth]="480"
   [nzMaskClosable]="true"
   [nzClosable]="true"
@@ -358,10 +411,24 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <nz-form-label nzNoColon> Baseline </nz-form-label>
-    <p class="font-16 font-400 mb-4"> {{ editBaseline?.document_input_assumption?.name ?? '-' }} </p>
+    <div>
+      <nz-form-label nzNoColon>
+        {{
+          currentEditItem === "baseline"
+            ? "Baseline"
+            : currentEditItem === "improvement"
+              ? "Improvement"
+              : "Phasing Configuration"
+        }}
+      </nz-form-label>
+      @if (currentEditItem === "baseline") {
+        <p class="font-16 font-400">
+          {{ editItem?.document_input_assumption?.name ?? "-" }}
+        </p>
+      }
+    </div>
 
-    <nz-form-label nzNoColon> Value </nz-form-label>
+    <nz-form-label nzNoColon class="mt-2"> Value </nz-form-label>
     <nz-form-item>
       <nz-form-control>
         <input
@@ -369,25 +436,21 @@
           type="number"
           class="form-input"
           placeholder="Enter Value"
-          [(ngModel)]="editedBaselineValue"
+          [(ngModel)]="editedValue"
         />
       </nz-form-control>
-      @if(!editedBaselineValue) {
-        <p class="font-14 text-red"> Value is required. </p>
+      @if (!editedValue) {
+        <p class="font-14 text-danger">Value is required.</p>
       }
     </nz-form-item>
 
     <div class="d-flex justify-content-end">
-      <button
-        nz-button
-        class="form-secondary-btn"
-        (click)="onModalClose()"
-      > Cancel </button>
-      <button
-        nz-button
-        class="form-primary-btn ml-3"
-        (click)="onSaveBaselineValue(editBaseline?.id, editedBaselineValue)"
-      > Save </button>
+      <button nz-button class="form-secondary-btn" (click)="onModalClose()">
+        Cancel
+      </button>
+      <button nz-button class="form-primary-btn ml-3" (click)="onSaveValue()">
+        Save
+      </button>
     </div>
   </ng-container>
 </nz-modal>

@@ -1,94 +1,96 @@
-<nz-card nzHoverable nzBorderless #documentOpportunityOverview>
-  <div class="d-flex justify-content-end">
-    <a class="text-underline text-primary font-16 font-500" (click)="isPreviewModal = true"> Preview </a>
-  </div>
+<nz-spin [nzSpinning]="isSaving">
+  <nz-card nzHoverable nzBorderless #documentOpportunityOverview [nzLoading]="isLoading">
+    <div class="d-flex justify-content-end">
+      <a class="text-underline text-primary font-16 font-500" (click)="isPreviewModal = true"> Preview </a>
+    </div>
 
-  <hr class="dashed-hr">
+    <hr class="dashed-hr">
 
-  <p class="text-secondary font-18 font-600"> Objectives </p>
-  <div class="card-view">
-    @if(!(objectives?.obs?.length === 1 && objectives?.obs[0]?.insert === '\n')) {
-      <quill-view format="object" [content]="objectives"></quill-view>
-    } @else {
-      <p class="text-be">(No Data)</p>
-    }
-    @if(!documentService.isView) {
-      <span
-        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-        (click)="onOpenAddEditPointModal('objectives')"
-      >
+    <p class="text-secondary font-18 font-600"> Objectives </p>
+    <div class="card-view">
+      @if(!(objectives?.obs?.length === 1 && objectives?.obs[0]?.insert === '\n')) {
+        <quill-view format="object" [content]="objectives"></quill-view>
+      } @else {
+        <p class="text-be">(No Data)</p>
+      }
+      @if(!documentService.isView) {
+        <span
+          class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+          (click)="onOpenAddEditPointModal('objectives')"
+        >
         <edit-icon [size]="14" color=""></edit-icon>
         Edit
       </span>
-    }
-  </div>
+      }
+    </div>
 
-  <p class="text-secondary font-18 font-600"> Challenges </p>
-  <div class="card-view">
-    @if(!(challenges?.obs?.length === 1 && challenges?.obs[0]?.insert === '\n')) {
-      <quill-view format="object" [content]="challenges"></quill-view>
-    } @else {
-      <p class="text-be">(No Data)</p>
-    }
-    @if(!documentService.isView) {
-      <span
-        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-        (click)="onOpenAddEditPointModal('challenges')"
-      >
+    <p class="text-secondary font-18 font-600"> Challenges </p>
+    <div class="card-view">
+      @if(!(challenges?.obs?.length === 1 && challenges?.obs[0]?.insert === '\n')) {
+        <quill-view format="object" [content]="challenges"></quill-view>
+      } @else {
+        <p class="text-be">(No Data)</p>
+      }
+      @if(!documentService.isView) {
+        <span
+          class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+          (click)="onOpenAddEditPointModal('challenges')"
+        >
         <edit-icon [size]="14" color=""></edit-icon>
         Edit
       </span>
-    }
-  </div>
+      }
+    </div>
 
-  <p class="text-secondary font-18 font-600"> Solution Capabilities </p>
-  <div class="card-view">
-    @if(!(solutionCapabilities?.obs?.length === 1 && solutionCapabilities?.obs[0]?.insert === '\n')) {
-      <quill-view format="object" [content]="solutionCapabilities"></quill-view>
-    } @else {
-      <p class="text-be">(No Data)</p>
-    }
-    @if(!documentService.isView) {
-      <span
-        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-        (click)="onOpenAddEditPointModal('solution_capabilities')"
-      >
+    <p class="text-secondary font-18 font-600"> Solution Capabilities </p>
+    <div class="card-view">
+      @if(!(solutionCapabilities?.obs?.length === 1 && solutionCapabilities?.obs[0]?.insert === '\n')) {
+        <quill-view format="object" [content]="solutionCapabilities"></quill-view>
+      } @else {
+        <p class="text-be">(No Data)</p>
+      }
+      @if(!documentService.isView) {
+        <span
+          class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+          (click)="onOpenAddEditPointModal('solution_capabilities')"
+        >
         <edit-icon [size]="14" color=""></edit-icon>
         Edit
       </span>
-    }
-  </div>
+      }
+    </div>
 
-  <p class="text-secondary font-18 font-600"> Customer Stories </p>
-  <div class="card-view">
-    @if(!(customerStories?.obs?.length === 1 && customerStories?.obs[0]?.insert === '\n')) {
-      <quill-view format="object" [content]="customerStories"></quill-view>
-    } @else {
-      <p class="text-be">(No Data)</p>
-    }
-    @if(!documentService.isView) {
-      <span
-        class="font-14 text-secondary text-underline mt-3 cursor-pointer"
-        (click)="onOpenAddEditPointModal('customer_stories')"
-      >
+    <p class="text-secondary font-18 font-600"> Customer Stories </p>
+    <div class="card-view">
+      @if(!(customerStories?.obs?.length === 1 && customerStories?.obs[0]?.insert === '\n')) {
+        <quill-view format="object" [content]="customerStories"></quill-view>
+      } @else {
+        <p class="text-be">(No Data)</p>
+      }
+      @if(!documentService.isView) {
+        <span
+          class="font-14 text-secondary text-underline mt-3 cursor-pointer"
+          (click)="onOpenAddEditPointModal('customer_stories')"
+        >
         <edit-icon [size]="14" color=""></edit-icon>
         Edit
       </span>
-    }
-  </div>
+      }
+    </div>
 
-  <div class="col-md-6 px-0">
-    <add-view-comment
-      [type]="'document'"
-      [documentId]="documentId"
-      [pageName]="'opportunity_overview'"
-    ></add-view-comment>
-  </div>
+    <div class="col-md-6 px-0">
+      <add-view-comment
+        [type]="'document'"
+        [documentId]="documentId"
+        [pageName]="'opportunity_overview'"
+      ></add-view-comment>
+    </div>
 
-  <div class="d-flex justify-content-end mt-3">
-    <button nz-button class="form-primary-btn" (click)="onProceed()"> Proceed </button>
-  </div>
-</nz-card>
+    <div class="d-flex justify-content-end mt-3">
+      <button nz-button class="form-primary-btn" (click)="onProceed()"> Proceed </button>
+    </div>
+  </nz-card>
+</nz-spin>
 
 <nz-modal
   [(nzVisible)]="isAddEditPointModal"

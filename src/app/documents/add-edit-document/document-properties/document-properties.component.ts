@@ -30,6 +30,7 @@ export class DocumentPropertiesComponent implements OnInit {
   propertiesForm!: FormGroup;
 
   isSubmitting: boolean = false;
+  isSaving: boolean = false;
 
   ngOnInit() {
     this.createForm();
@@ -121,6 +122,7 @@ export class DocumentPropertiesComponent implements OnInit {
   }
 
   onDeleteLogo() {
+    this.isSaving = true;
     this.http
       .deleteApi(
         `${documentsApiPaths.documentDetails}/${this.documentService.editViewId}/delete-logo/`,
@@ -135,9 +137,11 @@ export class DocumentPropertiesComponent implements OnInit {
               this.documentService.isClientEdit
             );
           }
+          this.isSaving = false;
         },
         error: (error: any) => {
           console.log(error);
+          this.isSaving = false;
           // this.message.error(error?.error?.message ?? 'Something went wrong');
         },
       });
@@ -181,6 +185,8 @@ export class DocumentPropertiesComponent implements OnInit {
       this.isSubmitting = true;
       return;
     }
+
+    this.isSaving = true;
 
     const formValue = this.propertiesForm.value;
 
@@ -230,10 +236,13 @@ export class DocumentPropertiesComponent implements OnInit {
                 },
               },
             );
+
+            this.isSaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isSaving = false;
           },
         });
     } else {
@@ -248,10 +257,12 @@ export class DocumentPropertiesComponent implements OnInit {
             this.router.navigate([], {
               queryParams: { tab: 1 },
             });
+            this.isSaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isSaving = false;
           },
         });
     }

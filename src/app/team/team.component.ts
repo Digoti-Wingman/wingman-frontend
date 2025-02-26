@@ -45,6 +45,7 @@ export class TeamComponent implements OnInit, OnDestroy {
     id: [undefined],
     username: [undefined, [Validators.required]],
     designation: [undefined, []],
+    isSuperUser: [false, [Validators.required]],
     // userType: [undefined, [Validators.required]],
     mobileNo: [
       undefined,
@@ -76,7 +77,6 @@ export class TeamComponent implements OnInit, OnDestroy {
       ];
 
       this.getTeamMembers();
-      this.addEditMemberForm.addControl('isSuperUser', new FormControl(false, [Validators.required]));
     }
 
     this.gs.gOptions = [
@@ -156,13 +156,9 @@ export class TeamComponent implements OnInit, OnDestroy {
       designation: data?.designation,
       mobileNo: data?.mobile_no,
       email: data?.email_id,
+      isSuperUser: this.isClientAdmin ? data?.is_client_admin : data?.is_superuser_internal_team,
     });
 
-    if(!this.isClientAdmin) {
-      this.addEditMemberForm.patchValue({
-        isSuperUser: data?.is_superuser_internal_team ?? false
-      });
-    }
     this.isEditModal = true;
     this.showModal();
   }
@@ -254,8 +250,10 @@ export class TeamComponent implements OnInit, OnDestroy {
         const clientId =
           this.gs.userDetails?.client_id ??
           JSON.parse(<string>localStorage.getItem('userDetails'))?.client_id;
+
         endpoint = `${teamsApiPaths.clientInternalTeams}/${clientId}/${formValue.id}/update/`;
         formData.client = clientId;
+        formData.is_client_admin = formValue.isSuperUser;
       } else {
         endpoint = `${teamsApiPaths.internalTeams}/update/${formValue.id}/`;
         formData.is_superuser_internal_team = formValue.isSuperUser;
@@ -263,9 +261,11 @@ export class TeamComponent implements OnInit, OnDestroy {
       this.http.putApi(endpoint, formData).subscribe({
         next: (res: any) => {
           this.message.success('Edited successfully');
+
           this.isClientAdmin
             ? this.getClientTeamMembers()
             : this.getTeamMembers();
+
           this.onModalClose();
         },
         error: (error: any) => {

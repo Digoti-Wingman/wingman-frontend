@@ -59,7 +59,10 @@ export class AssumptionsComponent implements OnInit {
     this.gs.getGeographyList();
   }
 
+  isLoading: boolean = false;
+  isSaving: boolean = false;
   getDocumentAssumptions() {
+    this.isLoading = true;
     this.http
       .getApi(
         `${documentsApiPaths.documentInputAssumptions}/${this.documentId}/`,
@@ -70,10 +73,12 @@ export class AssumptionsComponent implements OnInit {
           this.totalVisibleProducts = res?.data?.length ?? res?.length;
           this.formatAssumptions();
           this.onFilter();
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong.');
+          this.isLoading = false;
         },
       });
   }
@@ -172,6 +177,8 @@ export class AssumptionsComponent implements OnInit {
       return;
     }
 
+    this.isSaving = true;
+
     const formValue = this.addEditAssumptionForm.value;
 
     const data = {
@@ -189,10 +196,12 @@ export class AssumptionsComponent implements OnInit {
           this.message.success('Value updated');
           this.getDocumentAssumptions();
           this.onModalClose();
+          this.isSaving = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSaving = false;
         },
       });
   }

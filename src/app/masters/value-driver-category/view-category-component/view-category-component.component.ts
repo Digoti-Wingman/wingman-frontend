@@ -121,14 +121,16 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
             title: 'View',
           },
         ];
-        this.gs.gOptions = [
-          {
+        this.gs.gOptions = [];
+
+        if (this.isClientAdminEdit) {
+          this.gs.gOptions.push({
             type: 'button',
             title: 'Edit Component',
             isEditIcon: true,
             routerLink: `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${this.documentId}/${clientAdminRoutePaths.editComponent}/${this.componentId}`,
-          },
-        ];
+          });
+        }
 
         this.getDocumentDetails();
         this.getDocumentComponentDetails();
@@ -279,6 +281,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   phases: any[] = [];
   annualBenefit: any;
   getCategoryComponentDetails() {
+    this.isLoading = true;
     this.http
       .getApi(
         `${this.masterApiPaths.valueDriverCategoryComponent}/${this.componentId}/`,
@@ -338,9 +341,11 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
               phasing?.temporary_id != 'PC' && phasing?.temporary_id != 'PAB'
             );
           });
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
+          this.isLoading = false;
         },
       });
   }
@@ -376,6 +381,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   }
 
   getClientComponentDetails() {
+    this.isLoading = true;
     this.http
       .getApi(
         `${clientCategoryComponent}/${this.clientId}/${this.componentId}/`,
@@ -439,9 +445,11 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
               phasing?.temporary_id != 'PC' && phasing?.temporary_id != 'PAB'
             );
           });
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
+          this.isLoading = false;
         },
       });
   }
@@ -468,7 +476,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   }
 
   documentComponentDetails: any;
+  isLoading = false;
   getDocumentComponentDetails() {
+    this.isLoading = true;
     this.http
       .getApi(
         `${documentsApiPaths.documentValueDriversComponent}/${this.documentId}/${this.componentId}/`,
@@ -478,14 +488,18 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           this.valueDriverComponentDetails = res?.data;
           this.documentComponentDetails = res?.data;
 
-          if(!this.isClientAdmin && (this.isDocumentView || this.isDocumentEdit) && res?.data?.editable) {
+          if (
+            !this.isClientAdmin &&
+            this.isDocumentEdit &&
+            res?.data?.editable
+          ) {
             this.gs.gOptions = [];
             this.gs.gOptions.push({
               type: 'button',
               title: 'Edit Component',
               isEditIcon: true,
               routerLink: `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${this.documentId}/${documentRoutePaths.editComponent}/${this.componentId}`,
-            })
+            });
           }
 
           this.gs.breadcrumbs[this.isClientAdmin ? 4 : 3].title =
@@ -544,9 +558,11 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
               phasing?.temporary_id != 'PC' && phasing?.temporary_id != 'PAB'
             );
           });
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
+          this.isLoading = false;
         },
       });
   }
@@ -622,16 +638,100 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
     }
   }
 
-  isEditBaselineValueModal = false;
-  editedBaselineValue: number | undefined = undefined;
-  editBaseline: any;
-  onOpenEditBaselineValueModal(baseline: any) {
-    this.editBaseline = baseline;
-    this.editedBaselineValue = baseline?.value ?? undefined;
-    this.isEditBaselineValueModal = true;
+  onGoPrevious() {
+    if (this.isClientAdmin) {
+      this.router.navigate(
+        [
+          '/' +
+            this.globalRoutes.client_admin +
+            '/' +
+            this.globalRoutes.documents +
+            '/' +
+            (this.isClientAdminEdit
+              ? clientAdminRoutePaths.editDocument
+              : clientAdminRoutePaths.viewDocument) +
+            '/' +
+            this.documentId +
+            '/' +
+            clientAdminRoutePaths.viewDocument +
+            '/' +
+            this.documentComponentDetails?.previous_document_component,
+        ],
+        { queryParams: { tab: 3 } },
+      );
+    } else {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.documents,
+        this.isDocumentEdit
+          ? documentRoutePaths.editDocument
+          : documentRoutePaths.viewDocument,
+        this.documentId,
+        documentRoutePaths.viewComponent,
+        this.documentComponentDetails?.previous_document_component,
+      ]);
+    }
   }
 
-  onSaveBaselineValue(id: number, value: number | undefined) {
+  onGoNext() {
+    if (this.isClientAdmin) {
+      this.router.navigate(
+        [
+          '/' +
+            this.globalRoutes.client_admin +
+            '/' +
+            this.globalRoutes.documents +
+            '/' +
+            (this.isClientAdminEdit
+              ? clientAdminRoutePaths.editDocument
+              : clientAdminRoutePaths.viewDocument) +
+            '/' +
+            this.documentId +
+            '/' +
+            clientAdminRoutePaths.viewDocument +
+            '/' +
+            this.documentComponentDetails?.next_document_component,
+        ],
+        { queryParams: { tab: 3 } },
+      );
+    } else {
+      this.router.navigate([
+        '/',
+        this.globalRoutes.documents,
+        this.isDocumentEdit
+          ? documentRoutePaths.editDocument
+          : documentRoutePaths.viewDocument,
+        this.documentId,
+        documentRoutePaths.viewComponent,
+        this.documentComponentDetails?.next_document_component,
+      ]);
+    }
+  }
+
+  isEditValueModal = false;
+  editedValue: number | undefined = undefined;
+  editItem: any;
+  currentEditItem: 'baseline' | 'improvement' | 'phaseConfig' | undefined;
+  editPhaseIndex: number | undefined;
+  onOpenEditValueModal(
+    item: any,
+    currentEditItem: 'baseline' | 'improvement' | 'phaseConfig',
+    index?: number,
+  ) {
+    this.currentEditItem = currentEditItem;
+    this.editItem = item;
+    if(currentEditItem === 'improvement') {
+      this.editedValue = parseFloat(item?.value?.replace(/%/g, '')?.trim());
+    } else if(currentEditItem === "phaseConfig") {
+      this.editedValue = parseFloat(item?.replace(/%/g, '')?.trim()) ?? undefined;
+      this.editPhaseIndex = index ?? undefined;
+    } else {
+      this.editedValue = item?.value ?? undefined;
+    }
+    this.isEditValueModal = true;
+  }
+
+  onSaveValue() {
     const data: any = {
       name: this.documentComponentDetails?.name,
       challenges_label: this.documentComponentDetails?.challenges_label,
@@ -643,7 +743,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       document_value_driver_category:
         this.documentComponentDetails?.document_value_driver_category,
       dvdcc_id: this.documentComponentDetails?.dvdcc_id,
-      id: this.documentComponentDetails?.id
+      id: this.documentComponentDetails?.id,
     };
 
     const baselines = this.documentComponentDetails?.subcomponents?.filter(
@@ -659,22 +759,26 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
           document_input_assumption: baseline?.document_input_assumption?.id,
           formulae: null,
           remarks: baseline?.remarks?.length > 0 ? baseline?.remarks : null,
-          value: baseline?.id === this.editBaseline?.id ? this.editedBaselineValue : baseline?.value,
+          value:
+            this.currentEditItem === 'baseline' && baseline?.id === this.editItem?.id
+              ? this.editedValue
+              : baseline?.value,
           uom: baseline?.uom?.id,
           phasing: false,
           is_deleted: false,
           id: baseline?.id,
-          document_value_driver_category_component: baseline?.document_value_driver_category_component,
+          document_value_driver_category_component:
+            baseline?.document_value_driver_category_component,
         };
         return baselineEntry;
       },
     );
     data?.subcomponents?.push(...baselineSubComponents);
 
-    const totalBaselineData = this.documentComponentDetails?.subcomponents?.find(
-      (subcomponent: any) =>
-        subcomponent?.temporary_id === 'BLT',
-    );
+    const totalBaselineData =
+      this.documentComponentDetails?.subcomponents?.find(
+        (subcomponent: any) => subcomponent?.temporary_id === 'BLT',
+      );
     const totalBaseline: any = {
       section_heading: 'baseline',
       temporary_id: 'BLT',
@@ -686,32 +790,35 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       phasing: false,
       is_deleted: false,
       id: totalBaselineData?.id,
-      document_value_driver_category_component: totalBaselineData?.document_value_driver_category_component,
+      document_value_driver_category_component:
+        totalBaselineData?.document_value_driver_category_component,
     };
     data?.subcomponents?.push(totalBaseline);
 
     const improvementData = this.documentComponentDetails?.subcomponents?.find(
-      (subcomponent: any) =>
-        subcomponent?.temporary_id === 'IM',
+      (subcomponent: any) => subcomponent?.temporary_id === 'IM',
     );
     const improvement: any = {
       section_heading: 'improvement',
       temporary_id: 'IM',
       name: improvementData?.name,
       uom: improvementData?.uom?.id,
-      value: `${improvementData?.value}`,
+      value:
+        this.currentEditItem === 'improvement' && improvementData?.id === this.editItem?.id
+        ? `${this.editedValue}`
+        : `${improvementData?.value}`,
       remarks: improvementData?.remarks,
       document_input_assumption: null,
       phasing: false,
       is_deleted: false,
       id: improvementData?.id,
-      document_value_driver_category_component: improvementData?.document_value_driver_category_component,
+      document_value_driver_category_component:
+        improvementData?.document_value_driver_category_component,
     };
     data?.subcomponents?.push(improvement);
 
     const benefitData = this.documentComponentDetails?.subcomponents?.find(
-      (subcomponent: any) =>
-        subcomponent?.temporary_id === 'AB',
+      (subcomponent: any) => subcomponent?.temporary_id === 'AB',
     );
     const benefit: any = {
       section_heading: 'benefit',
@@ -726,14 +833,20 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       phasing: false,
       is_deleted: false,
       id: benefitData?.id,
-      document_value_driver_category_component: benefitData?.document_value_driver_category_component,
+      document_value_driver_category_component:
+        benefitData?.document_value_driver_category_component,
     };
     data?.subcomponents?.push(benefit);
 
-    const phasingConfigData = this.documentComponentDetails?.subcomponents?.find(
-      (subcomponent: any) =>
-        subcomponent?.temporary_id === 'PC',
-    );
+    const phasingConfigData =
+      this.documentComponentDetails?.subcomponents?.find(
+        (subcomponent: any) => subcomponent?.temporary_id === 'PC',
+      );
+    if(this.currentEditItem === 'phaseConfig' && this.editPhaseIndex !== undefined) {
+      phasingConfigData.phasing_details[0].phasing_config[this.editPhaseIndex] = `${this.editedValue}%`;
+      console.log(phasingConfigData.phasing_details[0].phasing_config[this.editPhaseIndex]);
+      console.log(this.editPhaseIndex);
+    }
     const phasingConfig: any = {
       section_heading: 'phasing',
       temporary_id: 'PC',
@@ -741,7 +854,8 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       phasing: this.selectedPhase > 0,
       phasing_details: [
         {
-          financial_horizon_value: phasingConfigData?.phasing_details?.[0]?.financial_horizon_value,
+          financial_horizon_value:
+            phasingConfigData?.phasing_details?.[0]?.financial_horizon_value,
           financial_horizon_unit: 'Years',
           phasing_config: phasingConfigData?.phasing_details?.[0]?.phasing_config,
           id: phasingConfigData?.phasing_details?.[0]?.id,
@@ -750,14 +864,15 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       ],
       is_deleted: false,
       id: phasingConfigData?.id,
-      document_value_driver_category_component: phasingConfigData?.document_value_driver_category_component,
+      document_value_driver_category_component:
+        phasingConfigData?.document_value_driver_category_component,
     };
     data?.subcomponents?.push(phasingConfig);
 
-    const annualBenefitData = this.documentComponentDetails?.subcomponents?.find(
-      (subcomponent: any) =>
-        subcomponent?.temporary_id === 'PAB',
-    );
+    const annualBenefitData =
+      this.documentComponentDetails?.subcomponents?.find(
+        (subcomponent: any) => subcomponent?.temporary_id === 'PAB',
+      );
     const annualBenefit: any = {
       section_heading: 'phasing',
       temporary_id: 'PAB',
@@ -766,40 +881,42 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
       phasing: this.selectedPhase > 0,
       phasing_details: [
         {
-          financial_horizon_value: annualBenefitData?.phasing_details?.[0]?.financial_horizon_value,
+          financial_horizon_value:
+            annualBenefitData?.phasing_details?.[0]?.financial_horizon_value,
           financial_horizon_unit: 'Years',
           formulae: annualBenefitData?.phasing_details?.[0]?.formulae,
           id: annualBenefitData?.phasing_details?.[0]?.id,
           dvdcm_phasing: annualBenefitData?.id,
         },
       ],
-      id: annualBenefitData?.id
+      id: annualBenefitData?.id,
     };
     data?.subcomponents?.push(annualBenefit);
 
-    const phases = this.documentComponentDetails?.subcomponents?.filter((phase: any) => phase?.temporary_id?.startsWith('PH'));
-    const phasingSubComponents = phases?.map(
-      (phase: any, index: number) => {
-        const phaseEntry: any = {
-          id: phase?.id,
-          section_heading: 'phasing',
-          temporary_id: 'PH' + (index + 1),
-          name: phase?.name,
-          uom: phase?.uom?.id,
-          phasing: phase?.phasing,
-          phasing_details: [
-            {
-              financial_horizon_value: phase?.phasing_details?.[0]?.financial_horizon_value,
-              financial_horizon_unit: 'Years',
-              formulae: phase?.phasing_details?.[0]?.formulae,
-              id: phase?.phasing_details?.[0]?.id,
-              dvdcm_phasing: phase?.id
-            },
-          ],
-        };
-        return phaseEntry;
-      },
+    const phases = this.documentComponentDetails?.subcomponents?.filter(
+      (phase: any) => phase?.temporary_id?.startsWith('PH'),
     );
+    const phasingSubComponents = phases?.map((phase: any, index: number) => {
+      const phaseEntry: any = {
+        id: phase?.id,
+        section_heading: 'phasing',
+        temporary_id: 'PH' + (index + 1),
+        name: phase?.name,
+        uom: phase?.uom?.id,
+        phasing: phase?.phasing,
+        phasing_details: [
+          {
+            financial_horizon_value:
+              phase?.phasing_details?.[0]?.financial_horizon_value,
+            financial_horizon_unit: 'Years',
+            formulae: phase?.phasing_details?.[0]?.formulae,
+            id: phase?.phasing_details?.[0]?.id,
+            dvdcm_phasing: phase?.id,
+          },
+        ],
+      };
+      return phaseEntry;
+    });
     data?.subcomponents?.push(...phasingSubComponents);
 
     this.http
@@ -821,9 +938,9 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   }
 
   onModalClose() {
-    this.isEditBaselineValueModal = false;
-    this.editedBaselineValue = undefined;
-    this.editBaseline = undefined;
+    this.isEditValueModal = false;
+    this.editedValue = undefined;
+    this.editItem = undefined;
   }
 
   ngOnDestroy() {

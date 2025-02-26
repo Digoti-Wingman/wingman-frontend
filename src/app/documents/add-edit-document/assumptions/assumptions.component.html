@@ -1,4 +1,9 @@
-<nz-card nzBorderless nzHoverable id="document-assumptions">
+<nz-card
+  nzBorderless
+  nzHoverable
+  id="document-assumptions"
+  [nzLoading]="isLoading"
+>
   <div class="green-tabs">
     @if (
       !(
@@ -101,9 +106,9 @@
                 <th nzWidth="auto">Assumptions</th>
                 <th class="text-center" nzWidth="108px">Industry</th>
                 <th class="text-center" nzWidth="108px">Geography</th>
+                <th class="text-center" nzWidth="108px">UoM</th>
                 <th class="text-center" nzWidth="120px">Value</th>
-                <th class="text-center" nzWidth="108px">Unit</th>
-                @if(!documentService.isView) {
+                @if (!documentService.isView) {
                   <th nzWidth="56px"></th>
                 }
               </tr>
@@ -127,7 +132,9 @@
                     >
                       {{ item?.name ?? "-" }}
                     </span>
-                    @if (item?.client_converted_value !== item?.document_value) {
+                    @if (
+                      item?.client_converted_value !== item?.document_value
+                    ) {
                       <span
                         nz-icon
                         nz-popover
@@ -189,11 +196,13 @@
                       }}
                     </ng-template>
                   </td>
-                  <td class="text-center">{{ item?.document_value ?? "-" }}</td>
                   <td class="text-center">
                     {{ (item?.uom?.name | uppercase) ?? "-" }}
                   </td>
-                  @if(!documentService.isView) {
+                  <td class="text-center">
+                    {{ (item?.document_value | number:'1.0-2') ?? "-" }}
+                  </td>
+                  @if (!documentService.isView) {
                     <td>
                       <edit-icon
                         (click)="onOpenEditAssumptionModal(item)"
@@ -218,9 +227,7 @@
   </div>
 
   <div class="d-flex justify-content-end mt-4">
-    <button nz-button nzType="primary" (click)="onProceed()">
-      Proceed
-    </button>
+    <button nz-button nzType="primary" (click)="onProceed()">Proceed</button>
   </div>
 </nz-card>
 
@@ -235,59 +242,62 @@
   nzMaskClosable
 >
   <ng-container *nzModalContent>
-    <form [formGroup]="addEditAssumptionForm" (ngSubmit)="onSaveAssumption()">
-      <p class="font-16 font-500 text-primary">Default Value:</p>
-      <p class="font-14 font-400">{{ currentAssumption?.client_converted_value ?? "-" }}</p>
-      <nz-form-label class="mt-4">
-        Current Value
-      </nz-form-label>
-      <nz-form-item>
-        <nz-form-control [nzErrorTip]="valueError">
-          <input
-            nz-input
-            type="number"
-            class="form-input"
-            placeholder="Enter Value"
-            formControlName="value"
-          />
-          <ng-template #valueError let-control>
-            @if(control?.hasError('required')) {
-              Value is required.
-            }
-            @if(control?.hasError('pattern') || control?.hasError('min')) {
-              Invalid value.
-            }
-          </ng-template>
-        </nz-form-control>
-      </nz-form-item>
-      <nz-form-label>
-        Comment
-      </nz-form-label>
-      <nz-form-item>
-        <nz-form-control [nzErrorTip]="commentError">
-          <input
-            nz-input
-            type="text"
-            class="form-input"
-            placeholder="Enter Comment"
-            formControlName="comment"
-          />
-          <ng-template #commentError let-control>
-            @if(control?.hasError('required')) {
-              Comment is required.
-            }
-          </ng-template>
-        </nz-form-control>
-      </nz-form-item>
+    <nz-spin [nzSpinning]="isSaving">
+      <form [formGroup]="addEditAssumptionForm" (ngSubmit)="onSaveAssumption()">
+        <p class="font-16 font-500 text-primary">Default Value:</p>
+        <p class="font-14 font-400">
+          {{ currentAssumption?.client_converted_value ?? "-" }}
+        </p>
+        <nz-form-label class="mt-4"> Current Value </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="valueError">
+            <input
+              nz-input
+              type="number"
+              class="form-input"
+              placeholder="Enter Value"
+              formControlName="value"
+            />
+            <ng-template #valueError let-control>
+              @if (control?.hasError("required")) {
+                Value is required.
+              }
+              @if (control?.hasError("pattern") || control?.hasError("min")) {
+                Invalid value.
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-label> Comment </nz-form-label>
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="commentError">
+            <input
+              nz-input
+              type="text"
+              class="form-input"
+              placeholder="Enter Comment"
+              formControlName="comment"
+            />
+            <ng-template #commentError let-control>
+              @if (control?.hasError("required")) {
+                Comment is required.
+              }
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
 
-      <div class="d-flex justify-content-end col-gap-12 row-gap-8 flex-wrap">
-        <button nz-button type="button" class="form-secondary-btn" (click)="onModalClose()">
-          Cancel
-        </button>
-        <button nz-button class="form-primary-btn">
-          Save
-        </button>
-      </div>
-    </form>
+        <div class="d-flex justify-content-end col-gap-12 row-gap-8 flex-wrap">
+          <button
+            nz-button
+            type="button"
+            class="form-secondary-btn"
+            (click)="onModalClose()"
+          >
+            Cancel
+          </button>
+          <button nz-button class="form-primary-btn">Save</button>
+        </div>
+      </form>
+    </nz-spin>
   </ng-container>
 </nz-modal>
