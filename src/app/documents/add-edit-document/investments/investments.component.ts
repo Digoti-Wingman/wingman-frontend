@@ -84,16 +84,19 @@ export class InvestmentsComponent implements OnInit {
           );
         }
 
-        this.getInvestmentsData();
       }
     });
+    this.getInvestmentsData();
   }
 
   get yearlyValues(): FormArray {
     return this.addEditInvestmentForm.get('yearlyValues') as FormArray;
   }
 
+  isLoading = false;
+  isSaving = false;
   getInvestmentsData() {
+    this.isLoading = true;
     this.http
       .getApi(`${documentsApiPaths.documentInvestments}/${this.documentId}`)
       .subscribe({
@@ -107,10 +110,12 @@ export class InvestmentsComponent implements OnInit {
             ),
             1,
           );
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isLoading = false;
         },
       });
   }
@@ -139,6 +144,7 @@ export class InvestmentsComponent implements OnInit {
       return;
     }
 
+    this.isSaving = true;
     const formValues = this.addEditInvestmentForm.value;
 
     const formData: any = {
@@ -159,8 +165,10 @@ export class InvestmentsComponent implements OnInit {
             this.getInvestmentsData();
             this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
             this.totalCalculatedAmount = 0;
+            this.isSaving = false;
           },
           error: (error: any) => {
+            this.isSaving = false;
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
           },
@@ -180,10 +188,12 @@ export class InvestmentsComponent implements OnInit {
             this.getInvestmentsData();
             this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
             this.totalCalculatedAmount = 0;
+            this.isSaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isSaving = false;
           },
         });
     }
@@ -219,6 +229,7 @@ export class InvestmentsComponent implements OnInit {
   }
 
   onDelete(data: any) {
+    this.isSaving = true;
     this.http
       .deleteApi(
         `${documentsApiPaths.documentInvestments}/${this.documentId}/${data.id}/delete/`,
@@ -228,9 +239,11 @@ export class InvestmentsComponent implements OnInit {
           this.message.success('Deleted successfully');
           this.getInvestmentsData();
           this.modal.closeAll();
+          this.isSaving = false;
         },
         error: (error: any) => {
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSaving = false;
         },
       });
   }

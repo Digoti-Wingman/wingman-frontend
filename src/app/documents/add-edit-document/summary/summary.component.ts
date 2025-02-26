@@ -178,7 +178,9 @@ export class SummaryComponent implements OnInit {
   roi: any;
   npv: any;
   paybackPeriod: any;
+  isInvestmentLoading: boolean = false;
   getDocumentInvestmentOverview() {
+    this.isInvestmentLoading = true;
     this.http
       .getApi(
         `${documentsApiPaths.documentInvestmentOverview}/${this.documentId}/total/`,
@@ -204,10 +206,13 @@ export class SummaryComponent implements OnInit {
           this.roi = res?.roi;
           this.npv = res?.npv;
           this.paybackPeriod = res?.payback_period;
+
+          this.isInvestmentLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isInvestmentLoading = false;
         },
       });
   }
@@ -239,7 +244,9 @@ export class SummaryComponent implements OnInit {
     this.getMonetaryAndOperationalBenefits();
   }
 
+  isBenefitsLoading: boolean = false;
   getMonetaryAndOperationalBenefits() {
+    this.isBenefitsLoading = true;
     this.http
       .getApi(
         `${documentsApiPaths.documentValueDriverAnalysis}/${this.documentId}/${documentsApiPaths.monetaryAndOperationalBenefits}/`,
@@ -249,10 +256,12 @@ export class SummaryComponent implements OnInit {
           // console.log(res);
           this.valueDriverAnalysisData = res;
           this.updateAnalysisCharts();
+          this.isBenefitsLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isBenefitsLoading = false;
         },
       });
   }
@@ -425,16 +434,21 @@ export class SummaryComponent implements OnInit {
     value: [undefined, [Validators.required]],
   });
 
+  isSummaryLoading: boolean = false;
+  isSummarySaving: boolean = false;
   getNonMonetizedSummary() {
+    this.isSummaryLoading = true;
     this.http
       .getApi(`${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
           this.summaryTable = res?.data?.non_monetized_value_driver_summaries ?? res?.non_monetized_value_driver_summaries;
+          this.isSummaryLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSummaryLoading = false;
         },
       });
   }
@@ -461,6 +475,7 @@ export class SummaryComponent implements OnInit {
       return;
     }
 
+    this.isSummarySaving = true;
     const { name, value } = this.addEditNonMonetizedSummaryForm.value;
     const formData = {
       value_driver: name,
@@ -481,10 +496,12 @@ export class SummaryComponent implements OnInit {
             );
             this.getNonMonetizedSummary();
             this.onModalClose();
+            this.isSummarySaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isSummarySaving = false;
           },
         });
     } else {
@@ -498,10 +515,12 @@ export class SummaryComponent implements OnInit {
             this.message.success('Non monetized summary added successfully');
             this.getNonMonetizedSummary();
             this.onModalClose();
+            this.isSummarySaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isSummarySaving = false;
           },
         });
     }
@@ -526,6 +545,7 @@ export class SummaryComponent implements OnInit {
   }
 
   onDeleteSummary(data: any) {
+    this.isSummarySaving = true;
     this.http
       .deleteApi(
         `${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/${data.id}/delete/`,
@@ -535,9 +555,11 @@ export class SummaryComponent implements OnInit {
           this.message.success('Deleted successfully');
           this.getNonMonetizedSummary();
           this.modal.closeAll();
+          this.isSummarySaving = false;
         },
         error: (error: any) => {
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSummarySaving = false;
         },
       });
   }
@@ -556,16 +578,21 @@ export class SummaryComponent implements OnInit {
     return this.addEditNonMonetizedCategoryForm.get('years') as FormArray;
   }
 
+  isCategoryLoading: boolean = false;
+  isCategorySaving: boolean = false;
   getNonMonetizedCategory() {
+    this.isCategoryLoading = true;
     this.http
       .getApi(`${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
           this.yearlyValuesByCategory = res?.data?.non_monetized_value_driver_categories ?? res?.non_monetized_value_driver_categories;
+          this.isCategoryLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isCategoryLoading = false;
         },
       });
   }
@@ -601,6 +628,7 @@ export class SummaryComponent implements OnInit {
       return;
     }
 
+    this.isCategorySaving = true;
     const { name, valueDriver, years } =
       this.addEditNonMonetizedCategoryForm.value;
     const formData = {
@@ -623,6 +651,7 @@ export class SummaryComponent implements OnInit {
             );
             this.getNonMonetizedCategory();
             this.onModalClose();
+            this.isCategorySaving = false;
           },
           error: (error: any) => {
             console.log(error);
@@ -640,10 +669,12 @@ export class SummaryComponent implements OnInit {
             this.message.success('Non monetized category added successfully');
             this.getNonMonetizedCategory();
             this.onModalClose();
+            this.isCategorySaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isCategorySaving = false;
           },
         });
     }
@@ -668,6 +699,7 @@ export class SummaryComponent implements OnInit {
   }
 
   onDeleteCategory(data: any) {
+    this.isCategorySaving = true;
     this.http
       .deleteApi(
         `${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/${data.id}/delete/`,
@@ -677,9 +709,11 @@ export class SummaryComponent implements OnInit {
           this.message.success('Deleted successfully');
           this.getNonMonetizedCategory();
           this.modal.closeAll();
+          this.isCategorySaving = false;
         },
         error: (error: any) => {
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isCategorySaving = false;
         },
       });
   }
@@ -693,4 +727,6 @@ export class SummaryComponent implements OnInit {
     this.isEditNonMonetizedCategoryModal = false;
     this.addEditNonMonetizedCategoryForm.reset();
   }
+
+  protected readonly isNaN = isNaN;
 }

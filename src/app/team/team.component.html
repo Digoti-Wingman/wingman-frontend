@@ -174,25 +174,23 @@
           </nz-form-item>
         </div>
 
-        @if(!isClientAdmin) {
-          <div class="col-12">
-            <nz-form-item>
-              <nz-form-control [nzErrorTip]="isSuperUserError">
-                <label
-                  nz-checkbox
-                  formControlName="isSuperUser"
-                >
-                  Is Superuser
-                </label>
-                <ng-template #isSuperUserError let-control>
-                  @if (control?.hasError("required")) {
-                    Field is required.
-                  }
-                </ng-template>
-              </nz-form-control>
-            </nz-form-item>
-          </div>
-        }
+        <div class="col-12">
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="isSuperUserError">
+              <label
+                nz-checkbox
+                formControlName="isSuperUser"
+              >
+                Is Superuser
+              </label>
+              <ng-template #isSuperUserError let-control>
+                @if (control?.hasError("required")) {
+                  Field is required.
+                }
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
 
         <div class="col-12">
           <nz-form-label nzNoColon>

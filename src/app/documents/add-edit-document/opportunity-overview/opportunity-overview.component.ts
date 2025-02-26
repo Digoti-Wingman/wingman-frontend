@@ -62,7 +62,10 @@ export class OpportunityOverviewComponent implements OnInit {
     });
   }
 
+  isLoading = false;
+  isSaving = false;
   getDocumentOpportunityOverview() {
+    this.isLoading = true;
     this.http
       .getApi(`${documentsApiPaths.opportunityOverview}/${this.documentId}/`)
       .subscribe({
@@ -74,6 +77,7 @@ export class OpportunityOverviewComponent implements OnInit {
           this.challenges = res?.data?.challenges;
           this.solutionCapabilities = res?.data?.solution_capabilities;
           this.customerStories = res?.data?.customer_stories;
+          this.isLoading = false;
         },
         error: (error: any) => {
           if (error?.status !== 404) {
@@ -82,6 +86,7 @@ export class OpportunityOverviewComponent implements OnInit {
           } else {
             this.isCreateMode = true;
           }
+          this.isLoading = false;
         },
       });
   }
@@ -160,6 +165,8 @@ export class OpportunityOverviewComponent implements OnInit {
       return;
     }
 
+    this.isSaving = true;
+
     const formData: any = {
       document_detail: this.documentId,
       objectives: this.objectives,
@@ -180,10 +187,12 @@ export class OpportunityOverviewComponent implements OnInit {
             this.router.navigate([], {
               queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
             });
+            this.isSaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isSaving = false;
           },
         });
     } else {
@@ -198,10 +207,12 @@ export class OpportunityOverviewComponent implements OnInit {
             this.router.navigate([], {
               queryParams: { tab: +this.route.snapshot.queryParams['tab'] + 1 },
             });
+            this.isSaving = false;
           },
           error: (error: any) => {
             console.log(error);
             this.message.error(error?.error?.message ?? 'Something went wrong');
+            this.isSaving = false;
           },
         });
     }
