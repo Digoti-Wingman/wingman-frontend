@@ -59,7 +59,10 @@ export class AssumptionsComponent implements OnInit {
     this.gs.getGeographyList();
   }
 
+  isLoading: boolean = false;
+  isSaving: boolean = false;
   getDocumentAssumptions() {
+    this.isLoading = true;
     this.http
       .getApi(
         `${documentsApiPaths.documentInputAssumptions}/${this.documentId}/`,
@@ -70,10 +73,12 @@ export class AssumptionsComponent implements OnInit {
           this.totalVisibleProducts = res?.data?.length ?? res?.length;
           this.formatAssumptions();
           this.onFilter();
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong.');
+          this.isLoading = false;
         },
       });
   }
@@ -150,12 +155,15 @@ export class AssumptionsComponent implements OnInit {
     comment: [undefined, []]
   });
   isEditAssumptionModal: boolean = false;
+  assumptionName: string | undefined = '';
   onOpenEditAssumptionModal(data: any) {
     this.currentAssumption = data;
     this.addEditAssumptionForm.patchValue({
       value: data?.document_value,
       comment: data?.comment,
     });
+
+    this.assumptionName = data?.name;
     this.isEditAssumptionModal = true;
   }
 
@@ -163,6 +171,7 @@ export class AssumptionsComponent implements OnInit {
     this.currentAssumption = undefined;
     this.isEditAssumptionModal = false;
     this.addEditAssumptionForm.reset();
+    this.assumptionName = undefined;
   }
 
   onSaveAssumption() {
@@ -171,6 +180,8 @@ export class AssumptionsComponent implements OnInit {
       this.gs.markAllFieldsAsDirtyAndTouched(this.addEditAssumptionForm);
       return;
     }
+
+    this.isSaving = true;
 
     const formValue = this.addEditAssumptionForm.value;
 
@@ -189,10 +200,12 @@ export class AssumptionsComponent implements OnInit {
           this.message.success('Value updated');
           this.getDocumentAssumptions();
           this.onModalClose();
+          this.isSaving = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSaving = false;
         },
       });
   }

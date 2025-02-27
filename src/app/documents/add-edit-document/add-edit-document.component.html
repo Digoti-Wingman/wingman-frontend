@@ -1,6 +1,7 @@
 <nz-tabset
   [(nzSelectedIndex)]="tabIndex"
   (nzSelectedIndexChange)="onTabChange($event)"
+  [nzDestroyInactiveTabPane]="true"
 >
   <nz-tab [nzTitle]="propertiesTabTemplate">
     <ng-template #propertiesTabTemplate>

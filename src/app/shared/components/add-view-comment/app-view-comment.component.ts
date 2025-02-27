@@ -17,46 +17,48 @@ import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
 @Component({
   selector: 'add-view-comment',
   template: `
-    <p class="text-secondary font-18 font-600">Activity Log</p>
-    <div class="card-view comment-view">
-      @for (comment of comments; track comment; let i = $index) {
-        <div class="comment" [class]="i % 2 === 0 ? 'even' : 'odd'">
-          <div
-            class="font-12 font-400 d-flex justify-content-between"
-            [class.mt-3]="i !== 0"
-          >
-            <span class="text-primary">
-              {{ comment?.created_by?.username ?? '-' }}
-            </span>
-            <span class="text-primary">
-              {{ (comment?.created_at | date: 'dd/MM/yyyy') ?? '-' }} |
-              {{ (comment?.created_at | date: 'hh:mm a') ?? '-' }}
-            </span>
+    <nz-spin [nzSpinning]="isSaving">
+      <p class="text-secondary font-18 font-600">Activity Log</p>
+      <div class="card-view comment-view">
+        @for (comment of comments; track comment; let i = $index) {
+          <div class="comment" [class]="i % 2 === 0 ? 'even' : 'odd'">
+            <div
+              class="font-12 font-400 d-flex justify-content-between"
+              [class.mt-3]="i !== 0"
+            >
+              <span class="text-primary">
+                {{ comment?.created_by?.username ?? '-' }}
+              </span>
+              <span class="text-primary">
+                {{ (comment?.created_at | date: 'dd/MM/yyyy') ?? '-' }} |
+                {{ (comment?.created_at | date: 'hh:mm a') ?? '-' }}
+              </span>
+            </div>
+            <p class="font-14 font-400">{{ comment?.comment ?? '-' }}</p>
           </div>
-          <p class="font-14 font-400">{{ comment?.comment ?? '-' }}</p>
-        </div>
-      } @empty {
-        <p class="font-14 font-500 text-be">No comments yet.</p>
-      }
-    </div>
+        } @empty {
+          <p class="font-14 font-500 text-be">No comments yet.</p>
+        }
+      </div>
 
-    <p class="text-secondary font-18 font-600 mt-4">Comments</p>
-    <textarea
-      class="w-100 mt-2"
-      rows="3"
-      [(ngModel)]="comment"
-      placeholder="Write Comment"
-    ></textarea>
-    <div class="d-flex justify-content-end mt-3">
-      <button
-        nz-button
-        class="form-primary-btn"
-        [disabled]="comment.trim().length === 0"
-        (click)="handleAddComment()"
-      >
-        Add Comment
-      </button>
-    </div>
+      <p class="text-secondary font-18 font-600 mt-4">Comments</p>
+      <textarea
+        class="w-100 mt-2"
+        rows="3"
+        [(ngModel)]="comment"
+        placeholder="Write Comment"
+      ></textarea>
+      <div class="d-flex justify-content-end mt-3">
+        <button
+          nz-button
+          class="form-primary-btn"
+          [disabled]="comment.trim().length === 0"
+          (click)="handleAddComment()"
+        >
+          Add Comment
+        </button>
+      </div>
+    </nz-spin>
   `,
   styles: [
     `
@@ -132,7 +134,10 @@ export class AddViewCommentComponent implements OnInit {
     this.getComments();
   }
 
+  isLoading: boolean = false;
+  isSaving: boolean = false;
   getComments() {
+    this.isLoading = true;
     this.http
       .getApi(
         `${documentsApiPaths.document}/${this.documentId}/comments/list/`,
@@ -141,10 +146,12 @@ export class AddViewCommentComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.comments = res?.data ?? res;
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isLoading = false;
         },
       });
   }
@@ -155,13 +162,15 @@ export class AddViewCommentComponent implements OnInit {
       return;
     }
 
+    this.isSaving = true;
+
     const data: any = {
       document_detail: this.documentId,
       comment: this.comment,
       document_pages: this.pageName,
     };
 
-    console.log(data);
+    // console.log(data);
 
     this.http
       .postApi(
@@ -173,10 +182,12 @@ export class AddViewCommentComponent implements OnInit {
           this.message.success('Comment added successfully');
           this.comment = '';
           this.getComments();
+          this.isSaving = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSaving = false;
         },
       });
   }

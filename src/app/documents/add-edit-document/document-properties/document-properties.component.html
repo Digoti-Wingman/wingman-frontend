@@ -1,4 +1,5 @@
-<nz-card nzBorderless nzHoverable [nzLoading]="documentService.isLoading">
+<nz-spin [nzSpinning]="isSaving">
+  <nz-card nzBorderless nzHoverable [nzLoading]="documentService.isLoading">
   <form [formGroup]="propertiesForm" (ngSubmit)="onSubmit()">
     <div class="row">
       <div class="col-md-6 col-xl-5">
@@ -349,3 +350,4 @@
     </div>
   </form>
 </nz-card>
+</nz-spin>

@@ -54,7 +54,10 @@ export class ValueDriversComponent implements OnInit {
   isAnnual: boolean = false;
 
   isView: boolean = false;
+  isLoading: boolean = false;
+  isSaving: boolean = false;
   getDocumentValueDrivers() {
+    this.isLoading = true;
     this.http
       .getApi(`${documentsApiPaths.documentValueDrivers}/${this.documentId}/`)
       .subscribe({
@@ -62,10 +65,12 @@ export class ValueDriversComponent implements OnInit {
           this.valueDrivers = res;
 
           this.onFilterValueDrivers();
+          this.isLoading = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isLoading = false;
         },
       });
   }
@@ -131,6 +136,7 @@ export class ValueDriversComponent implements OnInit {
     componentIndex: number,
     status: boolean,
   ) {
+    this.isSaving = true;
     const component =
       this.displayValueDrivers[productIndex]?.categories[categoryIndex]
         ?.client_value_driver_category_master?.components[componentIndex];
@@ -162,10 +168,12 @@ export class ValueDriversComponent implements OnInit {
         next: (res: any) => {
           this.getDocumentValueDrivers();
           this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
+          this.isSaving = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSaving = false;
         },
       });
   }
@@ -235,6 +243,7 @@ export class ValueDriversComponent implements OnInit {
     categoryIndex: number,
     status: boolean,
   ) {
+    this.isSaving = true;
     const clientIds: any[] = [];
     const documentIds: any[] = [];
     this.displayValueDrivers[productIndex]?.categories[
@@ -270,10 +279,12 @@ export class ValueDriversComponent implements OnInit {
         next: (res: any) => {
           this.getDocumentValueDrivers();
           this.documentService.getDocumentDetails(this.documentId, this.documentService.isClientView);
+          this.isSaving = false;
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSaving = false;
         },
       });
   }

@@ -1,4 +1,14 @@
-<nz-card nzBorderless nzHoverable id="summary-card">
+<nz-card
+  nzBorderless
+  nzHoverable
+  id="summary-card"
+  [nzLoading]="
+    isInvestmentLoading ||
+    isBenefitsLoading ||
+    isSummaryLoading ||
+    isCategoryLoading
+  "
+>
   <nz-tabset [(nzSelectedIndex)]="tabIndex">
     <nz-tab nzTitle="Overview">
       <ng-template nz-tab>
@@ -19,7 +29,7 @@
                 NPV (Net Present Value)
               </p>
               <p class="font-16 font-600 text-secondary">
-                {{ npv ?? "-" }}
+                {{ npv?.split(' ')[0] }} {{ (npv?.split(' ')[1] | number: '1.0-2') ?? "-" }}
               </p>
             </div>
           </div>
@@ -166,7 +176,7 @@
             }
           } @else {
             <p class="font-16 font-500 text-secondary px-3">
-              No Assumptions Found.
+              No Products Found.
             </p>
           }
         </div>
@@ -395,16 +405,16 @@
                           <td>{{ item?.name ?? "-" }}</td>
                           <td class="text-center">{{ item?.uom ?? "-" }}</td>
                           @for (
-                            value of item?.years;
-                            track value;
+                            itemX of horizonArray;
+                            track itemX;
                             let k = $index
                           ) {
                             <td class="text-center">
                               {{
-                                value
-                                  ? value?.toString()?.endsWith("%")
-                                    ? value
-                                    : value + "%"
+                                item?.years?.[k]
+                                  ? item?.years[k]?.toString()?.endsWith("%")
+                                    ? item?.years[k]
+                                    : item?.years[k] + "%"
                                   : "-"
                               }}
                             </td>
@@ -436,122 +446,152 @@
       </ng-template>
     </nz-tab>
 
-    <nz-tab nzTitle="Non-Monetized Value Drivers">
-      <ng-template nz-tab>
-        <p class="font-16 font-600 text-secondary mb-2">Summary</p>
+<!--    <nz-tab nzTitle="Non-Monetized Value Drivers">-->
+<!--      <ng-template nz-tab>-->
+<!--        <p class="font-16 font-600 text-secondary mb-2">Summary</p>-->
 
-        <nz-table
-          [nzData]="summaryTable"
-          [nzShowSizeChanger]="false"
-          [nzShowPagination]="false"
-          [nzScroll]="{ x: '400' }"
-          class="view-table"
-        >
-          <thead>
-            <tr>
-              <th nzWidth="16rem">Value Driver</th>
-              <th nzWidth="10rem" class="text-center">Value</th>
-              @if(!documentService.isView) {
-                <th nzWidth="8rem" class="text-center">
-                  <span
-                    nz-icon
-                    nzType="plus-circle"
-                    nzTheme="outline"
-                    class="text-white font-16 cursor-pointer"
-                    (click)="onOpenAddEditNonMonetizedSummaryModal(false)"
-                  ></span>
-                </th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (data of summaryTable; track data; let i = $index) {
-              <tr
-                [class.last-tr]="i === summaryTable.length - 1"
-                [class.colored-tr]="i % 2 !== 0"
-              >
-                <td>{{ data?.value_driver ?? "-" }}</td>
-                <td class="text-center">{{ data?.value ?? "-" }}</td>
-                @if(!documentService.isView) {
-                  <td class="text-center">
-                    <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedSummaryModal(true, data)"></edit-icon>
-                    <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteSummary(data)"></delete-icon>
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
-        </nz-table>
+<!--        <nz-table-->
+<!--          [nzData]="summaryTable"-->
+<!--          [nzShowSizeChanger]="false"-->
+<!--          [nzShowPagination]="false"-->
+<!--          [nzScroll]="{ x: '400' }"-->
+<!--          class="view-table"-->
+<!--        >-->
+<!--          <thead>-->
+<!--            <tr>-->
+<!--              <th nzWidth="16rem">Value Driver</th>-->
+<!--              <th nzWidth="10rem" class="text-center">Value</th>-->
+<!--              @if (!documentService.isView) {-->
+<!--                <th nzWidth="8rem" class="text-center">-->
+<!--                  <span-->
+<!--                    nz-icon-->
+<!--                    nzType="plus-circle"-->
+<!--                    nzTheme="outline"-->
+<!--                    class="text-white font-16 cursor-pointer"-->
+<!--                    (click)="onOpenAddEditNonMonetizedSummaryModal(false)"-->
+<!--                  ></span>-->
+<!--                </th>-->
+<!--              }-->
+<!--            </tr>-->
+<!--          </thead>-->
+<!--          <tbody>-->
+<!--            @for (data of summaryTable; track data; let i = $index) {-->
+<!--              <tr-->
+<!--                [class.last-tr]="i === summaryTable.length - 1"-->
+<!--                [class.colored-tr]="i % 2 !== 0"-->
+<!--              >-->
+<!--                <td>{{ data?.value_driver ?? "-" }}</td>-->
+<!--                <td class="text-center">-->
+<!--                  {{-->
+<!--                    (isNaN(+data?.value)-->
+<!--                      ? data?.value-->
+<!--                      : (data?.value | number: "1.0-2")) ?? "-"-->
+<!--                  }}-->
+<!--                </td>-->
+<!--                @if (!documentService.isView) {-->
+<!--                  <td class="text-center">-->
+<!--                    <edit-icon-->
+<!--                      color="#0B70BF"-->
+<!--                      [size]="18"-->
+<!--                      (click)="-->
+<!--                        onOpenAddEditNonMonetizedSummaryModal(true, data)-->
+<!--                      "-->
+<!--                    ></edit-icon>-->
+<!--                    <delete-icon-->
+<!--                      color="#DF4949"-->
+<!--                      [size]="18"-->
+<!--                      (click)="onClickDeleteSummary(data)"-->
+<!--                    ></delete-icon>-->
+<!--                  </td>-->
+<!--                }-->
+<!--              </tr>-->
+<!--            }-->
+<!--          </tbody>-->
+<!--        </nz-table>-->
 
-        <p class="font-16 font-600 text-secondary mb-2 mt-4">
-          Yearly Values by Category
-        </p>
+<!--        <p class="font-16 font-600 text-secondary mb-2 mt-4">-->
+<!--          Yearly Values by Category-->
+<!--        </p>-->
 
-        <nz-table
-          [nzData]="yearlyValuesByCategory"
-          [nzShowSizeChanger]="false"
-          [nzShowPagination]="false"
-          [nzScroll]="{ x: '840px' }"
-          class="view-table"
-        >
-          <thead>
-            <tr>
-              <th nzWidth="18rem">Benefit Category</th>
-              <th nzWidth="15rem" class="">Value Driver</th>
-              @for (item of horizonArray; track item; let i = $index) {
-                <th nzWidth="8rem" class="text-center">Year {{ i + 1 }}</th>
-              }
-              @if(!documentService.isView) {
-                <th nzWidth="8rem" class="text-center">
-                  <span
-                    nz-icon
-                    nzType="plus-circle"
-                    nzTheme="outline"
-                    class="text-white font-16 cursor-pointer"
-                    (click)="onOpenAddEditNonMonetizedCategoryModal(false)"
-                  ></span>
-                </th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (data of yearlyValuesByCategory; track data; let i = $index) {
-              <tr
-                [class.last-tr]="i === yearlyValuesByCategory.length - 1"
-                [class.colored-tr]="i % 2 !== 0"
-              >
-                <td>{{ data?.benefit_category ?? "-" }}</td>
-                <td class="">{{ data?.value_driver ?? "-" }}</td>
-                @for (item of data?.years; track item; let i = $index) {
-                  <td class="text-center">{{ item ?? "-" }}</td>
-                }
-                @if(!documentService.isView) {
-                  <td class="text-center">
-                    <edit-icon color="#0B70BF" [size]="18" (click)="onOpenAddEditNonMonetizedCategoryModal(true, data)"></edit-icon>
-                    <delete-icon color="#DF4949" [size]="18" (click)="onClickDeleteCategory(data)"></delete-icon>
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
-        </nz-table>
+<!--        <nz-table-->
+<!--          [nzData]="yearlyValuesByCategory"-->
+<!--          [nzShowSizeChanger]="false"-->
+<!--          [nzShowPagination]="false"-->
+<!--          [nzScroll]="{ x: '840px' }"-->
+<!--          class="view-table"-->
+<!--        >-->
+<!--          <thead>-->
+<!--            <tr>-->
+<!--              <th nzWidth="18rem">Benefit Category</th>-->
+<!--              <th nzWidth="15rem" class="">Value Driver</th>-->
+<!--              @for (item of horizonArray; track item; let i = $index) {-->
+<!--                <th nzWidth="8rem" class="text-center">Year {{ i + 1 }}</th>-->
+<!--              }-->
+<!--              @if (!documentService.isView) {-->
+<!--                <th nzWidth="8rem" class="text-center">-->
+<!--                  <span-->
+<!--                    nz-icon-->
+<!--                    nzType="plus-circle"-->
+<!--                    nzTheme="outline"-->
+<!--                    class="text-white font-16 cursor-pointer"-->
+<!--                    (click)="onOpenAddEditNonMonetizedCategoryModal(false)"-->
+<!--                  ></span>-->
+<!--                </th>-->
+<!--              }-->
+<!--            </tr>-->
+<!--          </thead>-->
+<!--          <tbody>-->
+<!--            @for (data of yearlyValuesByCategory; track data; let i = $index) {-->
+<!--              <tr-->
+<!--                [class.last-tr]="i === yearlyValuesByCategory.length - 1"-->
+<!--                [class.colored-tr]="i % 2 !== 0"-->
+<!--              >-->
+<!--                <td>{{ data?.benefit_category ?? "-" }}</td>-->
+<!--                <td class="">{{ data?.value_driver ?? "-" }}</td>-->
+<!--                @for (item of data?.years; track item; let i = $index) {-->
+<!--                  <td class="text-center">-->
+<!--                    {{-->
+<!--                      (isNaN(+item) ? item : (item | number: "1.0-2")) ?? "-"-->
+<!--                    }}-->
+<!--                  </td>-->
+<!--                }-->
+<!--                @if (!documentService.isView) {-->
+<!--                  <td class="text-center">-->
+<!--                    <edit-icon-->
+<!--                      color="#0B70BF"-->
+<!--                      [size]="18"-->
+<!--                      (click)="-->
+<!--                        onOpenAddEditNonMonetizedCategoryModal(true, data)-->
+<!--                      "-->
+<!--                    ></edit-icon>-->
+<!--                    <delete-icon-->
+<!--                      color="#DF4949"-->
+<!--                      [size]="18"-->
+<!--                      (click)="onClickDeleteCategory(data)"-->
+<!--                    ></delete-icon>-->
+<!--                  </td>-->
+<!--                }-->
+<!--              </tr>-->
+<!--            }-->
+<!--          </tbody>-->
+<!--        </nz-table>-->
 
-        <div class="col-md-6 px-0 mt-4">
-          <add-view-comment
-            [type]="'document'"
-            [documentId]="documentId"
-            [pageName]="'summary'"
-          ></add-view-comment>
-        </div>
+<!--        <div class="col-md-6 px-0 mt-4">-->
+<!--          <add-view-comment-->
+<!--            [type]="'document'"-->
+<!--            [documentId]="documentId"-->
+<!--            [pageName]="'summary'"-->
+<!--          ></add-view-comment>-->
+<!--        </div>-->
 
-        <div
-          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
-        >
-          <button nz-button class="form-secondary-btn">Create Output</button>
-          <button nz-button class="form-primary-btn">Proceed</button>
-        </div>
-      </ng-template>
-    </nz-tab>
+<!--        <div-->
+<!--          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"-->
+<!--        >-->
+<!--          <button nz-button class="form-secondary-btn">Create Output</button>-->
+<!--          <button nz-button class="form-primary-btn">Proceed</button>-->
+<!--        </div>-->
+<!--      </ng-template>-->
+<!--    </nz-tab>-->
   </nz-tabset>
 </nz-card>
 
@@ -567,56 +607,66 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <form [formGroup]="addEditNonMonetizedSummaryForm" (ngSubmit)="onSaveNonMonetizedSummary()">
-      <div class="row">
-        <div class="col-12">
-          <nz-form-label nzNoColon> Value Driver Name </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="nameError">
-              <input
-                nz-input
-                type="text"
-                formControlName="name"
-                placeholder="Enter Value Driver Name"
-                class="form-input"
-              />
-            </nz-form-control>
-            <ng-template #nameError let-control>
-              @if (control?.hasError("required")) {
-                Name is required.
-              }
-            </ng-template>
-          </nz-form-item>
+    <nz-spin [nzSpinning]="isSummarySaving">
+      <form
+        [formGroup]="addEditNonMonetizedSummaryForm"
+        (ngSubmit)="onSaveNonMonetizedSummary()"
+      >
+        <div class="row">
+          <div class="col-12">
+            <nz-form-label nzNoColon> Value Driver Name </nz-form-label>
+            <nz-form-item>
+              <nz-form-control [nzErrorTip]="nameError">
+                <input
+                  nz-input
+                  type="text"
+                  formControlName="name"
+                  placeholder="Enter Value Driver Name"
+                  class="form-input"
+                />
+              </nz-form-control>
+              <ng-template #nameError let-control>
+                @if (control?.hasError("required")) {
+                  Name is required.
+                }
+              </ng-template>
+            </nz-form-item>
+          </div>
+          <div class="col-12">
+            <nz-form-label nzNoColon> Value </nz-form-label>
+            <nz-form-item>
+              <nz-form-control [nzErrorTip]="valueError">
+                <input
+                  nz-input
+                  type="text"
+                  formControlName="value"
+                  placeholder="Enter Value"
+                  class="form-input"
+                />
+              </nz-form-control>
+              <ng-template #valueError let-control>
+                @if (control?.hasError("required")) {
+                  Value is required.
+                }
+              </ng-template>
+            </nz-form-item>
+          </div>
+          <div class="col-12 d-flex justify-content-end col-gap-12">
+            <button
+              nz-button
+              type="button"
+              class="form-secondary-btn"
+              (click)="onModalClose()"
+            >
+              Cancel
+            </button>
+            <button nz-button type="submit" class="form-primary-btn">
+              {{ isEditNonMonetizedSummaryModal ? "Save" : "Create" }}
+            </button>
+          </div>
         </div>
-        <div class="col-12">
-          <nz-form-label nzNoColon> Value </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="valueError">
-              <input
-                nz-input
-                type="text"
-                formControlName="value"
-                placeholder="Enter Value"
-                class="form-input"
-              />
-            </nz-form-control>
-            <ng-template #valueError let-control>
-              @if (control?.hasError("required")) {
-                Value is required.
-              }
-            </ng-template>
-          </nz-form-item>
-        </div>
-        <div class="col-12 d-flex justify-content-end col-gap-12">
-          <button nz-button type="button" class="form-secondary-btn" (click)="onModalClose()">
-            Cancel
-          </button>
-          <button nz-button type="submit" class="form-primary-btn">
-            {{ isEditNonMonetizedSummaryModal ? "Save" : "Create" }}
-          </button>
-        </div>
-      </div>
-    </form>
+      </form>
+    </nz-spin>
   </ng-container>
 </nz-modal>
 
@@ -632,74 +682,91 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <form [formGroup]="addEditNonMonetizedCategoryForm" (ngSubmit)="onSaveNonMonetizedCategory()">
-      <div class="row">
-        <div class="col-12">
-          <nz-form-label nzNoColon> Category Name </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="nameError">
-              <input
-                nz-input
-                type="text"
-                formControlName="name"
-                placeholder="Enter Category Name"
-                class="form-input"
-              />
-            </nz-form-control>
-            <ng-template #nameError let-control>
-              @if (control?.hasError("required")) {
-                Name is required.
-              }
-            </ng-template>
-          </nz-form-item>
+    <nz-spin [nzSpinning]="isCategorySaving">
+      <form
+        [formGroup]="addEditNonMonetizedCategoryForm"
+        (ngSubmit)="onSaveNonMonetizedCategory()"
+      >
+        <div class="row">
+          <div class="col-12">
+            <nz-form-label nzNoColon> Category Name </nz-form-label>
+            <nz-form-item>
+              <nz-form-control [nzErrorTip]="nameError">
+                <input
+                  nz-input
+                  type="text"
+                  formControlName="name"
+                  placeholder="Enter Category Name"
+                  class="form-input"
+                />
+              </nz-form-control>
+              <ng-template #nameError let-control>
+                @if (control?.hasError("required")) {
+                  Name is required.
+                }
+              </ng-template>
+            </nz-form-item>
+          </div>
+          <div class="col-12">
+            <nz-form-label nzNoColon> Value Driver Name </nz-form-label>
+            <nz-form-item>
+              <nz-form-control [nzErrorTip]="valueError">
+                <input
+                  nz-input
+                  type="text"
+                  formControlName="valueDriver"
+                  placeholder="Enter Value Driver Name"
+                  class="form-input"
+                />
+              </nz-form-control>
+              <ng-template #valueError let-control>
+                @if (control?.hasError("required")) {
+                  Value is required.
+                }
+              </ng-template>
+            </nz-form-item>
+          </div>
+          <div
+            *ngFor="
+              let control of nonMonetizedCategoryYears.controls;
+              let i = index
+            "
+            formArrayName="years"
+            class="col-12"
+          >
+            <nz-form-label nzNoColon> Year {{ i + 1 }} </nz-form-label>
+            <nz-form-item>
+              <nz-form-control [nzErrorTip]="valueError">
+                <input
+                  nz-input
+                  type="text"
+                  [formControlName]="i"
+                  placeholder="Enter Value"
+                  class="form-input"
+                />
+              </nz-form-control>
+              <ng-template #valueError let-control>
+                @if (control?.hasError("required")) {
+                  Value is required.
+                }
+              </ng-template>
+            </nz-form-item>
+          </div>
+          <div class="col-12 d-flex justify-content-end col-gap-12">
+            <button
+              nz-button
+              type="button"
+              class="form-secondary-btn"
+              (click)="onModalClose()"
+            >
+              Cancel
+            </button>
+            <button nz-button type="submit" class="form-primary-btn">
+              {{ isEditNonMonetizedCategoryModal ? "Save" : "Create" }}
+            </button>
+          </div>
         </div>
-        <div class="col-12">
-          <nz-form-label nzNoColon> Value Driver Name </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="valueError">
-              <input
-                nz-input
-                type="text"
-                formControlName="valueDriver"
-                placeholder="Enter Value Driver Name"
-                class="form-input"
-              />
-            </nz-form-control>
-            <ng-template #valueError let-control>
-              @if (control?.hasError("required")) {
-                Value is required.
-              }
-            </ng-template>
-          </nz-form-item>
-        </div>
-        <div *ngFor="let control of nonMonetizedCategoryYears.controls; let i = index" formArrayName="years" class="col-12">
-          <nz-form-label nzNoColon> Year {{ i + 1 }} </nz-form-label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="valueError">
-              <input
-                nz-input
-                type="text"
-                [formControlName]="i"
-                placeholder="Enter Value"
-                class="form-input"
-              />
-            </nz-form-control>
-            <ng-template #valueError let-control>
-              @if (control?.hasError("required")) {
-                Value is required.
-              }
-            </ng-template>
-          </nz-form-item>
-        </div>
-        <div class="col-12 d-flex justify-content-end col-gap-12">
-          <button nz-button type="button" class="form-secondary-btn" (click)="onModalClose()">
-            Cancel
-          </button>
-          <button nz-button type="submit" class="form-primary-btn">
-            {{ isEditNonMonetizedCategoryModal ? "Save" : "Create" }}
-          </button>
-        </div>
-      </div>
-    </form>
+      </form>
+    </nz-spin>
   </ng-container>
 </nz-modal>
