@@ -155,12 +155,15 @@ export class AssumptionsComponent implements OnInit {
     comment: [undefined, []]
   });
   isEditAssumptionModal: boolean = false;
+  assumptionName: string | undefined = '';
   onOpenEditAssumptionModal(data: any) {
     this.currentAssumption = data;
     this.addEditAssumptionForm.patchValue({
       value: data?.document_value,
       comment: data?.comment,
     });
+
+    this.assumptionName = data?.name;
     this.isEditAssumptionModal = true;
   }
 
@@ -168,6 +171,7 @@ export class AssumptionsComponent implements OnInit {
     this.currentAssumption = undefined;
     this.isEditAssumptionModal = false;
     this.addEditAssumptionForm.reset();
+    this.assumptionName = undefined;
   }
 
   onSaveAssumption() {
