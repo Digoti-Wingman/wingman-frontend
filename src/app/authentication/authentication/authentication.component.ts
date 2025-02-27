@@ -53,6 +53,8 @@ export class AuthenticationComponent implements OnInit {
     email: [undefined, [Validators.required]],
   });
 
+  isSaving: boolean = false;
+
   ngOnInit() {
     if (
       (
@@ -105,13 +107,16 @@ export class AuthenticationComponent implements OnInit {
       ?.toLowerCase();
     data['password'] = this.loginForm.get('password')?.value;
 
+    this.isSaving = true;
     this.http.postApi(`${authenticationApiPaths.post_login}`, data).subscribe({
       next: (res: any) => {
         this.auth.login(res?.access_token);
+        this.isSaving = false;
       },
       error: (err: any) => {
         console.log(err);
         this.auth.failedLogin(err?.error?.detail ?? 'Login failed');
+        this.isSaving = false;
       },
     });
   }
@@ -121,6 +126,7 @@ export class AuthenticationComponent implements OnInit {
       email: this.passwordResetForm.value?.email,
     };
 
+    this.isSaving = true;
     this.http
       .postApi(`${authenticationApiPaths.reset_password}`, data)
       .subscribe({
@@ -132,6 +138,7 @@ export class AuthenticationComponent implements OnInit {
             this.globalRoutes.authentication,
             this.authRoutePath.otp_verification,
           ]);
+          this.isSaving = false;
         },
         error: (err: any) => {
           console.log(err);
@@ -139,6 +146,7 @@ export class AuthenticationComponent implements OnInit {
             err?.error?.message ??
               'Something went wrong while sending password reset link',
           );
+          this.isSaving = false;
         },
       });
   }
@@ -222,13 +230,16 @@ export class AuthenticationComponent implements OnInit {
       email: localStorage?.getItem('reset_email')
     }
 
+    this.isSaving = true;
     this.http.postApi(`${authenticationApiPaths.resend_otp}`, data).subscribe({
       next: (res: any) => {
         this.message.success('OTP resent successfully');
+        this.isSaving = false;
       },
       error: (error: any) => {
         console.log(error);
         this.message.error(error?.error?.message ?? 'Something went wrong.');
+        this.isSaving = false;
       },
     });
   }
@@ -250,6 +261,7 @@ export class AuthenticationComponent implements OnInit {
       confirm_password: confirmPassword,
     };
 
+    this.isSaving = true;
     this.http
       .postApi(`${authenticationApiPaths.password_verify}`, data)
       .subscribe({
@@ -260,6 +272,7 @@ export class AuthenticationComponent implements OnInit {
             this.globalRoutes.authentication,
             this.authRoutePath.reset_password_success,
           ]);
+          this.isSaving = false;
         },
         error: (err: any) => {
           console.log(err);
@@ -267,6 +280,7 @@ export class AuthenticationComponent implements OnInit {
             err?.error?.message ??
               'Something went wrong while resetting password',
           );
+          this.isSaving = false;
         },
       });
   }
