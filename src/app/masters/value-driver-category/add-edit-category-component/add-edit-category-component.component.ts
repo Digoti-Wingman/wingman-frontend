@@ -860,7 +860,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .map((baseline: any) => {
         const inputAssumption = this.isClientEdit
           ? {
-              id: baseline?.client_input_assumption?.id,
+              id: baseline?.client_input_assumption?.input_assumption_master_id,
               name: baseline?.client_input_assumption?.name,
               value: baseline?.client_input_assumption?.value,
               uom: baseline?.client_input_assumption?.uom,
@@ -1255,12 +1255,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
         const baselineEntry: any = {
           section_heading: 'baseline',
           temporary_id: 'BL' + (index + 1),
-          input_assumption: baseline?.title?.id,
           formulae: baseline?.formulae?.length > 0 ? baseline?.formulae : null,
           remarks: baseline?.remark?.length > 0 ? baseline?.remark : null,
           value: baseline?.value,
           uom: baseline?.uom,
         };
+
+        this.isClientEdit
+          ? baselineEntry.input_assumption = baseline?.title?.id
+          : baselineEntry.input_assumption = baseline?.title?.id;
 
         if (this.isEdit) {
           baselineEntry.id = baseline?.id;
@@ -1279,8 +1282,11 @@ export class AddEditCategoryComponentComponent implements OnInit {
       uom: 3, // 3 is the id for currency (given from backend)
       formulae: this.totalBaselineFormula,
       remarks: formData?.totalBaselineRemark,
-      input_assumption: null,
     };
+
+    this.isClientEdit ?
+      totalBaseline.client_input_assumption = null
+      : totalBaseline.input_assumption = null;
 
     if (this.isEdit) {
       totalBaseline.id = formData?.totalBaselineId;
@@ -1300,7 +1306,13 @@ export class AddEditCategoryComponentComponent implements OnInit {
       remarks: formData?.improvementRemark,
       input_assumption: null,
     };
+
+    this.isClientEdit
+      ? improvement.client_input_assumption = null
+      : improvement.input_assumption = null;
+
     improvement.id = formData?.improvementId;
+
     this.isClientEdit
       ? data?.client_vdcmc_subcomponents?.push(improvement)
       : data?.vdcmc_subcomponents?.push(improvement);
@@ -1316,9 +1328,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
       remarks: formData?.benefitRemark,
       input_assumption: null,
     };
+
+    this.isClientEdit
+      ? benefit.client_input_assumption = null
+      : benefit.input_assumption = null;
+
     if (this.isEdit) {
       benefit.id = formData?.benefitId;
     }
+
     this.isClientEdit
       ? data?.client_vdcmc_subcomponents?.push(benefit)
       : data?.vdcmc_subcomponents?.push(benefit);
