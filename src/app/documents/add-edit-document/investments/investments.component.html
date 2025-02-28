@@ -16,7 +16,11 @@
             {{ horizonValue }} {{ horizonValue > 1 ? "Years" : "Year" }} Total
           </th>
           @for (year of horizonTable; track year; let i = $index) {
-            <th nzWidth="180px" class="border-0">Year {{ i + 1 }}</th>
+            <th
+              nzWidth="180px"
+              class="border-0"
+              [class.br-r-6]="documentService.isView && i === horizonTable.length - 1"
+            >Year {{ i + 1 }}</th>
           }
           @if(!documentService.isView) {
             <th nzWidth="96px" class="br-r-6 border-0 text-center"></th>
