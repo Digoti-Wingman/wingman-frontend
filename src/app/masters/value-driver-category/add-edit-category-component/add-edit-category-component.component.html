@@ -308,7 +308,8 @@
                         isDocumentAdd || isDocumentEdit
                           ? +$event?.uom?.id
                           : +$event?.uom
-                      )
+                      );
+                      calculateAllEquations();
                   "
                 >
                   @for (option of inputAssumptions; track option) {
