@@ -202,7 +202,7 @@
                 <div class="row">
                   <div class="col-md-7" style="">
                     <p class="font-18 font-600 text-secondary">
-                      Monetary Benefit Analysis
+                      Monetary Benefit Analysis (Total Value - Multi-Year)
                     </p>
                     <div class="chart-container">
                       <canvas
@@ -217,7 +217,7 @@
                   </div>
                   <div class="col-md-5">
                     <p class="font-18 font-600 text-secondary">
-                      Overall Value Percentage Contribution
+                      Overall Value Percentage Contribution (Total Value - Multi-Year)
                     </p>
 
                     <div class="doughnut-chart-container mt-3">
@@ -394,7 +394,7 @@
                           [class.last-tr]="j === data?.components?.length - 1"
                           [class.colored-tr]="j % 2 !== 0"
                         >
-                          <td>{{ item?.name ?? "-" }}</td>
+                          <td>{{ item?.im_component_name ?? item?.name ?? "-" }}</td>
                           <td class="text-center">{{ item?.uom ?? "-" }}</td>
                           @for (
                             itemX of horizonArray;
