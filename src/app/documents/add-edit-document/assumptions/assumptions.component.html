@@ -18,7 +18,7 @@
           [class.active]="assumptionTabIndex === i"
           (click)="assumptionTabIndex = i"
         >
-          {{ (data?.product_name?.split('_').join(' ') | titlecase) ?? '-' }}
+          {{ (data?.product_name?.split('_').join(' ')) ?? '-' }}
         </button>
       }
     } @else {
