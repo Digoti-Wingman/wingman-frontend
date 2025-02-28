@@ -169,7 +169,7 @@ export class SummaryComponent implements OnInit {
         beginAtZero: true,
         title: {
           display: true,
-          text: 'Annual investments & BENEFITS',
+          text: 'Annual Investments & Benefits',
         },
       },
     },
