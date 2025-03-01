@@ -707,22 +707,6 @@
           <td style="min-width: 25rem">
             <div class="d-flex align-items-center justify-content-between">
               <span class="font-16 font-600 text-primary mr-2"> Phasing </span>
-              <!--              @if (isDocumentAdd || isDocumentEdit) {-->
-              <!--                <nz-select-->
-              <!--                  nzPlaceHolder="Select"-->
-              <!--                  class="form-select flex-grow-1"-->
-              <!--                  nzAllowClear-->
-              <!--                  formControlName="phase"-->
-              <!--                  (ngModelChange)="onChangePhase($event)"-->
-              <!--                >-->
-              <!--                  <ng-container *ngFor="let phase of phaseOptions; index as i">-->
-              <!--                    <nz-option-->
-              <!--                      [nzValue]="phase"-->
-              <!--                      [nzLabel]="phase + ' Year' + (phase > 1 ? 's' : '')"-->
-              <!--                    ></nz-option>-->
-              <!--                  </ng-container>-->
-              <!--                </nz-select>-->
-              <!--              }-->
               @if (phases.length < 1) {
                 <span
                   nz-icon
@@ -1066,11 +1050,21 @@
                 formControlName="uom"
                 nzShowArrow
               >
-                <nz-option
-                  *ngFor="let uom of gs.units"
-                  [nzLabel]="uom.name | uppercase"
-                  [nzValue]="uom.id"
-                ></nz-option>
+                @if (isDocumentEdit || isDocumentAdd) {
+                  @for (option of documentUoMs; track option) {
+                    <nz-option
+                      [nzValue]="+option.id"
+                      [nzLabel]="option.name | uppercase"
+                    ></nz-option>
+                  }
+                } @else {
+                  @for (option of gs.units; track option) {
+                    <nz-option
+                      [nzValue]="+option.id"
+                      [nzLabel]="option.name | uppercase"
+                    ></nz-option>
+                  }
+                }
               </nz-select>
               <ng-template #uomError let-control>
                 <ng-container *ngIf="control?.hasError('required')">

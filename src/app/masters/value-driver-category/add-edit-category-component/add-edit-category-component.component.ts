@@ -1951,6 +1951,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
   onAddDocumentAssumption() {
     this.message.info('Work in progress');
+    this.onModalClose();
   }
 
   onModalClose() {
@@ -2004,14 +2005,23 @@ export class AddEditCategoryComponentComponent implements OnInit {
         { queryParams: { tab: 3 } },
       );
     } else if (this.isDocumentAdd || this.isDocumentEdit) {
-      this.router.navigate([
-        '/',
-        this.globalRoutes.documents,
-        documentRoutePaths.editDocument,
-        this.documentId,
-        documentRoutePaths.viewComponent,
-        this.componentId,
-      ]);
+      if(this.isDocumentEdit) {
+        this.router.navigate([
+          '/',
+          this.globalRoutes.documents,
+          documentRoutePaths.editDocument,
+          this.documentId,
+          documentRoutePaths.viewComponent,
+          this.componentId,
+        ]);
+      } else {
+        this.router.navigate([
+          '/',
+          this.globalRoutes.documents,
+          documentRoutePaths.editDocument,
+          this.documentId,
+        ], { queryParams: { tab: 3 } });
+      }
     } else if (this.isClientEdit) {
       this.router.navigate([
         '/',
