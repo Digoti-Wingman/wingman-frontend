@@ -125,7 +125,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
           this.gs.breadcrumbs = [
             {
-              title: 'Client',
+              title: 'User',
               routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}`,
             },
             {
@@ -136,7 +136,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
               title: '-',
             },
             {
-              title: 'Create Component',
+              title: 'Create Value Driver',
             },
           ];
         } else {
@@ -1903,18 +1903,26 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   onClickAddAssumption() {
-    if(this.isDocumentAdd || this.isDocumentEdit) {
+    if (this.isDocumentAdd || this.isDocumentEdit) {
       this.assumptionForm.get('industry')?.clearValidators();
-      this.assumptionForm.get('industry')?.updateValueAndValidity({ onlySelf: true});
+      this.assumptionForm
+        .get('industry')
+        ?.updateValueAndValidity({ onlySelf: true });
       this.assumptionForm.get('geography')?.clearValidators();
-      this.assumptionForm.get('geography')?.updateValueAndValidity({ onlySelf: true});
+      this.assumptionForm
+        .get('geography')
+        ?.updateValueAndValidity({ onlySelf: true });
       this.assumptionForm.get('product')?.clearValidators();
-      this.assumptionForm.get('product')?.updateValueAndValidity({ onlySelf: true});
+      this.assumptionForm
+        .get('product')
+        ?.updateValueAndValidity({ onlySelf: true });
     } else {
       this.assumptionForm.patchValue({
         industry: this.addEditComponentForm.get('industry')?.value ?? [],
         geography: this.addEditComponentForm.get('geography')?.value ?? [],
-        product: this.addEditComponentForm.get('product')?.value ? [this.addEditComponentForm.get('product')?.value] : [],
+        product: this.addEditComponentForm.get('product')?.value
+          ? [this.addEditComponentForm.get('product')?.value]
+          : [],
       });
     }
 
@@ -1940,6 +1948,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.message.success('Input Assumption created successfully');
+          this.searchChange$.next('');
           this.isAddEditAssumptionModalVisible = false;
         },
         error: (err: any) => {
@@ -1950,8 +1959,28 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   onAddDocumentAssumption() {
-    this.message.info('Work in progress');
-    this.onModalClose();
+    const formValue = this.assumptionForm.value;
+
+    const data: any = {
+      name: formValue.name,
+      uom: formValue.uom,
+      document_value: formValue.value,
+      dvdc_id: this.isDocumentAdd
+        ? this.categoryId
+        : this.valueDriverComponentDetails?.dvdc_id,
+    };
+
+    this.http.postApi(`${documentsApiPaths.documentInputAssumptions}/create/`, data).subscribe({
+      next: (res: any) => {
+        this.message.success('Assumption added successfully');
+        this.searchChange$.next('');
+        this.onModalClose();
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.message.error(err?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   onModalClose() {
@@ -2005,7 +2034,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
         { queryParams: { tab: 3 } },
       );
     } else if (this.isDocumentAdd || this.isDocumentEdit) {
-      if(this.isDocumentEdit) {
+      if (this.isDocumentEdit) {
         this.router.navigate([
           '/',
           this.globalRoutes.documents,
@@ -2015,12 +2044,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
           this.componentId,
         ]);
       } else {
-        this.router.navigate([
-          '/',
-          this.globalRoutes.documents,
-          documentRoutePaths.editDocument,
-          this.documentId,
-        ], { queryParams: { tab: 3 } });
+        this.router.navigate(
+          [
+            '/',
+            this.globalRoutes.documents,
+            documentRoutePaths.editDocument,
+            this.documentId,
+          ],
+          { queryParams: { tab: 3 } },
+        );
       }
     } else if (this.isClientEdit) {
       this.router.navigate([

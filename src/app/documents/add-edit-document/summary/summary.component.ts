@@ -149,6 +149,7 @@ export class SummaryComponent implements OnInit {
   };
   barLineChartOptions: ChartConfiguration<'bar' | 'line'>['options'] = {
     responsive: true,
+    maintainAspectRatio: true,
     scales: {
       x: {
         stacked: true,

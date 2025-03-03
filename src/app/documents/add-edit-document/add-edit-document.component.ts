@@ -85,9 +85,6 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
           {
             title: '-',
           },
-          {
-            title: this.documentService.isView ? 'View' : 'Edit',
-          },
         );
 
         this.documentService.getDocumentDetails(this.editViewId, true);
@@ -143,9 +140,6 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
       this.gs.breadcrumbs.push(
         {
           title: '-',
-        },
-        {
-          title: this.isEdit ? 'Edit' : 'View',
         },
       );
     });

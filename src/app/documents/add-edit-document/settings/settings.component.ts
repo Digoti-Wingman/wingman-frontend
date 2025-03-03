@@ -88,7 +88,7 @@ export class SettingsComponent implements OnInit {
   financialSettingsForm: FormGroup = this.fb.group({
     financialHorizon: [null],
     benefitRange: [null, [Validators.min(0), Validators.max(100)]],
-    implementationSpeed: [null],
+    implementationSpeed: [null, [Validators.min(0)]],
     capitalCost: [null, [Validators.min(0), Validators.max(100)]],
   });
   onSubmitFinancialSettings() {

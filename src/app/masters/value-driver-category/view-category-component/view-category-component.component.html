@@ -426,6 +426,9 @@
       @if (!editedValue) {
         <p class="font-14 text-danger">Value is required.</p>
       }
+      @if (editedValue && editedValue < 0) {
+        <p class="font-14 text-danger">Invalid Value.</p>
+      }
     </nz-form-item>
 
     <div class="d-flex justify-content-end">

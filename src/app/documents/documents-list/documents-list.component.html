@@ -121,22 +121,15 @@
               <nz-dropdown-menu #menu="nzDropdownMenu">
                 <ul nz-menu class="table-dropdown-menu">
                   <!--                  <li nz-menu-item >View</li>-->
-                  @if (
-                    data?.self ||
-                    isClientAdmin ||
-                    data?.read_collaborators ||
-                    data?.write_collaborators
-                  ) {
+                  @if (data?.read_collaborators && !(data?.self || isClientAdmin)) {
                     <li nz-menu-item (click)="onClickView(data?.id)">View</li>
                   }
                   @if (
-                    data?.self ||
-                    isClientAdmin ||
-                    data?.write_collaborators
-                    ) {
-                    <li nz-menu-item (click)="onClickEdit(data?.id)">Edit</li>
+                    data?.self || isClientAdmin || data?.write_collaborators
+                  ) {
+                    <li nz-menu-item (click)="onClickEdit(data?.id)">View</li>
                   }
-                  @if(data?.self) {
+                  @if (data?.self || isClientAdmin) {
                     <li nz-menu-item (click)="onClickDelete(data)">Delete</li>
                   }
                 </ul>

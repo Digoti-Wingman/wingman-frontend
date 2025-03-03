@@ -348,6 +348,7 @@
                 nzPlaceHolder="Select"
                 formControlName="uom"
                 nzShowArrow
+                (ngModelChange)="calculateAllEquations();"
               >
                 @if (isDocumentEdit || isDocumentAdd) {
                   @for (option of documentUoMs; track option) {
