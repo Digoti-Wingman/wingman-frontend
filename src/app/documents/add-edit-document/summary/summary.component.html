@@ -17,34 +17,35 @@
         <div class="row row-gap-16 mt-3">
           <div class="col-md-4">
             <div class="overview-cards">
-              <p class="font-12 font-400 text-secondary">Payback Period</p>
-              <p class="font-16 font-600 text-secondary">
+              <p class="font-14 font-500 text-secondary">Payback Period</p>
+              <p class="font-18 font-700 text-secondary">
                 {{ paybackPeriod ?? "-" }}
               </p>
             </div>
           </div>
           <div class="col-md-4">
             <div class="overview-cards">
-              <p class="font-12 font-400 text-secondary">
+              <p class="font-14 font-500 text-secondary">
                 NPV (Net Present Value)
               </p>
-              <p class="font-16 font-600 text-secondary">
-                {{ npv?.split(' ')[0] }} {{ (npv?.split(' ')[1] | number: '1.0-2') ?? "-" }}
+              <p class="font-18 font-700 text-secondary">
+                {{ npv?.split(" ")[0] }}
+                {{ (npv?.split(" ")[1] | number: "1.0-2") ?? "-" }}
               </p>
             </div>
           </div>
           <div class="col-md-4">
             <div class="overview-cards">
-              <p class="font-12 font-400 text-secondary">
+              <p class="font-14 font-500 text-secondary">
                 ROI ( Return on Investment)
               </p>
-              <p class="font-16 font-600 text-secondary">{{ roi ?? "-" }}</p>
+              <p class="font-18 font-700 text-secondary">{{ roi ?? "-" }}</p>
             </div>
           </div>
         </div>
 
-        <div class="d-flex justify-content-center mt-4">
-          <div style="max-width: 840px; width: 100%">
+        <div class="row justify-content-center mt-4">
+          <div class="col-md-10 col-xl-8">
             <div
               class="d-flex flex-wrap justify-content-end align-items-center col-gap-20 row-gap-12"
             >
@@ -73,11 +74,12 @@
                 Annual Benefits
               </span>
               <div class="font-12 font-500 d-flex align-items-center col-gap-8">
-                <hr style="border-top: 2px dashed #9492FF; width: 24px">
+                <hr style="border-top: 2px dashed #9492ff; width: 24px" />
                 Net Benefits
               </div>
             </div>
             <canvas
+              style="max-height: 450px; height: fit-content"
               baseChart
               [data]="barLineChartData"
               [options]="barLineChartOptions"
@@ -94,17 +96,18 @@
           [nzData]="financialSummary"
           [nzShowPagination]="false"
           [nzShowSizeChanger]="false"
-          [nzScroll]="{ x: 'auto' }"
+          [nzScroll]="{ x: '720px' }"
           class="view-table mt-3"
         >
           <thead>
             <tr>
-              <th>Category</th>
-              <th nzWidth="12em" class="text-center">
+              <th nzWidth="160px">Category</th>
+              <th nzWidth="108px" class="border-0 text-center">UoM</th>
+              <th nzWidth="160px" class="text-center">
                 {{ horizonValue }} Years Total
               </th>
               @for (item of horizonArray; track item; let i = $index) {
-                <th nzWidth="12em" class="text-center">Year {{ i + 1 }}</th>
+                <th nzWidth="120px" class="text-center">Year {{ i + 1 }}</th>
               }
             </tr>
           </thead>
@@ -115,6 +118,9 @@
                 [class.colored-tr]="i % 2 != 0"
               >
                 <td>{{ data?.name ?? "-" }}</td>
+                <td nzWidth="108px" class="text-center">
+                  {{ documentService.documentDetails?.currency ?? "-" }}
+                </td>
                 <td class="text-center">
                   {{ (data?.total | number: "1.0-2") ?? "-" }}
                 </td>
@@ -219,7 +225,8 @@
                   </div>
                   <div class="col-md-5">
                     <p class="font-18 font-600 text-secondary">
-                      Overall Value Percentage Contribution (Total Value - Multi-Year)
+                      Overall Value Percentage Contribution (Total Value -
+                      Multi-Year)
                     </p>
 
                     <div class="doughnut-chart-container mt-3">
@@ -279,19 +286,28 @@
                     [nzData]="data?.components"
                     [nzShowPagination]="false"
                     [nzShowSizeChanger]="false"
-                    [nzScroll]="{ x: 'auto' }"
+                    [nzScroll]="{ x: '720px' }"
                     class="view-table"
                   >
                     <thead>
                       <tr>
-                        <th>Value Driver</th>
-                        <th nzWidth="10rem" class="text-center">
-                          Annual Value
+                        <th class="200px">Value Driver</th>
+                        <th nzWidth="160px" class="text-center">
+                          Annual Value (In
+                          {{
+                            documentService?.documentDetails?.currency ?? "-"
+                          }})
                         </th>
-                        <th nzWidth="10rem" class="text-center">
-                          Total Value (Multi-Year)
+                        <th nzWidth="200px" class="text-center">
+                          Total Value
+                          <p>
+                            (Multi-Year) (In
+                            {{
+                              documentService?.documentDetails?.currency ?? "-"
+                            }})
+                          </p>
                         </th>
-                        <th nzWidth="12rem" class="text-center">
+                        <th nzWidth="180px" class="text-center">
                           % of Total Benefits
                         </th>
                       </tr>
@@ -308,19 +324,13 @@
                         >
                           <td>{{ item?.name ?? "-" }}</td>
                           <td class="text-center">
-                            @if (
-                              !item?.annual_value
-                                ?.trim()
-                                ?.startsWith(
-                                  documentService?.documentDetails?.currency
-                                )
-                            ) {
-                              {{
-                                documentService?.documentDetails?.currency ??
-                                  "-"
-                              }}
-                            }
-                            {{ item?.annual_value ?? "-" }}
+                            {{
+                              item?.annual_value
+                                ? item?.annual_value?.trim()?.includes(" ")
+                                  ? item?.annual_value?.trim()?.split(" ")[1]
+                                  : item?.annual_value?.trim()
+                                : "-"
+                            }}
                           </td>
                           <td class="text-center">
                             @if (
@@ -329,10 +339,6 @@
                             ) {
                               {{ item?.multi_year_value ?? "-" }}
                             } @else {
-                              {{
-                                documentService?.documentDetails?.currency ??
-                                  "-"
-                              }}
                               {{ item?.actual_multi_year_value ?? "-" }}
                             }
                           </td>
@@ -396,7 +402,9 @@
                           [class.last-tr]="j === data?.components?.length - 1"
                           [class.colored-tr]="j % 2 !== 0"
                         >
-                          <td>{{ item?.im_component_name ?? item?.name ?? "-" }}</td>
+                          <td>
+                            {{ item?.im_component_name ?? item?.name ?? "-" }}
+                          </td>
                           <td class="text-center">{{ item?.uom ?? "-" }}</td>
                           @for (
                             itemX of horizonArray;
@@ -440,152 +448,152 @@
       </ng-template>
     </nz-tab>
 
-<!--    <nz-tab nzTitle="Non-Monetized Value Drivers">-->
-<!--      <ng-template nz-tab>-->
-<!--        <p class="font-16 font-600 text-secondary mb-2">Summary</p>-->
+    <!--    <nz-tab nzTitle="Non-Monetized Value Drivers">-->
+    <!--      <ng-template nz-tab>-->
+    <!--        <p class="font-16 font-600 text-secondary mb-2">Summary</p>-->
 
-<!--        <nz-table-->
-<!--          [nzData]="summaryTable"-->
-<!--          [nzShowSizeChanger]="false"-->
-<!--          [nzShowPagination]="false"-->
-<!--          [nzScroll]="{ x: '400' }"-->
-<!--          class="view-table"-->
-<!--        >-->
-<!--          <thead>-->
-<!--            <tr>-->
-<!--              <th nzWidth="16rem">Value Driver</th>-->
-<!--              <th nzWidth="10rem" class="text-center">Value</th>-->
-<!--              @if (!documentService.isView) {-->
-<!--                <th nzWidth="8rem" class="text-center">-->
-<!--                  <span-->
-<!--                    nz-icon-->
-<!--                    nzType="plus-circle"-->
-<!--                    nzTheme="outline"-->
-<!--                    class="text-white font-16 cursor-pointer"-->
-<!--                    (click)="onOpenAddEditNonMonetizedSummaryModal(false)"-->
-<!--                  ></span>-->
-<!--                </th>-->
-<!--              }-->
-<!--            </tr>-->
-<!--          </thead>-->
-<!--          <tbody>-->
-<!--            @for (data of summaryTable; track data; let i = $index) {-->
-<!--              <tr-->
-<!--                [class.last-tr]="i === summaryTable.length - 1"-->
-<!--                [class.colored-tr]="i % 2 !== 0"-->
-<!--              >-->
-<!--                <td>{{ data?.value_driver ?? "-" }}</td>-->
-<!--                <td class="text-center">-->
-<!--                  {{-->
-<!--                    (isNaN(+data?.value)-->
-<!--                      ? data?.value-->
-<!--                      : (data?.value | number: "1.0-2")) ?? "-"-->
-<!--                  }}-->
-<!--                </td>-->
-<!--                @if (!documentService.isView) {-->
-<!--                  <td class="text-center">-->
-<!--                    <edit-icon-->
-<!--                      color="#0B70BF"-->
-<!--                      [size]="18"-->
-<!--                      (click)="-->
-<!--                        onOpenAddEditNonMonetizedSummaryModal(true, data)-->
-<!--                      "-->
-<!--                    ></edit-icon>-->
-<!--                    <delete-icon-->
-<!--                      color="#DF4949"-->
-<!--                      [size]="18"-->
-<!--                      (click)="onClickDeleteSummary(data)"-->
-<!--                    ></delete-icon>-->
-<!--                  </td>-->
-<!--                }-->
-<!--              </tr>-->
-<!--            }-->
-<!--          </tbody>-->
-<!--        </nz-table>-->
+    <!--        <nz-table-->
+    <!--          [nzData]="summaryTable"-->
+    <!--          [nzShowSizeChanger]="false"-->
+    <!--          [nzShowPagination]="false"-->
+    <!--          [nzScroll]="{ x: '400' }"-->
+    <!--          class="view-table"-->
+    <!--        >-->
+    <!--          <thead>-->
+    <!--            <tr>-->
+    <!--              <th nzWidth="16rem">Value Driver</th>-->
+    <!--              <th nzWidth="10rem" class="text-center">Value</th>-->
+    <!--              @if (!documentService.isView) {-->
+    <!--                <th nzWidth="8rem" class="text-center">-->
+    <!--                  <span-->
+    <!--                    nz-icon-->
+    <!--                    nzType="plus-circle"-->
+    <!--                    nzTheme="outline"-->
+    <!--                    class="text-white font-16 cursor-pointer"-->
+    <!--                    (click)="onOpenAddEditNonMonetizedSummaryModal(false)"-->
+    <!--                  ></span>-->
+    <!--                </th>-->
+    <!--              }-->
+    <!--            </tr>-->
+    <!--          </thead>-->
+    <!--          <tbody>-->
+    <!--            @for (data of summaryTable; track data; let i = $index) {-->
+    <!--              <tr-->
+    <!--                [class.last-tr]="i === summaryTable.length - 1"-->
+    <!--                [class.colored-tr]="i % 2 !== 0"-->
+    <!--              >-->
+    <!--                <td>{{ data?.value_driver ?? "-" }}</td>-->
+    <!--                <td class="text-center">-->
+    <!--                  {{-->
+    <!--                    (isNaN(+data?.value)-->
+    <!--                      ? data?.value-->
+    <!--                      : (data?.value | number: "1.0-2")) ?? "-"-->
+    <!--                  }}-->
+    <!--                </td>-->
+    <!--                @if (!documentService.isView) {-->
+    <!--                  <td class="text-center">-->
+    <!--                    <edit-icon-->
+    <!--                      color="#0B70BF"-->
+    <!--                      [size]="18"-->
+    <!--                      (click)="-->
+    <!--                        onOpenAddEditNonMonetizedSummaryModal(true, data)-->
+    <!--                      "-->
+    <!--                    ></edit-icon>-->
+    <!--                    <delete-icon-->
+    <!--                      color="#DF4949"-->
+    <!--                      [size]="18"-->
+    <!--                      (click)="onClickDeleteSummary(data)"-->
+    <!--                    ></delete-icon>-->
+    <!--                  </td>-->
+    <!--                }-->
+    <!--              </tr>-->
+    <!--            }-->
+    <!--          </tbody>-->
+    <!--        </nz-table>-->
 
-<!--        <p class="font-16 font-600 text-secondary mb-2 mt-4">-->
-<!--          Yearly Values by Category-->
-<!--        </p>-->
+    <!--        <p class="font-16 font-600 text-secondary mb-2 mt-4">-->
+    <!--          Yearly Values by Category-->
+    <!--        </p>-->
 
-<!--        <nz-table-->
-<!--          [nzData]="yearlyValuesByCategory"-->
-<!--          [nzShowSizeChanger]="false"-->
-<!--          [nzShowPagination]="false"-->
-<!--          [nzScroll]="{ x: '840px' }"-->
-<!--          class="view-table"-->
-<!--        >-->
-<!--          <thead>-->
-<!--            <tr>-->
-<!--              <th nzWidth="18rem">Benefit Category</th>-->
-<!--              <th nzWidth="15rem" class="">Value Driver</th>-->
-<!--              @for (item of horizonArray; track item; let i = $index) {-->
-<!--                <th nzWidth="8rem" class="text-center">Year {{ i + 1 }}</th>-->
-<!--              }-->
-<!--              @if (!documentService.isView) {-->
-<!--                <th nzWidth="8rem" class="text-center">-->
-<!--                  <span-->
-<!--                    nz-icon-->
-<!--                    nzType="plus-circle"-->
-<!--                    nzTheme="outline"-->
-<!--                    class="text-white font-16 cursor-pointer"-->
-<!--                    (click)="onOpenAddEditNonMonetizedCategoryModal(false)"-->
-<!--                  ></span>-->
-<!--                </th>-->
-<!--              }-->
-<!--            </tr>-->
-<!--          </thead>-->
-<!--          <tbody>-->
-<!--            @for (data of yearlyValuesByCategory; track data; let i = $index) {-->
-<!--              <tr-->
-<!--                [class.last-tr]="i === yearlyValuesByCategory.length - 1"-->
-<!--                [class.colored-tr]="i % 2 !== 0"-->
-<!--              >-->
-<!--                <td>{{ data?.benefit_category ?? "-" }}</td>-->
-<!--                <td class="">{{ data?.value_driver ?? "-" }}</td>-->
-<!--                @for (item of data?.years; track item; let i = $index) {-->
-<!--                  <td class="text-center">-->
-<!--                    {{-->
-<!--                      (isNaN(+item) ? item : (item | number: "1.0-2")) ?? "-"-->
-<!--                    }}-->
-<!--                  </td>-->
-<!--                }-->
-<!--                @if (!documentService.isView) {-->
-<!--                  <td class="text-center">-->
-<!--                    <edit-icon-->
-<!--                      color="#0B70BF"-->
-<!--                      [size]="18"-->
-<!--                      (click)="-->
-<!--                        onOpenAddEditNonMonetizedCategoryModal(true, data)-->
-<!--                      "-->
-<!--                    ></edit-icon>-->
-<!--                    <delete-icon-->
-<!--                      color="#DF4949"-->
-<!--                      [size]="18"-->
-<!--                      (click)="onClickDeleteCategory(data)"-->
-<!--                    ></delete-icon>-->
-<!--                  </td>-->
-<!--                }-->
-<!--              </tr>-->
-<!--            }-->
-<!--          </tbody>-->
-<!--        </nz-table>-->
+    <!--        <nz-table-->
+    <!--          [nzData]="yearlyValuesByCategory"-->
+    <!--          [nzShowSizeChanger]="false"-->
+    <!--          [nzShowPagination]="false"-->
+    <!--          [nzScroll]="{ x: '840px' }"-->
+    <!--          class="view-table"-->
+    <!--        >-->
+    <!--          <thead>-->
+    <!--            <tr>-->
+    <!--              <th nzWidth="18rem">Benefit Category</th>-->
+    <!--              <th nzWidth="15rem" class="">Value Driver</th>-->
+    <!--              @for (item of horizonArray; track item; let i = $index) {-->
+    <!--                <th nzWidth="8rem" class="text-center">Year {{ i + 1 }}</th>-->
+    <!--              }-->
+    <!--              @if (!documentService.isView) {-->
+    <!--                <th nzWidth="8rem" class="text-center">-->
+    <!--                  <span-->
+    <!--                    nz-icon-->
+    <!--                    nzType="plus-circle"-->
+    <!--                    nzTheme="outline"-->
+    <!--                    class="text-white font-16 cursor-pointer"-->
+    <!--                    (click)="onOpenAddEditNonMonetizedCategoryModal(false)"-->
+    <!--                  ></span>-->
+    <!--                </th>-->
+    <!--              }-->
+    <!--            </tr>-->
+    <!--          </thead>-->
+    <!--          <tbody>-->
+    <!--            @for (data of yearlyValuesByCategory; track data; let i = $index) {-->
+    <!--              <tr-->
+    <!--                [class.last-tr]="i === yearlyValuesByCategory.length - 1"-->
+    <!--                [class.colored-tr]="i % 2 !== 0"-->
+    <!--              >-->
+    <!--                <td>{{ data?.benefit_category ?? "-" }}</td>-->
+    <!--                <td class="">{{ data?.value_driver ?? "-" }}</td>-->
+    <!--                @for (item of data?.years; track item; let i = $index) {-->
+    <!--                  <td class="text-center">-->
+    <!--                    {{-->
+    <!--                      (isNaN(+item) ? item : (item | number: "1.0-2")) ?? "-"-->
+    <!--                    }}-->
+    <!--                  </td>-->
+    <!--                }-->
+    <!--                @if (!documentService.isView) {-->
+    <!--                  <td class="text-center">-->
+    <!--                    <edit-icon-->
+    <!--                      color="#0B70BF"-->
+    <!--                      [size]="18"-->
+    <!--                      (click)="-->
+    <!--                        onOpenAddEditNonMonetizedCategoryModal(true, data)-->
+    <!--                      "-->
+    <!--                    ></edit-icon>-->
+    <!--                    <delete-icon-->
+    <!--                      color="#DF4949"-->
+    <!--                      [size]="18"-->
+    <!--                      (click)="onClickDeleteCategory(data)"-->
+    <!--                    ></delete-icon>-->
+    <!--                  </td>-->
+    <!--                }-->
+    <!--              </tr>-->
+    <!--            }-->
+    <!--          </tbody>-->
+    <!--        </nz-table>-->
 
-<!--        <div class="col-md-6 px-0 mt-4">-->
-<!--          <add-view-comment-->
-<!--            [type]="'document'"-->
-<!--            [documentId]="documentId"-->
-<!--            [pageName]="'summary'"-->
-<!--          ></add-view-comment>-->
-<!--        </div>-->
+    <!--        <div class="col-md-6 px-0 mt-4">-->
+    <!--          <add-view-comment-->
+    <!--            [type]="'document'"-->
+    <!--            [documentId]="documentId"-->
+    <!--            [pageName]="'summary'"-->
+    <!--          ></add-view-comment>-->
+    <!--        </div>-->
 
-<!--        <div-->
-<!--          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"-->
-<!--        >-->
-<!--          <button nz-button class="form-secondary-btn">Create Output</button>-->
-<!--          <button nz-button class="form-primary-btn">Proceed</button>-->
-<!--        </div>-->
-<!--      </ng-template>-->
-<!--    </nz-tab>-->
+    <!--        <div-->
+    <!--          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"-->
+    <!--        >-->
+    <!--          <button nz-button class="form-secondary-btn">Create Output</button>-->
+    <!--          <button nz-button class="form-primary-btn">Proceed</button>-->
+    <!--        </div>-->
+    <!--      </ng-template>-->
+    <!--    </nz-tab>-->
   </nz-tabset>
 </nz-card>
 

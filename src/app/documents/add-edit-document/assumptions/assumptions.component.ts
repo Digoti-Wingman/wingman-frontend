@@ -4,10 +4,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpService } from '../../../shared/services/http.service';
 import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
-import {FormBuilder, Validators} from '@angular/forms';
-import {positiveNumberPattern} from '../../../shared/global.variables';
-import {DocumentsService} from '../../shared/services/documents.service';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
+import { FormBuilder, Validators } from '@angular/forms';
+import { positiveNumberPattern } from '../../../shared/global.variables';
+import { DocumentsService } from '../../shared/services/documents.service';
 
 @Component({
   selector: 'app-assumptions',
@@ -40,7 +40,7 @@ export class AssumptionsComponent implements OnInit {
 
   ngOnInit() {
     this.route.params.subscribe((route: any) => {
-      if(
+      if (
         this.router.url.includes(clientAdminRoutePaths.editDocument) ||
         this.router.url.includes(clientAdminRoutePaths.viewDocument)
       ) {
@@ -61,6 +61,10 @@ export class AssumptionsComponent implements OnInit {
 
   isLoading: boolean = false;
   isSaving: boolean = false;
+  sharedAssumptions: any[] = [];
+  displaySharedAssumptions: any[] = [];
+  filterSearchAssumptions: string = '';
+  filterSearchInput: { [any:string]: string} = {};
   getDocumentAssumptions() {
     this.isLoading = true;
     this.http
@@ -69,10 +73,19 @@ export class AssumptionsComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          this.assumptionData = res?.data ?? res;
-          this.totalVisibleProducts = res?.data?.length ?? res?.length;
+          const sharedIndex = res?.data?.findIndex(
+            (product: any) => product?.product_name === 'Shared Assumptions',
+          );
+          this.sharedAssumptions = res?.data[sharedIndex]?.assumptions;
+          this.displaySharedAssumptions = this.sharedAssumptions;
+          res?.data?.splice(sharedIndex, 1);
+
+          this.assumptionData = res?.data;
+          this.displayAssumptionData = res?.data;
+          this.totalVisibleProducts = res?.data?.length;
+
           this.formatAssumptions();
-          this.onFilter();
+          this.assumptionData.forEach((data, index) => this.onFilterAssumptions(index));
           this.isLoading = false;
         },
         error: (error: any) => {
@@ -84,36 +97,13 @@ export class AssumptionsComponent implements OnInit {
   }
 
   formatAssumptions() {
-    const sharedAssumptionIndex = this.assumptionData.findIndex(
-      (data: any) => data?.shared_assumptions?.length > 0,
-    );
-    if (sharedAssumptionIndex !== -1) {
-      const sharedAssumptions = this.assumptionData[sharedAssumptionIndex];
-
-      const temp = {
-        product_name: 'Shared',
-        assumptions: sharedAssumptions?.shared_assumptions,
-      };
-
-      if (this.assumptionData?.length > 1) {
-        this.assumptionData[sharedAssumptionIndex] = this.assumptionData[0];
-        this.assumptionData[0] = temp;
-      }
-    }
-
     this.assumptionData = this.assumptionData?.filter(
       (product: any) => product?.assumptions?.length !== 0,
     );
-    this.assumptionData?.forEach((data: any, index: number) => {
-      data?.assumptions?.forEach((item: any) => {
-        item.industryNames = item?.industry?.map(
-          (industry: any) => industry?.name,
-        );
-        item.geographyNames = item?.geography?.map(
-          (geography: any) => geography?.name,
-        );
-      });
-    });
+
+    this.assumptionData.forEach((product => {
+      this.filterSearchInput[product?.product_name] = '';
+    }));
   }
 
   onFilter() {
@@ -125,34 +115,47 @@ export class AssumptionsComponent implements OnInit {
       data.assumptions = data?.assumptions
         ?.filter((item: any) =>
           item?.name?.toLowerCase()?.includes(this.filterSearch?.toLowerCase()),
-        )
-        ?.filter((item: any) => {
-          if (this.filterAssumptionIndustry.length === 0) return true;
-          const itemIndustry = item.industry?.map(
-            (industry: any) => industry?.id,
-          );
-          return this.filterAssumptionIndustry?.every((industry: any) =>
-            itemIndustry.includes(industry),
-          );
-        })
-        ?.filter((item: any) => {
-          if (this.filterAssumptionGeography.length === 0) return true;
-          const itemGeography = item.geography?.map(
-            (geography: any) => geography?.id,
-          );
-          return this.filterAssumptionGeography?.every((geography: any) =>
-            itemGeography.includes(geography),
-          );
-        });
+        );
     }
 
     this.displayAssumptionData = filterData;
   }
 
+  onFilterAssumptions(index: number) {
+    const filterData = JSON.parse(JSON.stringify(this.assumptionData));
+
+    const data = filterData[index];
+
+    data.assumptions = data?.assumptions
+      ?.filter((item: any) =>
+        item?.name?.toLowerCase()?.includes(this.filterSearchInput[this.assumptionData[index]?.product_name]?.toLowerCase()),
+      );
+
+    this.displayAssumptionData = filterData;
+  }
+
+  onFilterShared() {
+    let filterData = JSON.parse(JSON.stringify(this.sharedAssumptions));
+
+    filterData = filterData
+      ?.filter((item: any) =>
+        item?.name?.toLowerCase()?.includes(this.filterSearchAssumptions?.toLowerCase()),
+      )
+
+    this.displaySharedAssumptions = filterData;
+  }
+
   currentAssumption: any;
   addEditAssumptionForm = this.fb.group({
-    value: [undefined, [Validators.required, Validators.pattern(positiveNumberPattern), Validators.min(1)]],
-    comment: [undefined, []]
+    value: [
+      undefined,
+      [
+        Validators.required,
+        Validators.pattern(positiveNumberPattern),
+        Validators.min(1),
+      ],
+    ],
+    comment: [undefined, []],
   });
   isEditAssumptionModal: boolean = false;
   assumptionName: string | undefined = '';
