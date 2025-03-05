@@ -260,6 +260,8 @@
               class="form-select"
               nzPlaceHolder="Select Industry"
               formControlName="industry"
+              nzAllowClear
+              nzShowArrow
             >
               @for (industry of gs.industryList; track industry) {
                 <nz-option
@@ -290,6 +292,9 @@
               class="form-select"
               nzPlaceHolder="Select Geography"
               formControlName="geography"
+              nzAllowClear
+              nzShowSearch
+              nzShowArrow
             >
               @for (geography of gs.geographyList; track geography) {
                 <nz-option
@@ -322,6 +327,8 @@
               formControlName="product"
               nzMode="multiple"
               [nzMaxTagCount]="1"
+              nzAllowClear
+              nzShowArrow
             >
               @for (product of gs.productList; track product) {
                 <nz-option
