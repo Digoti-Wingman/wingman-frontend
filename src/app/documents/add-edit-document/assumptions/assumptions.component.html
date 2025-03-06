@@ -54,6 +54,8 @@
                           ? 'font-600 text-primary'
                           : 'font-400'
                       "
+                      [class.cursor-pointer]="!documentService.isView"
+                      (click)="!documentService.isView ? onOpenEditAssumptionModal(item) : null"
                     >
                       {{ item?.name ?? "-" }}
                     </span>
@@ -151,6 +153,8 @@
                           ? 'font-600 text-primary'
                           : 'font-400'
                       "
+                      [class.cursor-pointer]="!documentService.isView"
+                      (click)="!documentService.isView ? onOpenEditAssumptionModal(item) : null"
                     >
                       {{ item?.name ?? "-" }}
                     </span>
