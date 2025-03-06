@@ -107,6 +107,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
         });
 
         this.documentService.updateDetails(undefined);
+        this.documentService.documentDetails = undefined;
         this.documentService.isEdit = false;
         this.documentService.editViewId = undefined;
 
