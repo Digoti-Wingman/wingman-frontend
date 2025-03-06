@@ -74,6 +74,8 @@ export class SummaryComponent implements OnInit {
           dataset.data = [];
         });
 
+        this.isBenefitRangeApplicable = value?.benefit_range != 0;
+
         for (let i = 1; i <= this.horizonValue; i++) {
           this.horizonArray.push(i);
           this.barLineChartData.labels?.push('Year ' + i);
@@ -208,8 +210,6 @@ export class SummaryComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.financialSummary = res?.table_values;
-
-          this.isBenefitRangeApplicable = !(isNaN(+res?.npv?.max) || isNaN(+res?.npv?.min));
 
           this.barLineChartData.datasets[1].data = res?.table_values?.find(
             (data: any) => data?.name?.toLowerCase() === 'investments',

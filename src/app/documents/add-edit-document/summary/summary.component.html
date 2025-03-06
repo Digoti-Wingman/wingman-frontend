@@ -40,7 +40,12 @@
               </p>
               <p class="font-18 font-700 text-secondary">
                 @if (isBenefitRangeApplicable) {
-                  {{ npv?.min ?? "-" }} - {{ npv?.max }}
+                  @if (npv?.min === npv?.max) {
+                    {{ npv?.min ?? "-" }}
+                  } @else {
+                    {{ npv?.min ?? "-" }} -
+                    {{ npv?.max }}
+                  }
                 } @else {
                   {{ npv ?? "-" }}
                 }
@@ -54,9 +59,14 @@
               </p>
               <p class="font-18 font-700 text-secondary">
                 @if (isBenefitRangeApplicable) {
-                  {{ roi?.min ?? "-" }}% - {{ roi?.max }}%
+                  @if (roi?.min === roi?.max) {
+                    {{ (roi?.min | number: '1.0-2') ?? "-" }}%
+                  } @else {
+                    {{ (roi?.min | number: '1.0-2') ?? "-" }}% -
+                    {{ (roi?.max | number: '1.0-2') ?? '-' }}%
+                  }
                 } @else {
-                  {{ roi ?? "-" }}%
+                  {{ (roi | number: '1.0-2') ?? "-" }}%
                 }
               </p>
             </div>
@@ -75,7 +85,7 @@
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                   >
-                    <circle cx="7.10791" cy="8" r="7.10791" fill="#80C7FF" />
+                    <circle cx="7.10791" cy="8" r="7.10791" fill="rgba(112, 165, 143, 0.7)" />
                   </svg>
                 </span>
                 Annual Investments
@@ -87,7 +97,7 @@
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                   >
-                    <circle cx="7.10791" cy="8" r="7.10791" fill="#327E5F" />
+                    <circle cx="7.10791" cy="8" r="7.10791" fill="rgba(166, 216, 255, 0.7)" />
                   </svg>
                 </span>
                 Annual Benefits
@@ -143,8 +153,12 @@
                 <td class="text-center">
                   @if (data?.name?.toLowerCase() !== "investments") {
                     @if (isBenefitRangeApplicable) {
-                      {{ (data?.total?.min | number: "1.0-2") ?? "-" }} -
-                      {{ (data?.total?.max | number: "1.0-2") ?? "-" }}
+                      @if(data?.total?.min === data?.total?.max) {
+                        {{ (data?.total?.min | number: "1.0-2") ?? "-" }}
+                      } @else {
+                        {{ (data?.total?.min | number: "1.0-2") ?? "-" }} -
+                        {{ (data?.total?.max | number: "1.0-2") ?? "-" }}
+                      }
                     } @else {
                       {{ (data?.total | number: "1.0-2") ?? "-" }}
                     }

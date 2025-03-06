@@ -99,14 +99,34 @@ export class DocumentPropertiesComponent implements OnInit {
   }
 
   selectedFile: File | null = null;
+  imagePreview: string | null = null;
   handleChange(info: any) {
     if (info?.file) {
       this.selectedFile = info?.file?.originFileObj;
+      if (info?.file?.originFileObj) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.imagePreview = e.target?.result as string;
+        };
+        reader.readAsDataURL(info?.file?.originFileObj);
+      }
       this.propertiesForm.get('logo')?.patchValue(info?.file?.originFileObj);
     }
   }
 
   onClearFile() {
+    if(this.imagePreview) {
+      this.imagePreview = null;
+      let imageName: string = '';
+      if (this.documentService.documentDetails?.company_logo_image) {
+        const parts = this.documentService.documentDetails?.company_logo_image?.split('/');
+        imageName = parts[parts?.length - 1];
+      }
+      this.propertiesForm.patchValue({
+        logo: imageName ? { name: imageName } : undefined
+      });
+      return;
+    }
     if (
       this.documentService.isEdit &&
       this.documentService.documentDetails.company_logo_image
@@ -114,6 +134,7 @@ export class DocumentPropertiesComponent implements OnInit {
       this.onDeleteLogo();
     }
     this.selectedFile = null;
+    this.imagePreview = null;
     this.propertiesForm.get('logo')?.patchValue(undefined);
   }
 
