@@ -19,18 +19,31 @@
             <div class="overview-cards">
               <p class="font-14 font-500 text-secondary">Payback Period</p>
               <p class="font-18 font-700 text-secondary">
-                {{ paybackPeriod ?? "-" }}
+                @if (isBenefitRangeApplicable) {
+                  @if (paybackPeriod?.min === paybackPeriod?.max) {
+                    {{ paybackPeriod?.min ?? "-" }} Months
+                  } @else {
+                    {{ paybackPeriod?.min ?? "-" }} -
+                    {{ paybackPeriod?.max }} Months
+                  }
+                } @else {
+                  {{ paybackPeriod ?? "-" }} Months
+                }
               </p>
             </div>
           </div>
           <div class="col-md-4">
             <div class="overview-cards">
               <p class="font-14 font-500 text-secondary">
-                NPV (Net Present Value)
+                NPV (Net Present Value) (In
+                {{ documentService?.documentDetails?.currency ?? "-" }})
               </p>
               <p class="font-18 font-700 text-secondary">
-                {{ npv?.split(" ")[0] }}
-                {{ (npv?.split(" ")[1] | number: "1.0-2") ?? "-" }}
+                @if (isBenefitRangeApplicable) {
+                  {{ npv?.min ?? "-" }} - {{ npv?.max }}
+                } @else {
+                  {{ npv ?? "-" }}
+                }
               </p>
             </div>
           </div>
@@ -39,7 +52,13 @@
               <p class="font-14 font-500 text-secondary">
                 ROI ( Return on Investment)
               </p>
-              <p class="font-18 font-700 text-secondary">{{ roi ?? "-" }}</p>
+              <p class="font-18 font-700 text-secondary">
+                @if (isBenefitRangeApplicable) {
+                  {{ roi?.min ?? "-" }}% - {{ roi?.max }}%
+                } @else {
+                  {{ roi ?? "-" }}%
+                }
+              </p>
             </div>
           </div>
         </div>
@@ -96,7 +115,7 @@
           [nzData]="financialSummary"
           [nzShowPagination]="false"
           [nzShowSizeChanger]="false"
-          [nzScroll]="{ x: '720px' }"
+          [nzScroll]="{ x: '840px' }"
           class="view-table mt-3"
         >
           <thead>
@@ -122,11 +141,29 @@
                   {{ documentService.documentDetails?.currency ?? "-" }}
                 </td>
                 <td class="text-center">
-                  {{ (data?.total | number: "1.0-2") ?? "-" }}
+                  @if (data?.name?.toLowerCase() !== "investments") {
+                    @if (isBenefitRangeApplicable) {
+                      {{ (data?.total?.min | number: "1.0-2") ?? "-" }} -
+                      {{ (data?.total?.max | number: "1.0-2") ?? "-" }}
+                    } @else {
+                      {{ (data?.total | number: "1.0-2") ?? "-" }}
+                    }
+                  } @else {
+                    {{ (data?.total | number: "1.0-2") ?? "-" }}
+                  }
                 </td>
-                @for (item of data?.values; track item; let j = $index) {
+                @for (item of horizonArray; track item; let j = $index) {
                   <td class="text-center">
-                    {{ (item | number: "1.0-2") ?? "-" }}
+                    @if (data?.name?.toLowerCase() !== "investments") {
+                      @if (isBenefitRangeApplicable) {
+                        {{ (data?.values[j]?.min | number: "1.0-2") ?? "-" }} -
+                        {{ (data?.values[j]?.max | number: "1.0-2") ?? "-" }}
+                      } @else {
+                        {{ (data?.total | number: "1.0-2") ?? "-" }}
+                      }
+                    } @else {
+                      {{ (data?.values[j] | number: "1.0-2") ?? "-" }}
+                    }
                   </td>
                 }
               </tr>
@@ -324,20 +361,45 @@
                         >
                           <td>{{ item?.name ?? "-" }}</td>
                           <td class="text-center">
-                            {{
-                              item?.annual_value
-                                ? item?.annual_value?.trim()?.includes(" ")
-                                  ? item?.annual_value?.trim()?.split(" ")[1]
-                                  : item?.annual_value?.trim()
-                                : "-"
-                            }}
+                            @if (isBenefitRangeApplicable) {
+                              @if(item?.min_annual_value === item?.max_annual_value) {
+                                {{
+                                  (item?.min_annual_value
+                                    | number: "1.0-2") ?? "-"
+                                }}
+                              } @else {
+                                {{
+                                  (item?.min_annual_value
+                                    | number: "1.0-2") ?? "-"
+                                }}
+                                -
+                                {{
+                                  (item?.max_annual_value
+                                    | number: "1.0-2") ?? "-"
+                                }}
+                              }
+                            } @else {
+                              {{ item?.actual_annual_value ?? "-" }}
+                            }
                           </td>
                           <td class="text-center">
-                            @if (
-                              item?.min_multi_year_value &&
-                              item?.max_multi_year_value
-                            ) {
-                              {{ item?.multi_year_value ?? "-" }}
+                            @if (isBenefitRangeApplicable) {
+                              @if(item?.min_annual_value === item?.max_annual_value) {
+                                {{
+                                  (item?.min_multi_year_value
+                                    | number: "1.0-2") ?? "-"
+                                }}
+                              } @else {
+                                {{
+                                  (item?.min_multi_year_value
+                                    | number: "1.0-2") ?? "-"
+                                }}
+                                -
+                                {{
+                                  (item?.max_multi_year_value
+                                    | number: "1.0-2") ?? "-"
+                                }}
+                              }
                             } @else {
                               {{ item?.actual_multi_year_value ?? "-" }}
                             }

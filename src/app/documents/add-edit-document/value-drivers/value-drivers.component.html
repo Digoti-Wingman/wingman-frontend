@@ -102,13 +102,16 @@
                 "
                   [nzShowPagination]="false"
                   class="view-table"
-                  [nzScroll]="{ x: 'auto' }"
+                  [nzScroll]="{ x: '640px' }"
                 >
                   <thead>
                   <tr>
                     <th nzWidth="8em" class="text-center">Sr. No.</th>
                     <th nzWidth="20em">Value Drivers Components</th>
-                    <th nzWidth="12em" class="text-center">Business Value</th>
+                    <th nzWidth="12em" class="text-center">
+                      Business Value <br>
+                      (In {{ documentService?.documentDetails?.currency ?? "-" }})
+                    </th>
                     <th nzWidth="14em" class="text-center">
                       Operational Benefit
                     </th>
@@ -161,7 +164,6 @@
                         </span>
                         </td>
                         <td class="text-center">
-                          {{ documentService?.documentDetails?.currency ?? "-" }}
                           {{
                             isAnnual
                               ? ((component?.component_annual_value
