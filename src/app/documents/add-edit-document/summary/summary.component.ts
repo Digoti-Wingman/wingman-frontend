@@ -198,6 +198,7 @@ export class SummaryComponent implements OnInit {
   npv: any;
   paybackPeriod: any;
   isInvestmentLoading: boolean = false;
+  isBenefitRangeApplicable = false;
   getDocumentInvestmentOverview() {
     this.isInvestmentLoading = true;
     this.http
@@ -208,15 +209,27 @@ export class SummaryComponent implements OnInit {
         next: (res: any) => {
           this.financialSummary = res?.table_values;
 
-          this.barLineChartData.datasets[0].data = res?.table_values?.find(
-            (data: any) => data?.name?.toLowerCase() === 'benefits',
-          )?.values;
+          this.isBenefitRangeApplicable = !(isNaN(+res?.npv?.max) || isNaN(+res?.npv?.min));
+
           this.barLineChartData.datasets[1].data = res?.table_values?.find(
             (data: any) => data?.name?.toLowerCase() === 'investments',
           )?.values;
-          this.barLineChartData.datasets[2].data = res?.table_values?.find(
-            (data: any) => data?.name?.toLowerCase() === 'net benefits',
-          )?.values;
+
+          if(this.isBenefitRangeApplicable) {
+            this.barLineChartData.datasets[0].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'benefits',
+            )?.values?.map((value: any) => (value?.min + value?.max) / 2);
+            this.barLineChartData.datasets[2].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'net benefits',
+            )?.values?.map((value: any) => (value?.min + value?.max) / 2);
+          } else {
+            this.barLineChartData.datasets[0].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'benefits',
+            )?.values;
+            this.barLineChartData.datasets[2].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'net benefits',
+            )?.values;
+          }
 
           this.charts?.forEach((chart) => {
             chart.update();
