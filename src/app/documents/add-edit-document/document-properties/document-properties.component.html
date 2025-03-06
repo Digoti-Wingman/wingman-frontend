@@ -27,7 +27,7 @@
                 Click or drag an image file to this area
               </p>
             } @else {
-              <p class="ant-upload-text">
+              <p class="ant-upload-text text-wrap">
                 {{ propertiesForm.get("logo")?.value?.name ?? "-" }}
                 @if(!documentService.isView) {
                   <span
@@ -66,14 +66,14 @@
         }
       </div>
 
-      @if(!documentService.isView && documentService?.documentDetails?.company_logo_image) {
+      @if(!documentService.isView && (imagePreview || documentService?.documentDetails?.company_logo_image)) {
         <div class="col-xl-5 col-md-6 offset-xl-1">
           <nz-form-label nzNoColon>
             Company Logo Preview
           </nz-form-label>
           <img
             nz-image
-            [nzSrc]="documentService?.documentDetails?.company_logo_image"
+            [nzSrc]="imagePreview ?? documentService?.documentDetails?.company_logo_image"
             height="160px"
             width="100%"
             class="object-fit-contain"
@@ -260,6 +260,8 @@
               class="form-select"
               nzPlaceHolder="Select Industry"
               formControlName="industry"
+              nzAllowClear
+              nzShowArrow
             >
               @for (industry of gs.industryList; track industry) {
                 <nz-option
@@ -290,6 +292,9 @@
               class="form-select"
               nzPlaceHolder="Select Geography"
               formControlName="geography"
+              nzAllowClear
+              nzShowSearch
+              nzShowArrow
             >
               @for (geography of gs.geographyList; track geography) {
                 <nz-option
@@ -322,6 +327,8 @@
               formControlName="product"
               nzMode="multiple"
               [nzMaxTagCount]="1"
+              nzAllowClear
+              nzShowArrow
             >
               @for (product of gs.productList; track product) {
                 <nz-option

@@ -73,7 +73,17 @@ export class AddEditCategoryComponentComponent implements OnInit {
   filteredAutoCompleteOptions: string[] = [];
 
   isAddEditAssumptionModalVisible: boolean = false;
-  assumptionForm!: FormGroup;
+  assumptionForm: FormGroup = this.fb.group({
+    name: [undefined, [Validators.required]],
+    value: [
+      undefined,
+      [Validators.required, Validators.pattern(positiveNumberPattern)],
+    ],
+    uom: [undefined, [Validators.required]],
+    industry: [[], [Validators.required]],
+    geography: [[], [Validators.required]],
+    product: [[], [Validators.required]],
+  });
 
   isRemarkModalVisible: boolean = false;
   remark: string = '';
@@ -115,7 +125,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
           this.gs.breadcrumbs = [
             {
-              title: 'Client',
+              title: 'User',
               routerLink: `/${this.globalRoutes.client_admin}/${this.clientAdminId}`,
             },
             {
@@ -126,7 +136,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
               title: '-',
             },
             {
-              title: 'Create Component',
+              title: 'Create Value Driver',
             },
           ];
         } else {
@@ -1092,7 +1102,16 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
   // On Remove Baseline point
   onRemoveField(type: 'baseline' | 'improvement' | 'benefit', index: number) {
-    if (type === 'baseline') this.baseline.removeAt(index);
+    if (type === 'baseline') {
+      this.baseline.removeAt(index);
+      this.autoCompleteOptions = this.autoCompleteOptions.filter(
+        (option) =>
+          !option.trim().startsWith('BL') || option.trim().startsWith('BLT'),
+      );
+      this.baseline.controls.forEach((baseline, index) =>
+        this.autoCompleteOptions.push(`BL${index + 1}`),
+      );
+    }
   }
 
   // Create a phase (a FormGroup with 'title' and 'values')
@@ -1262,8 +1281,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
         };
 
         this.isClientEdit
-          ? baselineEntry.input_assumption = baseline?.title?.id
-          : baselineEntry.input_assumption = baseline?.title?.id;
+          ? (baselineEntry.input_assumption = baseline?.title?.id)
+          : (baselineEntry.input_assumption = baseline?.title?.id);
 
         if (this.isEdit) {
           baselineEntry.id = baseline?.id;
@@ -1284,9 +1303,9 @@ export class AddEditCategoryComponentComponent implements OnInit {
       remarks: formData?.totalBaselineRemark,
     };
 
-    this.isClientEdit ?
-      totalBaseline.client_input_assumption = null
-      : totalBaseline.input_assumption = null;
+    this.isClientEdit
+      ? (totalBaseline.client_input_assumption = null)
+      : (totalBaseline.input_assumption = null);
 
     if (this.isEdit) {
       totalBaseline.id = formData?.totalBaselineId;
@@ -1308,8 +1327,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
     };
 
     this.isClientEdit
-      ? improvement.client_input_assumption = null
-      : improvement.input_assumption = null;
+      ? (improvement.client_input_assumption = null)
+      : (improvement.input_assumption = null);
 
     improvement.id = formData?.improvementId;
 
@@ -1323,15 +1342,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'AB',
       name: 'Annual Steady State Benefit',
       uom: 3,
-      value: this.benefitFormula,
-      formulae: formData?.benefitFormulae,
+      value: formData?.benefitValue,
+      formulae: this.benefitFormula,
       remarks: formData?.benefitRemark,
       input_assumption: null,
     };
 
     this.isClientEdit
-      ? benefit.client_input_assumption = null
-      : benefit.input_assumption = null;
+      ? (benefit.client_input_assumption = null)
+      : (benefit.input_assumption = null);
 
     if (this.isEdit) {
       benefit.id = formData?.benefitId;
@@ -1667,8 +1686,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'AB',
       name: 'Annual Steady State Benefit',
       uom: formData?.benefitUom,
-      value: this.benefitFormula,
-      formulae: formData?.benefitFormulae,
+      value: formData?.benefitValue,
+      formulae: this.benefitFormula,
       remarks: formData?.benefitRemark,
       document_input_assumption: null,
       // "dvdccs_id": "DVDCCS083",
@@ -1884,37 +1903,41 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   onClickAddAssumption() {
-    this.assumptionForm = this.createAssumptionForm();
-    this.isAddEditAssumptionModalVisible = true;
-  }
+    if (this.isDocumentAdd || this.isDocumentEdit) {
+      this.assumptionForm.get('industry')?.clearValidators();
+      this.assumptionForm
+        .get('industry')
+        ?.updateValueAndValidity({ onlySelf: true });
+      this.assumptionForm.get('geography')?.clearValidators();
+      this.assumptionForm
+        .get('geography')
+        ?.updateValueAndValidity({ onlySelf: true });
+      this.assumptionForm.get('product')?.clearValidators();
+      this.assumptionForm
+        .get('product')
+        ?.updateValueAndValidity({ onlySelf: true });
+    } else {
+      this.assumptionForm.patchValue({
+        industry: this.addEditComponentForm.get('industry')?.value ?? [],
+        geography: this.addEditComponentForm.get('geography')?.value ?? [],
+        product: this.addEditComponentForm.get('product')?.value
+          ? [this.addEditComponentForm.get('product')?.value]
+          : [],
+      });
+    }
 
-  createAssumptionForm(data?: any) {
-    return this.fb.group({
-      name: [undefined, [Validators.required]],
-      value: [
-        undefined,
-        [Validators.required, Validators.pattern(positiveNumberPattern)],
-      ],
-      uom: [undefined, [Validators.required]],
-      industry: [
-        [...this.addEditComponentForm.get('industry')?.value],
-        [Validators.required],
-      ],
-      geography: [
-        [...this.addEditComponentForm.get('geography')?.value],
-        [Validators.required],
-      ],
-      product: [
-        [this.addEditComponentForm.get('product')?.value],
-        [Validators.required],
-      ],
-    });
+    this.isAddEditAssumptionModalVisible = true;
   }
 
   onAddAssumption() {
     if (this.assumptionForm.invalid) {
       this.gs.markAllFieldsAsDirtyAndTouched(this.assumptionForm);
       this.message.error('Marked fields are mandatory');
+      return;
+    }
+
+    if (this.isDocumentAdd || this.isDocumentEdit) {
+      this.onAddDocumentAssumption();
       return;
     }
 
@@ -1925,6 +1948,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.message.success('Input Assumption created successfully');
+          this.searchChange$.next('');
           this.isAddEditAssumptionModalVisible = false;
         },
         error: (err: any) => {
@@ -1932,6 +1956,31 @@ export class AddEditCategoryComponentComponent implements OnInit {
           this.message.error(err?.error?.message ?? 'Something went wrong');
         },
       });
+  }
+
+  onAddDocumentAssumption() {
+    const formValue = this.assumptionForm.value;
+
+    const data: any = {
+      name: formValue.name,
+      uom: formValue.uom,
+      document_value: formValue.value,
+      dvdc_id: this.isDocumentAdd
+        ? this.categoryId
+        : this.valueDriverComponentDetails?.dvdc_id,
+    };
+
+    this.http.postApi(`${documentsApiPaths.documentInputAssumptions}/create/`, data).subscribe({
+      next: (res: any) => {
+        this.message.success('Assumption added successfully');
+        this.searchChange$.next('');
+        this.onModalClose();
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.message.error(err?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   onModalClose() {
@@ -1985,14 +2034,26 @@ export class AddEditCategoryComponentComponent implements OnInit {
         { queryParams: { tab: 3 } },
       );
     } else if (this.isDocumentAdd || this.isDocumentEdit) {
-      this.router.navigate([
-        '/',
-        this.globalRoutes.documents,
-        documentRoutePaths.editDocument,
-        this.documentId,
-        documentRoutePaths.viewComponent,
-        this.componentId,
-      ]);
+      if (this.isDocumentEdit) {
+        this.router.navigate([
+          '/',
+          this.globalRoutes.documents,
+          documentRoutePaths.editDocument,
+          this.documentId,
+          documentRoutePaths.viewComponent,
+          this.componentId,
+        ]);
+      } else {
+        this.router.navigate(
+          [
+            '/',
+            this.globalRoutes.documents,
+            documentRoutePaths.editDocument,
+            this.documentId,
+          ],
+          { queryParams: { tab: 3 } },
+        );
+      }
     } else if (this.isClientEdit) {
       this.router.navigate([
         '/',
@@ -2017,32 +2078,34 @@ export class AddEditCategoryComponentComponent implements OnInit {
   async calculateAllEquations() {
     await this.calculateEquationFormula(
       this.totalBaselineFormula,
-      'totalBaseline'
+      'totalBaseline',
     );
-    await this.calculateEquationFormula(
-      this.benefitFormula,
-      'benefit'
-    );
+    await this.calculateEquationFormula(this.benefitFormula, 'benefit');
   }
 
   async calculateEquationFormula(
     equation: string,
-    type: 'totalBaseline' | 'benefit' | 'phasingConfig' | 'phase' | 'annualBenefit',
-    index?: number
+    type:
+      | 'totalBaseline'
+      | 'benefit'
+      | 'phasingConfig'
+      | 'phase'
+      | 'annualBenefit',
+    index?: number,
   ) {
     const variables = this.getVariableValues();
-    if(equation.startsWith('=')) {
+    if (equation.startsWith('=')) {
       equation = equation.substring(1);
     }
 
-    const result = (Math.round(await this.solveEquation(equation, variables) * 100))/100 ?? 0;
+    const result =
+      Math.round((await this.solveEquation(equation, variables)) * 100) / 100 ??
+      0;
     // console.log(type, result, equation, variables);
-    if(type === 'totalBaseline') {
+    if (type === 'totalBaseline') {
       this.totalBaselineComputedValue = result;
-    } else if(type === 'benefit') {
-      this.addEditComponentForm
-        .get('benefitValue')
-        ?.patchValue(result);
+    } else if (type === 'benefit') {
+      this.addEditComponentForm.get('benefitValue')?.patchValue(result);
     }
   }
 
@@ -2065,7 +2128,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       } catch (error) {
         reject(0);
       }
-    })
+    });
   }
 
   getVariableValues(): { [key: string]: number } {
@@ -2083,21 +2146,19 @@ export class AddEditCategoryComponentComponent implements OnInit {
 
     variables['BLT'] = this.totalBaselineComputedValue ?? 0;
     variables['IM'] =
-      (this.addEditComponentForm.get('improvementValue')?.value ?? 0)/100;
+      (this.addEditComponentForm.get('improvementValue')?.value ?? 0) / 100;
     variables['AB'] = this.addEditComponentForm.get('benefitValue')?.value ?? 0;
 
     return variables;
   }
 
   currentInputSegment: string = '';
-  onInputFormula(
-    formula: string
-  ): void {
+  onInputFormula(formula: string): void {
     const segments = formula.split(/(\d+\.?\d*)|([()+\-*/=^])/g);
     this.currentInputSegment = segments[segments.length - 1].toUpperCase();
 
-    this.filteredAutoCompleteOptions = this.autoCompleteOptions.filter(option =>
-      option.toUpperCase().startsWith(this.currentInputSegment)
+    this.filteredAutoCompleteOptions = this.autoCompleteOptions.filter(
+      (option) => option.toUpperCase().startsWith(this.currentInputSegment),
     );
   }
 
@@ -2105,18 +2166,26 @@ export class AddEditCategoryComponentComponent implements OnInit {
   benefitFormula: string = '';
   selectOption(
     option: string,
-    type: 'totalBaseline' | 'benefit' | 'phaseConfiguration' | 'phase' | 'annualBenefit',
-    index?: number
+    type:
+      | 'totalBaseline'
+      | 'benefit'
+      | 'phaseConfiguration'
+      | 'phase'
+      | 'annualBenefit',
+    index?: number,
   ): void {
     let formula: string = '';
-    if(type === 'totalBaseline') {
-      formula = this.addEditComponentForm.get('totalBaselineFormula')?.value ?? '';
-    } else if(type === 'benefit') {
+    if (type === 'totalBaseline') {
+      formula =
+        this.addEditComponentForm.get('totalBaselineFormula')?.value ?? '';
+    } else if (type === 'benefit') {
       formula = this.addEditComponentForm.get('benefitFormulae')?.value ?? '';
-    } else if(type === 'phaseConfiguration') {
+    } else if (type === 'phaseConfiguration') {
       formula = this.phaseConfiguration.at(<number>index)?.value ?? '';
-    } else if(type === 'phase') {
-      formula = (this.phases.at(0).get('values') as FormArray).at(<number>index)?.value ?? '';
+    } else if (type === 'phase') {
+      formula =
+        (this.phases.at(0).get('values') as FormArray).at(<number>index)
+          ?.value ?? '';
     } else {
       formula = this.annualBenefits.at(<number>index).value ?? '';
     }
@@ -2125,16 +2194,20 @@ export class AddEditCategoryComponentComponent implements OnInit {
     segments[segments.length - 1] = option; // Replace last segment with full option
     let newFormula = segments.join(''); // Add space for new input
 
-    if(type === 'totalBaseline') {
-      this.addEditComponentForm.get('totalBaselineFormula')?.patchValue(newFormula);
+    if (type === 'totalBaseline') {
+      this.addEditComponentForm
+        .get('totalBaselineFormula')
+        ?.patchValue(newFormula);
       this.totalBaselineFormula = newFormula;
-    } else if(type === 'benefit') {
+    } else if (type === 'benefit') {
       this.addEditComponentForm.get('benefitFormulae')?.patchValue(newFormula);
       this.benefitFormula = newFormula;
-    } else if(type === 'phaseConfiguration') {
+    } else if (type === 'phaseConfiguration') {
       this.phaseConfiguration.at(<number>index)?.patchValue(newFormula);
-    } else if(type === 'phase') {
-      (this.phases.at(0).get('values') as FormArray).at(<number>index)?.patchValue(newFormula);
+    } else if (type === 'phase') {
+      (this.phases.at(0).get('values') as FormArray)
+        .at(<number>index)
+        ?.patchValue(newFormula);
     } else {
       this.annualBenefits.at(<number>index)?.patchValue(newFormula);
     }

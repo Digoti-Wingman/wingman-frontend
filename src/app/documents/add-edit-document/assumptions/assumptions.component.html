@@ -4,146 +4,73 @@
   id="document-assumptions"
   [nzLoading]="isLoading"
 >
-  <div class="green-tabs">
-    @if (
-      !(
-        assumptionData.length === 1 &&
-        assumptionData[0] &&
-        assumptionData[0]?.shared_assumptions?.length === 0
-      )
-    ) {
-      @for (data of assumptionData; track data; let i = $index) {
-        <button
-          nz-button
-          [class.active]="assumptionTabIndex === i"
-          (click)="assumptionTabIndex = i"
-        >
-          {{ (data?.product_name?.split('_').join(' ')) ?? '-' }}
-        </button>
-      }
-    } @else {
-      <p class="font-16 font-500 text-secondary px-3">No Assumptions Found.</p>
-    }
-  </div>
+  @if(sharedAssumptions.length > 0) {
+    <section id="shared-assumptions">
+      <p class="font-16 font-600 text-secondary mb-2"> Shared Assumptions </p>
 
-  @if (
-    !(
-      assumptionData.length === 1 &&
-      assumptionData[0] &&
-      assumptionData[0]?.shared_assumptions?.length === 0
-    )
-  ) {
-    <section class="tab mt-4">
-      @for (data of assumptionData; track data; let i = $index) {
-        @if (assumptionTabIndex === i) {
-          <div class="row">
-            <div class="col-md-4 col-xl-3">
-              <nz-input-group nzPrefixIcon="search" class="filter-input-group">
-                <input
-                  nz-input
-                  type="text"
-                  placeholder="Search By Name"
-                  [(ngModel)]="filterSearch"
-                  (ngModelChange)="onFilter()"
-                />
-              </nz-input-group>
-            </div>
+      <div class="row">
+        <div class="col-md-4 col-xl-3">
+          <nz-input-group nzPrefixIcon="search" class="filter-input-group">
+            <input
+              nz-input
+              type="text"
+              placeholder="Search By Name"
+              [(ngModel)]="filterSearchAssumptions"
+              (ngModelChange)="onFilterShared()"
+            />
+          </nz-input-group>
+        </div>
+      </div>
 
-            <div class="col-md-4 col-xl-3">
-              <nz-select
-                nzMode="multiple"
-                [nzMaxTagCount]="1"
-                [(ngModel)]="filterAssumptionIndustry"
-                (ngModelChange)="onFilter()"
-                nzPlaceHolder="Search By Industry"
-                nzAllowClear
-                nzShowSearch
-                nzShowArrow
-                class="filter-select"
-              >
-                @for (industry of gs.industryList; track industry) {
-                  <nz-option
-                    [nzLabel]="industry?.name"
-                    [nzValue]="industry?.id"
-                  ></nz-option>
-                }
-              </nz-select>
-            </div>
-
-            <div class="col-md-4 col-xl-3">
-              <nz-select
-                nzMode="multiple"
-                [nzMaxTagCount]="1"
-                [(ngModel)]="filterAssumptionGeography"
-                (ngModelChange)="onFilter()"
-                nzPlaceHolder="Search By Geography"
-                nzAllowClear
-                nzShowSearch
-                nzShowArrow
-                class="filter-select"
-              >
-                @for (geography of gs.geographyList; track geography) {
-                  <nz-option
-                    [nzLabel]="geography?.name"
-                    [nzValue]="geography?.id"
-                  ></nz-option>
-                }
-              </nz-select>
-            </div>
-          </div>
-
-          <nz-table
-            #assumptionTable
-            [nzData]="displayAssumptionData[i]?.assumptions"
-            [nzShowPagination]="false"
-            [nzScroll]="{ x: 'auto' }"
-            class="mt-3 view-table no-left-right-borders"
-          >
-            <thead>
-              <tr>
-                <!--              <th></th>-->
-                <th nzWidth="96px">Sr. No.</th>
-                <th nzWidth="auto">Assumptions</th>
-                <th class="text-center" nzWidth="108px">Industry</th>
-                <th class="text-center" nzWidth="108px">Geography</th>
-                <th class="text-center" nzWidth="108px">UoM</th>
-                <th class="text-center" nzWidth="120px">Value</th>
-                @if (!documentService.isView) {
-                  <th nzWidth="56px"></th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (
-                item of displayAssumptionData[i]?.assumptions;
-                track item;
-                let j = $index
-              ) {
-                <tr [class.colored-tr]="j % 2 != 0">
-                  <!--                <td></td>-->
-                  <td>{{ j + 1 }}.</td>
-                  <td>
+      <nz-table
+        #assumptionTable
+        [nzData]="displaySharedAssumptions"
+        [nzShowPagination]="false"
+        [nzScroll]="{ x: 'auto' }"
+        class="mt-3 view-table no-left-right-borders"
+      >
+        <thead>
+        <tr>
+          <!--              <th></th>-->
+          <th nzWidth="96px">Sr. No.</th>
+          <th nzWidth="auto">Assumptions</th>
+          <th class="text-center" nzWidth="108px">UoM</th>
+          <th class="text-center" nzWidth="120px">Value</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (
+              item of displaySharedAssumptions;
+            track item;
+            let j = $index
+            ) {
+            <tr [class.colored-tr]="j % 2 != 0">
+              <!--                <td></td>-->
+              <td>{{ j + 1 }}.</td>
+              <td>
                     <span
                       [class]="
                         item?.client_converted_value !== item?.document_value
                           ? 'font-600 text-primary'
                           : 'font-400'
                       "
+                      [class.cursor-pointer]="!documentService.isView"
+                      (click)="!documentService.isView ? onOpenEditAssumptionModal(item) : null"
                     >
                       {{ item?.name ?? "-" }}
                     </span>
-                    @if (
-                      item?.client_converted_value !== item?.document_value
-                    ) {
-                      <span
-                        nz-icon
-                        nz-popover
-                        [nzPopoverTitle]="undefined"
-                        [nzPopoverContent]="commentPopover"
-                        [nzPopoverPlacement]="'right'"
-                        [nzPopoverOverlayClassName]="'table-popover'"
-                        class="font-16 text-primary"
-                      >
+                @if (
+                  item?.client_converted_value !== item?.document_value
+                  ) {
+                  <span
+                    nz-icon
+                    nz-popover
+                    [nzPopoverTitle]="undefined"
+                    [nzPopoverContent]="commentPopover"
+                    [nzPopoverPlacement]="'right'"
+                    [nzPopoverOverlayClassName]="'table-popover'"
+                    class="font-16 text-primary"
+                  >
                         <svg
                           viewBox="0 0 21 21"
                           fill="none"
@@ -155,68 +82,260 @@
                           />
                         </svg>
                       </span>
-                      <ng-template #commentPopover>
-                        {{ item?.comment?.length > 0 ? item?.comment : "-" }}
-                      </ng-template>
-                    }
-                  </td>
-                  <td class="text-center">
-                    <span
-                      class="text-underline cursor-pointer"
-                      nz-popover
-                      [nzPopoverTitle]="undefined"
-                      [nzPopoverContent]="industryPopover"
-                      [nzPopoverOverlayClassName]="'table-popover'"
-                      [nzPopoverPlacement]="'right'"
-                      >{{ item?.industryNames?.length }}</span
-                    >
-                    <ng-template #industryPopover>
-                      {{
-                        item?.industryNames?.length > 0
-                          ? item?.industryNames?.join(", ")
-                          : "-"
-                      }}
-                    </ng-template>
-                  </td>
-                  <td class="text-center">
-                    <span
-                      class="text-underline cursor-pointer"
-                      nz-popover
-                      [nzPopoverTitle]="undefined"
-                      [nzPopoverContent]="geographyPopover"
-                      [nzPopoverOverlayClassName]="'table-popover'"
-                      [nzPopoverPlacement]="'right'"
-                      >{{ item?.geographyNames?.length }}</span
-                    >
-                    <ng-template #geographyPopover>
-                      {{
-                        item?.geographyNames?.length > 0
-                          ? item?.geographyNames?.join(", ")
-                          : "-"
-                      }}
-                    </ng-template>
-                  </td>
-                  <td class="text-center">
-                    {{ (item?.uom?.name | uppercase) ?? "-" }}
-                  </td>
-                  <td class="text-center">
-                    {{ (item?.document_value | number:'1.0-2') ?? "-" }}
-                  </td>
-                  @if (!documentService.isView) {
-                    <td>
-                      <edit-icon
-                        (click)="onOpenEditAssumptionModal(item)"
-                      ></edit-icon>
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </nz-table>
-        }
-      }
+                  <ng-template #commentPopover>
+                    {{ item?.comment?.length > 0 ? item?.comment : "-" }}
+                  </ng-template>
+                }
+              </td>
+              <td class="text-center">
+                {{ (item?.uom?.name | uppercase) ?? "-" }}
+              </td>
+              <td class="text-center">
+              <span
+                [class.cursor-pointer]="!documentService.isView"
+                (click)="!documentService.isView ? onOpenEditAssumptionModal(item) : null"
+              >
+                {{ (item?.document_value | number:'1.0-2') ?? "-" }}
+              </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
     </section>
   }
+
+  @for(data of assumptionData; track data; let i = $index) {
+    <p class="font-16 font-600 text-secondary mb-2 mt-3"> {{ data?.product_name ?? '-' }} </p>
+
+    <div class="row">
+      <div class="col-md-4 col-xl-3">
+        <nz-input-group nzPrefixIcon="search" class="filter-input-group">
+          <input
+            nz-input
+            type="text"
+            placeholder="Search By Name"
+            [(ngModel)]="filterSearchInput[data?.product_name]"
+            (ngModelChange)="onFilterAssumptions(i)"
+          />
+        </nz-input-group>
+      </div>
+    </div>
+    <nz-table
+      #assumptionTable
+      [nzData]="displayAssumptionData[i]?.assumptions"
+      [nzShowPagination]="false"
+      [nzScroll]="{ x: 'auto' }"
+      class="mt-3 view-table no-left-right-borders"
+    >
+      <thead>
+      <tr>
+        <!--              <th></th>-->
+        <th nzWidth="96px">Sr. No.</th>
+        <th nzWidth="auto">Assumptions</th>
+        <th class="text-center" nzWidth="108px">UoM</th>
+        <th class="text-center" nzWidth="120px">Value</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (
+            item of displayAssumptionData[i]?.assumptions;
+          track item;
+          let j = $index
+          ) {
+          <tr [class.colored-tr]="j % 2 != 0">
+            <!--                <td></td>-->
+            <td>{{ j + 1 }}.</td>
+            <td>
+                    <span
+                      [class]="
+                        item?.client_converted_value !== item?.document_value
+                          ? 'font-600 text-primary'
+                          : 'font-400'
+                      "
+                      [class.cursor-pointer]="!documentService.isView"
+                      (click)="!documentService.isView ? onOpenEditAssumptionModal(item) : null"
+                    >
+                      {{ item?.name ?? "-" }}
+                    </span>
+              @if (
+                item?.client_converted_value !== item?.document_value
+                ) {
+                <span
+                  nz-icon
+                  nz-popover
+                  [nzPopoverTitle]="undefined"
+                  [nzPopoverContent]="commentPopover"
+                  [nzPopoverPlacement]="'right'"
+                  [nzPopoverOverlayClassName]="'table-popover'"
+                  class="font-16 text-primary"
+                >
+                        <svg
+                          viewBox="0 0 21 21"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M5.90781 17.8484H5.0875L5.57969 17.1594C5.94063 16.6344 6.20312 16.0109 6.33437 15.1906C4.00469 14.1406 2.75781 12.1719 2.75781 9.57969C2.75781 5.60938 5.74376 3.14844 10.5672 3.14844C15.3906 3.14844 18.3766 5.60938 18.3766 9.57969C18.3766 13.5828 15.4563 16.0109 10.5672 16.0109C10.4688 16.0109 10.3375 16.0109 10.2391 16.0109C9.45157 16.8641 8.13906 17.8484 5.90781 17.8484ZM10.5016 4.00156C6.1375 4.00156 3.54531 6.06875 3.54531 9.57969C3.54531 12.5656 5.38281 13.9109 6.89219 14.5344L7.1875 14.6656L7.15469 14.9938C7.05625 15.7484 6.89219 16.4047 6.62969 16.9625C8.20469 16.7656 9.12344 15.9781 9.61562 15.3219L9.74688 15.1578H10.0422C10.1734 15.1578 10.3375 15.1578 10.4688 15.1578C16.7359 15.1578 17.425 11.2531 17.425 9.57969C17.4578 6.10156 14.8656 4.00156 10.5016 4.00156Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      </span>
+                <ng-template #commentPopover>
+                  {{ item?.comment?.length > 0 ? item?.comment : "-" }}
+                </ng-template>
+              }
+            </td>
+            <td class="text-center">
+              {{ (item?.uom?.name | uppercase) ?? "-" }}
+            </td>
+            <td class="text-center">
+              <span
+                [class.cursor-pointer]="!documentService.isView"
+                (click)="!documentService.isView ? onOpenEditAssumptionModal(item) : null"
+              >
+                {{ (item?.document_value | number:'1.0-2') ?? "-" }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  }
+
+<!--  <div class="green-tabs">-->
+<!--    @if (-->
+<!--      !(-->
+<!--        assumptionData.length === 1 &&-->
+<!--        assumptionData[0] &&-->
+<!--        assumptionData[0]?.shared_assumptions?.length === 0-->
+<!--      )-->
+<!--    ) {-->
+<!--      @for (data of assumptionData; track data; let i = $index) {-->
+<!--        <button-->
+<!--          nz-button-->
+<!--          [class.active]="assumptionTabIndex === i"-->
+<!--          (click)="assumptionTabIndex = i"-->
+<!--        >-->
+<!--          {{ (data?.product_name?.split('_').join(' ')) ?? '-' }}-->
+<!--        </button>-->
+<!--      }-->
+<!--    } @else {-->
+<!--      <p class="font-16 font-500 text-secondary px-3">No Assumptions Found.</p>-->
+<!--    }-->
+<!--  </div>-->
+
+<!--  @if (-->
+<!--    !(-->
+<!--      assumptionData.length === 1 &&-->
+<!--      assumptionData[0] &&-->
+<!--      assumptionData[0]?.shared_assumptions?.length === 0-->
+<!--    )-->
+<!--  ) {-->
+<!--    <section class="tab mt-4">-->
+<!--      @for (data of assumptionData; track data; let i = $index) {-->
+<!--        @if (assumptionTabIndex === i) {-->
+<!--          <div class="row">-->
+<!--            <div class="col-md-4 col-xl-3">-->
+<!--              <nz-input-group nzPrefixIcon="search" class="filter-input-group">-->
+<!--                <input-->
+<!--                  nz-input-->
+<!--                  type="text"-->
+<!--                  placeholder="Search By Name"-->
+<!--                  [(ngModel)]="filterSearch"-->
+<!--                  (ngModelChange)="onFilter()"-->
+<!--                />-->
+<!--              </nz-input-group>-->
+<!--            </div>-->
+<!--          </div>-->
+
+<!--          <nz-table-->
+<!--            #assumptionTable-->
+<!--            [nzData]="displayAssumptionData[i]?.assumptions"-->
+<!--            [nzShowPagination]="false"-->
+<!--            [nzScroll]="{ x: 'auto' }"-->
+<!--            class="mt-3 view-table no-left-right-borders"-->
+<!--          >-->
+<!--            <thead>-->
+<!--              <tr>-->
+<!--                &lt;!&ndash;              <th></th>&ndash;&gt;-->
+<!--                <th nzWidth="96px">Sr. No.</th>-->
+<!--                <th nzWidth="auto">Assumptions</th>-->
+<!--                <th class="text-center" nzWidth="108px">UoM</th>-->
+<!--                <th class="text-center" nzWidth="120px">Value</th>-->
+<!--                @if (!documentService.isView) {-->
+<!--                  <th nzWidth="56px"></th>-->
+<!--                }-->
+<!--              </tr>-->
+<!--            </thead>-->
+<!--            <tbody>-->
+<!--              @for (-->
+<!--                item of displayAssumptionData[i]?.assumptions;-->
+<!--                track item;-->
+<!--                let j = $index-->
+<!--              ) {-->
+<!--                <tr [class.colored-tr]="j % 2 != 0">-->
+<!--                  &lt;!&ndash;                <td></td>&ndash;&gt;-->
+<!--                  <td>{{ j + 1 }}.</td>-->
+<!--                  <td>-->
+<!--                    <span-->
+<!--                      [class]="-->
+<!--                        item?.client_converted_value !== item?.document_value-->
+<!--                          ? 'font-600 text-primary'-->
+<!--                          : 'font-400'-->
+<!--                      "-->
+<!--                    >-->
+<!--                      {{ item?.name ?? "-" }}-->
+<!--                    </span>-->
+<!--                    @if (-->
+<!--                      item?.client_converted_value !== item?.document_value-->
+<!--                    ) {-->
+<!--                      <span-->
+<!--                        nz-icon-->
+<!--                        nz-popover-->
+<!--                        [nzPopoverTitle]="undefined"-->
+<!--                        [nzPopoverContent]="commentPopover"-->
+<!--                        [nzPopoverPlacement]="'right'"-->
+<!--                        [nzPopoverOverlayClassName]="'table-popover'"-->
+<!--                        class="font-16 text-primary"-->
+<!--                      >-->
+<!--                        <svg-->
+<!--                          viewBox="0 0 21 21"-->
+<!--                          fill="none"-->
+<!--                          xmlns="http://www.w3.org/2000/svg"-->
+<!--                        >-->
+<!--                          <path-->
+<!--                            d="M5.90781 17.8484H5.0875L5.57969 17.1594C5.94063 16.6344 6.20312 16.0109 6.33437 15.1906C4.00469 14.1406 2.75781 12.1719 2.75781 9.57969C2.75781 5.60938 5.74376 3.14844 10.5672 3.14844C15.3906 3.14844 18.3766 5.60938 18.3766 9.57969C18.3766 13.5828 15.4563 16.0109 10.5672 16.0109C10.4688 16.0109 10.3375 16.0109 10.2391 16.0109C9.45157 16.8641 8.13906 17.8484 5.90781 17.8484ZM10.5016 4.00156C6.1375 4.00156 3.54531 6.06875 3.54531 9.57969C3.54531 12.5656 5.38281 13.9109 6.89219 14.5344L7.1875 14.6656L7.15469 14.9938C7.05625 15.7484 6.89219 16.4047 6.62969 16.9625C8.20469 16.7656 9.12344 15.9781 9.61562 15.3219L9.74688 15.1578H10.0422C10.1734 15.1578 10.3375 15.1578 10.4688 15.1578C16.7359 15.1578 17.425 11.2531 17.425 9.57969C17.4578 6.10156 14.8656 4.00156 10.5016 4.00156Z"-->
+<!--                            fill="currentColor"-->
+<!--                          />-->
+<!--                        </svg>-->
+<!--                      </span>-->
+<!--                      <ng-template #commentPopover>-->
+<!--                        {{ item?.comment?.length > 0 ? item?.comment : "-" }}-->
+<!--                      </ng-template>-->
+<!--                    }-->
+<!--                  </td>-->
+<!--                  <td class="text-center">-->
+<!--                    {{ (item?.uom?.name | uppercase) ?? "-" }}-->
+<!--                  </td>-->
+<!--                  <td class="text-center">-->
+<!--                    {{ (item?.document_value | number:'1.0-2') ?? "-" }}-->
+<!--                  </td>-->
+<!--                  @if (!documentService.isView) {-->
+<!--                    <td>-->
+<!--                      <edit-icon-->
+<!--                        (click)="onOpenEditAssumptionModal(item)"-->
+<!--                      ></edit-icon>-->
+<!--                    </td>-->
+<!--                  }-->
+<!--                </tr>-->
+<!--              }-->
+<!--            </tbody>-->
+<!--          </nz-table>-->
+<!--        }-->
+<!--      }-->
+<!--    </section>-->
+<!--  }-->
 
   <div class="col-md-6 px-0 mt-4">
     <add-view-comment

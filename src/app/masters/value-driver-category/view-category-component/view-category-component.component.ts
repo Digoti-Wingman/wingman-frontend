@@ -732,6 +732,11 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   }
 
   onSaveValue() {
+    if(!this.editedValue || this.editedValue < 0) {
+      this.message.error('Please enter a valid value.');
+      return;
+    }
+
     const data: any = {
       name: this.documentComponentDetails?.name,
       challenges_label: this.documentComponentDetails?.challenges_label,

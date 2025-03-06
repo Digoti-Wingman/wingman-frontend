@@ -104,7 +104,7 @@
             Implementation Speed (Months)
           </nz-form-label>
           <nz-form-item>
-            <nz-form-control>
+            <nz-form-control [nzErrorTip]="implementationError">
               <input
                 nz-input
                 type="number"
@@ -113,6 +113,11 @@
                 formControlName="implementationSpeed"
               />
             </nz-form-control>
+            <ng-template #implementationError let-control>
+              @if(control?.hasError('min') || control?.hasError('max')) {
+                Invalid Value.
+              }
+            </ng-template>
           </nz-form-item>
         </div>
         <div class="col-12"></div>

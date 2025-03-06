@@ -74,6 +74,8 @@ export class SummaryComponent implements OnInit {
           dataset.data = [];
         });
 
+        this.isBenefitRangeApplicable = value?.benefit_range != 0;
+
         for (let i = 1; i <= this.horizonValue; i++) {
           this.horizonArray.push(i);
           this.barLineChartData.labels?.push('Year ' + i);
@@ -149,9 +151,10 @@ export class SummaryComponent implements OnInit {
   };
   barLineChartOptions: ChartConfiguration<'bar' | 'line'>['options'] = {
     responsive: true,
+    maintainAspectRatio: true,
     scales: {
       x: {
-        stacked: true,
+        // stacked: true,
         grid: {
           display: false,
         },
@@ -161,7 +164,6 @@ export class SummaryComponent implements OnInit {
         beginAtZero: true,
       },
       y: {
-        stacked: true,
         grid: {
           display: true,
           // tickBorderDashOffset: 5,
@@ -171,6 +173,25 @@ export class SummaryComponent implements OnInit {
           display: true,
           text: 'Annual Investments & Benefits',
         },
+        ticks: {
+          maxTicksLimit: 10,
+          callback: (value) => {
+            // Chart.js passes the tick value as a string or number.
+            const numericValue =
+              typeof value === 'string' ? parseFloat(value) : value;
+            return this.formatCurrency(numericValue);
+          },
+        },
+      },
+    },
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: (context) => {
+            let value = context.raw || 0;
+            return `${context.dataset.label}: ${this.documentService.documentDetails?.currency} ${value}`;
+          },
+        },
       },
     },
   };
@@ -179,6 +200,7 @@ export class SummaryComponent implements OnInit {
   npv: any;
   paybackPeriod: any;
   isInvestmentLoading: boolean = false;
+  isBenefitRangeApplicable = false;
   getDocumentInvestmentOverview() {
     this.isInvestmentLoading = true;
     this.http
@@ -189,15 +211,25 @@ export class SummaryComponent implements OnInit {
         next: (res: any) => {
           this.financialSummary = res?.table_values;
 
-          this.barLineChartData.datasets[0].data = res?.table_values?.find(
-            (data: any) => data?.name?.toLowerCase() === 'benefits',
-          )?.values;
           this.barLineChartData.datasets[1].data = res?.table_values?.find(
             (data: any) => data?.name?.toLowerCase() === 'investments',
           )?.values;
-          this.barLineChartData.datasets[2].data = res?.table_values?.find(
-            (data: any) => data?.name?.toLowerCase() === 'net benefits',
-          )?.values;
+
+          if(this.isBenefitRangeApplicable) {
+            this.barLineChartData.datasets[0].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'benefits',
+            )?.values?.map((value: any) => (value?.min + value?.max) / 2);
+            this.barLineChartData.datasets[2].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'net benefits',
+            )?.values?.map((value: any) => (value?.min + value?.max) / 2);
+          } else {
+            this.barLineChartData.datasets[0].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'benefits',
+            )?.values;
+            this.barLineChartData.datasets[2].data = res?.table_values?.find(
+              (data: any) => data?.name?.toLowerCase() === 'net benefits',
+            )?.values;
+          }
 
           this.charts?.forEach((chart) => {
             chart.update();
@@ -234,6 +266,43 @@ export class SummaryComponent implements OnInit {
     // Return the resulting RGBA color
     return `rgba(${rFinal}, ${gFinal}, ${bFinal}, ${alpha})`;
   }
+
+  formatCurrency(value: number): string {
+    const absValue = Math.abs(value); // Handle negative values without showing a negative sign
+
+    if (absValue >= 1e9) {
+      const formatted = absValue / 1e9;
+      return (
+        `${this.documentService.documentDetails?.currency} ${value < 0 ? '-' : ''}` +
+        (Number.isInteger(formatted)
+          ? formatted.toFixed(0)
+          : formatted.toFixed(1)) +
+        'B'
+      );
+    } else if (absValue >= 1e6) {
+      const formatted = absValue / 1e6;
+      return (
+        `${this.documentService.documentDetails?.currency} ${value < 0 ? '-' : ''}` +
+        (Number.isInteger(formatted)
+          ? formatted.toFixed(0)
+          : formatted.toFixed(1)) +
+        'M'
+      );
+    } else if (absValue >= 1e3) {
+      const formatted = absValue / 1e3;
+      return (
+        `${this.documentService.documentDetails?.currency} ${value < 0 ? '-' : ''}` +
+        (Number.isInteger(formatted)
+          ? formatted.toFixed(0)
+          : formatted.toFixed(1)) +
+        'K'
+      );
+    } else {
+      return `${this.documentService.documentDetails?.currency} ${value < 0 ? '-' : ''}` + absValue;
+    }
+  }
+
+  formatLabel(context: any) {}
 
   // Tab 2
   analysisTabIndex: number = 0;
@@ -442,7 +511,9 @@ export class SummaryComponent implements OnInit {
       .getApi(`${documentsApiPaths.nonMonetizedSummary}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.summaryTable = res?.data?.non_monetized_value_driver_summaries ?? res?.non_monetized_value_driver_summaries;
+          this.summaryTable =
+            res?.data?.non_monetized_value_driver_summaries ??
+            res?.non_monetized_value_driver_summaries;
           this.isSummaryLoading = false;
         },
         error: (error: any) => {
@@ -586,7 +657,9 @@ export class SummaryComponent implements OnInit {
       .getApi(`${documentsApiPaths.nonMonetizedCategory}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.yearlyValuesByCategory = res?.data?.non_monetized_value_driver_categories ?? res?.non_monetized_value_driver_categories;
+          this.yearlyValuesByCategory =
+            res?.data?.non_monetized_value_driver_categories ??
+            res?.non_monetized_value_driver_categories;
           this.isCategoryLoading = false;
         },
         error: (error: any) => {
@@ -609,7 +682,9 @@ export class SummaryComponent implements OnInit {
       });
       this.nonMonetizedCategoryYears.clear();
       this.horizonArray?.forEach((value: any, index: number) =>
-        this.nonMonetizedCategoryYears.push(this.fb.control(data?.years[index])),
+        this.nonMonetizedCategoryYears.push(
+          this.fb.control(data?.years[index]),
+        ),
       );
     } else {
       this.nonMonetizedCategoryYears.clear();

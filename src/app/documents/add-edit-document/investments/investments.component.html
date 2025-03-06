@@ -12,6 +12,7 @@
       <thead>
         <tr>
           <th nzWidth="260px" class="br-l-6 border-0">Category</th>
+          <th nzWidth="108px" class="border-0 text-center">UoM</th>
           <th nzWidth="180px" class="border-0">
             {{ horizonValue }} {{ horizonValue > 1 ? "Years" : "Year" }} Total
           </th>
@@ -31,6 +32,7 @@
         @for (investment of investments; track investment; let i = $index) {
           <tr>
             <td>{{ investment?.category ?? "-" }}</td>
+            <td class="text-center"> {{ documentService.documentDetails?.currency ?? '-' }} </td>
             <td>{{ (investment?.total_year | number:'1.0-2') ?? "-" }}</td>
             @for (year of horizonTable; track year; let j = $index) {
               <td>{{ (investment?.list_of_years[j] | number:'1.0-2') ?? "-" }}</td>
@@ -70,6 +72,7 @@
                 </ng-template>
               </nz-form-control>
             </td>
+            <td class="text-center"> {{ documentService.documentDetails?.currency ?? '-' }} </td>
             <td class="pb-4">
               {{ totalCalculatedAmount | number: "1.0-2" }}
             </td>
@@ -127,6 +130,7 @@
       <tbody>
         <tr>
           <td class="border-top">{{ "Total" }}</td>
+          <td class="text-center border-top"> {{ documentService.documentDetails?.currency ?? '-' }} </td>
           <td class="border-top">{{ (totalInvestments?.total_year | number: '1.0-2') ?? "-" }}</td>
           @for (yearValue of horizonTable; track yearValue; let j = $index) {
             <td class="border-top">{{ (totalInvestments?.list_of_years[j] | number: '1.0-2') ?? "-" }}</td>
