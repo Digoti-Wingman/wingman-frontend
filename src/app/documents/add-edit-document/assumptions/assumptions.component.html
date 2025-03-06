@@ -4,49 +4,50 @@
   id="document-assumptions"
   [nzLoading]="isLoading"
 >
-  <section id="shared-assumptions">
-    <p class="font-16 font-600 text-secondary mb-2"> Shared Assumptions </p>
+  @if(sharedAssumptions.length > 0) {
+    <section id="shared-assumptions">
+      <p class="font-16 font-600 text-secondary mb-2"> Shared Assumptions </p>
 
-    <div class="row">
-      <div class="col-md-4 col-xl-3">
-        <nz-input-group nzPrefixIcon="search" class="filter-input-group">
-          <input
-            nz-input
-            type="text"
-            placeholder="Search By Name"
-            [(ngModel)]="filterSearchAssumptions"
-            (ngModelChange)="onFilterShared()"
-          />
-        </nz-input-group>
+      <div class="row">
+        <div class="col-md-4 col-xl-3">
+          <nz-input-group nzPrefixIcon="search" class="filter-input-group">
+            <input
+              nz-input
+              type="text"
+              placeholder="Search By Name"
+              [(ngModel)]="filterSearchAssumptions"
+              (ngModelChange)="onFilterShared()"
+            />
+          </nz-input-group>
+        </div>
       </div>
-    </div>
 
-    <nz-table
-      #assumptionTable
-      [nzData]="displaySharedAssumptions"
-      [nzShowPagination]="false"
-      [nzScroll]="{ x: 'auto' }"
-      class="mt-3 view-table no-left-right-borders"
-    >
-      <thead>
-      <tr>
-        <!--              <th></th>-->
-        <th nzWidth="96px">Sr. No.</th>
-        <th nzWidth="auto">Assumptions</th>
-        <th class="text-center" nzWidth="108px">UoM</th>
-        <th class="text-center" nzWidth="120px">Value</th>
-      </tr>
-      </thead>
-      <tbody>
-        @for (
-            item of displaySharedAssumptions;
-          track item;
-          let j = $index
-          ) {
-          <tr [class.colored-tr]="j % 2 != 0">
-            <!--                <td></td>-->
-            <td>{{ j + 1 }}.</td>
-            <td>
+      <nz-table
+        #assumptionTable
+        [nzData]="displaySharedAssumptions"
+        [nzShowPagination]="false"
+        [nzScroll]="{ x: 'auto' }"
+        class="mt-3 view-table no-left-right-borders"
+      >
+        <thead>
+        <tr>
+          <!--              <th></th>-->
+          <th nzWidth="96px">Sr. No.</th>
+          <th nzWidth="auto">Assumptions</th>
+          <th class="text-center" nzWidth="108px">UoM</th>
+          <th class="text-center" nzWidth="120px">Value</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (
+              item of displaySharedAssumptions;
+            track item;
+            let j = $index
+            ) {
+            <tr [class.colored-tr]="j % 2 != 0">
+              <!--                <td></td>-->
+              <td>{{ j + 1 }}.</td>
+              <td>
                     <span
                       [class]="
                         item?.client_converted_value !== item?.document_value
@@ -56,18 +57,18 @@
                     >
                       {{ item?.name ?? "-" }}
                     </span>
-              @if (
-                item?.client_converted_value !== item?.document_value
-                ) {
-                <span
-                  nz-icon
-                  nz-popover
-                  [nzPopoverTitle]="undefined"
-                  [nzPopoverContent]="commentPopover"
-                  [nzPopoverPlacement]="'right'"
-                  [nzPopoverOverlayClassName]="'table-popover'"
-                  class="font-16 text-primary"
-                >
+                @if (
+                  item?.client_converted_value !== item?.document_value
+                  ) {
+                  <span
+                    nz-icon
+                    nz-popover
+                    [nzPopoverTitle]="undefined"
+                    [nzPopoverContent]="commentPopover"
+                    [nzPopoverPlacement]="'right'"
+                    [nzPopoverOverlayClassName]="'table-popover'"
+                    class="font-16 text-primary"
+                  >
                         <svg
                           viewBox="0 0 21 21"
                           fill="none"
@@ -79,27 +80,28 @@
                           />
                         </svg>
                       </span>
-                <ng-template #commentPopover>
-                  {{ item?.comment?.length > 0 ? item?.comment : "-" }}
-                </ng-template>
-              }
-            </td>
-            <td class="text-center">
-              {{ (item?.uom?.name | uppercase) ?? "-" }}
-            </td>
-            <td class="text-center">
+                  <ng-template #commentPopover>
+                    {{ item?.comment?.length > 0 ? item?.comment : "-" }}
+                  </ng-template>
+                }
+              </td>
+              <td class="text-center">
+                {{ (item?.uom?.name | uppercase) ?? "-" }}
+              </td>
+              <td class="text-center">
               <span
                 [class.cursor-pointer]="!documentService.isView"
                 (click)="!documentService.isView ? onOpenEditAssumptionModal(item) : null"
               >
                 {{ (item?.document_value | number:'1.0-2') ?? "-" }}
               </span>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </nz-table>
-  </section>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </section>
+  }
 
   @for(data of assumptionData; track data; let i = $index) {
     <p class="font-16 font-600 text-secondary mb-2 mt-3"> {{ data?.product_name ?? '-' }} </p>
