@@ -302,8 +302,6 @@ export class SummaryComponent implements OnInit {
     }
   }
 
-  formatLabel(context: any) {}
-
   // Tab 2
   analysisTabIndex: number = 0;
   isOperationTab: boolean = false;
@@ -313,6 +311,8 @@ export class SummaryComponent implements OnInit {
     this.getMonetaryAndOperationalBenefits();
   }
 
+  selectedProducts: string[] = [];
+  allProducts: string[] = [];
   isBenefitsLoading: boolean = false;
   getMonetaryAndOperationalBenefits() {
     this.isBenefitsLoading = true;
@@ -322,7 +322,8 @@ export class SummaryComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          // console.log(res);
+          this.allProducts = res?.map((product: any) => product?.product_name);
+          this.selectedProducts = res?.findIndex((product: any) => product?.product_name === 'all_products') === -1 ? [] : ['all_products'];
           this.valueDriverAnalysisData = res;
           this.updateAnalysisCharts();
           this.isBenefitsLoading = false;
