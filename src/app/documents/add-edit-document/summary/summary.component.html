@@ -41,13 +41,13 @@
               <p class="font-18 font-700 text-secondary">
                 @if (isBenefitRangeApplicable) {
                   @if (npv?.min === npv?.max) {
-                    {{ npv?.min ?? "-" }}
+                    {{ (npv?.min | number:'1.0-2') ?? "-" }}
                   } @else {
-                    {{ npv?.min ?? "-" }} -
-                    {{ npv?.max }}
+                    {{ (npv?.min | number:'1.0-2') ?? "-" }} -
+                    {{ (npv?.max | number:'1.0-2') }}
                   }
                 } @else {
-                  {{ npv ?? "-" }}
+                  {{ (npv | number:'1.0-2') ?? "-" }}
                 }
               </p>
             </div>
@@ -204,6 +204,12 @@
 
     <nz-tab nzTitle="Value Driver Analysis">
       <ng-template nz-tab>
+        <nz-select>
+          @for(product of allProducts; track product; let i = $index) {
+
+          }
+        </nz-select>
+
         <div class="green-tabs mb-4" id="value-driver-analysis">
           @if (
             !(
@@ -488,13 +494,7 @@
                             let k = $index
                           ) {
                             <td class="text-center">
-                              {{
-                                item?.years?.[k]
-                                  ? item?.years[k]?.toString()?.endsWith("%")
-                                    ? item?.years[k]
-                                    : item?.years[k] + "%"
-                                  : "-"
-                              }}
+                              {{ item?.years?.[k] ?? '-' }}{{ item?.uom === '%' ? '%' : '' }}
                             </td>
                           }
                         </tr>
