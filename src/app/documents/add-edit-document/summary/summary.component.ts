@@ -17,6 +17,7 @@ import { FormArray, FormBuilder, Validators } from '@angular/forms';
 import { GlobalService } from '../../../shared/services/global.service';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import {HttpParams} from '@angular/common/http';
 
 Chart.register(CategoryScale);
 
@@ -316,15 +317,24 @@ export class SummaryComponent implements OnInit {
   isBenefitsLoading: boolean = false;
   getMonetaryAndOperationalBenefits() {
     this.isBenefitsLoading = true;
+
+    let params = new HttpParams();
+
+    if(this.selectedProducts.length > 0) {
+      this.selectedProducts.forEach(value => {
+        params = params.append('products', value);
+      });
+    }
+
     this.http
       .getApi(
         `${documentsApiPaths.documentValueDriverAnalysis}/${this.documentId}/${documentsApiPaths.monetaryAndOperationalBenefits}/`,
+        params
       )
       .subscribe({
         next: (res: any) => {
-          this.allProducts = res?.map((product: any) => product?.product_name);
-          this.selectedProducts = res?.findIndex((product: any) => product?.product_name === 'all_products') === -1 ? [] : ['all_products'];
-          this.valueDriverAnalysisData = res;
+          this.allProducts = res?.data?.products;
+          this.valueDriverAnalysisData = res?.data?.value_driver_analysis;
           this.updateAnalysisCharts();
           this.isBenefitsLoading = false;
         },
@@ -334,6 +344,19 @@ export class SummaryComponent implements OnInit {
           this.isBenefitsLoading = false;
         },
       });
+  }
+
+  onClickProduct(product: string) {
+    if(this.selectedProducts.includes(product)) {
+      this.selectedProducts.splice(this.selectedProducts.indexOf(product), 1);
+    } else {
+      this.selectedProducts.push(product);
+    }
+  }
+
+  removeSelectedProduct(index: number) {
+    this.selectedProducts.splice(index, 1);
+    this.getMonetaryAndOperationalBenefits();
   }
 
   updateAnalysisCharts() {
@@ -373,7 +396,7 @@ export class SummaryComponent implements OnInit {
 
   processComponents(categories: any[]) {
     // Flatten all components into a single array
-    const allComponents: any[] = categories.flatMap(
+    const allComponents: any[] = categories?.flatMap(
       (category: any) => category?.components,
     );
 
