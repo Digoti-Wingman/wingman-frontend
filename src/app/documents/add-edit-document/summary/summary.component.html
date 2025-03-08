@@ -219,6 +219,8 @@
                 {{ product ?? '-' }}
               </nz-tag>
             }
+          </div>
+          <div class="col-12 d-flex flex-wrap justify-content-end align-items-center col-gap-6">
             <button
               nz-button
               class="form-primary-btn"
@@ -426,12 +428,12 @@
                                 }}
                               }
                             } @else {
-                              {{ item?.actual_annual_value ?? "-" }}
+                              {{ (item?.annual_value | number: "1.0-2") ?? "-" }}
                             }
                           </td>
                           <td class="text-center">
                             @if (isBenefitRangeApplicable) {
-                              @if(item?.min_annual_value === item?.max_annual_value) {
+                              @if(item?.min_multi_year_value === item?.max_multi_year_value) {
                                 {{
                                   (item?.min_multi_year_value
                                     | number: "1.0-2") ?? "-"
@@ -448,11 +450,11 @@
                                 }}
                               }
                             } @else {
-                              {{ item?.actual_multi_year_value ?? "-" }}
+                              {{ (item?.actual_multi_year_value | number: "1.0-2") ?? "-" }}
                             }
                           </td>
                           <td class="text-center">
-                            {{ item?.percentage_benefits ?? "-" }}%
+                            {{ (item?.percentage_benefits | number: "1.0-2") ?? "-" }}%
                           </td>
                         </tr>
                       }
