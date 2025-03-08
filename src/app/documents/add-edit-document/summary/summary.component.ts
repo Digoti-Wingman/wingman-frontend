@@ -1,25 +1,22 @@
+import {Component, inject, OnInit, QueryList, ViewChildren,} from '@angular/core';
+import {CategoryScale, Chart, ChartConfiguration} from 'chart.js/auto';
+import ChartDataLabels from 'chartjs-plugin-datalabels';
+import {BaseChartDirective} from 'ng2-charts';
+import {DocumentsService} from '../../shared/services/documents.service';
+import {ActivatedRoute, Router} from '@angular/router';
+import {NzMessageService} from 'ng-zorro-antd/message';
+import {HttpService} from '../../../shared/services/http.service';
+import {documentsApiPaths} from '../../shared/DocumentsApiPaths';
+import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
+import {FormArray, FormBuilder, Validators} from '@angular/forms';
+import {GlobalService} from '../../../shared/services/global.service';
 import {
-  Component,
-  inject,
-  OnInit,
-  QueryList,
-  ViewChildren,
-} from '@angular/core';
-import { Chart, ChartConfiguration, CategoryScale } from 'chart.js/auto';
-import { BaseChartDirective } from 'ng2-charts';
-import { DocumentsService } from '../../shared/services/documents.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { NzMessageService } from 'ng-zorro-antd/message';
-import { HttpService } from '../../../shared/services/http.service';
-import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
-import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
-import { FormArray, FormBuilder, Validators } from '@angular/forms';
-import { GlobalService } from '../../../shared/services/global.service';
-import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
-import { NzModalService } from 'ng-zorro-antd/modal';
+  DeleteConfirmationComponent
+} from '../../../shared/components/delete-confirmation/delete-confirmation.component';
+import {NzModalService} from 'ng-zorro-antd/modal';
 import {HttpParams} from '@angular/common/http';
 
-Chart.register(CategoryScale);
+Chart.register(CategoryScale, ChartDataLabels);
 
 @Component({
   selector: 'app-summary',
@@ -75,7 +72,7 @@ export class SummaryComponent implements OnInit {
           dataset.data = [];
         });
 
-        this.isBenefitRangeApplicable = value?.benefit_range != 0;
+        this.isBenefitRangeApplicable = value?.benefit_range || value?.benefit_range != 0;
 
         for (let i = 1; i <= this.horizonValue; i++) {
           this.horizonArray.push(i);
@@ -193,6 +190,9 @@ export class SummaryComponent implements OnInit {
             return `${context.dataset.label}: ${this.documentService.documentDetails?.currency} ${value}`;
           },
         },
+      },
+      datalabels: {
+        display: false, // Disable for charts that shouldn't show these labels
       },
     },
   };
@@ -455,30 +455,60 @@ export class SummaryComponent implements OnInit {
     scales: {
       x: {
         stacked: true,
-        grid: {
-          display: false,
-        },
-        border: {
-          dashOffset: 5,
-        },
+        grid: { display: false },
         beginAtZero: true,
-        ticks: {
-          display: false,
-        },
+        ticks: { display: false }
       },
       y: {
         stacked: true,
-        grid: {
-          display: false,
-          // tickBorderDashOffset: 5,
-        },
+        grid: { display: false },
         beginAtZero: true,
-        title: {
-          display: true,
-          text: 'Value drivers',
+        title: { display: true, text: 'Value drivers' },
+        ticks: { display: false }
+      },
+    },
+    plugins: {
+      datalabels: {
+        display: true,
+        align: (context: any) => {
+          const chart = context.chart;
+          const meta = chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex];
+          const barWidth = meta.width;
+          const ctx = chart.ctx;
+          const defaultFont = chart.options.font
+            ? `${chart.options.font.size || 10}px ${chart.options.font.family || 'sans-serif'}`
+            : '10px sans-serif';
+          ctx.font = defaultFont;
+          const labelWidth = ctx.measureText(context.formattedValue).width;
+          return labelWidth < barWidth ? 'center' : 'end';
         },
-        ticks: {
-          display: false,
+        anchor: (context: any) => {
+          const chart = context.chart;
+          const meta = chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex];
+          const barWidth = meta.width;
+          const ctx = chart.ctx;
+          const defaultFont = chart.options.font
+            ? `${chart.options.font.size || 10}px ${chart.options.font.family || 'sans-serif'}`
+            : '10px sans-serif';
+          ctx.font = defaultFont;
+          const labelWidth = ctx.measureText(context.formattedValue).width;
+          return labelWidth < barWidth ? 'center' : 'end';
+        },
+        color: (context: any) => {
+          const chart = context.chart;
+          const meta = chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex];
+          const barWidth = meta.width;
+          const ctx = chart.ctx;
+          const defaultFont = chart.options.font
+            ? `${chart.options.font.size || 10}px ${chart.options.font.family || 'sans-serif'}`
+            : '10px sans-serif';
+          ctx.font = defaultFont;
+          const labelWidth = ctx.measureText(context.formattedValue).width;
+          return labelWidth < barWidth ? 'white' : 'black';
+        },
+        // Update formatter: return dataset label rather than the value.
+        formatter: (value, context: any) => {
+          return context.chart.data.labels[context.dataIndex];
         },
       },
     },
@@ -510,6 +540,9 @@ export class SummaryComponent implements OnInit {
             return label;
           },
         },
+      },
+      datalabels: {
+        display: false, // Disable for charts that shouldn't show these labels
       },
     },
   };
