@@ -72,7 +72,7 @@ export class SummaryComponent implements OnInit {
           dataset.data = [];
         });
 
-        this.isBenefitRangeApplicable = value?.benefit_range || value?.benefit_range != 0;
+        this.isBenefitRangeApplicable = value?.benefit_range && value?.benefit_range != 0;
 
         for (let i = 1; i <= this.horizonValue; i++) {
           this.horizonArray.push(i);
