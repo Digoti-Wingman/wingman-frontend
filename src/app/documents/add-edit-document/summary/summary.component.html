@@ -204,39 +204,67 @@
 
     <nz-tab nzTitle="Value Driver Analysis">
       <ng-template nz-tab>
-        <nz-select>
-          @for(product of allProducts; track product; let i = $index) {
-
-          }
-        </nz-select>
-
-        <div class="green-tabs mb-4" id="value-driver-analysis">
-          @if (
-            !(
-              valueDriverAnalysisData.length === 1 &&
-              valueDriverAnalysisData[0] &&
-              valueDriverAnalysisData[0]?.categories?.length === 0
-            )
-          ) {
-            @for (data of valueDriverAnalysisData; track data; let i = $index) {
-              <button
-                nz-button
-                [class.active]="analysisTabIndex === i"
-                (click)="analysisTabIndex = i; updateAnalysisCharts()"
+        <div class="row row-gap-12 col-gap-12 mb-3">
+          <div class="col-12 d-flex flex-wrap justify-content-center align-items-center col-gap-6 row-gap-6">
+            <nz-tag
+              class="product-tags"
+              [class.active]="selectedProducts.length === 0"
+            > All Products </nz-tag>
+            @for(product of allProducts; track product; let i = $index) {
+              <nz-tag
+                class="product-tags"
+                [class.active]="selectedProducts.includes(product)"
+                (nzOnClose)="removeSelectedProduct(i)"
+                (click)="onClickProduct(product)"
               >
-                {{
-                  data?.product_name !== "all_products"
-                    ? data?.product_name
-                    : (data?.product_name?.split("_")?.join(" ") | titlecase)
-                }}
-              </button>
+                {{ product ?? '-' }}
+              </nz-tag>
             }
-          } @else {
-            <p class="font-16 font-500 text-secondary px-3">
-              No Products Found.
-            </p>
-          }
+            <button
+              nz-button
+              class="form-primary-btn"
+              (click)="getMonetaryAndOperationalBenefits()"
+            >
+              Filter
+            </button>
+            <button
+              nz-button
+              class="form-secondary-btn"
+              (click)="selectedProducts = []; getMonetaryAndOperationalBenefits()"
+              [disabled]="selectedProducts.length === 0"
+            >
+              Clear
+            </button>
+          </div>
         </div>
+
+<!--        <div class="green-tabs mb-4" id="value-driver-analysis">-->
+<!--          @if (-->
+<!--            !(-->
+<!--              valueDriverAnalysisData.length === 1 &&-->
+<!--              valueDriverAnalysisData[0] &&-->
+<!--              valueDriverAnalysisData[0]?.categories?.length === 0-->
+<!--            )-->
+<!--          ) {-->
+<!--            @for (data of valueDriverAnalysisData; track data; let i = $index) {-->
+<!--              <button-->
+<!--                nz-button-->
+<!--                [class.active]="analysisTabIndex === i"-->
+<!--                (click)="analysisTabIndex = i; updateAnalysisCharts()"-->
+<!--              >-->
+<!--                {{-->
+<!--                  data?.product_name !== "all_products"-->
+<!--                    ? data?.product_name-->
+<!--                    : (data?.product_name?.split("_")?.join(" ") | titlecase)-->
+<!--                }}-->
+<!--              </button>-->
+<!--            }-->
+<!--          } @else {-->
+<!--            <p class="font-16 font-500 text-secondary px-3">-->
+<!--              No Data Found.-->
+<!--            </p>-->
+<!--          }-->
+<!--        </div>-->
 
         <div class="tab-switch-container">
           <div class="tab-switch">

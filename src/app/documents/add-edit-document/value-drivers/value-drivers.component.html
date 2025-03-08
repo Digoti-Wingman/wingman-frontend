@@ -26,7 +26,11 @@
           [class.active]="valueDriverTabIndex === i"
           (click)="valueDriverTabIndex = i"
         >
-          {{ (data?.product_name?.split('_').join(' ')) ?? '-' }}
+          @if(data?.product_name === 'all_products') {
+            {{ data?.product_name?.split('_')?.join(' ') | titlecase }}
+          } @else {
+            {{ (data?.product_name) ?? '-' }}
+          }
         </button>
         @if (data?.value_driver_categories?.length > 0) {}
       } @empty {

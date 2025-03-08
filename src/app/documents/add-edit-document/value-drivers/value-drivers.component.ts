@@ -62,7 +62,7 @@ export class ValueDriversComponent implements OnInit {
       .getApi(`${documentsApiPaths.documentValueDrivers}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.valueDrivers = res;
+          this.valueDrivers = res?.data?.value_driver_analysis;
 
           this.onFilterValueDrivers();
           this.isLoading = false;
