@@ -1903,6 +1903,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   }
 
   onClickAddAssumption() {
+    this.assumptionForm.reset();
     if (this.isDocumentAdd || this.isDocumentEdit) {
       this.assumptionForm.get('industry')?.clearValidators();
       this.assumptionForm

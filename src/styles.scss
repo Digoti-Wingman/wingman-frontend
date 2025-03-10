@@ -852,10 +852,18 @@ button[nz-button].form-secondary-btn {
   border-radius: 40px;
   height: auto;
 
-  transition: background-color 0.4s;
+  transition: all 0.4s;
 
   &:hover, &:active {
     background-color: #0b70bf24;
+  }
+
+  &:disabled {
+    border-color: #cacaca;
+    color: #aaaaaa;
+    &:hover {
+      background-color: #eaeaea;
+    }
   }
 }
 

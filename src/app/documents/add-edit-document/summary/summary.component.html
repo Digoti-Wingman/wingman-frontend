@@ -41,13 +41,13 @@
               <p class="font-18 font-700 text-secondary">
                 @if (isBenefitRangeApplicable) {
                   @if (npv?.min === npv?.max) {
-                    {{ npv?.min ?? "-" }}
+                    {{ (npv?.min | number:'1.0-2') ?? "-" }}
                   } @else {
-                    {{ npv?.min ?? "-" }} -
-                    {{ npv?.max }}
+                    {{ (npv?.min | number:'1.0-2') ?? "-" }} -
+                    {{ (npv?.max | number:'1.0-2') }}
                   }
                 } @else {
-                  {{ npv ?? "-" }}
+                  {{ (npv | number:'1.0-2') ?? "-" }}
                 }
               </p>
             </div>
@@ -196,41 +196,76 @@
         <div
           class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
         >
-          <button nz-button class="form-secondary-btn">Create Output</button>
-          <button nz-button class="form-primary-btn">Proceed</button>
+          <button nz-button class="form-primary-btn">Create Output</button>
         </div>
       </ng-template>
     </nz-tab>
 
     <nz-tab nzTitle="Value Driver Analysis">
       <ng-template nz-tab>
-        <div class="green-tabs mb-4" id="value-driver-analysis">
-          @if (
-            !(
-              valueDriverAnalysisData.length === 1 &&
-              valueDriverAnalysisData[0] &&
-              valueDriverAnalysisData[0]?.categories?.length === 0
-            )
-          ) {
-            @for (data of valueDriverAnalysisData; track data; let i = $index) {
-              <button
-                nz-button
-                [class.active]="analysisTabIndex === i"
-                (click)="analysisTabIndex = i; updateAnalysisCharts()"
+        <div class="row row-gap-12 col-gap-12 mb-3">
+          <div class="col-12 d-flex flex-wrap justify-content-center align-items-center col-gap-6 row-gap-6">
+            <nz-tag
+              class="product-tags"
+              [class.active]="selectedProducts.length === 0"
+            > All Products </nz-tag>
+            @for(product of allProducts; track product; let i = $index) {
+              <nz-tag
+                class="product-tags"
+                [class.active]="selectedProducts.includes(product)"
+                (nzOnClose)="removeSelectedProduct(i)"
+                (click)="onClickProduct(product)"
               >
-                {{
-                  data?.product_name !== "all_products"
-                    ? data?.product_name
-                    : (data?.product_name?.split("_")?.join(" ") | titlecase)
-                }}
-              </button>
+                {{ product ?? '-' }}
+              </nz-tag>
             }
-          } @else {
-            <p class="font-16 font-500 text-secondary px-3">
-              No Products Found.
-            </p>
-          }
+          </div>
+          <div class="col-12 d-flex flex-wrap justify-content-end align-items-center col-gap-6">
+            <button
+              nz-button
+              class="form-primary-btn"
+              (click)="getMonetaryAndOperationalBenefits()"
+            >
+              Filter
+            </button>
+            <button
+              nz-button
+              class="form-secondary-btn"
+              (click)="selectedProducts = []; getMonetaryAndOperationalBenefits()"
+              [disabled]="selectedProducts.length === 0"
+            >
+              Clear
+            </button>
+          </div>
         </div>
+
+<!--        <div class="green-tabs mb-4" id="value-driver-analysis">-->
+<!--          @if (-->
+<!--            !(-->
+<!--              valueDriverAnalysisData.length === 1 &&-->
+<!--              valueDriverAnalysisData[0] &&-->
+<!--              valueDriverAnalysisData[0]?.categories?.length === 0-->
+<!--            )-->
+<!--          ) {-->
+<!--            @for (data of valueDriverAnalysisData; track data; let i = $index) {-->
+<!--              <button-->
+<!--                nz-button-->
+<!--                [class.active]="analysisTabIndex === i"-->
+<!--                (click)="analysisTabIndex = i; updateAnalysisCharts()"-->
+<!--              >-->
+<!--                {{-->
+<!--                  data?.product_name !== "all_products"-->
+<!--                    ? data?.product_name-->
+<!--                    : (data?.product_name?.split("_")?.join(" ") | titlecase)-->
+<!--                }}-->
+<!--              </button>-->
+<!--            }-->
+<!--          } @else {-->
+<!--            <p class="font-16 font-500 text-secondary px-3">-->
+<!--              No Data Found.-->
+<!--            </p>-->
+<!--          }-->
+<!--        </div>-->
 
         <div class="tab-switch-container">
           <div class="tab-switch">
@@ -259,11 +294,11 @@
             >
               <div class="p-3 b-1 br-8">
                 <div class="row">
-                  <div class="col-md-7" style="">
+                  <div class="col-md-7 d-flex flex-column flex-wrap justify-content-between" style="">
                     <p class="font-18 font-600 text-secondary">
                       Monetary Benefit Analysis (Total Value - Multi-Year)
                     </p>
-                    <div class="chart-container">
+                    <div class="chart-container flex-grow-1 w-100">
                       <canvas
                         id="chart"
                         baseChart
@@ -296,11 +331,11 @@
                       track label;
                       let i = $index
                     ) {
-                      <p class="py-1" [class.mt-3]="i === 0">
+                      <p class="font-12 py-1" [class.mt-3]="i === 0">
                         <span nz-icon>
                           <svg
-                            width="19"
-                            height="19"
+                            width="14"
+                            height="14"
                             viewBox="0 0 19 19"
                             fill="none"
                             xmlns="http://www.w3.org/2000/svg"
@@ -393,12 +428,12 @@
                                 }}
                               }
                             } @else {
-                              {{ item?.actual_annual_value ?? "-" }}
+                              {{ (item?.annual_value | number: "1.0-2") ?? "-" }}
                             }
                           </td>
                           <td class="text-center">
                             @if (isBenefitRangeApplicable) {
-                              @if(item?.min_annual_value === item?.max_annual_value) {
+                              @if(item?.min_multi_year_value === item?.max_multi_year_value) {
                                 {{
                                   (item?.min_multi_year_value
                                     | number: "1.0-2") ?? "-"
@@ -415,11 +450,11 @@
                                 }}
                               }
                             } @else {
-                              {{ item?.actual_multi_year_value ?? "-" }}
+                              {{ (item?.actual_multi_year_value | number: "1.0-2") ?? "-" }}
                             }
                           </td>
                           <td class="text-center">
-                            {{ item?.percentage_benefits ?? "-" }}%
+                            {{ (item?.percentage_benefits | number: "1.0-2") ?? "-" }}%
                           </td>
                         </tr>
                       }
@@ -488,13 +523,7 @@
                             let k = $index
                           ) {
                             <td class="text-center">
-                              {{
-                                item?.years?.[k]
-                                  ? item?.years[k]?.toString()?.endsWith("%")
-                                    ? item?.years[k]
-                                    : item?.years[k] + "%"
-                                  : "-"
-                              }}
+                              {{ item?.years?.[k] ?? '-' }}{{ item?.uom === '%' ? '%' : '' }}
                             </td>
                           }
                         </tr>
@@ -518,8 +547,7 @@
         <div
           class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
         >
-          <button nz-button class="form-secondary-btn">Create Output</button>
-          <button nz-button class="form-primary-btn">Proceed</button>
+          <button nz-button class="form-primary-btn">Create Output</button>
         </div>
       </ng-template>
     </nz-tab>

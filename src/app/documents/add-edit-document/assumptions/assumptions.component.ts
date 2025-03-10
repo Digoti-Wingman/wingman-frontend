@@ -64,7 +64,7 @@ export class AssumptionsComponent implements OnInit {
   sharedAssumptions: any[] = [];
   displaySharedAssumptions: any[] = [];
   filterSearchAssumptions: string = '';
-  filterSearchInput: { [any:string]: string} = {};
+  filterSearchInput: { [any: string]: string } = {};
   getDocumentAssumptions() {
     this.isLoading = true;
     this.http
@@ -85,7 +85,9 @@ export class AssumptionsComponent implements OnInit {
           this.totalVisibleProducts = res?.data?.length;
 
           this.formatAssumptions();
-          this.assumptionData.forEach((data, index) => this.onFilterAssumptions(index));
+          this.assumptionData.forEach((data, index) =>
+            this.onFilterAssumptions(index),
+          );
           this.isLoading = false;
         },
         error: (error: any) => {
@@ -101,9 +103,9 @@ export class AssumptionsComponent implements OnInit {
       (product: any) => product?.assumptions?.length !== 0,
     );
 
-    this.assumptionData.forEach((product => {
+    this.assumptionData.forEach((product) => {
       this.filterSearchInput[product?.product_name] = '';
-    }));
+    });
   }
 
   onFilter() {
@@ -112,10 +114,9 @@ export class AssumptionsComponent implements OnInit {
     for (let i = 0; i < filterData.length; i++) {
       const data = filterData[i];
 
-      data.assumptions = data?.assumptions
-        ?.filter((item: any) =>
-          item?.name?.toLowerCase()?.includes(this.filterSearch?.toLowerCase()),
-        );
+      data.assumptions = data?.assumptions?.filter((item: any) =>
+        item?.name?.toLowerCase()?.includes(this.filterSearch?.toLowerCase()),
+      );
     }
 
     this.displayAssumptionData = filterData;
@@ -126,10 +127,15 @@ export class AssumptionsComponent implements OnInit {
 
     const data = filterData[index];
 
-    data.assumptions = data?.assumptions
-      ?.filter((item: any) =>
-        item?.name?.toLowerCase()?.includes(this.filterSearchInput[this.assumptionData[index]?.product_name]?.toLowerCase()),
-      );
+    data.assumptions = data?.assumptions?.filter((item: any) =>
+      item?.name
+        ?.toLowerCase()
+        ?.includes(
+          this.filterSearchInput[
+            this.assumptionData[index]?.product_name
+          ]?.toLowerCase(),
+        ),
+    );
 
     this.displayAssumptionData = filterData;
   }
@@ -137,10 +143,11 @@ export class AssumptionsComponent implements OnInit {
   onFilterShared() {
     let filterData = JSON.parse(JSON.stringify(this.sharedAssumptions));
 
-    filterData = filterData
-      ?.filter((item: any) =>
-        item?.name?.toLowerCase()?.includes(this.filterSearchAssumptions?.toLowerCase()),
-      )
+    filterData = filterData?.filter((item: any) =>
+      item?.name
+        ?.toLowerCase()
+        ?.includes(this.filterSearchAssumptions?.toLowerCase()),
+    );
 
     this.displaySharedAssumptions = filterData;
   }
