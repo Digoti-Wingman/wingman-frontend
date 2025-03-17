@@ -75,14 +75,16 @@ export class AppComponent implements OnInit {
                   this.sideNav[teamsIndex].title = 'Team';
                 }
 
-                this.sideNav.push({
-                  title: 'Disclaimer',
-                  icon: 'disclaimer.svg',
-                  routerLink: '',
-                  submenu: [],
-                  isAlwaysVisible: true,
-                  function: () => this.onClickAddDisclaimer()
-                });
+                if(this.sideNav.findIndex((item: SideNavItem) => item.title === 'Disclaimer') === -1) {
+                  this.sideNav.push({
+                    title: 'Disclaimer',
+                    icon: 'disclaimer.svg',
+                    routerLink: '',
+                    submenu: [],
+                    isAlwaysVisible: true,
+                    function: () => this.onClickAddDisclaimer()
+                  });
+                }
               }
             },
             error: (err: any) => {
