@@ -100,6 +100,7 @@
   .nav-icon {
     height: 24px;
     aspect-ratio: 1 !important;
+    filter: brightness(0) invert(1);
   }
 }
 

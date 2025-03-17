@@ -135,9 +135,18 @@
                   >
                     <nz-option nzLabel="1-100" nzValue="1-100"></nz-option>
                     <nz-option nzLabel="100-500" nzValue="100-500"></nz-option>
-                    <nz-option nzLabel="500-1000" nzValue="500-1000"></nz-option>
-                    <nz-option nzLabel="1000-2500" nzValue="1000-2500"></nz-option>
-                    <nz-option nzLabel="2500-5000" nzValue="2500-5000"></nz-option>
+                    <nz-option
+                      nzLabel="500-1000"
+                      nzValue="500-1000"
+                    ></nz-option>
+                    <nz-option
+                      nzLabel="1000-2500"
+                      nzValue="1000-2500"
+                    ></nz-option>
+                    <nz-option
+                      nzLabel="2500-5000"
+                      nzValue="2500-5000"
+                    ></nz-option>
                     <nz-option nzLabel="5000+" nzValue="5000+"></nz-option>
                   </nz-select>
                 </nz-form-control>
@@ -292,7 +301,9 @@
         <p class="text-primary font-20 font-500">User List</p>
 
         <div class="bordered-table-container mt-4">
-          <div class="row row-gap-12 justify-content-between align-items-center">
+          <div
+            class="row row-gap-12 justify-content-between align-items-center"
+          >
             <div class="col-md-8 col-xl-6">
               <div class="row row-gap-12 align-items-center">
                 <div class="col-md-7">
@@ -315,7 +326,10 @@
                     [(ngModel)]="filterUserStatus"
                     (ngModelChange)="onFilterUser()"
                   >
-                    <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
+                    <nz-option
+                      [nzValue]="'active'"
+                      nzLabel="Active"
+                    ></nz-option>
                     <nz-option
                       [nzValue]="'inactive'"
                       nzLabel="Inactive"
@@ -550,7 +564,7 @@
                       </td>
                       <td>{{ item?.name ?? "-" }}</td>
                       <td>{{ (item?.uom?.name | uppercase) ?? "-" }}</td>
-                      <td>{{ (item?.value | number: '1.0-2') ?? "-" }}</td>
+                      <td>{{ (item?.value | number: "1.0-2") ?? "-" }}</td>
                     </tr>
                   }
                 </tbody>
@@ -774,10 +788,48 @@
         </section>
 
         <div class="d-flex justify-content-end">
-          <button nz-button class="form-primary-btn" [routerLink]="['/', globalRoutes.clients]">
-            {{ isView ? "Okay" : "Save" }}
+          <button
+            nz-button
+            class="form-primary-btn"
+            [routerLink]="[]"
+            [queryParams]="{tab: 4}"
+          >
+            Next
           </button>
         </div>
+      </nz-tab>
+
+      <nz-tab [nzTitle]="disclaimerTabTemplate" [nzDisabled]="!(isEdit || isView)">
+        <ng-template #disclaimerTabTemplate>
+          <disclaimer-icon color=""></disclaimer-icon>
+          {{ "Disclaimer" }}
+        </ng-template>
+
+        <p class="blue-note">
+          Note: The disclaimer text you enter here will be automatically added
+          to the PowerPoint presentation generated.
+        </p>
+
+        <form [formGroup]="disclaimerForm">
+          <div class="row mt-4">
+            <div class="col-md-6 col-xl-5">
+              <nz-form-item>
+                <nz-form-control>
+                  <quill-editor
+                    format="object"
+                    formControlName="disclaimer"
+                    class="w-100"
+                    placeholder="Enter disclaimer"
+                  ></quill-editor>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end">
+              <button nz-button class="form-primary-btn" (click)="onSaveDisclaimer()"> Save </button>
+            </div>
+          </div>
+        </form>
       </nz-tab>
     </nz-tabset>
   </nz-card>

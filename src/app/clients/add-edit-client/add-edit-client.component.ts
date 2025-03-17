@@ -14,17 +14,12 @@ import {
   clients,
   clientUser,
   clientValueDrivers,
-  inputAssumptions,
-  masterInputAssumptions,
   saveClientValueDriverComponent,
   userDetailsList,
 } from '../shared/ClientApiPaths';
-import {exportDataApiPath, phonePattern, positiveNumberPattern, websitePattern} from '../../shared/global.variables';
+import { phonePattern, positiveNumberPattern, websitePattern} from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
-import { filter } from 'rxjs';
-import { documentsApiPaths } from '../../documents/shared/DocumentsApiPaths';
-import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -123,6 +118,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         this.getClientUsers();
         this.getClientInputAssumptions();
         this.getClientValueDrivers();
+        this.getClientDisclaimer();
       });
     } else {
       this.gs.breadcrumbs.push({
@@ -833,6 +829,61 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       queryParams: { tab: index },
       queryParamsHandling: 'merge', // Preserve other query params
     });
+  }
+
+  isEditDisclaimer: boolean = false;
+  disclaimerForm: FormGroup = this.fb.group({
+    disclaimer: [undefined, []]
+  });
+  getClientDisclaimer() {
+    this.http.getApi(`${clientApiPaths.clientDisclaimer}/${this.editViewId}/`).subscribe({
+      next: (res: any) => {
+        this.disclaimerForm.patchValue({
+          disclaimer: res?.data?.[0]?.content_description
+        });
+
+        this.isEditDisclaimer = true;
+      }, error: (error: any) => {
+        console.log(error);
+        this.isEditDisclaimer = false;
+      }
+    });
+  }
+
+
+  onSaveDisclaimer () {
+    const payload: any = {
+      content_description: this.disclaimerForm.get('disclaimer')?.value
+    };
+
+    let apiUrl = ``;
+    if(this.isEditDisclaimer) {
+      apiUrl = `${clientApiPaths.clientDisclaimer}/update/${this.editViewId}/`;
+
+      this.http.putApi(apiUrl, payload).subscribe({
+        next: (res: any) => {
+          this.message.success('Saved successfully');
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+    } else {
+      apiUrl = `${clientApiPaths.clientDisclaimer}/create/`;
+      payload.client = this.editViewId;
+
+      this.http.postApi(apiUrl, payload).subscribe({
+        next: (res: any) => {
+          this.message.success('Saved successfully');
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+    }
+
   }
 
   ngOnDestroy(): void {

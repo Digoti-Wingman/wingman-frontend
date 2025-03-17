@@ -5,6 +5,9 @@ import { RoutePaths } from './shared/RoutePaths';
 import { GlobalService } from './shared/services/global.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { AuthService } from './shared/services/auth.service';
+import {HttpService} from './shared/services/http.service';
+import {FormBuilder, FormGroup} from '@angular/forms';
+import {clientApiPaths} from './clients/shared/ClientApiPaths';
 
 interface SideNavItem {
   icon: string;
@@ -12,6 +15,8 @@ interface SideNavItem {
   routerLink: string;
   submenu: SideNavItem[];
   accessName?: string;
+  isAlwaysVisible?: boolean;
+  function?: () => void;
 }
 
 @Component({
@@ -23,8 +28,10 @@ export class AppComponent implements OnInit {
   protected readonly router = inject(Router);
   private readonly titleService = inject(Title);
   protected readonly message = inject(NzMessageService);
+  protected readonly fb = inject(FormBuilder);
 
   protected readonly gs = inject(GlobalService);
+  protected readonly http = inject(HttpService);
   protected readonly auth = inject(AuthService);
 
   isCollapsed = false;
@@ -67,6 +74,15 @@ export class AppComponent implements OnInit {
 
                   this.sideNav[teamsIndex].title = 'Team';
                 }
+
+                this.sideNav.push({
+                  title: 'Disclaimer',
+                  icon: 'disclaimer.svg',
+                  routerLink: '',
+                  submenu: [],
+                  isAlwaysVisible: true,
+                  function: () => this.onClickAddDisclaimer()
+                });
               }
             },
             error: (err: any) => {
@@ -134,6 +150,77 @@ export class AppComponent implements OnInit {
       //   submenu: [],
       // },
     ];
+  }
+
+  disclaimerForm: FormGroup = this.fb.group({
+    disclaimer: [undefined, []]
+  });
+  isEditDisclaimerModal = false;
+  isEditDisclaimer = false;
+  onClickAddDisclaimer() {
+    if(!(this.gs.userDetails?.user === 'clientadmin' || this.gs.userDetails?.user === 'clientinternalteam')) {
+      this.message.error('Invalid Access!');
+      return;
+    }
+
+    this.http.getApi(`${clientApiPaths.clientDisclaimer}/${this.gs.userDetails?.id}/`).subscribe({
+      next: (res: any) => {
+        this.disclaimerForm.patchValue({
+          disclaimer: res?.data?.[0]?.content_description ?? undefined
+        });
+        this.isEditDisclaimer = true;
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.disclaimerForm.patchValue({
+          disclaimer: undefined
+        });
+        this.isEditDisclaimer = false;
+      },
+    });
+
+    this.isEditDisclaimerModal = true;
+  }
+
+  onSaveDisclaimer() {
+    const payload: any = {
+      content_description: this.disclaimerForm.get('disclaimer')?.value
+    };
+
+    let apiUrl = ``;
+    if(this.isEditDisclaimer) {
+      apiUrl = `${clientApiPaths.clientDisclaimer}/update/${this.gs.userDetails?.id}/`;
+
+      this.http.putApi(apiUrl, payload).subscribe({
+        next: (res: any) => {
+          this.message.success('Saved successfully');
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+    } else {
+      apiUrl = `${clientApiPaths.clientDisclaimer}/create/`;
+      payload.client = this.gs.userDetails?.id;
+
+      this.http.postApi(apiUrl, payload).subscribe({
+        next: (res: any) => {
+          this.message.success('Saved successfully');
+          this.onModalClose();
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+    }
+  }
+
+  onModalClose() {
+    this.disclaimerForm.reset();
+    this.isEditDisclaimerModal = false;
   }
 
   // Helper method to generate the submenu for "Master"

@@ -21,5 +21,6 @@ export const clientApiPaths = {
   clientValueDrivers,
   saveClientValueDriverComponent,
   clientDocumentDetails: 'client-document-details',
-  userDetailsExport: 'user-details-export'
+  userDetailsExport: 'user-details-export',
+  clientDisclaimer: 'client-disclaimer'
 }
