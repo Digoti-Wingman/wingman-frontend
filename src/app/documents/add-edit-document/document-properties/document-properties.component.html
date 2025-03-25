@@ -97,6 +97,7 @@
               class="form-input"
               placeholder="Enter Name"
               formControlName="accountName"
+              spellcheck="true"
             />
             <ng-template #accountNameError let-control>
               @if (control?.hasError('required')) {
@@ -144,6 +145,7 @@
               class="form-input"
               placeholder="Enter Document Name"
               formControlName="documentName"
+              spellcheck="true"
             />
             <ng-template #documentNameError let-control>
               @if (control?.hasError("required")) {
@@ -167,6 +169,8 @@
               class="form-select"
               nzPlaceHolder="Select"
               formControlName="currency"
+              nzShowSearch
+              spellcheck="true"
             >
               <nz-option nzLabel="USD" nzValue="USD"></nz-option>
               <nz-option nzLabel="INR" nzValue="INR"></nz-option>
@@ -229,6 +233,7 @@
               class="form-select"
               nzPlaceHolder="Select"
               formControlName="planningRange"
+              nzShowSearch
             >
               <nz-option nzLabel="1 Year" [nzValue]="1"></nz-option>
               <nz-option nzLabel="2 Years" [nzValue]="2"></nz-option>
@@ -262,6 +267,8 @@
               formControlName="industry"
               nzAllowClear
               nzShowArrow
+              nzShowSearch
+              spellcheck="true"
             >
               @for (industry of gs.industryList; track industry) {
                 <nz-option
@@ -295,6 +302,7 @@
               nzAllowClear
               nzShowSearch
               nzShowArrow
+              spellcheck="true"
             >
               @for (geography of gs.geographyList; track geography) {
                 <nz-option
@@ -329,6 +337,8 @@
               [nzMaxTagCount]="1"
               nzAllowClear
               nzShowArrow
+              nzShowSearch
+              spellcheck="true"
             >
               @for (product of gs.productList; track product) {
                 <nz-option

@@ -8,6 +8,7 @@
           placeholder="Search by Industry"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilterSearch()"
+          spellcheck="true"
         />
       </nz-input-group>
       <ng-template #suffixIconSearch>
@@ -22,6 +23,7 @@
         (ngModelChange)="onFilter()"
         nzAllowClear
         nzShowSearch
+        spellcheck="true"
       >
         <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
         <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
@@ -40,7 +42,7 @@
       [nzShowSizeChanger]="false"
       [nzLoading]="isLoading"
       [nzShowPagination]="false"
-      [nzScroll]="{ x: '50rem'}"
+      [nzScroll]="{ x: '50rem' }"
     >
       <thead>
         <tr>
@@ -58,11 +60,11 @@
           [class.colored-tr]="i % 2 == 0"
         >
           <td>{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
-          <td>{{ data?.industry_id ?? '-' }}</td>
+          <td>{{ data?.industry_id ?? "-" }}</td>
           <td>{{ data?.name }}</td>
           <td>
             <p>{{ data?.created_at | date: "dd/MM/yyyy" }}</p>
-            <p>{{ data?.created_by?.username ?? '-' }}</p>
+            <p>{{ data?.created_by?.username ?? "-" }}</p>
           </td>
           <td>
             <nz-switch
@@ -101,17 +103,25 @@
       (nzPageSizeChange)="pageSize = $event; onFilter()"
       (nzPageIndexChange)="pageIndex = $event; onFilter()"
     ></nz-pagination>
-    <ng-template #showTotalCount><span class="font-12 font-400"><span class="font-600">{{totalCount}}</span> results found.</span></ng-template>
+    <ng-template #showTotalCount
+      ><span class="font-12 font-400"
+        ><span class="font-600">{{ totalCount }}</span> results found.</span
+      ></ng-template
+    >
     <ng-template #renderItemTemplate let-type let-page="page">
       @switch (type) {
         @case ("page") {
           <a class="font-12 font-400">{{ page }}</a>
         }
         @case ("prev") {
-          <a class="font-12 font-400"><span class="font-14" nz-icon nzType="left"></span> Previous</a>
+          <a class="font-12 font-400"
+            ><span class="font-14" nz-icon nzType="left"></span> Previous</a
+          >
         }
         @case ("next") {
-          <a class="font-12 font-400">Next <span class="font-14" nz-icon nzType="right"></span></a>
+          <a class="font-12 font-400"
+            >Next <span class="font-14" nz-icon nzType="right"></span
+          ></a>
         }
         @case ("prev_5") {
           <a class="font-12 font-400"><<</a>
@@ -155,12 +165,16 @@
 
       <div class="col-6 mt-3">
         <p class="font-14 font-400">Created By:</p>
-        <p class="font-16 font-600 mt-0">{{ viewData?.created_by?.username ?? '-' }}</p>
+        <p class="font-16 font-600 mt-0">
+          {{ viewData?.created_by?.username ?? "-" }}
+        </p>
       </div>
 
       <div class="col-6 mt-3">
         <p class="font-14 font-400">Created At:</p>
-        <p class="font-16 font-600 mt-0">{{ (viewData?.created_at | date: 'dd/MM/yyyy') ?? "-" }}</p>
+        <p class="font-16 font-600 mt-0">
+          {{ (viewData?.created_at | date: "dd/MM/yyyy") ?? "-" }}
+        </p>
       </div>
     </div>
   </ng-container>
@@ -183,7 +197,14 @@
           <nz-form-label nzNoColon> Industry Name </nz-form-label>
           <nz-form-item>
             <nz-form-control [nzErrorTip]="nameError">
-              <input nz-input class="form-input" type="text" placeholder="Enter Name" formControlName="name">
+              <input
+                nz-input
+                class="form-input"
+                type="text"
+                placeholder="Enter Name"
+                formControlName="name"
+                spellcheck="true"
+              />
             </nz-form-control>
             <ng-template #nameError let-control>
               <ng-container *ngIf="control.hasError('required')">
@@ -204,8 +225,12 @@
     </form>
 
     <div class="d-flex justify-content-end">
-      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
-      <button nz-button nzType="primary" (click)="onSubmitForm()">Submit</button>
+      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">
+        Cancel
+      </button>
+      <button nz-button nzType="primary" (click)="onSubmitForm()">
+        Submit
+      </button>
     </div>
   </ng-container>
 </nz-modal>
@@ -221,11 +246,17 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <p class="font-16 font-400">Are you sure you want to delete this Industry?</p>
+    <p class="font-16 font-400">
+      Are you sure you want to delete this Industry?
+    </p>
 
     <div class="d-flex justify-content-end mt-4">
-      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">Cancel</button>
-      <button nz-button nzType="primary" (click)="onDelete(deleteData)">Delete</button>
+      <button nz-button class="secondary-btn mr-2" (click)="onModalClose()">
+        Cancel
+      </button>
+      <button nz-button nzType="primary" (click)="onDelete(deleteData)">
+        Delete
+      </button>
     </div>
   </ng-container>
 </nz-modal>

@@ -9,8 +9,8 @@ import { documentsApiPaths } from '../shared/DocumentsApiPaths';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { ActivatedRoute, Router } from '@angular/router';
-import {clientAdminApiPaths} from '../../client-admin/shared/ClientAdminApiPaths';
-import {clientAdminRoutePaths} from '../../client-admin/shared/ClientAdminRoutePaths';
+import { clientAdminApiPaths } from '../../client-admin/shared/ClientAdminApiPaths';
+import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
 
 @Component({
   selector: 'app-documents-list',
@@ -44,10 +44,9 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
     if (this.router.url.includes(this.globalRoutes.client_admin)) {
       this.isClientAdmin = true;
 
-      const clientId =
-        this.gs.userDetails ?
-          this.gs.userDetails.id :
-          JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
+      const clientId = this.gs.userDetails
+        ? this.gs.userDetails.id
+        : JSON.parse(<string>localStorage.getItem('userDetails'))?.id;
       this.clientId = clientId;
     }
 
@@ -83,7 +82,11 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
 
   getDocumentLists() {
     this.http
-      .getApi(this.isClientAdmin ? `${clientAdminApiPaths.clientDocuments}/${this.clientId}/` : `${documentsApiPaths.documentDetails}/`)
+      .getApi(
+        this.isClientAdmin
+          ? `${clientAdminApiPaths.clientDocuments}/${this.clientId}/`
+          : `${documentsApiPaths.documentDetails}/`,
+      )
       .subscribe({
         next: (res: any) => {
           this.documents = res?.data ?? res;
@@ -105,10 +108,16 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
     let filteredData = this.documents;
 
     filteredData = filteredData?.filter((document: any) => {
-      return document?.document_name
-        ?.toString()
-        ?.toLowerCase()
-        ?.includes(this.filterSearch?.toLowerCase());
+      return (
+        document?.document_name
+          ?.toString()
+          ?.toLowerCase()
+          ?.includes(this.filterSearch?.toLowerCase()) ||
+        document?.account_name
+          ?.toString()
+          ?.toLowerCase()
+          ?.includes(this.filterSearch?.toLowerCase())
+      );
     });
 
     if (this.filterProduct) {
@@ -160,26 +169,26 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
   }
 
   onClickEdit(id: number) {
-    if(this.isClientAdmin) {
+    if (this.isClientAdmin) {
       this.router.navigate([
-        `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${id}`
-      ]);
+        `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.editDocument}/${id}`,
+      ], {queryParams: { tab: 5 }});
     } else {
       this.router.navigate([
-        `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${id}`
-      ]);
+        `/${this.globalRoutes.documents}/${documentRoutePaths.editDocument}/${id}`,
+      ], {queryParams: { tab: 5 }});
     }
   }
 
   onClickView(id: number) {
-    if(this.isClientAdmin) {
+    if (this.isClientAdmin) {
       this.router.navigate([
-        `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.viewDocument}/${id}`
-      ]);
+        `/${this.globalRoutes.client_admin}/${this.globalRoutes.documents}/${clientAdminRoutePaths.viewDocument}/${id}`,
+      ], {queryParams: { tab: 5 }});
     } else {
       this.router.navigate([
-        `/${this.globalRoutes.documents}/${documentRoutePaths.viewDocument}/${id}`
-      ]);
+        `/${this.globalRoutes.documents}/${documentRoutePaths.viewDocument}/${id}`,
+      ], {queryParams: { tab: 5 }});
     }
   }
 

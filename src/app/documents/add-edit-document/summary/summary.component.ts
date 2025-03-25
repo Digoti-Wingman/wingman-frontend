@@ -884,50 +884,23 @@ export class SummaryComponent implements OnInit {
           const data: any = {};
           data.account_name = res?.data?.document_details?.account_name;
           data.document_name = res?.data?.document_details?.document_name;
-          data.disclaimer = res?.data?.document_details?.disclaimer;
+          data.disclaimer = res?.data?.document_details?.content_description;
           data.strategic_objectives =
             res?.data?.opportunity_overview?.objectives;
           data.challenges = res?.data?.opportunity_overview?.challenges;
           data.solution_capabilities =
             res?.data?.opportunity_overview?.solution_capabilities;
 
-          const all_products =
-            res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.find(
-              (item: any) => item?.product_name === 'all_products',
-            );
-          all_products.categories = all_products?.categories?.map(
-            (category: any) => {
-              return {
-                name: category?.name,
-                value_drivers: category?.components?.map((component: any) => {
-                  return {
-                    name: component?.name,
-                    improvement: {
-                      name: component?.im_component_name,
-                      value: component?.im_component_value,
-                    },
-                    annual_value: component?.annual_value,
-                    operational_impact:
-                      component?.years?.length > 0
-                        ? {
-                            value:
-                              component?.years[component?.years?.length - 1],
-                            uom: component?.uom,
-                          }
-                        : null,
-                  };
-                }),
-              };
-            },
+          const all_products = JSON.parse(
+            JSON.stringify(
+              res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.find(
+                (item: any) => item?.product_name === 'all_products',
+              ),
+            ),
           );
-          data.all_categories = all_products?.categories;
-
-          const rest_products =
-            res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.filter(
-              (item: any) => item?.product_name !== 'all_products',
-            );
-          rest_products?.forEach((product: any) => {
-            product.categories = product?.categories?.map((category: any) => {
+          all_products.categories = all_products?.categories
+            ?.filter((category: any) => category?.components?.length > 0)
+            ?.map((category: any) => {
               return {
                 name: category?.name,
                 value_drivers: category?.components?.map((component: any) => {
@@ -950,6 +923,38 @@ export class SummaryComponent implements OnInit {
                 }),
               };
             });
+          data.all_categories = all_products?.categories;
+
+          const rest_products =
+            res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.filter(
+              (item: any) => item?.product_name !== 'all_products',
+            );
+          rest_products?.forEach((product: any) => {
+            product.categories = product?.categories
+              ?.filter((category: any) => category?.components?.length > 0)
+              ?.map((category: any) => {
+                return {
+                  name: category?.name,
+                  value_drivers: category?.components?.map((component: any) => {
+                    return {
+                      name: component?.name,
+                      improvement: {
+                        name: component?.im_component_name,
+                        value: component?.im_component_value,
+                      },
+                      annual_value: component?.annual_value,
+                      operational_impact:
+                        component?.years?.length > 0
+                          ? {
+                              value:
+                                component?.years[component?.years?.length - 1],
+                              uom: component?.uom,
+                            }
+                          : null,
+                    };
+                  }),
+                };
+              });
           });
           data.value_map = rest_products;
 
@@ -989,16 +994,172 @@ export class SummaryComponent implements OnInit {
           );
           if (benefitData?.values?.[0]?.min) {
             data.financial_summary.cumulative_benefit = {};
-            data.financial_summary.cumulative_benefit.min = benefitData?.values?.reduce((sum: number, value: any) => sum + value.min, 0);
-            data.financial_summary.cumulative_benefit.actual = benefitData?.values?.reduce((sum: number, value: any) => sum + value.actual, 0);
-            data.financial_summary.cumulative_benefit.max = benefitData?.values?.reduce((sum: number, value: any) => sum + value.max, 0);
+            data.financial_summary.cumulative_benefit.min =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value.min,
+                0,
+              );
+            data.financial_summary.cumulative_benefit.actual =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value.actual,
+                0,
+              );
+            data.financial_summary.cumulative_benefit.max =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value.max,
+                0,
+              );
           } else {
-            data.financial_summary.cumulative_benefit = benefitData?.values?.reduce((sum: number, value: any) => sum + value, 0);
+            data.financial_summary.cumulative_benefit =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value,
+                0,
+              );
           }
-          const investmentData = res?.data?.summary_overview?.table_values?.find(
-            (category: any) => category?.name?.toLowerCase() === 'investments',
-          );
-          data.financial_summary.cumulative_investments = investmentData?.values?.reduce((sum: number, value: any) => sum + value, 0);
+          const investmentData =
+            res?.data?.summary_overview?.table_values?.find(
+              (category: any) =>
+                category?.name?.toLowerCase() === 'investments',
+            );
+          data.financial_summary.cumulative_investments =
+            investmentData?.values?.reduce(
+              (sum: number, value: any) => sum + value,
+              0,
+            );
+
+          data.financial_summary_chart = JSON.parse(
+            JSON.stringify(res?.data?.summary_overview?.table_values),
+          ).map((category: any) => {
+            return {
+              name: category?.name,
+              values: category?.values?.map((value: any) =>
+                value?.min || value?.max ? value?.actual : value,
+              ),
+              chart_type:
+                category?.name?.toLowerCase() === 'investments' || 'benefits'
+                  ? 'bar'
+                  : 'line',
+              color:
+                category?.name?.toLowerCase() === 'investments'
+                  ? 'rgba(166, 216, 255, 0.7)'
+                  : category?.name?.toLowerCase() === 'benefits'
+                    ? 'rgba(112, 165, 143, 0.7)'
+                    : '#9492FF',
+            };
+          });
+
+          data.yearly_financial_summary = {};
+          if (
+            res?.data?.summary_value_driver_analysis?.data
+              ?.value_driver_analysis?.[0] &&
+            res?.data?.summary_value_driver_analysis?.data
+              ?.value_driver_analysis?.[0]?.product_name === 'all_products'
+          ) {
+            let all_categories =
+              res?.data?.summary_value_driver_analysis?.data
+                ?.value_driver_analysis?.[0]?.categories;
+
+            all_categories = all_categories?.filter(
+              (category: any) => category?.components?.length > 0,
+            );
+
+            if (all_categories?.length > 0) {
+              let monetary_benefits = all_categories?.map((category: any) => {
+                return {
+                  name: category?.name,
+                  value_drivers: category?.components?.map((component: any) => {
+                    return {
+                      name: component?.name,
+                      annual_value: component?.annual_value,
+                      multi_year_value:
+                        component?.max_multi_year_value &&
+                        component?.min_multi_year_value
+                          ? {
+                              min: component?.min_multi_year_value,
+                              actual: component?.actual_multi_year_value,
+                              max: component?.max_multi_year_value,
+                            }
+                          : component?.actual_multi_year_value,
+                      total_benefits: component?.percentage_benefits,
+                    };
+                  }),
+                };
+              });
+              let operational_benefits = all_categories
+                ?.map((category: any) => {
+                  return {
+                    name: category?.name,
+                    value_drivers: category?.components
+                      ?.filter(
+                        (component: any) =>
+                          component?.years && component?.years?.length > 0,
+                      )
+                      ?.map((component: any) => {
+                        return {
+                          name: component?.name,
+                          improvement: {
+                            name: component?.im_component_name,
+                            value: component?.im_component_value,
+                          },
+                          uom: component?.uom,
+                          yearly_values: component?.years,
+                        };
+                      }),
+                  };
+                })
+                ?.filter((category: any) => category?.components?.length > 0);
+
+              data.yearly_financial_summary = {
+                monetary_benefits,
+                operational_benefits,
+              };
+
+              const {
+                top5Components: components,
+                sumOfRest: sum,
+                sumOfBenefits,
+              } = this.processOutputComponents(
+                JSON.parse(JSON.stringify(monetary_benefits)),
+              );
+
+              data.monetary_benefit_analysis_chart = {
+                names: components?.map((component: any) => component?.name),
+                values: components?.map((component: any) =>
+                  component?.multi_year_value?.actual
+                    ? component?.multi_year_value?.actual
+                    : component?.multi_year_value,
+                ),
+
+                color: '#0B70BF',
+              };
+              data.percentage_contribution_chart = {
+                names: components?.map((component: any) => component?.name),
+                values: components?.map(
+                  (component: any) => component?.total_benefits,
+                ),
+                colors: [
+                  '#9492FF',
+                  '#0B70BF',
+                  '#003A68',
+                  '#327E5F',
+                  '#FF6384',
+                  '#36A2EB',
+                  '#FFCE56',
+                ],
+              };
+
+              if (components.length === 5 && sum != 0) {
+                data.monetary_benefit_analysis_chart.names.push(
+                  'Other Value Drivers',
+                );
+                data.monetary_benefit_analysis_chart.values.push(sum);
+                data.percentage_contribution_chart.names.push(
+                  'Other Value Drivers',
+                );
+                data.percentage_contribution_chart.values.push(sumOfBenefits);
+              }
+            }
+          }
 
           console.log(data);
         },
@@ -1009,564 +1170,46 @@ export class SummaryComponent implements OnInit {
       });
   }
 
+  processOutputComponents(categories: any[]) {
+    // Flatten all components into a single array
+    const allComponents: any[] = categories?.flatMap(
+      (category: any) => category?.value_drivers,
+    );
+
+    // Sort components by `actual_multi_year_value` in descending order
+    allComponents?.sort(
+      (a, b) =>
+        (b?.multi_year_value?.actual
+          ? b?.multi_year_value?.actual
+          : b?.actual_multi_year_value) -
+        (a?.multi_year_value?.actual
+          ? a?.multi_year_value?.actual
+          : a?.actual_multi_year_value),
+    );
+
+    // Extract the top 5 components
+    const top5Components = allComponents?.slice(0, 5);
+
+    // Sum the `actual_multi_year_value` for the remaining components
+    const sumOfRest = allComponents
+      .slice(5)
+      .reduce(
+        (sum: number, component: any) =>
+          sum +
+          (component?.multi_year_value?.actual
+            ? component?.multi_year_value?.actual
+            : component?.actual_multi_year_value),
+        0,
+      );
+    const sumOfBenefits = allComponents
+      .slice(5)
+      .reduce(
+        (sum: number, component: any) => sum + component?.percentage_benefits,
+        0,
+      );
+
+    return { top5Components, sumOfRest, sumOfBenefits };
+  }
+
   protected readonly isNaN = isNaN;
 }
-
-let data = {
-  document_details: {
-    id: 113,
-    created_by: {
-      id: 7,
-      username: 'admin123',
-      email: 'admin123@admin.com',
-    },
-    industry: [
-      {
-        id: 7,
-        created_by: null,
-        name: 'General',
-        industry_id: 'IND007',
-        is_deleted: false,
-        created_at: '2024-12-23T05:18:59.501401Z',
-      },
-    ],
-    product: [
-      {
-        id: 1,
-        created_by: null,
-        name: 'HRMS',
-        product_id: 'PRD001',
-        is_deleted: false,
-        created_at: '2024-12-11T13:39:03.576396Z',
-      },
-      {
-        id: 2,
-        created_by: null,
-        name: 'CRM',
-        product_id: 'PRD002',
-        is_deleted: false,
-        created_at: '2024-12-11T13:39:03.873107Z',
-      },
-      {
-        id: 3,
-        created_by: null,
-        name: 'Middleware',
-        product_id: 'PRD003',
-        is_deleted: false,
-        created_at: '2024-12-11T13:39:04.200300Z',
-      },
-    ],
-    geography: [
-      {
-        id: 9,
-        created_by: null,
-        name: 'India',
-        geography_id: 'GE001',
-        is_deleted: false,
-        created_at: '2024-12-13T08:56:31.592359Z',
-      },
-    ],
-    account_name: 'New Doc',
-    opportunity_id: 'null',
-    document_name: 'Test Doc',
-    company_logo_image: '/media/company_logos/My_color_palette.png',
-    currency: 'USD',
-    currency_value: 1,
-    planning_range: 3,
-    benefit_range: 1,
-    implementation_months: null,
-    cost_of_capital: null,
-    read_collaborators: null,
-    read_collaborators_list: null,
-    write_collaborators: null,
-    write_collaborators_list: null,
-    is_deleted: false,
-    created_at: '2025-02-24T14:20:21.760760Z',
-    client_relationship_id: 32,
-  },
-  opportunity_overview: {
-    id: 28,
-    created_by: {
-      id: 7,
-      username: 'admin123',
-      email: 'admin123@admin.com',
-    },
-    objectives: null,
-    challenges: null,
-    solution_capabilities: null,
-    customer_stories: null,
-    is_deleted: false,
-    created_at: '2025-02-26T11:05:54.852146Z',
-    document_detail: 113,
-  },
-  investment_overview: [
-    {
-      id: 139,
-      category: 'Test add',
-      list_of_years: [150000, 200000, 400000],
-      total_year: 750000,
-      is_deleted: false,
-      created_at: '2025-03-05T05:10:26.177685Z',
-      document_detail: 113,
-      created_by: 7,
-    },
-    {
-      id: 140,
-      category: 'test 2',
-      list_of_years: [1000000, 2000000, 5000000],
-      total_year: 8000000,
-      is_deleted: false,
-      created_at: '2025-03-05T05:12:10.184124Z',
-      document_detail: 113,
-      created_by: 7,
-    },
-    {
-      id: 127,
-      category: 'total',
-      list_of_years: [1151000, 2220000, 5425000],
-      total_year: 8796000,
-      is_deleted: false,
-      created_at: '2025-02-26T10:49:58.548115Z',
-      document_detail: 113,
-      created_by: 7,
-    },
-    {
-      id: 126,
-      category: 'Cate 1',
-      list_of_years: [1000, 20000, 25000],
-      total_year: 46000,
-      is_deleted: false,
-      created_at: '2025-02-26T10:49:58.534568Z',
-      document_detail: 113,
-      created_by: 7,
-    },
-  ],
-  value_driver_categories: {
-    success: true,
-    data: {
-      products: ['HRMS', 'CRM', 'Middleware', 'all_products'],
-      value_driver_analysis: [
-        {
-          product_id: 1,
-          product_name: 'HRMS',
-          categories: [
-            {
-              client_value_driver_category_master: {
-                id: 53,
-                product: {
-                  id: 1,
-                  created_by: null,
-                  name: 'HRMS',
-                  product_id: 'PRD001',
-                  is_deleted: false,
-                  created_at: '2024-12-11T13:39:03.576396Z',
-                },
-                name: 'Business Growth',
-                cvdcm_id: 'CVDM004',
-                value_driver_category_master_id: 'VDCM001',
-                client: 32,
-                created_by: 5,
-                document_category_id: 307,
-                dvdc_id: 'DVDC164',
-                components: [
-                  {
-                    id: 48,
-                    name: 'new component 03-01',
-                    product: 1,
-                    cvdcmc_id: 'CVDMC010',
-                    component_steady_state_value: '540000000.0',
-                    component_annual_value: 324000000,
-                    component_operational_benefit: '25',
-                  },
-                  {
-                    id: 49,
-                    name: 'Driver Component 111',
-                    product: 1,
-                    cvdcmc_id: 'CVDMC011',
-                    component_steady_state_value: '17280000.0',
-                    component_annual_value: 10368000,
-                    component_operational_benefit: '40',
-                    data_in_document: [
-                      {
-                        document_category_id: 307,
-                        dvdc_id: 'DVDC164',
-                        id: 324,
-                        dvdcc_id: 'DVDCC145',
-                      },
-                    ],
-                  },
-                  {
-                    id: 174,
-                    name: 'New test edit comp',
-                    product: 1,
-                    cvdcmc_id: null,
-                    dvdcc_id: 'DVDCC079',
-                    component_steady_state_value: '0.2',
-                    component_annual_value: 0.12,
-                    component_operational_benefit: '20',
-                    data_in_document: [
-                      {
-                        document_category_id: 307,
-                        dvdc_id: 'DVDC164',
-                        id: 174,
-                        dvdcc_id: 'DVDCC079',
-                      },
-                    ],
-                  },
-                ],
-                total_component_steady_state_value: 557280000.2,
-                total_component_annual_value: 334368000.12,
-              },
-            },
-            {
-              client_value_driver_category_master: {
-                id: 54,
-                product: {
-                  id: 1,
-                  created_by: null,
-                  name: 'HRMS',
-                  product_id: 'PRD001',
-                  is_deleted: false,
-                  created_at: '2024-12-11T13:39:03.576396Z',
-                },
-                name: 'Test add api',
-                cvdcm_id: 'CVDM005',
-                value_driver_category_master_id: 'VDCM006',
-                client: 32,
-                created_by: 3,
-                document_category_id: 308,
-                dvdc_id: 'DVDC165',
-                components: [
-                  {
-                    id: 50,
-                    name: 'Driver Component 111',
-                    product: 1,
-                    cvdcmc_id: 'CVDMC012',
-                    component_steady_state_value: '17280000.0',
-                    component_annual_value: 10368000,
-                    component_operational_benefit: '40',
-                    data_in_document: [
-                      {
-                        document_category_id: 308,
-                        dvdc_id: 'DVDC165',
-                        id: 325,
-                        dvdcc_id: 'DVDCC146',
-                      },
-                    ],
-                  },
-                ],
-                total_component_steady_state_value: 17280000,
-                total_component_annual_value: 10368000,
-              },
-            },
-          ],
-        },
-        {
-          product_id: null,
-          product_name: 'all_products',
-          categories: [
-            {
-              client_value_driver_category_master: {
-                id: 53,
-                product: {
-                  id: 1,
-                  created_by: null,
-                  name: 'HRMS',
-                  product_id: 'PRD001',
-                  is_deleted: false,
-                  created_at: '2024-12-11T13:39:03.576396Z',
-                },
-                name: 'Business Growth',
-                cvdcm_id: 'CVDM004',
-                value_driver_category_master_id: 'VDCM001',
-                client: 32,
-                created_by: 5,
-                document_category_id: 307,
-                dvdc_id: 'DVDC164',
-                components: [
-                  {
-                    id: 48,
-                    name: 'new component 03-01',
-                    product: 1,
-                    cvdcmc_id: 'CVDMC010',
-                    component_steady_state_value: '540000000.0',
-                    component_annual_value: 324000000,
-                    component_operational_benefit: '25',
-                  },
-                  {
-                    id: 49,
-                    name: 'Driver Component 111',
-                    product: 1,
-                    cvdcmc_id: 'CVDMC011',
-                    component_steady_state_value: '17280000.0',
-                    component_annual_value: 10368000,
-                    component_operational_benefit: '40',
-                    data_in_document: [
-                      {
-                        document_category_id: 307,
-                        dvdc_id: 'DVDC164',
-                        id: 324,
-                        dvdcc_id: 'DVDCC145',
-                      },
-                    ],
-                  },
-                  {
-                    id: 174,
-                    name: 'New test edit comp',
-                    product: 1,
-                    cvdcmc_id: null,
-                    dvdcc_id: 'DVDCC079',
-                    component_steady_state_value: '0.2',
-                    component_annual_value: 0.12,
-                    component_operational_benefit: '20',
-                    data_in_document: [
-                      {
-                        document_category_id: 307,
-                        dvdc_id: 'DVDC164',
-                        id: 174,
-                        dvdcc_id: 'DVDCC079',
-                      },
-                    ],
-                  },
-                ],
-                total_component_steady_state_value: 557280000.2,
-                total_component_annual_value: 334368000.12,
-              },
-            },
-            {
-              client_value_driver_category_master: {
-                id: 54,
-                product: {
-                  id: 1,
-                  created_by: null,
-                  name: 'HRMS',
-                  product_id: 'PRD001',
-                  is_deleted: false,
-                  created_at: '2024-12-11T13:39:03.576396Z',
-                },
-                name: 'Test add api',
-                cvdcm_id: 'CVDM005',
-                value_driver_category_master_id: 'VDCM006',
-                client: 32,
-                created_by: 3,
-                document_category_id: 308,
-                dvdc_id: 'DVDC165',
-                components: [
-                  {
-                    id: 50,
-                    name: 'Driver Component 111',
-                    product: 1,
-                    cvdcmc_id: 'CVDMC012',
-                    component_steady_state_value: '17280000.0',
-                    component_annual_value: 10368000,
-                    component_operational_benefit: '40',
-                    data_in_document: [
-                      {
-                        document_category_id: 308,
-                        dvdc_id: 'DVDC165',
-                        id: 325,
-                        dvdcc_id: 'DVDCC146',
-                      },
-                    ],
-                  },
-                ],
-                total_component_steady_state_value: 17280000,
-                total_component_annual_value: 10368000,
-              },
-            },
-          ],
-        },
-      ],
-    },
-    message: 'Request Completed!',
-  },
-  summary_overview: {
-    table_values: [
-      {
-        name: 'Investments',
-        total: 8796000,
-        values: [1151000, 2220000, 5425000],
-      },
-      {
-        name: 'Benefits',
-        total: {
-          actual: 20736000,
-          min: 20528640,
-          max: 20943360,
-        },
-        values: [
-          {
-            actual: 3456000,
-            min: 3421440,
-            max: 3490560,
-          },
-          {
-            actual: 6912000,
-            min: 6842880,
-            max: 6981120,
-          },
-          {
-            actual: 10368000,
-            min: 10264320,
-            max: 10471680,
-          },
-        ],
-      },
-      {
-        name: 'Net Benefits',
-        total: {
-          actual: 11940000,
-          min: 11820600,
-          max: 12059400,
-        },
-        values: [
-          {
-            actual: 2305000,
-            min: 2281950,
-            max: 2328050,
-          },
-          {
-            actual: 4692000,
-            min: 4645080,
-            max: 4738920,
-          },
-          {
-            actual: 4943000,
-            min: 4893570,
-            max: 4992430,
-          },
-        ],
-      },
-    ],
-    roi: {
-      actual: 136,
-      min: 134,
-      max: 137,
-    },
-    npv: {
-      actual: 11940000,
-      min: 11820600,
-      max: 12059400,
-    },
-    payback_period: {
-      actual: 3,
-      min: 3,
-      max: 3,
-    },
-  },
-  summary_value_driver_analysis: {
-    success: true,
-    data: {
-      products: ['HRMS', 'CRM', 'Middleware'],
-      value_driver_analysis: [
-        {
-          product_name: 'all_products',
-          categories: [
-            {
-              name: 'Test add api',
-              components: [
-                {
-                  name: 'Driver Component 111',
-                  annual_value: 17280000,
-                  min_annual_value: 17107200,
-                  max_annual_value: 17452800,
-                  actual_multi_year_value: 10368000,
-                  min_multi_year_value: 10264320,
-                  max_multi_year_value: 10471680,
-                  percentage_benefits: 50,
-                },
-              ],
-            },
-            {
-              name: 'Business Growth',
-              components: [
-                {
-                  name: 'Driver Component 111',
-                  annual_value: 17280000,
-                  min_annual_value: 17107200,
-                  max_annual_value: 17452800,
-                  actual_multi_year_value: 10368000,
-                  min_multi_year_value: 10264320,
-                  max_multi_year_value: 10471680,
-                  percentage_benefits: 50,
-                },
-                {
-                  name: 'New test edit comp',
-                  annual_value: {
-                    actual: 0,
-                    min: 0,
-                    max: 0,
-                  },
-                  min_annual_value: 0,
-                  max_annual_value: 0,
-                  actual_multi_year_value: 0,
-                  min_multi_year_value: 0,
-                  max_multi_year_value: 0,
-                  percentage_benefits: 0,
-                  uom: '%',
-                  years: [2, 4, 6],
-                  im_component_name: 'test improv',
-                  ph1_component_name: 'Phase',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          product_name: 'HRMS',
-          categories: [
-            {
-              name: 'Test add api',
-              components: [
-                {
-                  name: 'Driver Component 111',
-                  annual_value: 17280000,
-                  min_annual_value: 17107200,
-                  max_annual_value: 17452800,
-                  actual_multi_year_value: 10368000,
-                  min_multi_year_value: 10264320,
-                  max_multi_year_value: 10471680,
-                  percentage_benefits: 50,
-                },
-              ],
-            },
-            {
-              name: 'Business Growth',
-              components: [
-                {
-                  name: 'Driver Component 111',
-                  annual_value: 17280000,
-                  min_annual_value: 17107200,
-                  max_annual_value: 17452800,
-                  actual_multi_year_value: 10368000,
-                  min_multi_year_value: 10264320,
-                  max_multi_year_value: 10471680,
-                  percentage_benefits: 50,
-                },
-                {
-                  name: 'New test edit comp',
-                  annual_value: {
-                    actual: 0,
-                    min: 0,
-                    max: 0,
-                  },
-                  min_annual_value: 0,
-                  max_annual_value: 0,
-                  actual_multi_year_value: 0,
-                  min_multi_year_value: 0,
-                  max_multi_year_value: 0,
-                  percentage_benefits: 0,
-                  uom: '%',
-                  years: [2, 4, 6],
-                  im_component_name: 'test improv',
-                  ph1_component_name: 'Phase',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    message: 'Request Completed!',
-  },
-};

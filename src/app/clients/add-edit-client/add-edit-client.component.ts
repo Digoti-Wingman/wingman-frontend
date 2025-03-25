@@ -20,6 +20,7 @@ import {
 import { phonePattern, positiveNumberPattern, websitePattern} from '../../shared/global.variables';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import {documentsApiPaths} from '../../documents/shared/DocumentsApiPaths';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -820,6 +821,10 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
 
   onModalClose() {
     this.isAddEditUserModalVisible = false;
+    this.currentAssumption = undefined;
+    this.isEditAssumptionModal = false;
+    this.addEditAssumptionForm.reset();
+    this.assumptionName = undefined;
   }
 
   onTabChange(index: number) {
@@ -884,6 +889,68 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       });
     }
 
+  }
+
+  currentAssumption: any;
+  addEditAssumptionForm = this.fb.group({
+    value: [
+      undefined,
+      [
+        Validators.required,
+        Validators.pattern(positiveNumberPattern),
+        Validators.min(0),
+      ],
+    ],
+    // comment: [undefined, []],
+  });
+  isEditAssumptionModal: boolean = false;
+  assumptionName: string | undefined = '';
+  isSavingAssumption = false;
+  onOpenEditAssumptionModal(data: any) {
+    this.currentAssumption = data;
+    this.addEditAssumptionForm.patchValue({
+      value: data?.value,
+    });
+
+    this.assumptionName = data?.name;
+    this.isEditAssumptionModal = true;
+  }
+
+  onSaveAssumption() {
+    if (this.addEditAssumptionForm.invalid) {
+      this.message.error('Marked fields are mandatory');
+      this.gs.markAllFieldsAsDirtyAndTouched(this.addEditAssumptionForm);
+      return;
+    }
+
+    this.isSavingAssumption = true;
+
+    const formValue = this.addEditAssumptionForm.value;
+
+    const data = {
+      document_value: formValue?.value,
+      // comment: formValue?.comment,
+    };
+
+    // this.http
+    //   .putApi(
+    //     `${documentsApiPaths.documentInputAssumptions}/${this.documentId}/${this.currentAssumption?.id}/update/`,
+    //     data,
+    //   )
+    //   .subscribe({
+    //     next: (res: any) => {
+    //       this.message.success('Value updated');
+    //       this.getClientInputAssumptions();
+    //       this.onModalClose();
+    //       this.isSavingAssumption = false;
+    //     },
+    //     error: (error: any) => {
+    //       console.log(error);
+    //       this.message.error(error?.error?.message ?? 'Something went wrong');
+    //       this.isSavingAssumption = false;
+    //     },
+    //   });
+    this.isSavingAssumption = false;
   }
 
   ngOnDestroy(): void {

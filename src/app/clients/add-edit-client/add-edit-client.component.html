@@ -37,6 +37,7 @@
                     placeholder="Enter Name"
                     formControlName="name"
                     class="form-input"
+                    spellcheck="true"
                   />
                 </nz-form-control>
                 <ng-template #nameError let-control>
@@ -60,6 +61,7 @@
                     placeholder="Enter Contact No."
                     formControlName="contactNo"
                     class="form-input"
+                    spellcheck="true"
                   />
                 </nz-form-control>
                 <ng-template #contactError let-control>
@@ -86,6 +88,7 @@
                     placeholder="Enter email"
                     formControlName="email"
                     class="form-input"
+                    spellcheck="true"
                   />
                 </nz-form-control>
                 <ng-template #emailError let-control>
@@ -110,6 +113,7 @@
                     placeholder="Enter Website Link"
                     formControlName="website"
                     class="form-input"
+                    spellcheck="true"
                   />
                 </nz-form-control>
                 <ng-template #websiteError let-control>
@@ -169,6 +173,7 @@
                     placeholder="Enter Address"
                     formControlName="address"
                     class="form-input"
+                    spellcheck="true"
                   />
                 </nz-form-control>
                 <ng-template #addressError let-control>
@@ -314,6 +319,7 @@
                     class="form-input font-14 flex-grow-1"
                     [(ngModel)]="filterUserSearch"
                     (ngModelChange)="onFilterUser()"
+                    spellcheck="true"
                   />
                 </div>
                 <div class="col-md-5">
@@ -325,6 +331,7 @@
                     nzShowSearch
                     [(ngModel)]="filterUserStatus"
                     (ngModelChange)="onFilterUser()"
+                    spellcheck="true"
                   >
                     <nz-option
                       [nzValue]="'active'"
@@ -462,6 +469,7 @@
                       placeholder="Search By Name"
                       [(ngModel)]="filterAssumptionSearch"
                       (ngModelChange)="filterAssumptions()"
+                      spellcheck="true"
                     />
                   </nz-input-group>
                 </div>
@@ -477,6 +485,7 @@
                     nzShowSearch
                     nzShowArrow
                     class="filter-select"
+                    spellcheck="true"
                   >
                     @for (industry of gs.industryList; track industry) {
                       <nz-option
@@ -498,6 +507,7 @@
                     nzShowSearch
                     nzShowArrow
                     class="filter-select"
+                    spellcheck="true"
                   >
                     @for (geography of gs.geographyList; track geography) {
                       <nz-option
@@ -525,13 +535,12 @@
                       (nzCheckedChange)="onAllAssumptionChecked(i, $event)"
                       [nzDisabled]="isView"
                     ></th>
-                    <th>Sr. No.</th>
-                    <th>Industry</th>
-                    <th>Geography</th>
-                    <th>Assumptions</th>
-                    <th>UoM</th>
-                    <th>Value</th>
-                    <!--                    <th></th>-->
+                    <th> Sr. No. </th>
+                    <th> Industry </th>
+                    <th> Geography </th>
+                    <th> Assumptions </th>
+                    <th> UoM </th>
+                    <th> Value </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -564,7 +573,19 @@
                       </td>
                       <td>{{ item?.name ?? "-" }}</td>
                       <td>{{ (item?.uom?.name | uppercase) ?? "-" }}</td>
-                      <td>{{ (item?.value | number: "1.0-2") ?? "-" }}</td>
+                      @if(setOfCheckedId[i].has(item.id)) {
+                        <td
+                          class="cursor-pointer"
+                          (click)="onOpenEditAssumptionModal(item)"
+                        >
+                          {{ (item?.value | number: "1.0-2") ?? "-" }}
+                        </td>
+                      } @else {
+                        <td
+                          nz-tooltip
+                          nzTooltipTitle="Cannot edit unchecked assumptions!"
+                        > {{ (item?.value | number: "1.0-2") ?? "-" }} </td>
+                      }
                     </tr>
                   }
                 </tbody>
@@ -627,6 +648,7 @@
                         [nzShowArrow]="true"
                         [nzDisabled]="data.disabled"
                         (ngModelChange)="onFilterValueDrivers()"
+                        spellcheck="true"
                       >
                         @for (item of data?.industry; track item) {
                           <nz-option
@@ -652,6 +674,7 @@
                         [nzShowArrow]="true"
                         [nzDisabled]="data.disabled"
                         (ngModelChange)="onFilterValueDrivers()"
+                        spellcheck="true"
                       >
                         @for (item of data?.geography; track item) {
                           <nz-option
@@ -692,6 +715,7 @@
                                 valueDriverSearchInput.value
                               )
                             "
+                            spellcheck="true"
                           />
                         </div>
                       </div>
@@ -862,6 +886,7 @@
                   placeholder="Enter Name"
                   formControlName="name"
                   class="form-input"
+                  spellcheck="true"
                 />
                 <ng-template let-control #nameError>
                   <ng-container *ngIf="control?.hasError('required')">
@@ -886,6 +911,7 @@
                   nzAllowClear
                   class="form-select"
                   formControlName="role"
+                  spellcheck="true"
                 >
                   <nz-option nzLabel="User" nzValue="normal_user"></nz-option>
                   <nz-option nzLabel="Manager" nzValue="manager"></nz-option>
@@ -940,6 +966,7 @@
                   placeholder="Enter Email ID"
                   formControlName="email"
                   class="form-input"
+                  spellcheck="true"
                 />
                 <ng-template let-control #emailError>
                   <ng-container *ngIf="control?.hasError('required')">
@@ -965,6 +992,61 @@
           </div>
         </div>
       </form>
+    </ng-container>
+  </nz-modal>
+
+  <!-- Edit Assumption Modal -->
+  <nz-modal
+    [(nzVisible)]="isEditAssumptionModal"
+    [nzWidth]="450"
+    [nzFooter]="null"
+    (nzOnCancel)="onModalClose()"
+    [nzTitle]="assumptionName"
+    nzCentered
+    nzClosable
+    nzMaskClosable
+  >
+    <ng-container *nzModalContent>
+      <nz-spin [nzSpinning]="isSavingAssumption">
+        <form [formGroup]="addEditAssumptionForm" (ngSubmit)="onSaveAssumption()">
+          <p class="font-16 font-500 text-primary">Current Value:</p>
+          <p class="font-14 font-400">
+            {{ currentAssumption?.value ?? "-" }}
+          </p>
+          <nz-form-label class="mt-4"> New Value </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="valueError">
+              <input
+                nz-input
+                type="number"
+                class="form-input"
+                placeholder="Enter Value"
+                formControlName="value"
+              />
+              <ng-template #valueError let-control>
+                @if (control?.hasError("required")) {
+                  Value is required.
+                }
+                @if (control?.hasError("pattern") || control?.hasError("min")) {
+                  Invalid value.
+                }
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+
+          <div class="d-flex justify-content-end col-gap-12 row-gap-8 flex-wrap">
+            <button
+              nz-button
+              type="button"
+              class="form-secondary-btn"
+              (click)="onModalClose()"
+            >
+              Cancel
+            </button>
+            <button nz-button class="form-primary-btn">Save</button>
+          </div>
+        </form>
+      </nz-spin>
     </ng-container>
   </nz-modal>
 </section>

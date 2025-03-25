@@ -1,21 +1,26 @@
 <nz-spin [nzSpinning]="isSaving">
-  <nz-card nzHoverable nzBorderless id="document-value-drivers" [nzLoading]="isLoading">
+  <nz-card
+    nzHoverable
+    nzBorderless
+    id="document-value-drivers"
+    [nzLoading]="isLoading"
+  >
     <div class="switch-btns">
       <div class="btn-container">
-      <span
-        [class.active]="!isAnnual"
-        class="cursor-pointer steady-state"
-        (click)="isAnnual = false"
-      >
-        <span class="btn-text">Steady State</span>
-      </span>
+        <span
+          [class.active]="!isAnnual"
+          class="cursor-pointer steady-state"
+          (click)="isAnnual = false"
+        >
+          <span class="btn-text">Steady State</span>
+        </span>
         <span
           [class.active]="isAnnual"
           class="cursor-pointer business-value"
           (click)="isAnnual = true"
         >
-        <span class="btn-text">Total Business Value</span>
-      </span>
+          <span class="btn-text">Total Business Value</span>
+        </span>
       </div>
     </div>
 
@@ -26,10 +31,10 @@
           [class.active]="valueDriverTabIndex === i"
           (click)="valueDriverTabIndex = i"
         >
-          @if(data?.product_name === 'all_products') {
-            {{ data?.product_name?.split('_')?.join(' ') | titlecase }}
+          @if (data?.product_name === "all_products") {
+            {{ data?.product_name?.split("_")?.join(" ") | titlecase }}
           } @else {
-            {{ (data?.product_name) ?? '-' }}
+            {{ data?.product_name ?? "-" }}
           }
         </button>
         @if (data?.value_driver_categories?.length > 0) {}
@@ -49,10 +54,10 @@
             class="mt-4"
           >
             @for (
-                item of displayValueDrivers[i]?.categories;
+              item of displayValueDrivers[i]?.categories;
               track item;
               let j = $index
-              ) {
+            ) {
               <nz-collapse-panel
                 [nzHeader]="item?.client_value_driver_category_master?.name"
                 [nzActive]="true"
@@ -60,21 +65,24 @@
               >
                 <div class="bordered-table-container">
                   <p class="font-16 font-400">
-                    Total: {{ documentService?.documentDetails?.currency ?? "-" }}
+                    Total:
+                    {{ documentService?.documentDetails?.currency ?? "-" }}
                     {{
                       isAnnual
                         ? ((item?.client_value_driver_category_master
                             ?.total_component_annual_value | number: "1.0-2") ??
                           "-")
                         : ((item?.client_value_driver_category_master
-                          ?.total_component_steady_state_value
-                          | number: "1.0-2") ?? "-")
+                            ?.total_component_steady_state_value
+                            | number: "1.0-2") ?? "-")
                     }}
                   </p>
 
                   <hr />
 
-                  <div class="row justify-content-between align-items-center row-gap-12">
+                  <div
+                    class="row justify-content-between align-items-center row-gap-12"
+                  >
                     <div class="col-md-4 col-xl-3">
                       <input
                         #valueDriverSearchInput
@@ -83,17 +91,20 @@
                         placeholder="Search by Value Drivers"
                         class="form-input"
                         (input)="
-                        searchValueDriver(i, j, valueDriverSearchInput.value)
-                      "
+                          searchValueDriver(i, j, valueDriverSearchInput.value)
+                        "
+                        spellcheck="true"
                       />
                     </div>
-                    @if(!documentService.isView) {
+                    @if (!documentService.isView) {
                       <div class="col-auto">
                         <button
                           nz-button
                           nzType="primary"
                           (click)="onClickAddValueDriver(i, j)"
-                        > + Add Value Driver </button>
+                        >
+                          + Add Value Driver
+                        </button>
                       </div>
                     }
                   </div>
@@ -102,48 +113,49 @@
                 <nz-table
                   #valueDriverComponentTable
                   [nzData]="
-                  item?.client_value_driver_category_master?.displayComponents
-                "
+                    item?.client_value_driver_category_master?.displayComponents
+                  "
                   [nzShowPagination]="false"
                   class="view-table"
                   [nzScroll]="{ x: '640px' }"
                 >
                   <thead>
-                  <tr>
-                    <th nzWidth="8em" class="text-center">Sr. No.</th>
-                    <th nzWidth="20em">Value Drivers Components</th>
-                    <th nzWidth="12em" class="text-center">
-                      Business Value <br>
-                      (In {{ documentService?.documentDetails?.currency ?? "-" }})
-                    </th>
-                    <th nzWidth="14em" class="text-center">
-                      Operational Benefit
-                    </th>
-                    <th nzWidth="140px" class="text-center">
-                      Select
-                      <nz-switch
-                        [ngModel]="checkAllSelection(i, j)"
-                        (ngModelChange)="postSaveAllComponents(i, j, $event)"
-                        [nzDisabled]="documentService.isView"
-                      ></nz-switch>
-                    </th>
-                  </tr>
+                    <tr>
+                      <th nzWidth="8em" class="text-center">Sr. No.</th>
+                      <th nzWidth="20em">Value Drivers Components</th>
+                      <th nzWidth="12em" class="text-center">
+                        Business Value <br />
+                        (In
+                        {{ documentService?.documentDetails?.currency ?? "-" }})
+                      </th>
+                      <th nzWidth="14em" class="text-center">
+                        Operational Benefit
+                      </th>
+                      <th nzWidth="140px" class="text-center">
+                        Select
+                        <nz-switch
+                          [ngModel]="checkAllSelection(i, j)"
+                          (ngModelChange)="postSaveAllComponents(i, j, $event)"
+                          [nzDisabled]="documentService.isView"
+                        ></nz-switch>
+                      </th>
+                    </tr>
                   </thead>
                   <tbody>
                     @for (
-                        component of item?.client_value_driver_category_master
-                      ?.displayComponents;
+                      component of item?.client_value_driver_category_master
+                        ?.displayComponents;
                       track component;
                       let k = $index
-                      ) {
+                    ) {
                       <tr
                         [class.colored-tr]="k % 2 != 0"
                         [class.last-tr]="
-                        k ===
-                        item?.client_value_driver_category_master
-                          ?.displayComponents?.length -
-                          1
-                      "
+                          k ===
+                          item?.client_value_driver_category_master
+                            ?.displayComponents?.length -
+                            1
+                        "
                       >
                         <td class="text-center">{{ k + 1 }}</td>
                         <td>
@@ -151,29 +163,42 @@
                           <span
                             nz-icon
                             class="font-14"
-                            [class]="checkSelection(i, j, k) ? 'text-primary cursor-pointer' : 'text-be cursor-not-allowed'"
-                            (click)="checkSelection(i, j, k) ? onViewClientComponent(i, j, k) : null"
+                            [class]="
+                              checkSelection(i, j, k)
+                                ? 'text-primary cursor-pointer'
+                                : 'text-be cursor-not-allowed'
+                            "
+                            (click)="
+                              checkSelection(i, j, k)
+                                ? onViewClientComponent(i, j, k)
+                                : null
+                            "
                           >
-                          <svg
-                            viewBox="0 0 14 15"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <circle cx="7" cy="7.70312" r="7" fill="currentColor" />
-                            <path
-                              d="M4.1929 4.29368L4.04171 5.28033L7.95747 5.83757L3.10826 9.49691L3.71062 10.2951L8.55983 6.63579L8.01127 10.5406L9.01178 10.6795L9.79523 5.07713L4.1929 4.29368Z"
-                              fill="white"
-                            />
-                          </svg>
-                        </span>
+                            <svg
+                              viewBox="0 0 14 15"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <circle
+                                cx="7"
+                                cy="7.70312"
+                                r="7"
+                                fill="currentColor"
+                              />
+                              <path
+                                d="M4.1929 4.29368L4.04171 5.28033L7.95747 5.83757L3.10826 9.49691L3.71062 10.2951L8.55983 6.63579L8.01127 10.5406L9.01178 10.6795L9.79523 5.07713L4.1929 4.29368Z"
+                                fill="white"
+                              />
+                            </svg>
+                          </span>
                         </td>
                         <td class="text-center">
                           {{
                             isAnnual
                               ? ((component?.component_annual_value
-                                | number: "1.0-2") ?? "-")
+                                  | number: "1.0-2") ?? "-")
                               : ((component?.component_steady_state_value
-                                | number: "1.0-2") ?? "-")
+                                  | number: "1.0-2") ?? "-")
                           }}
                         </td>
                         <td class="text-center">
@@ -182,16 +207,16 @@
                               "%"
                             )
                               ? component?.component_operational_benefit
-                              : component?.component_operational_benefit + "%") ??
-                            "-"
+                              : component?.component_operational_benefit +
+                                "%") ?? "-"
                           }}
                         </td>
                         <td class="text-center">
                           <nz-switch
                             [ngModel]="checkSelection(i, j, k)"
                             (ngModelChange)="
-                            postSaveValueDriverComponent(i, j, k, $event)
-                          "
+                              postSaveValueDriverComponent(i, j, k, $event)
+                            "
                             [nzDisabled]="documentService.isView"
                           ></nz-switch>
                         </td>

@@ -26,6 +26,7 @@
               placeholder="Enter Name"
               class="form-input"
               formControlName="name"
+              spellcheck="true"
             />
           </nz-form-control>
           <ng-template #nameError let-control>
@@ -48,6 +49,7 @@
               nzPlaceHolder="Select UoM"
               class="form-select"
               formControlName="uom"
+              spellcheck="true"
             >
               @for(unit of gs.units; track unit) {
                 <nz-option
@@ -77,6 +79,7 @@
               placeholder="Enter Value"
               class="form-input"
               formControlName="value"
+              spellcheck="true"
             />
           </nz-form-control>
           <ng-template #valueError let-control>
@@ -107,6 +110,7 @@
               formControlName="industry"
               (nzOpenChange)="showAddIndustryInput = false"
               [nzDropdownRender]="dropdownRender"
+              spellcheck="true"
             >
               @for(industry of gs.industryList; track industry) {
                 <nz-option
@@ -135,6 +139,7 @@
                       (input)="onIndustryInputChange($event)"
                       placeholder="Enter new industry"
                       class="new-industry-input"
+                      spellcheck="true"
                     />
                     <div class="">
                       <button nz-button nzType="primary" (click)="postAddIndustry()">
@@ -176,6 +181,7 @@
               nzPlaceHolder="Choose Product"
               class="form-select"
               formControlName="product"
+              spellcheck="true"
             >
               @for(product of gs.productList; track product) {
                 <nz-option
@@ -210,6 +216,7 @@
               formControlName="geography"
               (nzOpenChange)="showAddGeographyInput = false"
               [nzDropdownRender]="geographyDropdownRender"
+              spellcheck="true"
             >
               @for(geography of gs.geographyList; track geography) {
                 <nz-option
@@ -238,6 +245,7 @@
                       (input)="onGeographyInputChange($event)"
                       placeholder="Enter new geography"
                       class="new-industry-input"
+                      spellcheck="true"
                     />
                     <div class="">
                       <button nz-button nzType="primary" (click)="postAddGeography()">
