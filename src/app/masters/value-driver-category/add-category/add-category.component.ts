@@ -12,6 +12,7 @@ import { HttpService } from '../../../shared/services/http.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { Router } from '@angular/router';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-add-category',
@@ -24,6 +25,7 @@ export class AddCategoryComponent implements OnInit {
   private readonly message = inject(NzMessageService);
   protected readonly gs = inject(GlobalService);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
   private readonly masterApiPaths = new MastersApiPaths();
@@ -47,6 +49,7 @@ export class AddCategoryComponent implements OnInit {
     this.gs.gOptions = [];
 
     this.getLists();
+    this.title.setTitle('Create Value Driver Category: Wingman');
   }
 
   // Create Form

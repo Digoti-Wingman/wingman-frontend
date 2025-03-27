@@ -2,20 +2,20 @@
   <form [formGroup]="addCategoryForm" (ngSubmit)="onSubmitForm(false)">
     <div class="row">
       <!-- ID -->
-<!--      <div class="col-md-6">-->
-<!--        <nz-form-label nzNoColon> ID Number </nz-form-label>-->
-<!--        <nz-form-item>-->
-<!--          <nz-form-control>-->
-<!--            <input-->
-<!--              nz-input-->
-<!--              type="text"-->
-<!--              placeholder="#ID"-->
-<!--              class="form-input"-->
-<!--              formControlName="id"-->
-<!--            />-->
-<!--          </nz-form-control>-->
-<!--        </nz-form-item>-->
-<!--      </div>-->
+      <!--      <div class="col-md-6">-->
+      <!--        <nz-form-label nzNoColon> ID Number </nz-form-label>-->
+      <!--        <nz-form-item>-->
+      <!--          <nz-form-control>-->
+      <!--            <input-->
+      <!--              nz-input-->
+      <!--              type="text"-->
+      <!--              placeholder="#ID"-->
+      <!--              class="form-input"-->
+      <!--              formControlName="id"-->
+      <!--            />-->
+      <!--          </nz-form-control>-->
+      <!--        </nz-form-item>-->
+      <!--      </div>-->
 
       <div class="col-12"></div>
 
@@ -30,6 +30,7 @@
               placeholder="Enter Value Driver Category"
               class="form-input"
               formControlName="name"
+              spellcheck="true"
             />
           </nz-form-control>
         </nz-form-item>
@@ -38,32 +39,32 @@
       <div class="col-12"></div>
 
       <!-- Industry -->
-<!--      <div class="col-md-5">-->
-<!--        <nz-form-label nzNoColon> Industry </nz-form-label>-->
-<!--        <nz-form-item>-->
-<!--          <nz-form-control [nzErrorTip]="industryError">-->
-<!--            <nz-select-->
-<!--              formControlName="industry"-->
-<!--              nzMode="multiple"-->
-<!--              [nzMaxTagCount]="1"-->
-<!--              nzPlaceHolder="Select Industry"-->
-<!--              class="form-select"-->
-<!--              nzAllowClear-->
-<!--              nzShowArrow-->
-<!--              nzShowSearch-->
-<!--            >-->
-<!--              @for(industry of gs.industryList; track industry) {-->
-<!--                <nz-option [nzLabel]="industry?.name" [nzValue]="industry?.industry_id"></nz-option>-->
-<!--              }-->
-<!--            </nz-select>-->
-<!--          </nz-form-control>-->
-<!--          <ng-template #industryError let-control>-->
-<!--            <ng-container *ngIf="control?.hasError('required')">-->
-<!--              Industry is required.-->
-<!--            </ng-container>-->
-<!--          </ng-template>-->
-<!--        </nz-form-item>-->
-<!--      </div>-->
+      <!--      <div class="col-md-5">-->
+      <!--        <nz-form-label nzNoColon> Industry </nz-form-label>-->
+      <!--        <nz-form-item>-->
+      <!--          <nz-form-control [nzErrorTip]="industryError">-->
+      <!--            <nz-select-->
+      <!--              formControlName="industry"-->
+      <!--              nzMode="multiple"-->
+      <!--              [nzMaxTagCount]="1"-->
+      <!--              nzPlaceHolder="Select Industry"-->
+      <!--              class="form-select"-->
+      <!--              nzAllowClear-->
+      <!--              nzShowArrow-->
+      <!--              nzShowSearch-->
+      <!--            >-->
+      <!--              @for(industry of gs.industryList; track industry) {-->
+      <!--                <nz-option [nzLabel]="industry?.name" [nzValue]="industry?.industry_id"></nz-option>-->
+      <!--              }-->
+      <!--            </nz-select>-->
+      <!--          </nz-form-control>-->
+      <!--          <ng-template #industryError let-control>-->
+      <!--            <ng-container *ngIf="control?.hasError('required')">-->
+      <!--              Industry is required.-->
+      <!--            </ng-container>-->
+      <!--          </ng-template>-->
+      <!--        </nz-form-item>-->
+      <!--      </div>-->
 
       <div class="col-12"></div>
 
@@ -79,9 +80,13 @@
               nzAllowClear
               nzShowArrow
               nzShowSearch
+              spellcheck="true"
             >
-              @for(product of gs.productList; track product) {
-                <nz-option [nzLabel]="product?.name" [nzValue]="product?.product_id"></nz-option>
+              @for (product of gs.productList; track product) {
+                <nz-option
+                  [nzLabel]="product?.name"
+                  [nzValue]="product?.product_id"
+                ></nz-option>
               }
             </nz-select>
           </nz-form-control>
@@ -96,41 +101,37 @@
       <div class="col-12"></div>
 
       <!-- Geography -->
-<!--      <div class="col-md-5">-->
-<!--        <nz-form-label nzNoColon> Geography </nz-form-label>-->
-<!--        <nz-form-item>-->
-<!--          <nz-form-control [nzErrorTip]="geographyError">-->
-<!--            <nz-select-->
-<!--              formControlName="geography"-->
-<!--              nzMode="multiple"-->
-<!--              [nzMaxTagCount]="1"-->
-<!--              nzPlaceHolder="Select Geography"-->
-<!--              class="form-select"-->
-<!--              nzAllowClear-->
-<!--              nzShowArrow-->
-<!--              nzShowSearch-->
-<!--            >-->
-<!--              @for(geography of gs.geographyList; track geography) {-->
-<!--                <nz-option [nzLabel]="geography?.name" [nzValue]="geography?.geography_id"></nz-option>-->
-<!--              }-->
-<!--            </nz-select>-->
-<!--          </nz-form-control>-->
-<!--          <ng-template #geographyError let-control>-->
-<!--            <ng-container *ngIf="control?.hasError('required')">-->
-<!--              Geography is required.-->
-<!--            </ng-container>-->
-<!--          </ng-template>-->
-<!--        </nz-form-item>-->
-<!--      </div>-->
+      <!--      <div class="col-md-5">-->
+      <!--        <nz-form-label nzNoColon> Geography </nz-form-label>-->
+      <!--        <nz-form-item>-->
+      <!--          <nz-form-control [nzErrorTip]="geographyError">-->
+      <!--            <nz-select-->
+      <!--              formControlName="geography"-->
+      <!--              nzMode="multiple"-->
+      <!--              [nzMaxTagCount]="1"-->
+      <!--              nzPlaceHolder="Select Geography"-->
+      <!--              class="form-select"-->
+      <!--              nzAllowClear-->
+      <!--              nzShowArrow-->
+      <!--              nzShowSearch-->
+      <!--            >-->
+      <!--              @for(geography of gs.geographyList; track geography) {-->
+      <!--                <nz-option [nzLabel]="geography?.name" [nzValue]="geography?.geography_id"></nz-option>-->
+      <!--              }-->
+      <!--            </nz-select>-->
+      <!--          </nz-form-control>-->
+      <!--          <ng-template #geographyError let-control>-->
+      <!--            <ng-container *ngIf="control?.hasError('required')">-->
+      <!--              Geography is required.-->
+      <!--            </ng-container>-->
+      <!--          </ng-template>-->
+      <!--        </nz-form-item>-->
+      <!--      </div>-->
 
       <!-- Form Buttons -->
       <div class="col-md-12">
         <div class="d-flex justify-content-end">
-          <button
-            nz-button
-            nzType="primary"
-            class="form-primary-btn"
-          >
+          <button nz-button nzType="primary" class="form-primary-btn">
             Save
           </button>
         </div>

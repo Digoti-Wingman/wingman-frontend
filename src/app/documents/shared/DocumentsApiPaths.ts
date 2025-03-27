@@ -21,4 +21,5 @@ export const documentsApiPaths = {
   clientUserList: 'client-users-details-list',
   manageCollaborators: 'manage-collaborators',
   transferOwnership: 'document-transfer-ownership',
+  documentCreatePPT: 'document-ppt'
 };

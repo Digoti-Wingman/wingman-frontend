@@ -19,6 +19,7 @@ import {
 import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths';
 import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
 import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
+import {Title} from '@angular/platform-browser';
 
 interface Metric {
   id: string;
@@ -37,6 +38,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
   private readonly message = inject(NzMessageService);
+  private readonly title = inject(Title);
 
   globalRoutes = new RoutePaths();
   private readonly masterApiPaths = new MastersApiPaths();
@@ -268,6 +270,7 @@ export class ViewCategoryComponentComponent implements OnInit, OnDestroy {
 
     // this.getLists();
     this.onChangePhase(7);
+    this.title.setTitle('View Value Driver: Wingman');
   }
 
   valueDriverComponentDetails: any;

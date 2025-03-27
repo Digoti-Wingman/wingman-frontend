@@ -50,11 +50,11 @@
                   <nz-form-control [nzErrorTip]="emailError">
                     <input
                       placeholder="Enter your email"
-                      nzAllowClear
                       nz-input
                       type="text"
                       class="login-form-input"
                       formControlName="email"
+                      spellcheck="true"
                     />
                     <ng-template #emailError let-control>
                       <ng-container *ngIf="control.hasError('required')">
@@ -82,10 +82,10 @@
                     >
                       <input
                         placeholder="Enter your password"
-                        nzAllowClear
                         nz-input
                         [type]="show_pass ? 'text' : 'password'"
                         formControlName="password"
+                        spellcheck="true"
                       />
                     </nz-input-group>
                     <ng-template #passwordError let-control>
@@ -183,6 +183,7 @@
                           placeholder="Enter your email"
                           type="text"
                           formControlName="email"
+                          spellcheck="true"
                         />
                       </nz-input-group>
                       <ng-template #emailError let-control>

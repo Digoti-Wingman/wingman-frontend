@@ -16,6 +16,7 @@
           placeholder="Search by Assumption"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter(filterSearch)"
+          spellcheck="true"
         />
       </nz-input-group>
       <ng-template #suffixIconSearch>
@@ -32,6 +33,7 @@
         (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
+        spellcheck="true"
       >
         <nz-option
           *ngFor="let product of gs.productList"
@@ -51,6 +53,7 @@
         (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
+        spellcheck="true"
       >
         <nz-option
           *ngFor="let industry of gs.industryList"
@@ -70,6 +73,7 @@
         (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
+        spellcheck="true"
       >
         <nz-option
           *ngFor="let geography of gs.geographyList"
@@ -87,6 +91,7 @@
         (ngModelChange)="onFilter(filterSearch)"
         nzAllowClear
         nzShowSearch
+        spellcheck="true"
       >
         <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
         <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
@@ -127,7 +132,10 @@
           <td>{{ data?.name ?? "-" }}</td>
           <td>{{ (data?.uom?.name | uppercase) ?? "-" }}</td>
           <td>
-            {{ (data?.value | number: '1.0-2') + (data?.uom?.name === "%" ? "%" : "") ?? "-" }}
+            {{
+              (data?.value | number: "1.0-2") +
+                (data?.uom?.name === "%" ? "%" : "") ?? "-"
+            }}
           </td>
           <td
             [ngClass]="{ 'text-underline': data?.product_details?.length > 0 }"

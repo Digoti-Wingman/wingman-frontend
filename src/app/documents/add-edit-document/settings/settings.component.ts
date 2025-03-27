@@ -13,6 +13,7 @@ import { RoutePaths } from '../../../shared/RoutePaths';
 import {
   DeleteConfirmationComponent
 } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
+import {documentRoutePaths} from '../../shared/DocumentRoutePaths';
 
 @Component({
   selector: 'app-settings',
@@ -36,6 +37,7 @@ export class SettingsComponent implements OnInit {
   documentId!: number;
   clientAdminId!: number;
   isClientAdmin: boolean = false;
+  isView: boolean = false;
 
   ngOnInit() {
     this.getUserList();
@@ -46,6 +48,14 @@ export class SettingsComponent implements OnInit {
         this.isClientAdmin = true;
       } else {
         this.documentId = +route['id'];
+      }
+
+      if(
+        this.router.url.includes(clientAdminRoutePaths.viewDocument) ||
+        this.router.url.includes(documentRoutePaths.viewDocument)
+      ) {
+        this.isView = true;
+        this.financialSettingsForm.disable();
       }
     });
 

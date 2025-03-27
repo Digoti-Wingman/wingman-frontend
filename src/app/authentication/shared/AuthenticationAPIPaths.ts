@@ -4,4 +4,5 @@ export const authenticationApiPaths = {
   reset_password: 'auth/password-reset/',
   resend_otp: 'auth/resend-otp/',
   password_verify: 'auth/password-reset-verify/',
+  change_password: 'auth/change-password/',
 }

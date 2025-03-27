@@ -5,9 +5,10 @@
         <input
           type="text"
           nz-input
-          placeholder="Search by Document Name"
+          placeholder="Search by Account or Document Name"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter()"
+          spellcheck="true"
         />
       </nz-input-group>
       <ng-template #suffixIconSearch>
@@ -120,7 +121,10 @@
                   @if (
                     data?.self || isClientAdmin || data?.write_collaborators
                   ) {
-                    <li nz-menu-item (click)="onClickEdit(data?.id)">View</li>
+                    <li
+                      nz-menu-item
+                      (click)="onClickEdit(data?.id)"
+                    >View</li>
                   }
                   @if (data?.self || isClientAdmin) {
                     <li nz-menu-item (click)="onClickDelete(data)">Delete</li>

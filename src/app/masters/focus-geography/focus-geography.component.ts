@@ -10,6 +10,7 @@ import { HttpService } from '../../shared/services/http.service';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-focus-geography',
@@ -22,6 +23,7 @@ export class FocusGeographyComponent implements OnInit {
   private readonly modal = inject(NzModalService);
   private readonly gs = inject(GlobalService);
   private readonly fb = inject(FormBuilder);
+  private readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly focusGeographyRoute = focusGeographyRoute;
@@ -69,6 +71,8 @@ export class FocusGeographyComponent implements OnInit {
         function: () => this.onOpenModal('add', {}),
       },
     ];
+
+    this.title.setTitle('Focus Geography: Wingman');
     this.getFocusGeographyList();
   }
 

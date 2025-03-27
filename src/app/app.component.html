@@ -36,24 +36,41 @@
       >
         @for (item of sideNav; track item) {
           @if (
-            item.accessName && gs?.userDetails?.access_modules[item.accessName]
+            (item.accessName && gs?.userDetails?.access_modules[item.accessName]) || item.isAlwaysVisible
           ) {
             @if (item?.submenu?.length === 0) {
-              <li
-                nz-menu-item
-                nzMatchRouter
-                [routerLink]="['/' + item?.routerLink]"
-                routerLinkActive="router-link-active"
-                class="nav-link"
-                [class.ml-0]="isCollapsed"
-              >
-                <img
-                  [src]="'assets/sidenav/' + item.icon"
-                  alt="icon"
-                  class="nav-icon mr-2"
-                />
-                <span>{{ item.title }}</span>
-              </li>
+              @if(!item.function) {
+                <li
+                  nz-menu-item
+                  nzMatchRouter
+                  [routerLink]="['/' + item?.routerLink]"
+                  routerLinkActive="router-link-active"
+                  class="nav-link"
+                  [class.ml-0]="isCollapsed"
+                >
+                  <img
+                    [src]="'assets/sidenav/' + item.icon"
+                    alt="icon"
+                    class="nav-icon mr-2"
+                  />
+                  <span>{{ item.title }}</span>
+                </li>
+              } @else {
+                <li
+                    nz-menu-item
+                    nzMatchRouter
+                    (click)="item.function()"
+                    class="nav-link"
+                    [class.ml-0]="isCollapsed"
+                  >
+                    <img
+                      [src]="'assets/sidenav/' + item.icon"
+                      alt="icon"
+                      class="nav-icon mr-2"
+                    />
+                    <span>{{ item.title }}</span>
+                  </li>
+              }
             } @else {
               <li
                 nz-submenu
@@ -122,13 +139,17 @@
           <!--            <span nz-icon nzType="search" class="font-20 text-be"></span>-->
           <!--          </ng-template>-->
         </div>
-        <div class="d-flex align-items-center mr-3">
-          <!--          <img src="assets/icons/bell.svg" height="24" alt="bell" class="mr-3" />-->
+        <div
+          class="d-flex align-items-center mr-3"
+          nz-dropdown
+          [nzDropdownMenu]="menu"
+        >
           <nz-avatar
             nzIcon="user"
             nzSrc="//zos.alipayobjects.com/rmsportal/ODTLcjxAfvqbxHnVXCYX.png"
             class="text-primary mr-2"
           ></nz-avatar>
+
           <div class="line-height-normal d-sm-block d-xs-none">
             <p class="font-16 font-500 text-dark-primary">
               {{ gs.userDetails?.username ?? "-" }}
@@ -137,6 +158,13 @@
               {{ gs.userDetails?.email ?? "-" }}
             </p>
           </div>
+
+          <nz-dropdown-menu #menu="nzDropdownMenu" >
+            <ul nz-menu class="table-dropdown-menu">
+              <li nz-menu-item (click)="onClickChangePassword()">Change Password</li>
+              <li nz-menu-item (click)="onLogout()">Logout</li>
+            </ul>
+          </nz-dropdown-menu>
         </div>
       </nz-header>
       <nz-content class="overflow-auto">
@@ -148,3 +176,191 @@
     </nz-layout>
   </nz-layout>
 }
+
+<nz-modal
+  nzTitle="Disclaimer"
+  [nzWidth]="620"
+  [nzFooter]="null"
+  [(nzVisible)]="isEditDisclaimerModal"
+  (nzOnCancel)="onModalClose()"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <p class="blue-note">
+      Note: The disclaimer text you enter here will be automatically added
+      to the PowerPoint presentation generated.
+    </p>
+
+    <form [formGroup]="disclaimerForm" (ngSubmit)="onSaveDisclaimer()">
+      <div class="row mt-3">
+        <div class="col-12">
+          <quill-editor
+            format="object"
+            formControlName="disclaimer"
+            class="w-100"
+            placeholder="Enter Disclaimer"
+          ></quill-editor>
+        </div>
+
+        <div class="col-12 d-flex col-gap-8 justify-content-end mt-3">
+          <button nz-button class="form-secondary-btn" type="button" (click)="onModalClose()"> Cancel </button>
+          <button nz-button class="form-primary-btn" type="submit"> Save </button>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  nzTitle="Change Password"
+  [nzWidth]="480"
+  [nzFooter]="null"
+  [(nzVisible)]="isChangePasswordModalVisible"
+  (nzOnCancel)="onModalClose()"
+  nzCentered
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="changePasswordForm" (ngSubmit)="onChangePassword()">
+      <div class="row">
+        <div class="col-12">
+          <nz-form-label>Current Password</nz-form-label>
+          <nz-form-item>
+            <nz-form-control>
+              <nz-input-group
+                [nzSuffix]="currentIconEyeNew"
+                class="login-form-input"
+              >
+                <input
+                  placeholder="Enter current password"
+                  nz-input
+                  [type]="showOldPassword ? 'text' : 'password'"
+                  formControlName="oldPassword"
+                />
+              </nz-input-group>
+              <ng-template #currentIconEyeNew>
+                <span
+                  *ngIf="showOldPassword"
+                  (click)="showOldPassword = !showOldPassword"
+                  nz-icon
+                  nzType="eye"
+                  nzTheme="outline"
+                  class="text-secondary cursor-pointer"
+                ></span>
+                <span
+                  *ngIf="!showOldPassword"
+                  (click)="showOldPassword = !showOldPassword"
+                  nz-icon
+                  nzType="eye-invisible"
+                  nzTheme="outline"
+                  class="text-secondary cursor-pointer"
+                ></span>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label>New Password</nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="passwordError">
+              <nz-input-group
+                [nzSuffix]="suffixIconEyeNew"
+                class="login-form-input"
+              >
+                <input
+                  placeholder="Enter new password"
+                  nz-input
+                  [type]="showNewPassword ? 'text' : 'password'"
+                  formControlName="newPassword"
+                />
+              </nz-input-group>
+              <ng-template #passwordError let-control>
+                <ng-container *ngIf="control.hasError('required')">
+                  Please enter new password
+                </ng-container>
+                <ng-container *ngIf="control.hasError('pattern')">
+                  <p>Password must contain at least 8 characters.</p>
+                  <p>Password must contain at least one number.</p>
+                  <p>Password must contain at least one uppercase letter, and one lowercase character.</p>
+                  <p>Password must contain at least one special character({{ '@$!%*?&#' }}).</p>
+                </ng-container>
+              </ng-template>
+              <ng-template #suffixIconEyeNew>
+                <span
+                  *ngIf="showNewPassword"
+                  (click)="showNewPassword = !showNewPassword"
+                  nz-icon
+                  nzType="eye"
+                  nzTheme="outline"
+                  class="text-secondary cursor-pointer"
+                ></span>
+                <span
+                  *ngIf="!showNewPassword"
+                  (click)="showNewPassword = !showNewPassword"
+                  nz-icon
+                  nzType="eye-invisible"
+                  nzTheme="outline"
+                  class="text-secondary cursor-pointer"
+                ></span>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12">
+          <nz-form-label >Confirm Password</nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="confirmPasswordError">
+              <nz-input-group
+                [nzSuffix]="suffixIconEyeConfirm"
+                class="login-form-input"
+              >
+                <input
+                  placeholder="Enter your password"
+                  nz-input
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  formControlName="confirmPassword"
+                />
+              </nz-input-group>
+              <ng-template #confirmPasswordError let-control>
+                <ng-container *ngIf="control.hasError('required')">
+                  Please enter new password
+                </ng-container>
+              </ng-template>
+              <ng-template #suffixIconEyeConfirm>
+                <span
+                  *ngIf="showConfirmPassword"
+                  (click)="showConfirmPassword = !showConfirmPassword"
+                  nz-icon
+                  nzType="eye"
+                  nzTheme="outline"
+                  class="text-secondary cursor-pointer"
+                ></span>
+                <span
+                  *ngIf="!showConfirmPassword"
+                  (click)="showConfirmPassword = !showConfirmPassword"
+                  nz-icon
+                  nzType="eye-invisible"
+                  nzTheme="outline"
+                  class="text-secondary cursor-pointer"
+                ></span>
+              </ng-template>
+              @if (
+                !changePasswordForm.untouched &&
+                (changePasswordForm.invalid ||
+                  changePasswordForm.value?.newPassword !==
+                  changePasswordForm.value?.confirmPassword)
+                ) {
+                <p class="font-14 font-400 text-error">
+                  Passwords do not match
+                </p>
+              }
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="col-12 d-flex col-gap-8 justify-content-end mt-3">
+          <button nz-button class="form-secondary-btn" type="button" (click)="onModalClose()"> Cancel </button>
+          <button nz-button class="form-primary-btn" type="submit"> Change Password </button>
+        </div>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

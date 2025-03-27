@@ -21,9 +21,10 @@
             <input
               nz-input
               type="text"
-              placeholder="#ID"
+              placeholder="Enter Name"
               class="form-input"
               formControlName="name"
+              spellcheck="true"
             />
           </nz-form-control>
         </nz-form-item>
@@ -41,6 +42,7 @@
               nzAllowClear
               nzShowSearch
               nzShowArrow
+              spellcheck="true"
             >
               <nz-option [nzValue]="true" nzLabel="Active"></nz-option>
               <nz-option [nzValue]="false" nzLabel="Inactive"></nz-option>
@@ -61,6 +63,7 @@
               nzAllowClear
               nzShowSearch
               nzShowArrow
+              spellcheck="true"
             >
               @for (product of gs.productList; track product) {
                 <nz-option
@@ -107,6 +110,7 @@
           class="form-input font-12"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter()"
+          spellcheck="true"
         />
       </div>
       <div class="col-md-7 d-flex justify-content-end mt-md-0 mt-2">

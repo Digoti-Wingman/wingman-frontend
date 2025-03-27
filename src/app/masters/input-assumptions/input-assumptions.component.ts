@@ -9,6 +9,7 @@ import { DeleteConfirmationComponent } from '../../shared/components/delete-conf
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { HttpService } from '../../shared/services/http.service';
 import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-input-assumptions',
@@ -20,6 +21,7 @@ export class InputAssumptionsComponent implements OnInit, OnDestroy {
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
   protected readonly gs = inject(GlobalService);
+  protected readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly inputAssumptionsRoute = inputAssumptionsRoute;
@@ -69,21 +71,8 @@ export class InputAssumptionsComponent implements OnInit, OnDestroy {
       },
     ];
 
+    this.title.setTitle('Input Assumptions: Wingman');
     this.getInputAssumptionsList();
-
-    // this.searchSubject
-    //   .pipe(
-    //     debounceTime(500),
-    //     switchMap((name) => this.filterApi(name)),
-    //   )
-    //   .subscribe({
-    //     next: (res) => {
-    //       console.log(res);
-    //     },
-    //     error: (error) => {
-    //       console.log(error);
-    //     },
-    //   });
   }
 
   getLists() {

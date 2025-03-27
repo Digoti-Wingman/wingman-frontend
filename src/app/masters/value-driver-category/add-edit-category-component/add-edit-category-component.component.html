@@ -20,6 +20,7 @@
               placeholder="Enter Value Driver Component"
               class="form-input"
               formControlName="name"
+              spellcheck="true"
             />
           </nz-form-control>
           <ng-template #nameError let-control>
@@ -146,6 +147,7 @@
               placeholder="Enter challenge heading"
               class="form-input"
               formControlName="challengeHeading"
+              spellcheck="true"
             />
           </nz-form-control>
           <ng-template #challengeHeadingError let-control>
@@ -190,6 +192,7 @@
               placeholder="Enter solution heading"
               class="form-input"
               formControlName="solutionHeading"
+              spellcheck="true"
             />
           </nz-form-control>
           <ng-template #solutionHeadingError let-control>
@@ -541,6 +544,7 @@
                 formControlName="improvementTitle"
                 placeholder="Enter Improvement Value"
                 class="font-14"
+                spellcheck="true"
               />
             </nz-form-control>
             <ng-template #titleError let-control>
@@ -825,6 +829,7 @@
                   class="flex-grow-1 font-14"
                   formControlName="title"
                   placeholder="Enter phasing subcomponent"
+                  spellcheck="true"
                 />
                 <ng-template let-control #phaseTitleError>
                   <ng-container *ngIf="control?.hasError('required')">
@@ -1032,6 +1037,7 @@
                 placeholder="Enter assumption"
                 formControlName="name"
                 class="form-input"
+                spellcheck="true"
               />
               <ng-template #nameError let-control>
                 <ng-container *ngIf="control?.hasError('required')">
@@ -1050,6 +1056,8 @@
                 class="form-select"
                 formControlName="uom"
                 nzShowArrow
+                nzShowSearch
+                spellcheck="true"
               >
                 @if (isDocumentEdit || isDocumentAdd) {
                   @for (option of documentUoMs; track option) {
@@ -1111,6 +1119,7 @@
                   formControlName="industry"
                   nzShowArrow
                   nzShowSearch
+                  spellcheck="true"
                 >
                   <nz-option
                     *ngFor="let industry of gs.industryList"
@@ -1138,6 +1147,7 @@
                   formControlName="product"
                   nzShowArrow
                   nzShowSearch
+                  spellcheck="true"
                 >
                   <nz-option
                     *ngFor="let product of gs.productList"
@@ -1165,6 +1175,7 @@
                   formControlName="geography"
                   nzShowArrow
                   nzShowSearch
+                  spellcheck="true"
                 >
                   <nz-option
                     *ngFor="let geography of gs.geographyList"

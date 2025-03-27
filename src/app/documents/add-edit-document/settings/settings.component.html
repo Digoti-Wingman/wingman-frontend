@@ -2,29 +2,31 @@
   @if (currentMode === undefined) {
     <div class="row row-gap-16">
       @for (setting of settings; track setting; let i = $index) {
-        <div class="col-md-6">
-          <div
-            class="setting-category cursor-pointer"
-            (click)="changeMode(setting?.title)"
-          >
-            <div class="d-flex col-gap-12">
-              <span>
-                <img
-                  [src]="'assets/icons/' + setting?.icon"
-                  [alt]="setting?.icon"
-                />
-              </span>
-              <div class="flex-grow-1">
-                <p class="font-16 font-500 text-secondary">
-                  {{ setting?.title ?? "-" }}
-                </p>
-                <p class="font-12 font-400 text-be">
-                  {{ setting?.description ?? "-" }}
-                </p>
+        @if(!(isView && setting?.title === "Transfer Ownership")) {
+          <div class="col-md-6">
+            <div
+              class="setting-category cursor-pointer"
+              (click)="changeMode(setting?.title)"
+            >
+              <div class="d-flex col-gap-12">
+                <span>
+                  <img
+                    [src]="'assets/icons/' + setting?.icon"
+                    [alt]="setting?.icon"
+                  />
+                </span>
+                <div class="flex-grow-1">
+                  <p class="font-16 font-500 text-secondary">
+                    {{ setting?.title ?? "-" }}
+                  </p>
+                  <p class="font-12 font-400 text-be">
+                    {{ setting?.description ?? "-" }}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        }
       }
     </div>
   }
@@ -57,6 +59,8 @@
                 nzPlaceHolder="Select"
                 [nzAllowClear]="false"
                 formControlName="financialHorizon"
+                nzShowSearch
+                spellcheck="true"
               >
                 <nz-option nzLabel="1 Year" [nzValue]="1"></nz-option>
                 <nz-option nzLabel="2 Years" [nzValue]="2"></nz-option>
@@ -148,9 +152,11 @@
           </nz-form-item>
         </div>
 
-        <div class="col-12 d-flex justify-content-end">
-          <button nz-button nzType="default" class="px-5">Save</button>
-        </div>
+        @if(!isView) {
+          <div class="col-12 d-flex justify-content-end">
+            <button nz-button nzType="default" class="px-5">Save</button>
+          </div>
+        }
       </div>
     </form>
   }
@@ -168,11 +174,13 @@
 
     <hr class="dashed-hr" />
 
-    <div class="d-flex justify-content-end mb-3">
-      <button nz-button class="cancel-btn" (click)="onOpenModal()">
-        + Add Collaborator
-      </button>
-    </div>
+    @if(!isView) {
+      <div class="d-flex justify-content-end mb-3">
+        <button nz-button class="cancel-btn" (click)="onOpenModal()">
+          + Add Collaborator
+        </button>
+      </div>
+    }
 
     <nz-table
       [nzData]="collaborators"
@@ -188,7 +196,9 @@
           <th nzWidth="auto">Collaborator Name</th>
           <th nzWidth="14rem">Email ID</th>
           <th class="text-center" nzWidth="7rem">Role</th>
-          <th class="text-center" nzWidth="4rem"></th>
+          @if(!isView) {
+            <th class="text-center" nzWidth="4rem"></th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -207,16 +217,21 @@
                 nzBorderless
                 [ngModel]="!data?.is_write ? 'viewer' : 'editor'"
                 (ngModelChange)="onChangeCollaboratorStatus(data?.id, $event)"
+                nzShowSearch
+                spellcheck="true"
+                [nzDisabled]="isView"
               >
                 <nz-option nzLabel="Editor" nzValue="editor"></nz-option>
                 <nz-option nzLabel="Viewer" nzValue="viewer"></nz-option>
               </nz-select>
             </td>
-            <td class="text-center">
-              <delete-icon
-                (click)="onClickDeleteCollaborator(data)"
-              ></delete-icon>
-            </td>
+            @if(!isView) {
+              <td class="text-center">
+                <delete-icon
+                  (click)="onClickDeleteCollaborator(data)"
+                ></delete-icon>
+              </td>
+            }
           </tr>
         }
       </tbody>
@@ -273,6 +288,8 @@
             nzPlaceHolder="Select User"
             formControlName="userId"
             [nzAllowClear]="false"
+            nzShowSearch
+            spellcheck="true"
           >
             @for (user of userList; track user; let i = $index) {
               <nz-option
@@ -321,6 +338,9 @@
             nzPlaceHolder="Select User"
             formControlName="userId"
             [nzAllowClear]="false"
+            nzShowArrow
+            nzShowSearch
+            spellcheck="true"
           >
             @for (user of userList; track user; let i = $index) {
               <nz-option

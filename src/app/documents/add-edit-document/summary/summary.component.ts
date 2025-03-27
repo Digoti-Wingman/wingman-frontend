@@ -1,20 +1,24 @@
-import {Component, inject, OnInit, QueryList, ViewChildren,} from '@angular/core';
-import {CategoryScale, Chart, ChartConfiguration} from 'chart.js/auto';
-import ChartDataLabels from 'chartjs-plugin-datalabels';
-import {BaseChartDirective} from 'ng2-charts';
-import {DocumentsService} from '../../shared/services/documents.service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NzMessageService} from 'ng-zorro-antd/message';
-import {HttpService} from '../../../shared/services/http.service';
-import {documentsApiPaths} from '../../shared/DocumentsApiPaths';
-import {clientAdminRoutePaths} from '../../../client-admin/shared/ClientAdminRoutePaths';
-import {FormArray, FormBuilder, Validators} from '@angular/forms';
-import {GlobalService} from '../../../shared/services/global.service';
 import {
-  DeleteConfirmationComponent
-} from '../../../shared/components/delete-confirmation/delete-confirmation.component';
-import {NzModalService} from 'ng-zorro-antd/modal';
-import {HttpParams} from '@angular/common/http';
+  Component,
+  inject,
+  OnInit,
+  QueryList,
+  ViewChildren,
+} from '@angular/core';
+import { CategoryScale, Chart, ChartConfiguration } from 'chart.js/auto';
+import ChartDataLabels from 'chartjs-plugin-datalabels';
+import { BaseChartDirective } from 'ng2-charts';
+import { DocumentsService } from '../../shared/services/documents.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { HttpService } from '../../../shared/services/http.service';
+import { documentsApiPaths } from '../../shared/DocumentsApiPaths';
+import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
+import { FormArray, FormBuilder, Validators } from '@angular/forms';
+import { GlobalService } from '../../../shared/services/global.service';
+import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { HttpParams } from '@angular/common/http';
 
 Chart.register(CategoryScale, ChartDataLabels);
 
@@ -72,7 +76,8 @@ export class SummaryComponent implements OnInit {
           dataset.data = [];
         });
 
-        this.isBenefitRangeApplicable = value?.benefit_range && value?.benefit_range != 0;
+        this.isBenefitRangeApplicable =
+          value?.benefit_range && value?.benefit_range != 0;
 
         for (let i = 1; i <= this.horizonValue; i++) {
           this.horizonArray.push(i);
@@ -216,13 +221,15 @@ export class SummaryComponent implements OnInit {
             (data: any) => data?.name?.toLowerCase() === 'investments',
           )?.values;
 
-          if(this.isBenefitRangeApplicable) {
-            this.barLineChartData.datasets[0].data = res?.table_values?.find(
-              (data: any) => data?.name?.toLowerCase() === 'benefits',
-            )?.values?.map((value: any) => (value?.min + value?.max) / 2);
-            this.barLineChartData.datasets[2].data = res?.table_values?.find(
-              (data: any) => data?.name?.toLowerCase() === 'net benefits',
-            )?.values?.map((value: any) => (value?.min + value?.max) / 2);
+          if (this.isBenefitRangeApplicable) {
+            this.barLineChartData.datasets[0].data = res?.table_values
+              ?.find((data: any) => data?.name?.toLowerCase() === 'benefits')
+              ?.values?.map((value: any) => (value?.min + value?.max) / 2);
+            this.barLineChartData.datasets[2].data = res?.table_values
+              ?.find(
+                (data: any) => data?.name?.toLowerCase() === 'net benefits',
+              )
+              ?.values?.map((value: any) => (value?.min + value?.max) / 2);
           } else {
             this.barLineChartData.datasets[0].data = res?.table_values?.find(
               (data: any) => data?.name?.toLowerCase() === 'benefits',
@@ -299,7 +306,10 @@ export class SummaryComponent implements OnInit {
         'K'
       );
     } else {
-      return `${this.documentService.documentDetails?.currency} ${value < 0 ? '-' : ''}` + absValue;
+      return (
+        `${this.documentService.documentDetails?.currency} ${value < 0 ? '-' : ''}` +
+        absValue
+      );
     }
   }
 
@@ -320,8 +330,8 @@ export class SummaryComponent implements OnInit {
 
     let params = new HttpParams();
 
-    if(this.selectedProducts.length > 0) {
-      this.selectedProducts.forEach(value => {
+    if (this.selectedProducts.length > 0) {
+      this.selectedProducts.forEach((value) => {
         params = params.append('products', value);
       });
     }
@@ -329,7 +339,7 @@ export class SummaryComponent implements OnInit {
     this.http
       .getApi(
         `${documentsApiPaths.documentValueDriverAnalysis}/${this.documentId}/${documentsApiPaths.monetaryAndOperationalBenefits}/`,
-        params
+        params,
       )
       .subscribe({
         next: (res: any) => {
@@ -347,7 +357,7 @@ export class SummaryComponent implements OnInit {
   }
 
   onClickProduct(product: string) {
-    if(this.selectedProducts.includes(product)) {
+    if (this.selectedProducts.includes(product)) {
       this.selectedProducts.splice(this.selectedProducts.indexOf(product), 1);
     } else {
       this.selectedProducts.push(product);
@@ -457,14 +467,14 @@ export class SummaryComponent implements OnInit {
         stacked: true,
         grid: { display: false },
         beginAtZero: true,
-        ticks: { display: false }
+        ticks: { display: false },
       },
       y: {
         stacked: true,
         grid: { display: false },
         beginAtZero: true,
         title: { display: true, text: 'Value drivers' },
-        ticks: { display: false }
+        ticks: { display: false },
       },
     },
     plugins: {
@@ -472,7 +482,9 @@ export class SummaryComponent implements OnInit {
         display: true,
         align: (context: any) => {
           const chart = context.chart;
-          const meta = chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex];
+          const meta = chart.getDatasetMeta(context.datasetIndex).data[
+            context.dataIndex
+          ];
           const barWidth = meta.width;
           const ctx = chart.ctx;
           const defaultFont = chart.options.font
@@ -484,7 +496,9 @@ export class SummaryComponent implements OnInit {
         },
         anchor: (context: any) => {
           const chart = context.chart;
-          const meta = chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex];
+          const meta = chart.getDatasetMeta(context.datasetIndex).data[
+            context.dataIndex
+          ];
           const barWidth = meta.width;
           const ctx = chart.ctx;
           const defaultFont = chart.options.font
@@ -496,7 +510,9 @@ export class SummaryComponent implements OnInit {
         },
         color: (context: any) => {
           const chart = context.chart;
-          const meta = chart.getDatasetMeta(context.datasetIndex).data[context.dataIndex];
+          const meta = chart.getDatasetMeta(context.datasetIndex).data[
+            context.dataIndex
+          ];
           const barWidth = meta.width;
           const ctx = chart.ctx;
           const defaultFont = chart.options.font
@@ -858,6 +874,341 @@ export class SummaryComponent implements OnInit {
     this.isAddEditNonMonetizedCategoryModal = false;
     this.isEditNonMonetizedCategoryModal = false;
     this.addEditNonMonetizedCategoryForm.reset();
+  }
+
+  handleCreateOutput() {
+    this.http
+      .getApi(`${documentsApiPaths.documentCreatePPT}/${this.documentId}/`)
+      .subscribe({
+        next: (res: any) => {
+          const data: any = {};
+          data.account_name = res?.data?.document_details?.account_name;
+          data.document_name = res?.data?.document_details?.document_name;
+          data.disclaimer = res?.data?.document_details?.content_description;
+          data.strategic_objectives =
+            res?.data?.opportunity_overview?.objectives;
+          data.challenges = res?.data?.opportunity_overview?.challenges;
+          data.solution_capabilities =
+            res?.data?.opportunity_overview?.solution_capabilities;
+
+          const all_products = JSON.parse(
+            JSON.stringify(
+              res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.find(
+                (item: any) => item?.product_name === 'all_products',
+              ),
+            ),
+          );
+          all_products.categories = all_products?.categories
+            ?.filter((category: any) => category?.components?.length > 0)
+            ?.map((category: any) => {
+              return {
+                name: category?.name,
+                value_drivers: category?.components?.map((component: any) => {
+                  return {
+                    name: component?.name,
+                    improvement: {
+                      name: component?.im_component_name,
+                      value: component?.im_component_value,
+                    },
+                    annual_value: component?.annual_value,
+                    operational_impact:
+                      component?.years?.length > 0
+                        ? {
+                            value:
+                              component?.years[component?.years?.length - 1],
+                            uom: component?.uom,
+                          }
+                        : null,
+                  };
+                }),
+              };
+            });
+          data.all_categories = all_products?.categories;
+
+          const rest_products =
+            res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.filter(
+              (item: any) => item?.product_name !== 'all_products',
+            );
+          rest_products?.forEach((product: any) => {
+            product.categories = product?.categories
+              ?.filter((category: any) => category?.components?.length > 0)
+              ?.map((category: any) => {
+                return {
+                  name: category?.name,
+                  value_drivers: category?.components?.map((component: any) => {
+                    return {
+                      name: component?.name,
+                      improvement: {
+                        name: component?.im_component_name,
+                        value: component?.im_component_value,
+                      },
+                      annual_value: component?.annual_value,
+                      operational_impact:
+                        component?.years?.length > 0
+                          ? {
+                              value:
+                                component?.years[component?.years?.length - 1],
+                              uom: component?.uom,
+                            }
+                          : null,
+                    };
+                  }),
+                };
+              });
+          });
+          data.value_map = rest_products;
+
+          data.investments = {};
+          data.investments.categories = res?.data?.investment_overview
+            ?.filter(
+              (investment: any) =>
+                investment?.category?.toLowerCase() !== 'total',
+            )
+            ?.map((investment: any) => {
+              return {
+                name: investment?.category,
+                yearly_values: investment?.list_of_years,
+                total: investment?.total_year,
+              };
+            });
+          [data.investments.total] = res?.data?.investment_overview
+            ?.filter(
+              (investment: any) =>
+                investment?.category?.toLowerCase() === 'total',
+            )
+            ?.map((investment: any) => {
+              return {
+                yearly_values: investment?.list_of_years,
+                total: investment?.total_year,
+              };
+            });
+
+          data.financial_summary = {
+            table_data: res?.data?.summary_overview?.table_values,
+            roi: res?.data?.summary_overview?.roi,
+            npv: res?.data?.summary_overview?.npv,
+            payback_period: res?.data?.summary_overview?.payback_period,
+          };
+          const benefitData = res?.data?.summary_overview?.table_values?.find(
+            (category: any) => category?.name?.toLowerCase() === 'benefits',
+          );
+          if (benefitData?.values?.[0]?.min) {
+            data.financial_summary.cumulative_benefit = {};
+            data.financial_summary.cumulative_benefit.min =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value.min,
+                0,
+              );
+            data.financial_summary.cumulative_benefit.actual =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value.actual,
+                0,
+              );
+            data.financial_summary.cumulative_benefit.max =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value.max,
+                0,
+              );
+          } else {
+            data.financial_summary.cumulative_benefit =
+              benefitData?.values?.reduce(
+                (sum: number, value: any) => sum + value,
+                0,
+              );
+          }
+          const investmentData =
+            res?.data?.summary_overview?.table_values?.find(
+              (category: any) =>
+                category?.name?.toLowerCase() === 'investments',
+            );
+          data.financial_summary.cumulative_investments =
+            investmentData?.values?.reduce(
+              (sum: number, value: any) => sum + value,
+              0,
+            );
+
+          data.financial_summary_chart = JSON.parse(
+            JSON.stringify(res?.data?.summary_overview?.table_values),
+          ).map((category: any) => {
+            return {
+              name: category?.name,
+              values: category?.values?.map((value: any) =>
+                value?.min || value?.max ? value?.actual : value,
+              ),
+              chart_type:
+                category?.name?.toLowerCase() === 'investments' || 'benefits'
+                  ? 'bar'
+                  : 'line',
+              color:
+                category?.name?.toLowerCase() === 'investments'
+                  ? 'rgba(166, 216, 255, 0.7)'
+                  : category?.name?.toLowerCase() === 'benefits'
+                    ? 'rgba(112, 165, 143, 0.7)'
+                    : '#9492FF',
+            };
+          });
+
+          data.yearly_financial_summary = {};
+          if (
+            res?.data?.summary_value_driver_analysis?.data
+              ?.value_driver_analysis?.[0] &&
+            res?.data?.summary_value_driver_analysis?.data
+              ?.value_driver_analysis?.[0]?.product_name === 'all_products'
+          ) {
+            let all_categories =
+              res?.data?.summary_value_driver_analysis?.data
+                ?.value_driver_analysis?.[0]?.categories;
+
+            all_categories = all_categories?.filter(
+              (category: any) => category?.components?.length > 0,
+            );
+
+            if (all_categories?.length > 0) {
+              let monetary_benefits = all_categories?.map((category: any) => {
+                return {
+                  name: category?.name,
+                  value_drivers: category?.components?.map((component: any) => {
+                    return {
+                      name: component?.name,
+                      annual_value: component?.annual_value,
+                      multi_year_value:
+                        component?.max_multi_year_value &&
+                        component?.min_multi_year_value
+                          ? {
+                              min: component?.min_multi_year_value,
+                              actual: component?.actual_multi_year_value,
+                              max: component?.max_multi_year_value,
+                            }
+                          : component?.actual_multi_year_value,
+                      total_benefits: component?.percentage_benefits,
+                    };
+                  }),
+                };
+              });
+              let operational_benefits = all_categories
+                ?.map((category: any) => {
+                  return {
+                    name: category?.name,
+                    value_drivers: category?.components
+                      ?.filter(
+                        (component: any) =>
+                          component?.years && component?.years?.length > 0,
+                      )
+                      ?.map((component: any) => {
+                        return {
+                          name: component?.name,
+                          improvement: {
+                            name: component?.im_component_name,
+                            value: component?.im_component_value,
+                          },
+                          uom: component?.uom,
+                          yearly_values: component?.years,
+                        };
+                      }),
+                  };
+                })
+                ?.filter((category: any) => category?.components?.length > 0);
+
+              data.yearly_financial_summary = {
+                monetary_benefits,
+                operational_benefits,
+              };
+
+              const {
+                top5Components: components,
+                sumOfRest: sum,
+                sumOfBenefits,
+              } = this.processOutputComponents(
+                JSON.parse(JSON.stringify(monetary_benefits)),
+              );
+
+              data.monetary_benefit_analysis_chart = {
+                names: components?.map((component: any) => component?.name),
+                values: components?.map((component: any) =>
+                  component?.multi_year_value?.actual
+                    ? component?.multi_year_value?.actual
+                    : component?.multi_year_value,
+                ),
+
+                color: '#0B70BF',
+              };
+              data.percentage_contribution_chart = {
+                names: components?.map((component: any) => component?.name),
+                values: components?.map(
+                  (component: any) => component?.total_benefits,
+                ),
+                colors: [
+                  '#9492FF',
+                  '#0B70BF',
+                  '#003A68',
+                  '#327E5F',
+                  '#FF6384',
+                  '#36A2EB',
+                  '#FFCE56',
+                ],
+              };
+
+              if (components.length === 5 && sum != 0) {
+                data.monetary_benefit_analysis_chart.names.push(
+                  'Other Value Drivers',
+                );
+                data.monetary_benefit_analysis_chart.values.push(sum);
+                data.percentage_contribution_chart.names.push(
+                  'Other Value Drivers',
+                );
+                data.percentage_contribution_chart.values.push(sumOfBenefits);
+              }
+            }
+          }
+
+          console.log(data);
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+        },
+      });
+  }
+
+  processOutputComponents(categories: any[]) {
+    // Flatten all components into a single array
+    const allComponents: any[] = categories?.flatMap(
+      (category: any) => category?.value_drivers,
+    );
+
+    // Sort components by `actual_multi_year_value` in descending order
+    allComponents?.sort(
+      (a, b) =>
+        (b?.multi_year_value?.actual
+          ? b?.multi_year_value?.actual
+          : b?.actual_multi_year_value) -
+        (a?.multi_year_value?.actual
+          ? a?.multi_year_value?.actual
+          : a?.actual_multi_year_value),
+    );
+
+    // Extract the top 5 components
+    const top5Components = allComponents?.slice(0, 5);
+
+    // Sum the `actual_multi_year_value` for the remaining components
+    const sumOfRest = allComponents
+      .slice(5)
+      .reduce(
+        (sum: number, component: any) =>
+          sum +
+          (component?.multi_year_value?.actual
+            ? component?.multi_year_value?.actual
+            : component?.actual_multi_year_value),
+        0,
+      );
+    const sumOfBenefits = allComponents
+      .slice(5)
+      .reduce(
+        (sum: number, component: any) => sum + component?.percentage_benefits,
+        0,
+      );
+
+    return { top5Components, sumOfRest, sumOfBenefits };
   }
 
   protected readonly isNaN = isNaN;

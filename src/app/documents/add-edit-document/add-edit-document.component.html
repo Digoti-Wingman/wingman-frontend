@@ -90,9 +90,9 @@
       <app-summary></app-summary>
     </ng-template>
   </nz-tab>
-  @if(!isView) {
+  @if(!(isView && isClientAdmin)) {
     <nz-tab
-      [nzDisabled]="!isEdit && !isClientAdmin"
+      [nzDisabled]="isView && isClientAdmin"
       [nzTitle]="settingsTabTemplate"
     >
       <ng-template #settingsTabTemplate>

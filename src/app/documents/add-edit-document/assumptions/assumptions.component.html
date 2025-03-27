@@ -17,6 +17,7 @@
               placeholder="Search By Name"
               [(ngModel)]="filterSearchAssumptions"
               (ngModelChange)="onFilterShared()"
+              spellcheck="true"
             />
           </nz-input-group>
         </div>
@@ -117,6 +118,7 @@
             placeholder="Search By Name"
             [(ngModel)]="filterSearchInput[data?.product_name]"
             (ngModelChange)="onFilterAssumptions(i)"
+            spellcheck="true"
           />
         </nz-input-group>
       </div>
@@ -396,6 +398,7 @@
               class="form-input"
               placeholder="Enter Comment"
               formControlName="comment"
+              spellcheck="true"
             />
             <ng-template #commentError let-control>
               @if (control?.hasError("required")) {

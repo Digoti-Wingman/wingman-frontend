@@ -7,12 +7,13 @@ import { NgZorroAntdModule } from '../ng-zorro.module';
 import { AddEditClientComponent } from './add-edit-client/add-edit-client.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
-  AssumptionIconComponent,
-  DeleteIconComponent,
-  DocumentIconComponent,
-  EditIconComponent,
-  ValueDriverIconComponent,
+    AssumptionIconComponent,
+    DeleteIconComponent, DisclaimerIconComponent,
+    DocumentIconComponent,
+    EditIconComponent,
+    ValueDriverIconComponent,
 } from '../shared/components/icon/icon.component';
+import {QuillEditorComponent} from 'ngx-quill';
 
 @NgModule({
   declarations: [ClientListComponent, AddEditClientComponent],
@@ -27,6 +28,8 @@ import {
     AssumptionIconComponent,
     ValueDriverIconComponent,
     DocumentIconComponent,
+    DisclaimerIconComponent,
+    QuillEditorComponent,
   ],
 })
 export class ClientsModule {}

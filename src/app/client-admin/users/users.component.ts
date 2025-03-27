@@ -9,6 +9,7 @@ import {clientAdminApiPaths} from '../shared/ClientAdminApiPaths';
 import {RoutePaths} from '../../shared/RoutePaths';
 import {clientApiPaths, clientUser} from '../../clients/shared/ClientApiPaths';
 import {phonePattern} from '../../shared/global.variables';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-users',
@@ -21,6 +22,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpService);
   private readonly gs = inject(GlobalService);
   private readonly fb = inject(FormBuilder);
+  private readonly title = inject(Title);
 
   globalRoutes = new RoutePaths();
 
@@ -62,6 +64,8 @@ export class UsersComponent implements OnInit, OnDestroy {
         function: () => { this.onOpenModal('add', null)}
       }
     ];
+
+    this.title.setTitle('Users: Wingman');
 
     this.getUsersList();
   }

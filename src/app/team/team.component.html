@@ -8,6 +8,7 @@
           placeholder="Search by Name"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter()"
+          spellcheck="true"
         />
       </nz-input-group>
       <ng-template #suffixIconSearch>
@@ -22,6 +23,7 @@
         (ngModelChange)="onFilter()"
         nzAllowClear
         nzShowSearch
+        spellcheck="true"
       >
         <nz-option [nzValue]="'active'" nzLabel="Active"></nz-option>
         <nz-option [nzValue]="'inactive'" nzLabel="Inactive"></nz-option>
@@ -164,6 +166,7 @@
                 class="form-input"
                 formControlName="username"
                 placeholder="Enter User Name"
+                spellcheck="true"
               />
               <ng-template #usernameError let-control>
                 @if (control?.hasError("required")) {
@@ -204,6 +207,7 @@
                 placeholder="Enter designation"
                 class="form-input"
                 formControlName="designation"
+                spellcheck="true"
               />
               <ng-template #designationError let-control>
                 @if (control?.hasError("required")) {
@@ -249,6 +253,7 @@
                 class="form-input"
                 formControlName="email"
                 placeholder="Enter Email ID"
+                spellcheck="true"
               />
               <ng-template #emailError let-control>
                 @if (control?.hasError("required")) {

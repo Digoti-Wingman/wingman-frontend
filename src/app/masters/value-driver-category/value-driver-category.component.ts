@@ -9,6 +9,7 @@ import { MastersApiPaths } from '../shared/MastersAPIPaths';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-value-driver-category',
@@ -20,6 +21,7 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
   private readonly gs = inject(GlobalService);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
+  private readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly masterApiPaths = new MastersApiPaths();
@@ -57,6 +59,7 @@ export class ValueDriverCategoryComponent implements OnInit, OnDestroy {
       },
     ];
 
+    this.title.setTitle('Value Driver Category: Wingman');
     // Api calls
     this.getValueDrivers();
   }

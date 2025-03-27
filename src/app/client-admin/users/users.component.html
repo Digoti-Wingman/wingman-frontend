@@ -8,6 +8,7 @@
           placeholder="Search by Name"
           [(ngModel)]="filterSearch"
           (ngModelChange)="onFilter()"
+          spellcheck="true"
         />
       </nz-input-group>
       <ng-template #suffixIconSearch>
@@ -137,6 +138,7 @@
                 placeholder="Enter Name"
                 formControlName="name"
                 class="form-input"
+                spellcheck="true"
               />
               <ng-template let-control #nameError>
                 <ng-container *ngIf="control?.hasError('required')">
@@ -184,6 +186,7 @@
                 placeholder="Enter Email ID"
                 formControlName="email"
                 class="form-input"
+                spellcheck="true"
               />
               <ng-template let-control #emailError>
                 <ng-container *ngIf="control?.hasError('required')">
