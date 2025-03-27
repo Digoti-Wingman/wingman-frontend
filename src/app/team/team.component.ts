@@ -11,6 +11,7 @@ import { phonePattern } from '../shared/global.variables';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { DeleteConfirmationComponent } from '../shared/components/delete-confirmation/delete-confirmation.component';
 import { ActivatedRoute, Router } from '@angular/router';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-team',
@@ -24,6 +25,7 @@ export class TeamComponent implements OnInit, OnDestroy {
   fb = inject(FormBuilder);
   route = inject(ActivatedRoute);
   router = inject(Router);
+  title = inject(Title);
 
   gs = inject(GlobalService);
 
@@ -87,6 +89,8 @@ export class TeamComponent implements OnInit, OnDestroy {
         function: () => this.showModal(),
       },
     ];
+
+    this.title.setTitle('Internal Teams: Wingman');
   }
 
   getTeamMembers() {

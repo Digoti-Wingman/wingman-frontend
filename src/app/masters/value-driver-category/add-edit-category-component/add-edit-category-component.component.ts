@@ -24,6 +24,7 @@ import { documentRoutePaths } from '../../../documents/shared/DocumentRoutePaths
 import { documentsApiPaths } from '../../../documents/shared/DocumentsApiPaths';
 import { clientAdminRoutePaths } from '../../../client-admin/shared/ClientAdminRoutePaths';
 import { positiveNumberPattern } from '../../../shared/global.variables';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-add-edit-category-component',
@@ -37,6 +38,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
   private readonly message = inject(NzMessageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly clientRoutePaths = new ClientRoutePaths();
@@ -168,6 +170,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
           ];
         }
 
+        this.title.setTitle('Create Value Driver: Wingman');
+
         this.isDocumentAdd = true;
         this.isDocumentEdit = false;
 
@@ -259,6 +263,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
           ];
         }
 
+        this.title.setTitle('Edit Value Driver: Wingman');
+
         this.isDocumentAdd = false;
         this.isDocumentEdit = true;
 
@@ -298,6 +304,8 @@ export class AddEditCategoryComponentComponent implements OnInit {
           },
         ];
         this.gs.gOptions = [];
+
+        this.title.setTitle('Edit Value Driver: Wingman');
 
         this.getClientDetails();
         this.getClientComponentDetails();
@@ -359,12 +367,16 @@ export class AddEditCategoryComponentComponent implements OnInit {
           },
         );
 
+        this.title.setTitle('Edit Value Driver: Wingman');
+
         // Fetching Category Component details to patch the form
         this.getCategoryComponentDetails();
       } else {
         this.gs.breadcrumbs.push({
           title: 'Add Value Driver Component',
         });
+
+        this.title.setTitle('Create Value Driver: Wingman');
 
         // this is to save have config values if we're not in edit mode or
         this.phasingConfigValues = [null, null, null, null, null, null, null];

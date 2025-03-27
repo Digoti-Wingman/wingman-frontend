@@ -11,6 +11,7 @@ import { NzModalService } from 'ng-zorro-antd/modal';
 import { ActivatedRoute, Router } from '@angular/router';
 import { clientAdminApiPaths } from '../../client-admin/shared/ClientAdminApiPaths';
 import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-documents-list',
@@ -22,6 +23,7 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
   private readonly modal = inject(NzModalService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
 
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
@@ -41,6 +43,7 @@ export class DocumentsListComponent implements OnInit, OnDestroy {
   clientId!: number;
 
   ngOnInit() {
+    this.title.setTitle('Documents: Wingman');
     if (this.router.url.includes(this.globalRoutes.client_admin)) {
       this.isClientAdmin = true;
 

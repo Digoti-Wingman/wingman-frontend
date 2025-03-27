@@ -6,6 +6,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { GlobalService } from '../../../shared/services/global.service';
 import { HttpService } from '../../../shared/services/http.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-view-category',
@@ -18,6 +19,7 @@ export class ViewCategoryComponent implements OnInit, OnDestroy {
   protected readonly message = inject(NzMessageService);
   protected readonly gs = inject(GlobalService);
   protected readonly http = inject(HttpService);
+  protected readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly masterApiPaths = new MastersApiPaths();
@@ -64,6 +66,7 @@ export class ViewCategoryComponent implements OnInit, OnDestroy {
         routerLink: `/${this.globalRoutes.masters}/${valueDriverCategoryRoute}/edit/${this.categoryId}`,
       },
     ];
+    this.title.setTitle('View Value Driver Category: Wingman');
   }
 
   valueDriverDetails: any;

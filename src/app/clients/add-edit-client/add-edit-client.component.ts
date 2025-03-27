@@ -21,6 +21,7 @@ import { phonePattern, positiveNumberPattern, websitePattern} from '../../shared
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import {documentsApiPaths} from '../../documents/shared/DocumentsApiPaths';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-add-edit-client',
@@ -35,6 +36,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
   modal = inject(NzModalService);
   gs = inject(GlobalService);
   http = inject(HttpService);
+  title = inject(Title);
 
   clientRoutes = new ClientRoutePaths();
   globalRoutes = new RoutePaths();
@@ -121,10 +123,14 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         this.getClientValueDrivers();
         this.getClientDisclaimer();
       });
+
+      this.title.setTitle('Edit Client: Wingman');
     } else {
       this.gs.breadcrumbs.push({
         title: 'Add New Client',
       });
+
+      this.title.setTitle('Add New Client: Wingman');
     }
 
     this.route.queryParams.subscribe((params) => {
@@ -901,7 +907,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
         Validators.min(0),
       ],
     ],
-    // comment: [undefined, []],
+    uom: [undefined, []],
   });
   isEditAssumptionModal: boolean = false;
   assumptionName: string | undefined = '';
@@ -910,6 +916,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     this.currentAssumption = data;
     this.addEditAssumptionForm.patchValue({
       value: data?.value,
+      uom: data?.uom?.id,
     });
 
     this.assumptionName = data?.name;
@@ -928,28 +935,28 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
     const formValue = this.addEditAssumptionForm.value;
 
     const data = {
-      document_value: formValue?.value,
-      // comment: formValue?.comment,
+      uom: formValue?.uom,
+      value: formValue?.value,
     };
 
-    // this.http
-    //   .putApi(
-    //     `${documentsApiPaths.documentInputAssumptions}/${this.documentId}/${this.currentAssumption?.id}/update/`,
-    //     data,
-    //   )
-    //   .subscribe({
-    //     next: (res: any) => {
-    //       this.message.success('Value updated');
-    //       this.getClientInputAssumptions();
-    //       this.onModalClose();
-    //       this.isSavingAssumption = false;
-    //     },
-    //     error: (error: any) => {
-    //       console.log(error);
-    //       this.message.error(error?.error?.message ?? 'Something went wrong');
-    //       this.isSavingAssumption = false;
-    //     },
-    //   });
+    this.http
+      .putApi(
+        `${clientApiPaths.clientInputAssumptionsUpdate}/update/${this.currentAssumption?.id}/`,
+        data,
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.message.success('Value updated');
+          this.getClientInputAssumptions();
+          this.onModalClose();
+          this.isSavingAssumption = false;
+        },
+        error: (error: any) => {
+          console.log(error);
+          this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isSavingAssumption = false;
+        },
+      });
     this.isSavingAssumption = false;
   }
 

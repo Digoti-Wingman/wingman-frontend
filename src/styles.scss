@@ -388,7 +388,7 @@ nz-table {
 }
 
 .table-dropdown-menu {
-  background: white;
+  background: white !important;
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   padding: 0;
@@ -404,12 +404,13 @@ nz-table {
     cursor: pointer;
     font-size: 10px;
     font-weight: 300;
-    color: black;
+    color: black !important;
     transition: background-color 0.3s ease;
     text-align: center;
+    background-color: white !important;
 
     &:hover {
-      background-color: #f0f0f5;
+      background-color: #f0f0f5 !important;
     }
 
     &:last-child {

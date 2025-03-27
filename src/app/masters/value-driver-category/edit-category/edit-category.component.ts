@@ -14,6 +14,7 @@ import { HttpService } from '../../../shared/services/http.service';
 import { MastersApiPaths } from '../../shared/MastersAPIPaths';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-edit-category',
@@ -28,6 +29,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
   protected readonly message = inject(NzMessageService);
   protected readonly modal = inject(NzModalService);
   protected readonly gs = inject(GlobalService);
+  protected readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
   protected readonly masterApiPaths = new MastersApiPaths();
@@ -73,6 +75,7 @@ export class EditCategoryComponent implements OnInit, OnDestroy {
 
     this.getLists();
     this.getValueDriverCategoryDetails();
+    this.title.setTitle('Edit Value Driver Category: Wingman');
   }
 
   getLists() {

@@ -7,6 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { documentRoutePaths } from '../shared/DocumentRoutePaths';
 import { DocumentsService } from '../shared/services/documents.service';
 import { clientAdminRoutePaths } from '../../client-admin/shared/ClientAdminRoutePaths';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-add-edit-document',
@@ -17,6 +18,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
   private readonly message = inject(NzMessageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
 
   protected readonly gs = inject(GlobalService);
   private readonly http = inject(HttpService);
@@ -111,6 +113,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
         this.documentService.isEdit = false;
         this.documentService.editViewId = undefined;
 
+        this.title.setTitle('Create Document: Wingman');
         return;
       }
 
@@ -127,6 +130,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
         this.documentService.isEdit = false;
         this.documentService.isView = true;
         this.documentService.editViewId = this.editViewId;
+        this.title.setTitle('View Document: Wingman');
       } else {
         this.isEdit = true;
         this.isView = false;
@@ -134,6 +138,7 @@ export class AddEditDocumentComponent implements OnInit, OnDestroy {
         this.documentService.isEdit = true;
         this.documentService.isView = false;
         this.documentService.editViewId = this.editViewId;
+        this.title.setTitle('View Document: Wingman');
       }
 
       this.documentService.getDocumentDetails(this.editViewId);

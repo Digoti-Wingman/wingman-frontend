@@ -10,6 +10,7 @@ import { industryRoute } from '../shared/MastersRoutePaths';
 import { HttpService } from '../../shared/services/http.service';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { ImportExportComponent } from '../../shared/components/import-export/import-export.component';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-industry',
@@ -22,6 +23,7 @@ export class IndustryComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpService);
   private readonly gs = inject(GlobalService);
   private readonly fb = inject(FormBuilder);
+  private readonly title = inject(Title);
 
   protected readonly globalRoutes = new RoutePaths();
 
@@ -68,6 +70,7 @@ export class IndustryComponent implements OnInit, OnDestroy {
       },
     ];
 
+    this.title.setTitle('Industry: Wingman');
     this.getIndustryList();
   }
 

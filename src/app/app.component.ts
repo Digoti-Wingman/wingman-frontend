@@ -6,8 +6,10 @@ import { GlobalService } from './shared/services/global.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { AuthService } from './shared/services/auth.service';
 import {HttpService} from './shared/services/http.service';
-import {FormBuilder, FormGroup} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {clientApiPaths} from './clients/shared/ClientApiPaths';
+import {authenticationApiPaths} from './authentication/shared/AuthenticationAPIPaths';
+import {passwordPattern} from './shared/global.variables';
 
 interface SideNavItem {
   icon: string;
@@ -222,7 +224,9 @@ export class AppComponent implements OnInit {
 
   onModalClose() {
     this.disclaimerForm.reset();
+    this.changePasswordForm.reset();
     this.isEditDisclaimerModal = false;
+    this.isChangePasswordModalVisible = false;
   }
 
   // Helper method to generate the submenu for "Master"
@@ -268,6 +272,47 @@ export class AppComponent implements OnInit {
       url.includes('/authentication') ||
       urlAfterRedirects.includes('/authentication')
     );
+  }
+
+  changePasswordForm: FormGroup = this.fb.group({
+    oldPassword: [undefined, []],
+    newPassword: [undefined, [Validators.pattern(passwordPattern)]],
+    confirmPassword: [undefined, [Validators.pattern(passwordPattern)]],
+  });
+  isChangePasswordModalVisible = false;
+
+  showOldPassword: boolean = false;
+  showNewPassword: boolean = false;
+  showConfirmPassword: boolean = false;
+  onClickChangePassword() {
+    this.isChangePasswordModalVisible = true;
+  }
+  onChangePassword() {
+    if (this.changePasswordForm.invalid) {
+      this.message.error('Please fill in all required fields');
+      return;
+    }
+
+    if (this.changePasswordForm.get('newPassword')?.value !== this.changePasswordForm.get('confirmPassword')?.value) {
+      this.message.error('New password and confirm password do not match');
+      return;
+    }
+    const payload = {
+      current_password: this.changePasswordForm.get('oldPassword')?.value,
+      new_password: this.changePasswordForm.get('newPassword')?.value,
+      confirm_password: this.changePasswordForm.get('confirmPassword')?.value,
+    };
+
+    this.http.postApi(`${authenticationApiPaths.change_password}`, payload).subscribe({
+      next: (res: any) => {
+        this.message.success('Password changed successfully');
+        this.onModalClose();
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.message.error(error?.error?.message ?? 'Something went wrong');
+      },
+    });
   }
 
   onLogout() {

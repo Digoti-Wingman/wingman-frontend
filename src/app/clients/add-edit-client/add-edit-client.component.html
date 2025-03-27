@@ -1009,11 +1009,7 @@
     <ng-container *nzModalContent>
       <nz-spin [nzSpinning]="isSavingAssumption">
         <form [formGroup]="addEditAssumptionForm" (ngSubmit)="onSaveAssumption()">
-          <p class="font-16 font-500 text-primary">Current Value:</p>
-          <p class="font-14 font-400">
-            {{ currentAssumption?.value ?? "-" }}
-          </p>
-          <nz-form-label class="mt-4"> New Value </nz-form-label>
+          <nz-form-label class=""> Value </nz-form-label>
           <nz-form-item>
             <nz-form-control [nzErrorTip]="valueError">
               <input
@@ -1029,6 +1025,22 @@
                 }
                 @if (control?.hasError("pattern") || control?.hasError("min")) {
                   Invalid value.
+                }
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-label class=""> UoM </nz-form-label>
+          <nz-form-item>
+            <nz-form-control [nzErrorTip]="valueError">
+              <nz-select class="form-select" formControlName="uom">
+                <nz-option nzLabel="#" [nzValue]="1"></nz-option>
+                <nz-option nzLabel="%" [nzValue]="2"></nz-option>
+                <nz-option nzLabel="USD" [nzValue]="3"></nz-option>
+              </nz-select>
+              <ng-template #valueError let-control>
+                @if (control?.hasError("required")) {
+                  UoM is required.
                 }
               </ng-template>
             </nz-form-control>

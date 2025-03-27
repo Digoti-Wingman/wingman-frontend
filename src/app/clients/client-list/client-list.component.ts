@@ -7,6 +7,7 @@ import { clients } from '../shared/ClientApiPaths';
 import { DeleteConfirmationComponent } from '../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import {Title} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-client-list',
@@ -18,6 +19,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
   http = inject(HttpService);
   modal = inject(NzModalService);
   message = inject(NzMessageService);
+  title = inject(Title);
 
   routePaths = new ClientRoutePaths();
   globalRoutePaths = new RoutePaths();
@@ -50,6 +52,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
       },
     ];
 
+    this.title.setTitle('Clients: Wingman');
     this.getClients();
   }
 
