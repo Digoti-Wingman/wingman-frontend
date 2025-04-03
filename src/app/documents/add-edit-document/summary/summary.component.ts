@@ -884,6 +884,10 @@ export class SummaryComponent implements OnInit {
           const data: any = {};
           data.account_name = res?.data?.document_details?.account_name;
           data.document_name = res?.data?.document_details?.document_name;
+          data.client_name = res?.data?.document_details?.client_name;
+          data.currency = res?.data?.document_details?.currency;
+          data.planning_range = res?.data?.document_details?.planning_range;
+          data.range_applicable = !!res?.data?.document_details?.benefit_range;
           data.disclaimer = res?.data?.document_details?.content_description;
           data.strategic_objectives =
             res?.data?.opportunity_overview?.objectives;
@@ -925,10 +929,13 @@ export class SummaryComponent implements OnInit {
             });
           data.all_categories = all_products?.categories;
 
-          const rest_products =
-            res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.filter(
-              (item: any) => item?.product_name !== 'all_products',
-            );
+          const rest_products = JSON.parse(
+            JSON.stringify(
+              res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.filter(
+                (item: any) => item?.product_name !== 'all_products',
+              ),
+            ),
+          );
           rest_products?.forEach((product: any) => {
             product.categories = product?.categories
               ?.filter((category: any) => category?.components?.length > 0)
@@ -1059,12 +1066,18 @@ export class SummaryComponent implements OnInit {
               res?.data?.summary_value_driver_analysis?.data
                 ?.value_driver_analysis?.[0]?.categories;
 
-            all_categories = all_categories?.filter(
-              (category: any) => category?.components?.length > 0,
+            all_categories = JSON.parse(
+              JSON.stringify(
+                all_categories?.filter(
+                  (category: any) => category?.components?.length > 0,
+                ),
+              ),
             );
 
             if (all_categories?.length > 0) {
-              let monetary_benefits = all_categories?.map((category: any) => {
+              let monetary_benefits = JSON.parse(
+                JSON.stringify(all_categories),
+              )?.map((category: any) => {
                 return {
                   name: category?.name,
                   value_drivers: category?.components?.map((component: any) => {
@@ -1085,6 +1098,9 @@ export class SummaryComponent implements OnInit {
                   }),
                 };
               });
+
+              console.log('Filtered all_categories:', all_categories);
+
               let operational_benefits = all_categories
                 ?.map((category: any) => {
                   return {
@@ -1107,7 +1123,9 @@ export class SummaryComponent implements OnInit {
                       }),
                   };
                 })
-                ?.filter((category: any) => category?.components?.length > 0);
+                ?.filter((category: any) => category?.value_drivers?.length > 0);
+
+              console.log('Operational benefits:', operational_benefits);
 
               data.yearly_financial_summary = {
                 monetary_benefits,
@@ -1159,6 +1177,105 @@ export class SummaryComponent implements OnInit {
                 data.percentage_contribution_chart.values.push(sumOfBenefits);
               }
             }
+          }
+
+          // Process value driver components data
+          if (res?.data?.value_driver_components) {
+            const valueDriverCategories = res?.data?.value_driver_components;
+            const formattedComponents = [];
+            const categoriesArray = [];
+
+            // Iterate through each category
+            for (const category of valueDriverCategories) {
+              const categoryComponents = [];
+              
+              // Iterate through each component in the category
+              for (const component of category.components) {
+                const componentObj: any = {
+                  id: component.id,
+                  name: component.name,
+                  baselines: [],
+                  total_baseline: null,
+                  improvement: null,
+                  benefit: null,
+                  phasing_configuration: null,
+                  phases: [],
+                  monetary_benefit: null
+                };
+
+                // Process subcomponents
+                for (const subcomponent of component.subcomponents) {
+                  // Process baseline items
+                  if (subcomponent.section_heading === 'baseline') {
+                    if (subcomponent.temporary_id === 'BLT') {
+                      componentObj.total_baseline = {
+                        title: subcomponent.name,
+                        value: subcomponent.value,
+                        uom: subcomponent.uom?.name
+                      };
+                    } else {
+                      componentObj.baselines.push({
+                        title: subcomponent.name || subcomponent.temporary_id,
+                        value: subcomponent.value,
+                        uom: subcomponent.uom?.name
+                      });
+                    }
+                  }
+
+                  // Process improvement
+                  if (subcomponent.temporary_id === 'IM') {
+                    componentObj.improvement = {
+                      title: subcomponent.name,
+                      value: subcomponent.value,
+                      uom: subcomponent.uom?.name
+                    };
+                  }
+
+                  // Process benefit
+                  if (subcomponent.temporary_id === 'AB') {
+                    componentObj.benefit = {
+                      title: subcomponent.name,
+                      value: subcomponent.value,
+                      uom: subcomponent.uom?.name
+                    };
+                  }
+
+                  // Process phasing configuration
+                  if (subcomponent.section_heading === 'phasing') {
+                    if (subcomponent.temporary_id === 'PC') {
+                      componentObj.phasing_configuration = {
+                        name: subcomponent.name,
+                        yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || []
+                      };
+                    } else if (subcomponent.temporary_id === 'PAB') {
+                      componentObj.monetary_benefit = {
+                        name: subcomponent.name,
+                        yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || []
+                      };
+                    } else {
+                      // Other phases
+                      componentObj.phases.push({
+                        name: subcomponent.name,
+                        yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || [],
+                        uom: subcomponent.uom?.name
+                      });
+                    }
+                  }
+                }
+
+                formattedComponents.push(componentObj);
+                categoryComponents.push(componentObj);
+              }
+              
+              // Add category with its components to the categories array
+              categoriesArray.push({
+                name: category.name,
+                components: categoryComponents
+              });
+            }
+
+            data.value_driver_components = formattedComponents;
+            data.value_driver_categories = categoriesArray;
           }
 
           console.log(data);

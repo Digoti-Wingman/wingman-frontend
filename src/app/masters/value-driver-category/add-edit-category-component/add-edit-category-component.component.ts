@@ -1204,15 +1204,15 @@ export class AddEditCategoryComponentComponent implements OnInit {
     this.phases.clear();
     this.annualBenefits.clear();
 
-    this.autoCompleteOptions = this.autoCompleteOptions.filter(
-      (option) => !option.trim().startsWith('Y'),
-    );
+    // this.autoCompleteOptions = this.autoCompleteOptions.filter(
+    //   (option) => !option.trim().startsWith('Y'),
+    // );
 
     for (let i = 0; i < phase; i++) {
       if (i > 2) {
         this.selectedPhaseArray.push(i);
       }
-      this.autoCompleteOptions.push(`Y${phase + 1}`);
+      // this.autoCompleteOptions.push(`Y${phase + 1}`);
       this.phaseConfiguration.push(
         new FormControl(phaseConfigurationValues[i] ?? undefined, [
           Validators.required,

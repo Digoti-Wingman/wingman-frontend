@@ -169,6 +169,7 @@
               formControlName="challengeDetails"
               class="w-100"
               placeholder="Enter challenges"
+              [styles]="{spellcheck: 'true'}"
             ></quill-editor>
           </nz-form-control>
           <ng-template #headingDetailsError let-control>
@@ -214,6 +215,7 @@
               class="w-100"
               placeholder="Enter solution"
               [formControlName]="'solutionDetails'"
+              [styles]="{spellcheck: 'true'}"
             ></quill-editor>
           </nz-form-control>
           <ng-template #solutionDetailsError let-control>

@@ -844,14 +844,17 @@
                     formControlName="disclaimer"
                     class="w-100"
                     placeholder="Enter disclaimer"
+                    [styles]="{spellcheck: 'true'}"
                   ></quill-editor>
                 </nz-form-control>
               </nz-form-item>
             </div>
 
-            <div class="col-12 d-flex justify-content-end">
-              <button nz-button class="form-primary-btn" (click)="onSaveDisclaimer()"> Save </button>
-            </div>
+            @if(!isView) {
+              <div class="col-12 d-flex justify-content-end">
+                <button nz-button class="form-primary-btn" (click)="onSaveDisclaimer()"> Save </button>
+              </div>
+            }
           </div>
         </form>
       </nz-tab>

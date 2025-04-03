@@ -874,6 +874,7 @@ export class AddEditClientComponent implements OnInit, OnDestroy {
       this.http.putApi(apiUrl, payload).subscribe({
         next: (res: any) => {
           this.message.success('Saved successfully');
+          this.router.navigate([`${this.globalRoutes.clients}`]);
         },
         error: (error: any) => {
           console.log(error);

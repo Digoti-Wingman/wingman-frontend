@@ -1,80 +1,121 @@
 <nz-spin [nzSpinning]="isSaving">
-  <nz-card nzHoverable nzBorderless #documentOpportunityOverview [nzLoading]="isLoading">
+  <nz-card
+    nzHoverable
+    nzBorderless
+    #documentOpportunityOverview
+    [nzLoading]="isLoading"
+  >
     <div class="d-flex justify-content-end">
-      <a class="text-underline text-primary font-16 font-500" (click)="isPreviewModal = true"> Preview </a>
+      <a
+        class="text-underline text-primary font-16 font-500"
+        (click)="isPreviewModal = true"
+      >
+        Preview
+      </a>
     </div>
 
-    <hr class="dashed-hr">
+    <hr class="dashed-hr" />
 
-    <p class="text-secondary font-18 font-600"> Objectives </p>
+    <p class="text-secondary font-18 font-600">Objectives</p>
     <div class="card-view">
-      @if(!(objectives?.obs?.length === 1 && objectives?.obs[0]?.insert === '\n')) {
+      @if (
+        !(
+          (objectives?.obs?.length === 1 &&
+            objectives?.obs[0]?.insert === "\n") ||
+          !objectives ||
+          objectives?.obs?.length === 0
+        )
+      ) {
         <quill-view format="object" [content]="objectives"></quill-view>
       } @else {
         <p class="text-be">(No Data)</p>
       }
-      @if(!documentService.isView) {
+      @if (!documentService.isView) {
         <span
           class="font-14 text-secondary text-underline mt-3 cursor-pointer"
           (click)="onOpenAddEditPointModal('objectives')"
         >
-        <edit-icon [size]="14" color=""></edit-icon>
-        Edit
-      </span>
+          <edit-icon [size]="14" color=""></edit-icon>
+          Edit
+        </span>
       }
     </div>
 
-    <p class="text-secondary font-18 font-600"> Challenges </p>
+    <p class="text-secondary font-18 font-600">Challenges</p>
     <div class="card-view">
-      @if(!(challenges?.obs?.length === 1 && challenges?.obs[0]?.insert === '\n')) {
+      @if (
+        !(
+          (challenges?.obs?.length === 1 &&
+            challenges?.obs[0]?.insert === "\n") ||
+          !challenges ||
+          challenges?.obs?.length === 0
+        )
+      ) {
         <quill-view format="object" [content]="challenges"></quill-view>
       } @else {
         <p class="text-be">(No Data)</p>
       }
-      @if(!documentService.isView) {
+      @if (!documentService.isView) {
         <span
           class="font-14 text-secondary text-underline mt-3 cursor-pointer"
           (click)="onOpenAddEditPointModal('challenges')"
         >
-        <edit-icon [size]="14" color=""></edit-icon>
-        Edit
-      </span>
+          <edit-icon [size]="14" color=""></edit-icon>
+          Edit
+        </span>
       }
     </div>
 
-    <p class="text-secondary font-18 font-600"> Solution Capabilities </p>
+    <p class="text-secondary font-18 font-600">Solution Capabilities</p>
     <div class="card-view">
-      @if(!(solutionCapabilities?.obs?.length === 1 && solutionCapabilities?.obs[0]?.insert === '\n')) {
-        <quill-view format="object" [content]="solutionCapabilities"></quill-view>
+      @if (
+        !(
+          (solutionCapabilities?.obs?.length === 1 &&
+            solutionCapabilities?.obs[0]?.insert === "\n") ||
+          !solutionCapabilities ||
+          solutionCapabilities?.obs?.length === 0
+        )
+      ) {
+        <quill-view
+          format="object"
+          [content]="solutionCapabilities"
+        ></quill-view>
       } @else {
         <p class="text-be">(No Data)</p>
       }
-      @if(!documentService.isView) {
+      @if (!documentService.isView) {
         <span
           class="font-14 text-secondary text-underline mt-3 cursor-pointer"
           (click)="onOpenAddEditPointModal('solution_capabilities')"
         >
-        <edit-icon [size]="14" color=""></edit-icon>
-        Edit
-      </span>
+          <edit-icon [size]="14" color=""></edit-icon>
+          Edit
+        </span>
       }
     </div>
 
-    <p class="text-secondary font-18 font-600"> Customer Stories </p>
+    <p class="text-secondary font-18 font-600">Customer Stories</p>
     <div class="card-view">
-      @if(!(customerStories?.obs?.length === 1 && customerStories?.obs[0]?.insert === '\n')) {
+      @if (
+        !(
+          (customerStories?.obs?.length === 1 &&
+            customerStories?.obs[0]?.insert === "\n") ||
+          !customerStories ||
+          customerStories?.obs?.length === 0
+        )
+      ) {
         <quill-view format="object" [content]="customerStories"></quill-view>
       } @else {
         <p class="text-be">(No Data)</p>
       }
-      @if(!documentService.isView) {
+      @if (!documentService.isView) {
         <span
           class="font-14 text-secondary text-underline mt-3 cursor-pointer"
           (click)="onOpenAddEditPointModal('customer_stories')"
         >
-        <edit-icon [size]="14" color=""></edit-icon>
-        Edit
-      </span>
+          <edit-icon [size]="14" color=""></edit-icon>
+          Edit
+        </span>
       }
     </div>
 
@@ -87,7 +128,9 @@
     </div>
 
     <div class="d-flex justify-content-end mt-3">
-      <button nz-button class="form-primary-btn" (click)="onProceed()"> Proceed </button>
+      <button nz-button class="form-primary-btn" (click)="onProceed()">
+        Proceed
+      </button>
     </div>
   </nz-card>
 </nz-spin>
@@ -96,7 +139,10 @@
   [(nzVisible)]="isAddEditPointModal"
   [nzMaskClosable]="false"
   [nzFooter]="null"
-  [nzTitle]="(isEditModal ? 'Edit ' : 'Add ') + (modalType ? (modalType?.split('_')?.join(' ') | titlecase) : '-')"
+  [nzTitle]="
+    (isEditModal ? 'Edit ' : 'Add ') +
+    (modalType ? (modalType?.split('_')?.join(' ') | titlecase) : '-')
+  "
   [nzWidth]="560"
   (nzOnCancel)="onModalClose()"
   nzClosable
@@ -107,11 +153,16 @@
       format="object"
       [(ngModel)]="quillInput"
       class="w-100"
+      [styles]="{spellcheck: 'true'}"
     ></quill-editor>
 
     <div class="d-flex mt-4 justify-content-end col-gap-12 row-gap-8">
-      <button nz-button class="form-secondary-btn" (click)="onModalClose()"> Cancel </button>
-      <button nz-button class="form-primary-btn" (click)="onSavePoint()"> Save </button>
+      <button nz-button class="form-secondary-btn" (click)="onModalClose()">
+        Cancel
+      </button>
+      <button nz-button class="form-primary-btn" (click)="onSavePoint()">
+        Save
+      </button>
     </div>
   </ng-container>
 </nz-modal>
@@ -127,39 +178,66 @@
   nzCentered
 >
   <ng-container *nzModalContent>
-    <p class="font-20 font-600"> Preview </p>
-    <hr class="dashed-hr mt-3">
+    <p class="font-20 font-600">Preview</p>
+    <hr class="dashed-hr mt-3" />
 
     <div class="card-view">
-      <p class="font-18 font-600 text-secondary"> Objectives </p>
-      @if(!(objectives?.obs?.length === 1 && objectives?.obs[0]?.insert === '\n')) {
+      <p class="font-18 font-600 text-secondary">Objectives</p>
+      @if (
+        !(objectives?.obs?.length === 1 && objectives?.obs[0]?.insert === "\n")
+      ) {
         <quill-view format="object" [content]="objectives"></quill-view>
-      } @else { - }
+      } @else {
+        -
+      }
     </div>
 
     <div class="card-view">
-      <p class="font-18 font-600 text-secondary"> Challenges </p>
-      @if(!(challenges?.obs?.length === 1 && challenges?.obs[0]?.insert === '\n')) {
+      <p class="font-18 font-600 text-secondary">Challenges</p>
+      @if (
+        !(challenges?.obs?.length === 1 && challenges?.obs[0]?.insert === "\n")
+      ) {
         <quill-view format="object" [content]="challenges"></quill-view>
-      } @else { - }
+      } @else {
+        -
+      }
     </div>
 
     <div class="card-view">
-      <p class="font-18 font-600 text-secondary"> Solution Capabilities </p>
-      @if(!(solutionCapabilities?.obs?.length === 1 && solutionCapabilities?.obs[0]?.insert === '\n')) {
-        <quill-view format="object" [content]="solutionCapabilities"></quill-view>
-      } @else { - }
+      <p class="font-18 font-600 text-secondary">Solution Capabilities</p>
+      @if (
+        !(
+          solutionCapabilities?.obs?.length === 1 &&
+          solutionCapabilities?.obs[0]?.insert === "\n"
+        )
+      ) {
+        <quill-view
+          format="object"
+          [content]="solutionCapabilities"
+        ></quill-view>
+      } @else {
+        -
+      }
     </div>
 
     <div class="card-view">
-      <p class="font-18 font-600 text-secondary"> Customer Stories </p>
-      @if(!(customerStories?.obs?.length === 1 && customerStories?.obs[0]?.insert === '\n')) {
+      <p class="font-18 font-600 text-secondary">Customer Stories</p>
+      @if (
+        !(
+          customerStories?.obs?.length === 1 &&
+          customerStories?.obs[0]?.insert === "\n"
+        )
+      ) {
         <quill-view format="object" [content]="customerStories"></quill-view>
-      } @else { - }
+      } @else {
+        -
+      }
     </div>
 
     <div class="d-flex justify-content-end">
-      <button nz-button class="form-primary-btn" (click)="onModalClose()"> Close </button>
+      <button nz-button class="form-primary-btn" (click)="onModalClose()">
+        Close
+      </button>
     </div>
   </ng-container>
 </nz-modal>
