@@ -287,6 +287,7 @@ export class AppComponent implements OnInit {
   onClickChangePassword() {
     this.isChangePasswordModalVisible = true;
   }
+
   onChangePassword() {
     if (this.changePasswordForm.invalid) {
       this.message.error('Please fill in all required fields');

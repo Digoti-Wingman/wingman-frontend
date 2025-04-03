@@ -183,7 +183,7 @@
                         {{ (data?.values[j]?.min | number: "1.0-2") ?? "-" }} -
                         {{ (data?.values[j]?.max | number: "1.0-2") ?? "-" }}
                       } @else {
-                        {{ (data?.total | number: "1.0-2") ?? "-" }}
+                        {{ (data?.values[j] | number: "1.0-2") ?? "-" }}
                       }
                     } @else {
                       {{ (data?.values[j] | number: "1.0-2") ?? "-" }}

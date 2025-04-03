@@ -8,7 +8,7 @@ import { NZ_I18N } from 'ng-zorro-antd/i18n';
 import { en_US } from 'ng-zorro-antd/i18n';
 import { NgOptimizedImage, registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
-import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { NgZorroAntdModule } from './ng-zorro.module';
@@ -20,28 +20,32 @@ registerLocaleData(en);
 
 @NgModule({
   declarations: [AppComponent, BreadcrumbsComponent, PageNotFoundComponent],
-    imports: [
-        BrowserModule,
-        AppRoutingModule,
-        IconsProviderModule,
-        FormsModule,
-        NgOptimizedImage,
-        NgZorroAntdModule,
-        QuillModule.forRoot({
-            modules: {
-                toolbar: [
-                    [{header: [1, 2, 3, 4, 5, 6, false]}],
-                    [{align: []}],
-                    [{color: []}],
-                    ['bold', 'italic', 'underline', 'strike'], // Add formatting buttons
-                    [{list: 'bullet'}, {list: 'ordered'}],
-                ],
-            },
-
-            theme: 'snow',
-        }),
-        ReactiveFormsModule,
-    ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    IconsProviderModule,
+    FormsModule,
+    NgOptimizedImage,
+    NgZorroAntdModule,
+    QuillModule.forRoot({
+      modules: {
+        toolbar: [
+          [{ header: [1, 2, 3, 4, 5, 6, false] }],
+          [{ align: [] }],
+          [{ color: [] }],
+          ['bold', 'italic', 'underline', 'strike'], // Add formatting buttons
+          [{ list: 'bullet' }, { list: 'ordered' }],
+        ],
+      },
+      placeholder: 'Write something...',
+      theme: 'snow',
+      // customOptions: [{
+      //   import: 'format/spellcheck',
+      //   whitelist: ['spellcheck'],
+      // }]
+    }),
+    ReactiveFormsModule,
+  ],
   providers: [
     { provide: NZ_I18N, useValue: en_US },
     provideAnimationsAsync(),
