@@ -1211,13 +1211,15 @@ export class SummaryComponent implements OnInit {
                       componentObj.total_baseline = {
                         title: subcomponent.name,
                         value: subcomponent.value,
-                        uom: subcomponent.uom?.name
+                        uom: subcomponent.uom?.name,
+                        remarks: subcomponent.remarks,
                       };
                     } else {
                       componentObj.baselines.push({
                         title: subcomponent.name || subcomponent.temporary_id,
                         value: subcomponent.value,
-                        uom: subcomponent.uom?.name
+                        uom: subcomponent.uom?.name,
+                        remarks: subcomponent.remarks,
                       });
                     }
                   }
@@ -1227,7 +1229,8 @@ export class SummaryComponent implements OnInit {
                     componentObj.improvement = {
                       title: subcomponent.name,
                       value: subcomponent.value,
-                      uom: subcomponent.uom?.name
+                      uom: subcomponent.uom?.name,
+                      remarks: subcomponent.remarks,
                     };
                   }
 
@@ -1236,7 +1239,8 @@ export class SummaryComponent implements OnInit {
                     componentObj.benefit = {
                       title: subcomponent.name,
                       value: subcomponent.value,
-                      uom: subcomponent.uom?.name
+                      uom: subcomponent.uom?.name,
+                      remarks: subcomponent.remarks,
                     };
                   }
 
