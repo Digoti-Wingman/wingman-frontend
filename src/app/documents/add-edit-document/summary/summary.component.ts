@@ -882,13 +882,13 @@ export class SummaryComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           const data: any = {};
-          data.account_name = res?.data?.document_details?.account_name;
-          data.document_name = res?.data?.document_details?.document_name;
-          data.client_name = res?.data?.document_details?.client_name;
-          data.currency = res?.data?.document_details?.currency;
-          data.planning_range = res?.data?.document_details?.planning_range;
-          data.range_applicable = !!res?.data?.document_details?.benefit_range;
-          data.disclaimer = res?.data?.document_details?.content_description;
+          data.account_name = res?.data?.document_details?.data?.account_name;
+          data.document_name = res?.data?.document_details?.data?.document_name;
+          data.client_name = res?.data?.document_details?.data?.client_name;
+          data.currency = res?.data?.document_details?.data?.currency;
+          data.planning_range = res?.data?.document_details?.data?.planning_range;
+          data.range_applicable = !!res?.data?.document_details?.data?.benefit_range;
+          data.disclaimer = res?.data?.document_details?.data?.content_description;
           data.strategic_objectives =
             res?.data?.opportunity_overview?.objectives;
           data.challenges = res?.data?.opportunity_overview?.challenges;

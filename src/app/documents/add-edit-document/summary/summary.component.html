@@ -527,6 +527,7 @@
                       <tr>
                         <th nzWidth="20em">Value Driver</th>
                         <th nzWidth="6em" class="text-center">UoM</th>
+                        <th nzWidth="10em" class="text-center">Steady State Benefit</th>
                         @for (
                           item of horizonArray;
                           track item;
@@ -552,6 +553,7 @@
                             {{ item?.im_component_name ?? item?.name ?? "-" }}
                           </td>
                           <td class="text-center">{{ item?.uom ?? "-" }}</td>
+                          <td class="text-center">{{ item?.im_component_value ?? "-" }}%</td>
                           @for (
                             itemX of horizonArray;
                             track itemX;
