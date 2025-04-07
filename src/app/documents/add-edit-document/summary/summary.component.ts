@@ -888,7 +888,7 @@ export class SummaryComponent implements OnInit {
           data.currency = res?.data?.document_details?.data?.currency;
           data.planning_range = res?.data?.document_details?.data?.planning_range;
           data.range_applicable = !!res?.data?.document_details?.data?.benefit_range;
-          data.disclaimer = res?.data?.document_details?.data?.content_description;
+          data.disclaimer = res?.data?.content_description;
           data.strategic_objectives =
             res?.data?.opportunity_overview?.objectives;
           data.challenges = res?.data?.opportunity_overview?.challenges;
@@ -1188,7 +1188,7 @@ export class SummaryComponent implements OnInit {
             // Iterate through each category
             for (const category of valueDriverCategories) {
               const categoryComponents = [];
-              
+
               // Iterate through each component in the category
               for (const component of category.components) {
                 const componentObj: any = {
@@ -1270,7 +1270,7 @@ export class SummaryComponent implements OnInit {
                 formattedComponents.push(componentObj);
                 categoryComponents.push(componentObj);
               }
-              
+
               // Add category with its components to the categories array
               categoriesArray.push({
                 name: category.name,
