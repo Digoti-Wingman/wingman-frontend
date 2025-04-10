@@ -1214,6 +1214,7 @@ export class SummaryComponent implements OnInit {
                       };
                     } else {
                       componentObj.baselines.push({
+                        temporary_id: subcomponent.temporary_id,
                         title: subcomponent.name || subcomponent.temporary_id,
                         value: subcomponent.value,
                         uom: subcomponent.uom?.name,
@@ -1264,6 +1265,8 @@ export class SummaryComponent implements OnInit {
                     }
                   }
                 }
+
+                componentObj.baselines.sort((a: any, b: any) => a.temporary_id.localeCompare(b.temporary_id));
 
                 formattedComponents.push(componentObj);
                 categoryComponents.push(componentObj);
