@@ -876,19 +876,21 @@ export class SummaryComponent implements OnInit {
     this.addEditNonMonetizedCategoryForm.reset();
   }
 
+  isPPTLoading: boolean = false;
   handleCreateOutput() {
+    this.isPPTLoading = true;
     this.http
       .getApi(`${documentsApiPaths.documentCreatePPT}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
           const data: any = {};
-          data.account_name = res?.data?.document_details?.account_name;
-          data.document_name = res?.data?.document_details?.document_name;
-          data.client_name = res?.data?.document_details?.client_name;
-          data.currency = res?.data?.document_details?.currency;
-          data.planning_range = res?.data?.document_details?.planning_range;
-          data.range_applicable = !!res?.data?.document_details?.benefit_range;
-          data.disclaimer = res?.data?.document_details?.content_description;
+          data.account_name = res?.data?.document_details?.data?.account_name;
+          data.document_name = res?.data?.document_details?.data?.document_name;
+          data.client_name = res?.data?.document_details?.data?.client_name;
+          data.currency = res?.data?.document_details?.data?.currency;
+          data.planning_range = res?.data?.document_details?.data?.planning_range;
+          data.range_applicable = !!res?.data?.document_details?.data?.benefit_range;
+          data.disclaimer = res?.data?.content_description;
           data.strategic_objectives =
             res?.data?.opportunity_overview?.objectives;
           data.challenges = res?.data?.opportunity_overview?.challenges;
@@ -1099,8 +1101,6 @@ export class SummaryComponent implements OnInit {
                 };
               });
 
-              console.log('Filtered all_categories:', all_categories);
-
               let operational_benefits = all_categories
                 ?.map((category: any) => {
                   return {
@@ -1124,8 +1124,6 @@ export class SummaryComponent implements OnInit {
                   };
                 })
                 ?.filter((category: any) => category?.value_drivers?.length > 0);
-
-              console.log('Operational benefits:', operational_benefits);
 
               data.yearly_financial_summary = {
                 monetary_benefits,
@@ -1188,7 +1186,7 @@ export class SummaryComponent implements OnInit {
             // Iterate through each category
             for (const category of valueDriverCategories) {
               const categoryComponents = [];
-              
+
               // Iterate through each component in the category
               for (const component of category.components) {
                 const componentObj: any = {
@@ -1270,7 +1268,7 @@ export class SummaryComponent implements OnInit {
                 formattedComponents.push(componentObj);
                 categoryComponents.push(componentObj);
               }
-              
+
               // Add category with its components to the categories array
               categoriesArray.push({
                 name: category.name,
@@ -1282,11 +1280,34 @@ export class SummaryComponent implements OnInit {
             data.value_driver_categories = categoriesArray;
           }
 
-          console.log(data);
+          // console.log(data);
+
+          this.http.generatePPT(data).subscribe({
+            next: (res: Blob) => {
+              const blob = new Blob([res], { type: 'application/vnd.ms-powerpoint' });
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${this.documentService.documentDetails?.document_name}.pptx`;
+              a.click();
+              window.URL.revokeObjectURL(url);
+              this.message.success('PPT generated successfully');
+              this.isSummarySaving = false;
+              this.isPPTLoading = false;
+            },
+            error: (error: any) => {
+              console.log(error);
+              this.message.error(
+                error?.error?.message ?? 'Something went wrong while generating PPT.',
+              );
+              this.isPPTLoading = false;
+            },
+          });
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
+          this.isPPTLoading = false;
         },
       });
   }
