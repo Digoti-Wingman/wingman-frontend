@@ -1,83 +1,84 @@
-<nz-card
-  nzBorderless
-  nzHoverable
-  id="summary-card"
-  [nzLoading]="
+<nz-spin nzTip="Generating PPT..." [nzSpinning]="isPPTLoading">
+  <nz-card
+    nzBorderless
+    nzHoverable
+    id="summary-card"
+    [nzLoading]="
     isInvestmentLoading ||
     isBenefitsLoading ||
     isSummaryLoading ||
     isCategoryLoading
   "
->
-  <nz-tabset [(nzSelectedIndex)]="tabIndex">
-    <nz-tab nzTitle="Overview">
-      <ng-template nz-tab>
-        <p class="font-18 font-600 text-secondary">Financial Overview</p>
+  >
+    <nz-tabset [(nzSelectedIndex)]="tabIndex">
+      <nz-tab nzTitle="Overview">
+        <ng-template nz-tab>
+          <p class="font-18 font-600 text-secondary">Financial Overview</p>
 
-        <div class="row row-gap-16 mt-3">
-          <div class="col-md-4">
-            <div class="overview-cards">
-              <p class="font-14 font-500 text-secondary">Payback Period</p>
-              <p class="font-18 font-700 text-secondary">
-                @if (isBenefitRangeApplicable) {
-                  @if (paybackPeriod?.min === paybackPeriod?.max) {
-                    {{ paybackPeriod?.min ?? "-" }} Months
+          <div class="row row-gap-16 mt-3">
+            <div class="col-md-4">
+              <div class="overview-cards">
+                <p class="font-14 font-500 text-secondary">Payback Period</p>
+                <p class="font-18 font-700 text-secondary">
+                  @if (isBenefitRangeApplicable) {
+                    @if (paybackPeriod?.min === paybackPeriod?.max) {
+                      {{ paybackPeriod?.min ?? "-" }} Months
+                    } @else {
+                      {{ paybackPeriod?.min ?? "-" }} -
+                      {{ paybackPeriod?.max }} Months
+                    }
                   } @else {
-                    {{ paybackPeriod?.min ?? "-" }} -
-                    {{ paybackPeriod?.max }} Months
+                    {{ paybackPeriod ?? "-" }} Months
                   }
-                } @else {
-                  {{ paybackPeriod ?? "-" }} Months
-                }
-              </p>
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="overview-cards">
+                <p class="font-14 font-500 text-secondary">
+                  NPV (Net Present Value) (In
+                  {{ documentService?.documentDetails?.currency ?? "-" }})
+                </p>
+                <p class="font-18 font-700 text-secondary">
+                  @if (isBenefitRangeApplicable) {
+                    @if (npv?.min === npv?.max) {
+                      {{ (npv?.min | number: "1.0-2") ?? "-" }}
+                    } @else {
+                      {{ (npv?.min | number: "1.0-2") ?? "-" }} -
+                      {{ npv?.max | number: "1.0-2" }}
+                    }
+                  } @else {
+                    {{ (npv | number: "1.0-2") ?? "-" }}
+                  }
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="overview-cards">
+                <p class="font-14 font-500 text-secondary">
+                  ROI ( Return on Investment)
+                </p>
+                <p class="font-18 font-700 text-secondary">
+                  @if (isBenefitRangeApplicable) {
+                    @if (roi?.min === roi?.max) {
+                      {{ (roi?.min | number: "1.0-2") ?? "-" }}%
+                    } @else {
+                      {{ (roi?.min | number: "1.0-2") ?? "-" }}% -
+                      {{ (roi?.max | number: "1.0-2") ?? "-" }}%
+                    }
+                  } @else {
+                    {{ (roi | number: "1.0-2") ?? "-" }}%
+                  }
+                </p>
+              </div>
             </div>
           </div>
-          <div class="col-md-4">
-            <div class="overview-cards">
-              <p class="font-14 font-500 text-secondary">
-                NPV (Net Present Value) (In
-                {{ documentService?.documentDetails?.currency ?? "-" }})
-              </p>
-              <p class="font-18 font-700 text-secondary">
-                @if (isBenefitRangeApplicable) {
-                  @if (npv?.min === npv?.max) {
-                    {{ (npv?.min | number: "1.0-2") ?? "-" }}
-                  } @else {
-                    {{ (npv?.min | number: "1.0-2") ?? "-" }} -
-                    {{ npv?.max | number: "1.0-2" }}
-                  }
-                } @else {
-                  {{ (npv | number: "1.0-2") ?? "-" }}
-                }
-              </p>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="overview-cards">
-              <p class="font-14 font-500 text-secondary">
-                ROI ( Return on Investment)
-              </p>
-              <p class="font-18 font-700 text-secondary">
-                @if (isBenefitRangeApplicable) {
-                  @if (roi?.min === roi?.max) {
-                    {{ (roi?.min | number: "1.0-2") ?? "-" }}%
-                  } @else {
-                    {{ (roi?.min | number: "1.0-2") ?? "-" }}% -
-                    {{ (roi?.max | number: "1.0-2") ?? "-" }}%
-                  }
-                } @else {
-                  {{ (roi | number: "1.0-2") ?? "-" }}%
-                }
-              </p>
-            </div>
-          </div>
-        </div>
 
-        <div class="row justify-content-center mt-4">
-          <div class="col-md-10 col-xl-8">
-            <div
-              class="d-flex flex-wrap justify-content-end align-items-center col-gap-20 row-gap-12"
-            >
+          <div class="row justify-content-center mt-4">
+            <div class="col-md-10 col-xl-8">
+              <div
+                class="d-flex flex-wrap justify-content-end align-items-center col-gap-20 row-gap-12"
+              >
               <span class="font-12 font-500">
                 <span nz-icon>
                   <svg
@@ -95,7 +96,7 @@
                 </span>
                 Annual Benefits
               </span>
-              <span class="font-12 font-500">
+                <span class="font-12 font-500">
                 <span nz-icon>
                   <svg
                     viewBox="0 0 15 16"
@@ -112,33 +113,33 @@
                 </span>
                 Annual Investments
               </span>
-              <div class="font-12 font-500 d-flex align-items-center col-gap-8">
-                <hr style="border-top: 2px dashed #9492ff; width: 24px" />
-                Net Benefits
+                <div class="font-12 font-500 d-flex align-items-center col-gap-8">
+                  <hr style="border-top: 2px dashed #9492ff; width: 24px" />
+                  Net Benefits
+                </div>
               </div>
+              <canvas
+                style="max-height: 450px; height: fit-content"
+                baseChart
+                [data]="barLineChartData"
+                [options]="barLineChartOptions"
+                [legend]="false"
+              >
+              </canvas>
             </div>
-            <canvas
-              style="max-height: 450px; height: fit-content"
-              baseChart
-              [data]="barLineChartData"
-              [options]="barLineChartOptions"
-              [legend]="false"
-            >
-            </canvas>
           </div>
-        </div>
-        <hr />
+          <hr />
 
-        <p class="font-18 font-600 text-secondary">Yearly Financial Summary</p>
+          <p class="font-18 font-600 text-secondary">Yearly Financial Summary</p>
 
-        <nz-table
-          [nzData]="financialSummary"
-          [nzShowPagination]="false"
-          [nzShowSizeChanger]="false"
-          [nzScroll]="{ x: '840px' }"
-          class="view-table mt-3"
-        >
-          <thead>
+          <nz-table
+            [nzData]="financialSummary"
+            [nzShowPagination]="false"
+            [nzShowSizeChanger]="false"
+            [nzScroll]="{ x: '840px' }"
+            class="view-table mt-3"
+          >
+            <thead>
             <tr>
               <th nzWidth="160px">Category</th>
               <th nzWidth="108px" class="border-0 text-center">UoM</th>
@@ -149,210 +150,210 @@
                 <th nzWidth="120px" class="text-center">Year {{ i + 1 }}</th>
               }
             </tr>
-          </thead>
-          <tbody>
-            @for (data of financialSummary; track data; let i = $index) {
-              <tr
-                [class.last-tr]="i === financialSummary.length - 1"
-                [class.colored-tr]="i % 2 != 0"
-              >
-                <td>{{ data?.name ?? "-" }}</td>
-                <td nzWidth="108px" class="text-center">
-                  {{ documentService.documentDetails?.currency ?? "-" }}
-                </td>
-                <td class="text-center">
-                  @if (data?.name?.toLowerCase() !== "investments") {
-                    @if (isBenefitRangeApplicable) {
-                      @if (data?.total?.min === data?.total?.max) {
-                        {{ (data?.total?.min | number: "1.0-2") ?? "-" }}
+            </thead>
+            <tbody>
+              @for (data of financialSummary; track data; let i = $index) {
+                <tr
+                  [class.last-tr]="i === financialSummary.length - 1"
+                  [class.colored-tr]="i % 2 != 0"
+                >
+                  <td>{{ data?.name ?? "-" }}</td>
+                  <td nzWidth="108px" class="text-center">
+                    {{ documentService.documentDetails?.currency ?? "-" }}
+                  </td>
+                  <td class="text-center">
+                    @if (data?.name?.toLowerCase() !== "investments") {
+                      @if (isBenefitRangeApplicable) {
+                        @if (data?.total?.min === data?.total?.max) {
+                          {{ (data?.total?.min | number: "1.0-2") ?? "-" }}
+                        } @else {
+                          {{ (data?.total?.min | number: "1.0-2") ?? "-" }} -
+                          {{ (data?.total?.max | number: "1.0-2") ?? "-" }}
+                        }
                       } @else {
-                        {{ (data?.total?.min | number: "1.0-2") ?? "-" }} -
-                        {{ (data?.total?.max | number: "1.0-2") ?? "-" }}
+                        {{ (data?.total | number: "1.0-2") ?? "-" }}
                       }
                     } @else {
                       {{ (data?.total | number: "1.0-2") ?? "-" }}
                     }
-                  } @else {
-                    {{ (data?.total | number: "1.0-2") ?? "-" }}
-                  }
-                </td>
-                @for (item of horizonArray; track item; let j = $index) {
-                  <td class="text-center">
-                    @if (data?.name?.toLowerCase() !== "investments") {
-                      @if (isBenefitRangeApplicable) {
-                        {{ (data?.values[j]?.min | number: "1.0-2") ?? "-" }} -
-                        {{ (data?.values[j]?.max | number: "1.0-2") ?? "-" }}
+                  </td>
+                  @for (item of horizonArray; track item; let j = $index) {
+                    <td class="text-center">
+                      @if (data?.name?.toLowerCase() !== "investments") {
+                        @if (isBenefitRangeApplicable) {
+                          {{ (data?.values[j]?.min | number: "1.0-2") ?? "-" }} -
+                          {{ (data?.values[j]?.max | number: "1.0-2") ?? "-" }}
+                        } @else {
+                          {{ (data?.values[j] | number: "1.0-2") ?? "-" }}
+                        }
                       } @else {
                         {{ (data?.values[j] | number: "1.0-2") ?? "-" }}
                       }
-                    } @else {
-                      {{ (data?.values[j] | number: "1.0-2") ?? "-" }}
-                    }
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
-        </nz-table>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </nz-table>
 
-        <div class="col-md-6 px-0 mt-4">
-          <add-view-comment
-            [type]="'document'"
-            [documentId]="documentId"
-            [pageName]="'summary'"
-          ></add-view-comment>
-        </div>
+          <div class="col-md-6 px-0 mt-4">
+            <add-view-comment
+              [type]="'document'"
+              [documentId]="documentId"
+              [pageName]="'summary'"
+            ></add-view-comment>
+          </div>
 
-        <div
-          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
-        >
-          <button nz-button class="form-primary-btn" (click)="handleCreateOutput()">Create Output</button>
-        </div>
-      </ng-template>
-    </nz-tab>
-
-    <nz-tab nzTitle="Value Driver Analysis">
-      <ng-template nz-tab>
-        <div class="row row-gap-12 col-gap-12 mb-3">
           <div
-            class="col-12 d-flex flex-wrap justify-content-center align-items-center col-gap-6 row-gap-6"
+            class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
           >
-            <nz-tag
-              class="product-tags"
-              [class.active]="selectedProducts.length === 0"
+            <button nz-button class="form-primary-btn" (click)="handleCreateOutput()">Create Output</button>
+          </div>
+        </ng-template>
+      </nz-tab>
+
+      <nz-tab nzTitle="Value Driver Analysis">
+        <ng-template nz-tab>
+          <div class="row row-gap-12 col-gap-12 mb-3">
+            <div
+              class="col-12 d-flex flex-wrap justify-content-center align-items-center col-gap-6 row-gap-6"
             >
-              All Products
-            </nz-tag>
-            @for (product of allProducts; track product; let i = $index) {
               <nz-tag
                 class="product-tags"
-                [class.active]="selectedProducts.includes(product)"
-                (nzOnClose)="removeSelectedProduct(i)"
-                (click)="onClickProduct(product)"
+                [class.active]="selectedProducts.length === 0"
               >
-                {{ product ?? "-" }}
+                All Products
               </nz-tag>
-            }
-          </div>
-          <div
-            class="col-12 d-flex flex-wrap justify-content-end align-items-center col-gap-6"
-          >
-            <button
-              nz-button
-              class="form-primary-btn"
-              (click)="getMonetaryAndOperationalBenefits()"
+              @for (product of allProducts; track product; let i = $index) {
+                <nz-tag
+                  class="product-tags"
+                  [class.active]="selectedProducts.includes(product)"
+                  (nzOnClose)="removeSelectedProduct(i)"
+                  (click)="onClickProduct(product)"
+                >
+                  {{ product ?? "-" }}
+                </nz-tag>
+              }
+            </div>
+            <div
+              class="col-12 d-flex flex-wrap justify-content-end align-items-center col-gap-6"
             >
-              Filter
-            </button>
-            <button
-              nz-button
-              class="form-secondary-btn"
-              (click)="
+              <button
+                nz-button
+                class="form-primary-btn"
+                (click)="getMonetaryAndOperationalBenefits()"
+              >
+                Filter
+              </button>
+              <button
+                nz-button
+                class="form-secondary-btn"
+                (click)="
                 selectedProducts = []; getMonetaryAndOperationalBenefits()
               "
-              [disabled]="selectedProducts.length === 0"
-            >
-              Clear
-            </button>
+                [disabled]="selectedProducts.length === 0"
+              >
+                Clear
+              </button>
+            </div>
           </div>
-        </div>
 
-        <!--        <div class="green-tabs mb-4" id="value-driver-analysis">-->
-        <!--          @if (-->
-        <!--            !(-->
-        <!--              valueDriverAnalysisData.length === 1 &&-->
-        <!--              valueDriverAnalysisData[0] &&-->
-        <!--              valueDriverAnalysisData[0]?.categories?.length === 0-->
-        <!--            )-->
-        <!--          ) {-->
-        <!--            @for (data of valueDriverAnalysisData; track data; let i = $index) {-->
-        <!--              <button-->
-        <!--                nz-button-->
-        <!--                [class.active]="analysisTabIndex === i"-->
-        <!--                (click)="analysisTabIndex = i; updateAnalysisCharts()"-->
-        <!--              >-->
-        <!--                {{-->
-        <!--                  data?.product_name !== "all_products"-->
-        <!--                    ? data?.product_name-->
-        <!--                    : (data?.product_name?.split("_")?.join(" ") | titlecase)-->
-        <!--                }}-->
-        <!--              </button>-->
-        <!--            }-->
-        <!--          } @else {-->
-        <!--            <p class="font-16 font-500 text-secondary px-3">-->
-        <!--              No Data Found.-->
-        <!--            </p>-->
-        <!--          }-->
-        <!--        </div>-->
+          <!--        <div class="green-tabs mb-4" id="value-driver-analysis">-->
+          <!--          @if (-->
+          <!--            !(-->
+          <!--              valueDriverAnalysisData.length === 1 &&-->
+          <!--              valueDriverAnalysisData[0] &&-->
+          <!--              valueDriverAnalysisData[0]?.categories?.length === 0-->
+          <!--            )-->
+          <!--          ) {-->
+          <!--            @for (data of valueDriverAnalysisData; track data; let i = $index) {-->
+          <!--              <button-->
+          <!--                nz-button-->
+          <!--                [class.active]="analysisTabIndex === i"-->
+          <!--                (click)="analysisTabIndex = i; updateAnalysisCharts()"-->
+          <!--              >-->
+          <!--                {{-->
+          <!--                  data?.product_name !== "all_products"-->
+          <!--                    ? data?.product_name-->
+          <!--                    : (data?.product_name?.split("_")?.join(" ") | titlecase)-->
+          <!--                }}-->
+          <!--              </button>-->
+          <!--            }-->
+          <!--          } @else {-->
+          <!--            <p class="font-16 font-500 text-secondary px-3">-->
+          <!--              No Data Found.-->
+          <!--            </p>-->
+          <!--          }-->
+          <!--        </div>-->
 
-        <div class="tab-switch-container">
-          <div class="tab-switch">
-            <p
-              class="monetary cursor-pointer"
-              [class.active]="!isOperationTab"
-              (click)="isOperationTab = false"
-            >
-              <span class=""> Monetary Benefits </span>
-            </p>
-            <p
-              class="operational cursor-pointer"
-              [class.active]="isOperationTab"
-              (click)="isOperationTab = true"
-            >
-              <span class=""> Operational Benefits </span>
-            </p>
+          <div class="tab-switch-container">
+            <div class="tab-switch">
+              <p
+                class="monetary cursor-pointer"
+                [class.active]="!isOperationTab"
+                (click)="isOperationTab = false"
+              >
+                <span class=""> Monetary Benefits </span>
+              </p>
+              <p
+                class="operational cursor-pointer"
+                [class.active]="isOperationTab"
+                (click)="isOperationTab = true"
+              >
+                <span class=""> Operational Benefits </span>
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div class="tab-contents">
-          @if (!isOperationTab) {
-            <div
-              class="monetary-tab-content mt-4"
-              [class.active-tab]="!isOperationTab"
-            >
-              <div class="p-3 b-1 br-8">
-                <div class="row">
-                  <div
-                    class="col-md-7 d-flex flex-column flex-wrap justify-content-between"
-                    style=""
-                  >
-                    <p class="font-18 font-600 text-secondary">
-                      Monetary Benefit Analysis (Total Value - Multi-Year)
-                    </p>
-                    <div class="chart-container flex-grow-1 w-100">
-                      <canvas
-                        id="chart"
-                        baseChart
-                        [data]="horizontalBarChartData"
-                        [options]="horizontalBarChartOptions"
-                        [legend]="false"
-                      >
-                      </canvas>
+          <div class="tab-contents">
+            @if (!isOperationTab) {
+              <div
+                class="monetary-tab-content mt-4"
+                [class.active-tab]="!isOperationTab"
+              >
+                <div class="p-3 b-1 br-8">
+                  <div class="row">
+                    <div
+                      class="col-md-7 d-flex flex-column flex-wrap justify-content-between"
+                      style=""
+                    >
+                      <p class="font-18 font-600 text-secondary">
+                        Monetary Benefit Analysis (Total Value - Multi-Year)
+                      </p>
+                      <div class="chart-container flex-grow-1 w-100">
+                        <canvas
+                          id="chart"
+                          baseChart
+                          [data]="horizontalBarChartData"
+                          [options]="horizontalBarChartOptions"
+                          [legend]="false"
+                        >
+                        </canvas>
+                      </div>
                     </div>
-                  </div>
-                  <div class="col-md-5">
-                    <p class="font-18 font-600 text-secondary">
-                      Overall Value Percentage Contribution (Total Value -
-                      Multi-Year)
-                    </p>
+                    <div class="col-md-5">
+                      <p class="font-18 font-600 text-secondary">
+                        Overall Value Percentage Contribution (Total Value -
+                        Multi-Year)
+                      </p>
 
-                    <div class="doughnut-chart-container mt-3">
-                      <canvas
-                        baseChart
-                        [data]="doughnutChartData"
-                        [options]="doughnutChartOptions"
-                        [legend]="false"
-                        [type]="'doughnut'"
-                      >
-                      </canvas>
-                    </div>
+                      <div class="doughnut-chart-container mt-3">
+                        <canvas
+                          baseChart
+                          [data]="doughnutChartData"
+                          [options]="doughnutChartOptions"
+                          [legend]="false"
+                          [type]="'doughnut'"
+                        >
+                        </canvas>
+                      </div>
 
-                    @for (
-                      label of doughnutChartData.labels;
-                      track label;
-                      let i = $index
-                    ) {
-                      <p class="font-12 py-1" [class.mt-3]="i === 0">
+                      @for (
+                          label of doughnutChartData.labels;
+                        track label;
+                        let i = $index
+                        ) {
+                        <p class="font-12 py-1" [class.mt-3]="i === 0">
                         <span nz-icon>
                           <svg
                             width="14"
@@ -369,34 +370,34 @@
                             />
                           </svg>
                         </span>
-                        {{ label ?? "-" }}
-                      </p>
-                    }
+                          {{ label ?? "-" }}
+                        </p>
+                      }
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="p-3 b-1 br-8 mt-3">
-                <p class="font-16 font-600 text-secondary">
-                  Yearly Financial Summary
-                </p>
-                @for (
-                  data of valueDriverAnalysisData[analysisTabIndex]?.categories;
-                  track data;
-                  let i = $index
-                ) {
-                  <p class="font-14 font-500 mb-3 mt-4">
-                    {{ data?.name ?? "-" }}
+                <div class="p-3 b-1 br-8 mt-3">
+                  <p class="font-16 font-600 text-secondary">
+                    Yearly Financial Summary
                   </p>
+                  @for (
+                      data of valueDriverAnalysisData[analysisTabIndex]?.categories;
+                    track data;
+                    let i = $index
+                    ) {
+                    <p class="font-14 font-500 mb-3 mt-4">
+                      {{ data?.name ?? "-" }}
+                    </p>
 
-                  <nz-table
-                    [nzData]="data?.components"
-                    [nzShowPagination]="false"
-                    [nzShowSizeChanger]="false"
-                    [nzScroll]="{ x: '720px' }"
-                    class="view-table"
-                  >
-                    <thead>
+                    <nz-table
+                      [nzData]="data?.components"
+                      [nzShowPagination]="false"
+                      [nzShowSizeChanger]="false"
+                      [nzScroll]="{ x: '720px' }"
+                      class="view-table"
+                    >
+                      <thead>
                       <tr>
                         <th class="200px">Value Driver</th>
                         <th nzWidth="160px" class="text-center">
@@ -418,332 +419,333 @@
                           % of Total Benefits
                         </th>
                       </tr>
-                    </thead>
-                    <tbody>
-                      @for (
-                        item of data?.components;
-                        track item;
-                        let j = $index
-                      ) {
-                        <tr
-                          [class.last-tr]="j === data?.components?.length - 1"
-                          [class.colored-tr]="j % 2 !== 0"
-                        >
-                          <td>{{ item?.name ?? "-" }}</td>
-                          <td class="text-center">
-                            @if (isBenefitRangeApplicable) {
-                              @if (
-                                item?.min_annual_value ===
-                                item?.max_annual_value
-                              ) {
-                                {{
-                                  (item?.min_annual_value | number: "1.0-2") ??
+                      </thead>
+                      <tbody>
+                        @for (
+                            item of data?.components;
+                          track item;
+                          let j = $index
+                          ) {
+                          <tr
+                            [class.last-tr]="j === data?.components?.length - 1"
+                            [class.colored-tr]="j % 2 !== 0"
+                          >
+                            <td>{{ item?.name ?? "-" }}</td>
+                            <td class="text-center">
+                              @if (isBenefitRangeApplicable) {
+                                @if (
+                                  item?.min_annual_value ===
+                                  item?.max_annual_value
+                                  ) {
+                                  {{
+                                    (item?.min_annual_value | number: "1.0-2") ??
                                     "-"
-                                }}
+                                  }}
+                                } @else {
+                                  {{
+                                    (item?.min_annual_value | number: "1.0-2") ??
+                                    "-"
+                                  }}
+                                  -
+                                  {{
+                                    (item?.max_annual_value | number: "1.0-2") ??
+                                    "-"
+                                  }}
+                                }
                               } @else {
                                 {{
-                                  (item?.min_annual_value | number: "1.0-2") ??
-                                    "-"
-                                }}
-                                -
-                                {{
-                                  (item?.max_annual_value | number: "1.0-2") ??
-                                    "-"
+                                  (item?.annual_value | number: "1.0-2") ?? "-"
                                 }}
                               }
-                            } @else {
-                              {{
-                                (item?.annual_value | number: "1.0-2") ?? "-"
-                              }}
-                            }
-                          </td>
-                          <td class="text-center">
-                            @if (isBenefitRangeApplicable) {
-                              @if (
-                                item?.min_multi_year_value ===
-                                item?.max_multi_year_value
-                              ) {
-                                {{
-                                  (item?.min_multi_year_value
-                                    | number: "1.0-2") ?? "-"
-                                }}
+                            </td>
+                            <td class="text-center">
+                              @if (isBenefitRangeApplicable) {
+                                @if (
+                                  item?.min_multi_year_value ===
+                                  item?.max_multi_year_value
+                                  ) {
+                                  {{
+                                    (item?.min_multi_year_value
+                                      | number: "1.0-2") ?? "-"
+                                  }}
+                                } @else {
+                                  {{
+                                    (item?.min_multi_year_value
+                                      | number: "1.0-2") ?? "-"
+                                  }}
+                                  -
+                                  {{
+                                    (item?.max_multi_year_value
+                                      | number: "1.0-2") ?? "-"
+                                  }}
+                                }
                               } @else {
                                 {{
-                                  (item?.min_multi_year_value
-                                    | number: "1.0-2") ?? "-"
-                                }}
-                                -
-                                {{
-                                  (item?.max_multi_year_value
+                                  (item?.actual_multi_year_value
                                     | number: "1.0-2") ?? "-"
                                 }}
                               }
-                            } @else {
+                            </td>
+                            <td class="text-center">
                               {{
-                                (item?.actual_multi_year_value
-                                  | number: "1.0-2") ?? "-"
-                              }}
-                            }
-                          </td>
-                          <td class="text-center">
-                            {{
-                              (item?.percentage_benefits | number: "1.0-2") ??
+                                (item?.percentage_benefits | number: "1.0-2") ??
                                 "-"
-                            }}%
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </nz-table>
-                }
+                              }}%
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </nz-table>
+                  }
+                </div>
               </div>
-            </div>
-          } @else {
-            <div
-              class="operational-tab-content mt-4"
-              [class.active-tab]="isOperationTab"
-            >
-              <div class="p-3 b-1 br-8 mt-3">
-                <p class="font-16 font-600 text-secondary">
-                  Yearly Financial Summary
-                </p>
-                @for (
-                  data of valueDriverAnalysisData[analysisTabIndex]?.categories;
-                  track data;
-                  let i = $index
-                ) {
-                  <p class="font-14 font-500 mb-3 mt-4">
-                    {{ data?.name ?? "-" }}
+            } @else {
+              <div
+                class="operational-tab-content mt-4"
+                [class.active-tab]="isOperationTab"
+              >
+                <div class="p-3 b-1 br-8 mt-3">
+                  <p class="font-16 font-600 text-secondary">
+                    Yearly Financial Summary
                   </p>
+                  @for (
+                      data of valueDriverAnalysisData[analysisTabIndex]?.categories;
+                    track data;
+                    let i = $index
+                    ) {
+                    <p class="font-14 font-500 mb-3 mt-4">
+                      {{ data?.name ?? "-" }}
+                    </p>
 
-                  <nz-table
-                    [nzData]="data?.components"
-                    [nzShowPagination]="false"
-                    [nzShowSizeChanger]="false"
-                    [nzScroll]="{ x: 'auto' }"
-                    class="view-table"
-                  >
-                    <thead>
+                    <nz-table
+                      [nzData]="data?.components"
+                      [nzShowPagination]="false"
+                      [nzShowSizeChanger]="false"
+                      [nzScroll]="{ x: 'auto' }"
+                      class="view-table"
+                    >
+                      <thead>
                       <tr>
                         <th nzWidth="20em">Value Driver</th>
                         <th nzWidth="6em" class="text-center">UoM</th>
                         <th nzWidth="10em" class="text-center">Steady State Benefit</th>
                         @for (
-                          item of horizonArray;
+                            item of horizonArray;
                           track item;
                           let i = $index
-                        ) {
+                          ) {
                           <th nzWidth="8em" class="text-center">
                             Year {{ i + 1 }}
                           </th>
                         }
                       </tr>
-                    </thead>
-                    <tbody>
-                      @for (
-                        item of data?.components;
-                        track item;
-                        let j = $index
-                      ) {
-                        <tr
-                          [class.last-tr]="j === data?.components?.length - 1"
-                          [class.colored-tr]="j % 2 !== 0"
-                        >
-                          <td>
-                            {{ item?.im_component_name ?? item?.name ?? "-" }}
-                          </td>
-                          <td class="text-center">{{ item?.uom ?? "-" }}</td>
-                          <td class="text-center">{{ item?.im_component_value ?? "-" }}%</td>
-                          @for (
-                            itemX of horizonArray;
-                            track itemX;
-                            let k = $index
+                      </thead>
+                      <tbody>
+                        @for (
+                            item of data?.components;
+                          track item;
+                          let j = $index
                           ) {
-                            <td class="text-center">
-                              {{ item?.years?.[k] ?? "-"
-                              }}{{ item?.uom === "%" ? "%" : "" }}
+                          <tr
+                            [class.last-tr]="j === data?.components?.length - 1"
+                            [class.colored-tr]="j % 2 !== 0"
+                          >
+                            <td>
+                              {{ item?.im_component_name ?? item?.name ?? "-" }}
                             </td>
-                          }
-                        </tr>
-                      }
-                    </tbody>
-                  </nz-table>
-                }
+                            <td class="text-center">{{ item?.uom ?? "-" }}</td>
+                            <td class="text-center">{{ item?.im_component_value ?? "-" }}%</td>
+                            @for (
+                                itemX of horizonArray;
+                              track itemX;
+                              let k = $index
+                              ) {
+                              <td class="text-center">
+                                {{ item?.years?.[k] ?? "-"
+                                }}{{ item?.uom === "%" ? "%" : "" }}
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </nz-table>
+                  }
+                </div>
               </div>
-            </div>
-          }
-        </div>
+            }
+          </div>
 
-        <div class="col-md-6 px-0 mt-4">
-          <add-view-comment
-            [type]="'document'"
-            [documentId]="documentId"
-            [pageName]="'summary'"
-          ></add-view-comment>
-        </div>
+          <div class="col-md-6 px-0 mt-4">
+            <add-view-comment
+              [type]="'document'"
+              [documentId]="documentId"
+              [pageName]="'summary'"
+            ></add-view-comment>
+          </div>
 
-        <div
-          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
-        >
-          <button
-            nz-button
-            class="form-primary-btn"
-            (click)="handleCreateOutput()"
+          <div
+            class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"
           >
-            Create Output
-          </button>
-        </div>
-      </ng-template>
-    </nz-tab>
+            <button
+              nz-button
+              class="form-primary-btn"
+              (click)="handleCreateOutput()"
+            >
+              Create Output
+            </button>
+          </div>
+        </ng-template>
+      </nz-tab>
 
-    <!--    <nz-tab nzTitle="Non-Monetized Value Drivers">-->
-    <!--      <ng-template nz-tab>-->
-    <!--        <p class="font-16 font-600 text-secondary mb-2">Summary</p>-->
+      <!--    <nz-tab nzTitle="Non-Monetized Value Drivers">-->
+      <!--      <ng-template nz-tab>-->
+      <!--        <p class="font-16 font-600 text-secondary mb-2">Summary</p>-->
 
-    <!--        <nz-table-->
-    <!--          [nzData]="summaryTable"-->
-    <!--          [nzShowSizeChanger]="false"-->
-    <!--          [nzShowPagination]="false"-->
-    <!--          [nzScroll]="{ x: '400' }"-->
-    <!--          class="view-table"-->
-    <!--        >-->
-    <!--          <thead>-->
-    <!--            <tr>-->
-    <!--              <th nzWidth="16rem">Value Driver</th>-->
-    <!--              <th nzWidth="10rem" class="text-center">Value</th>-->
-    <!--              @if (!documentService.isView) {-->
-    <!--                <th nzWidth="8rem" class="text-center">-->
-    <!--                  <span-->
-    <!--                    nz-icon-->
-    <!--                    nzType="plus-circle"-->
-    <!--                    nzTheme="outline"-->
-    <!--                    class="text-white font-16 cursor-pointer"-->
-    <!--                    (click)="onOpenAddEditNonMonetizedSummaryModal(false)"-->
-    <!--                  ></span>-->
-    <!--                </th>-->
-    <!--              }-->
-    <!--            </tr>-->
-    <!--          </thead>-->
-    <!--          <tbody>-->
-    <!--            @for (data of summaryTable; track data; let i = $index) {-->
-    <!--              <tr-->
-    <!--                [class.last-tr]="i === summaryTable.length - 1"-->
-    <!--                [class.colored-tr]="i % 2 !== 0"-->
-    <!--              >-->
-    <!--                <td>{{ data?.value_driver ?? "-" }}</td>-->
-    <!--                <td class="text-center">-->
-    <!--                  {{-->
-    <!--                    (isNaN(+data?.value)-->
-    <!--                      ? data?.value-->
-    <!--                      : (data?.value | number: "1.0-2")) ?? "-"-->
-    <!--                  }}-->
-    <!--                </td>-->
-    <!--                @if (!documentService.isView) {-->
-    <!--                  <td class="text-center">-->
-    <!--                    <edit-icon-->
-    <!--                      color="#0B70BF"-->
-    <!--                      [size]="18"-->
-    <!--                      (click)="-->
-    <!--                        onOpenAddEditNonMonetizedSummaryModal(true, data)-->
-    <!--                      "-->
-    <!--                    ></edit-icon>-->
-    <!--                    <delete-icon-->
-    <!--                      color="#DF4949"-->
-    <!--                      [size]="18"-->
-    <!--                      (click)="onClickDeleteSummary(data)"-->
-    <!--                    ></delete-icon>-->
-    <!--                  </td>-->
-    <!--                }-->
-    <!--              </tr>-->
-    <!--            }-->
-    <!--          </tbody>-->
-    <!--        </nz-table>-->
+      <!--        <nz-table-->
+      <!--          [nzData]="summaryTable"-->
+      <!--          [nzShowSizeChanger]="false"-->
+      <!--          [nzShowPagination]="false"-->
+      <!--          [nzScroll]="{ x: '400' }"-->
+      <!--          class="view-table"-->
+      <!--        >-->
+      <!--          <thead>-->
+      <!--            <tr>-->
+      <!--              <th nzWidth="16rem">Value Driver</th>-->
+      <!--              <th nzWidth="10rem" class="text-center">Value</th>-->
+      <!--              @if (!documentService.isView) {-->
+      <!--                <th nzWidth="8rem" class="text-center">-->
+      <!--                  <span-->
+      <!--                    nz-icon-->
+      <!--                    nzType="plus-circle"-->
+      <!--                    nzTheme="outline"-->
+      <!--                    class="text-white font-16 cursor-pointer"-->
+      <!--                    (click)="onOpenAddEditNonMonetizedSummaryModal(false)"-->
+      <!--                  ></span>-->
+      <!--                </th>-->
+      <!--              }-->
+      <!--            </tr>-->
+      <!--          </thead>-->
+      <!--          <tbody>-->
+      <!--            @for (data of summaryTable; track data; let i = $index) {-->
+      <!--              <tr-->
+      <!--                [class.last-tr]="i === summaryTable.length - 1"-->
+      <!--                [class.colored-tr]="i % 2 !== 0"-->
+      <!--              >-->
+      <!--                <td>{{ data?.value_driver ?? "-" }}</td>-->
+      <!--                <td class="text-center">-->
+      <!--                  {{-->
+      <!--                    (isNaN(+data?.value)-->
+      <!--                      ? data?.value-->
+      <!--                      : (data?.value | number: "1.0-2")) ?? "-"-->
+      <!--                  }}-->
+      <!--                </td>-->
+      <!--                @if (!documentService.isView) {-->
+      <!--                  <td class="text-center">-->
+      <!--                    <edit-icon-->
+      <!--                      color="#0B70BF"-->
+      <!--                      [size]="18"-->
+      <!--                      (click)="-->
+      <!--                        onOpenAddEditNonMonetizedSummaryModal(true, data)-->
+      <!--                      "-->
+      <!--                    ></edit-icon>-->
+      <!--                    <delete-icon-->
+      <!--                      color="#DF4949"-->
+      <!--                      [size]="18"-->
+      <!--                      (click)="onClickDeleteSummary(data)"-->
+      <!--                    ></delete-icon>-->
+      <!--                  </td>-->
+      <!--                }-->
+      <!--              </tr>-->
+      <!--            }-->
+      <!--          </tbody>-->
+      <!--        </nz-table>-->
 
-    <!--        <p class="font-16 font-600 text-secondary mb-2 mt-4">-->
-    <!--          Yearly Values by Category-->
-    <!--        </p>-->
+      <!--        <p class="font-16 font-600 text-secondary mb-2 mt-4">-->
+      <!--          Yearly Values by Category-->
+      <!--        </p>-->
 
-    <!--        <nz-table-->
-    <!--          [nzData]="yearlyValuesByCategory"-->
-    <!--          [nzShowSizeChanger]="false"-->
-    <!--          [nzShowPagination]="false"-->
-    <!--          [nzScroll]="{ x: '840px' }"-->
-    <!--          class="view-table"-->
-    <!--        >-->
-    <!--          <thead>-->
-    <!--            <tr>-->
-    <!--              <th nzWidth="18rem">Benefit Category</th>-->
-    <!--              <th nzWidth="15rem" class="">Value Driver</th>-->
-    <!--              @for (item of horizonArray; track item; let i = $index) {-->
-    <!--                <th nzWidth="8rem" class="text-center">Year {{ i + 1 }}</th>-->
-    <!--              }-->
-    <!--              @if (!documentService.isView) {-->
-    <!--                <th nzWidth="8rem" class="text-center">-->
-    <!--                  <span-->
-    <!--                    nz-icon-->
-    <!--                    nzType="plus-circle"-->
-    <!--                    nzTheme="outline"-->
-    <!--                    class="text-white font-16 cursor-pointer"-->
-    <!--                    (click)="onOpenAddEditNonMonetizedCategoryModal(false)"-->
-    <!--                  ></span>-->
-    <!--                </th>-->
-    <!--              }-->
-    <!--            </tr>-->
-    <!--          </thead>-->
-    <!--          <tbody>-->
-    <!--            @for (data of yearlyValuesByCategory; track data; let i = $index) {-->
-    <!--              <tr-->
-    <!--                [class.last-tr]="i === yearlyValuesByCategory.length - 1"-->
-    <!--                [class.colored-tr]="i % 2 !== 0"-->
-    <!--              >-->
-    <!--                <td>{{ data?.benefit_category ?? "-" }}</td>-->
-    <!--                <td class="">{{ data?.value_driver ?? "-" }}</td>-->
-    <!--                @for (item of data?.years; track item; let i = $index) {-->
-    <!--                  <td class="text-center">-->
-    <!--                    {{-->
-    <!--                      (isNaN(+item) ? item : (item | number: "1.0-2")) ?? "-"-->
-    <!--                    }}-->
-    <!--                  </td>-->
-    <!--                }-->
-    <!--                @if (!documentService.isView) {-->
-    <!--                  <td class="text-center">-->
-    <!--                    <edit-icon-->
-    <!--                      color="#0B70BF"-->
-    <!--                      [size]="18"-->
-    <!--                      (click)="-->
-    <!--                        onOpenAddEditNonMonetizedCategoryModal(true, data)-->
-    <!--                      "-->
-    <!--                    ></edit-icon>-->
-    <!--                    <delete-icon-->
-    <!--                      color="#DF4949"-->
-    <!--                      [size]="18"-->
-    <!--                      (click)="onClickDeleteCategory(data)"-->
-    <!--                    ></delete-icon>-->
-    <!--                  </td>-->
-    <!--                }-->
-    <!--              </tr>-->
-    <!--            }-->
-    <!--          </tbody>-->
-    <!--        </nz-table>-->
+      <!--        <nz-table-->
+      <!--          [nzData]="yearlyValuesByCategory"-->
+      <!--          [nzShowSizeChanger]="false"-->
+      <!--          [nzShowPagination]="false"-->
+      <!--          [nzScroll]="{ x: '840px' }"-->
+      <!--          class="view-table"-->
+      <!--        >-->
+      <!--          <thead>-->
+      <!--            <tr>-->
+      <!--              <th nzWidth="18rem">Benefit Category</th>-->
+      <!--              <th nzWidth="15rem" class="">Value Driver</th>-->
+      <!--              @for (item of horizonArray; track item; let i = $index) {-->
+      <!--                <th nzWidth="8rem" class="text-center">Year {{ i + 1 }}</th>-->
+      <!--              }-->
+      <!--              @if (!documentService.isView) {-->
+      <!--                <th nzWidth="8rem" class="text-center">-->
+      <!--                  <span-->
+      <!--                    nz-icon-->
+      <!--                    nzType="plus-circle"-->
+      <!--                    nzTheme="outline"-->
+      <!--                    class="text-white font-16 cursor-pointer"-->
+      <!--                    (click)="onOpenAddEditNonMonetizedCategoryModal(false)"-->
+      <!--                  ></span>-->
+      <!--                </th>-->
+      <!--              }-->
+      <!--            </tr>-->
+      <!--          </thead>-->
+      <!--          <tbody>-->
+      <!--            @for (data of yearlyValuesByCategory; track data; let i = $index) {-->
+      <!--              <tr-->
+      <!--                [class.last-tr]="i === yearlyValuesByCategory.length - 1"-->
+      <!--                [class.colored-tr]="i % 2 !== 0"-->
+      <!--              >-->
+      <!--                <td>{{ data?.benefit_category ?? "-" }}</td>-->
+      <!--                <td class="">{{ data?.value_driver ?? "-" }}</td>-->
+      <!--                @for (item of data?.years; track item; let i = $index) {-->
+      <!--                  <td class="text-center">-->
+      <!--                    {{-->
+      <!--                      (isNaN(+item) ? item : (item | number: "1.0-2")) ?? "-"-->
+      <!--                    }}-->
+      <!--                  </td>-->
+      <!--                }-->
+      <!--                @if (!documentService.isView) {-->
+      <!--                  <td class="text-center">-->
+      <!--                    <edit-icon-->
+      <!--                      color="#0B70BF"-->
+      <!--                      [size]="18"-->
+      <!--                      (click)="-->
+      <!--                        onOpenAddEditNonMonetizedCategoryModal(true, data)-->
+      <!--                      "-->
+      <!--                    ></edit-icon>-->
+      <!--                    <delete-icon-->
+      <!--                      color="#DF4949"-->
+      <!--                      [size]="18"-->
+      <!--                      (click)="onClickDeleteCategory(data)"-->
+      <!--                    ></delete-icon>-->
+      <!--                  </td>-->
+      <!--                }-->
+      <!--              </tr>-->
+      <!--            }-->
+      <!--          </tbody>-->
+      <!--        </nz-table>-->
 
-    <!--        <div class="col-md-6 px-0 mt-4">-->
-    <!--          <add-view-comment-->
-    <!--            [type]="'document'"-->
-    <!--            [documentId]="documentId"-->
-    <!--            [pageName]="'summary'"-->
-    <!--          ></add-view-comment>-->
-    <!--        </div>-->
+      <!--        <div class="col-md-6 px-0 mt-4">-->
+      <!--          <add-view-comment-->
+      <!--            [type]="'document'"-->
+      <!--            [documentId]="documentId"-->
+      <!--            [pageName]="'summary'"-->
+      <!--          ></add-view-comment>-->
+      <!--        </div>-->
 
-    <!--        <div-->
-    <!--          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"-->
-    <!--        >-->
-    <!--          <button nz-button class="form-secondary-btn">Create Output</button>-->
-    <!--          <button nz-button class="form-primary-btn">Proceed</button>-->
-    <!--        </div>-->
-    <!--      </ng-template>-->
-    <!--    </nz-tab>-->
-  </nz-tabset>
-</nz-card>
+      <!--        <div-->
+      <!--          class="d-flex flex-wrap justify-content-end col-gap-16 row-gap-12 mt-3"-->
+      <!--        >-->
+      <!--          <button nz-button class="form-secondary-btn">Create Output</button>-->
+      <!--          <button nz-button class="form-primary-btn">Proceed</button>-->
+      <!--        </div>-->
+      <!--      </ng-template>-->
+      <!--    </nz-tab>-->
+    </nz-tabset>
+  </nz-card>
+</nz-spin>
 
 <nz-modal
   [(nzVisible)]="isAddEditNonMonetizedSummaryModal"

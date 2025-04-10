@@ -39,4 +39,13 @@ export class HttpService {
   deleteApi(path: string, params: any = {}) {
     return this.http.delete(`${this.api.baseUrl}${path}`, { params: params });
   }
+
+  generatePPT(payload: any) {
+    return this.http.post(`${this.api.generatePPT}`, payload, {
+      responseType: 'blob',
+      headers: {
+        token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMDI0LzExLzAxIiwibmFtZSI6IkdyZWFvbiBBSSBWZW50dXJlcyIsImlhdCI6MTUxNjIzOTAyMn0.WD_RKbYNBRGV_873fMOngpmX5Fs63I6yjyRyulEIfKk'
+      }
+    });
+  }
 }
