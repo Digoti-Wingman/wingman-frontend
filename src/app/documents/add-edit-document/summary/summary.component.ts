@@ -93,8 +93,8 @@ export class SummaryComponent implements OnInit {
 
         this.getDocumentInvestmentOverview();
         this.getValueDriverAnalysis();
-        this.getNonMonetizedSummary();
-        this.getNonMonetizedCategory();
+        // this.getNonMonetizedSummary();
+        // this.getNonMonetizedCategory();
       }
     });
   }
@@ -1215,7 +1215,7 @@ export class SummaryComponent implements OnInit {
                     } else {
                       componentObj.baselines.push({
                         temporary_id: subcomponent.temporary_id,
-                        title: subcomponent.name || subcomponent.temporary_id,
+                        title: subcomponent.document_input_assumption.name || subcomponent.temporary_id,
                         value: subcomponent.value,
                         uom: subcomponent.uom?.name,
                         remarks: subcomponent.remarks,
