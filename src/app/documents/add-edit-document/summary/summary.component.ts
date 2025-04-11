@@ -877,12 +877,15 @@ export class SummaryComponent implements OnInit {
   }
 
   isPPTLoading: boolean = false;
+  isPPTPreparing: boolean = false;
+  isPPTGenerating: boolean = false;
   handleCreateOutput() {
     this.isPPTLoading = true;
     this.http
       .getApi(`${documentsApiPaths.documentCreatePPT}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
+          this.isPPTPreparing = true;
           const data: any = {};
           data.account_name = res?.data?.document_details?.data?.account_name;
           data.document_name = res?.data?.document_details?.data?.document_name;
@@ -1284,7 +1287,8 @@ export class SummaryComponent implements OnInit {
           }
 
           // console.log(data);
-
+          this.isPPTPreparing = false;
+          this.isPPTGenerating = true;
           this.http.generatePPT(data).subscribe({
             next: (res: Blob) => {
               const blob = new Blob([res], { type: 'application/vnd.ms-powerpoint' });
@@ -1296,6 +1300,8 @@ export class SummaryComponent implements OnInit {
               window.URL.revokeObjectURL(url);
               this.message.success('PPT generated successfully');
               this.isSummarySaving = false;
+              this.isPPTGenerating = false;
+              this.isPPTPreparing = false;
               this.isPPTLoading = false;
             },
             error: (error: any) => {
@@ -1304,6 +1310,8 @@ export class SummaryComponent implements OnInit {
                 error?.error?.message ?? 'Something went wrong while generating PPT.',
               );
               this.isPPTLoading = false;
+              this.isPPTGenerating = false;
+              this.isPPTPreparing = false;
             },
           });
         },
