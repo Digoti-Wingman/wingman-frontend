@@ -1,4 +1,4 @@
-<nz-spin nzTip="Generating PPT..." [nzSpinning]="isPPTLoading">
+<nz-spin [nzTip]="isPPTGenerating ? 'Generating PPT' : isPPTPreparing ? 'Preparing Data' : 'Collecting Data'" [nzSpinning]="isPPTGenerating || isPPTLoading">
   <nz-card
     nzBorderless
     nzHoverable
