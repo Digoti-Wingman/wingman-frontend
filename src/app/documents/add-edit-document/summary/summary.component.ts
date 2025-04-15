@@ -1218,7 +1218,7 @@ export class SummaryComponent implements OnInit {
                     } else {
                       componentObj.baselines.push({
                         temporary_id: subcomponent.temporary_id,
-                        title: subcomponent.name || subcomponent.temporary_id,
+                        title: subcomponent?.document_input_assumption_obj?.name || subcomponent?.name || subcomponent.temporary_id,
                         value: subcomponent.value,
                         uom: subcomponent.uom?.name,
                         remarks: subcomponent.remarks,
