@@ -1311,7 +1311,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'BLT',
       name: 'Baseline Value',
       uom: 3, // 3 is the id for currency (given from backend)
-      formulae: this.totalBaselineFormula,
+      formulae: this.totalBaselineFormula?.toUpperCase(),
       remarks: formData?.totalBaselineRemark,
     };
 
@@ -1355,7 +1355,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       name: 'Annual Steady State Benefit',
       uom: 3,
       value: formData?.benefitValue,
-      formulae: this.benefitFormula,
+      formulae: this.benefitFormula?.toUpperCase(),
       remarks: formData?.benefitRemark,
       input_assumption: null,
     };
@@ -1439,7 +1439,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
         {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
-          formulae: formData?.annualBenefits,
+          formulae: formData?.annualBenefits?.map((value: string) => value?.toUpperCase()),
         },
       ];
 
@@ -1461,7 +1461,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
         {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
-          formulae: formData?.annualBenefits,
+          formulae: formData?.annualBenefits?.map((value: string) => value?.toUpperCase()),
         },
       ];
       if (this.isEdit) {
@@ -1491,7 +1491,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
             {
               financial_horizon_value: this.selectedPhase,
               financial_horizon_unit: 'Years',
-              formulae: phase?.values,
+              formulae: phase?.values?.map((value: string) => value?.toUpperCase()),
             },
           ];
           phaseEntry.id = phase?.id;
@@ -1511,7 +1511,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
             {
               financial_horizon_value: this.selectedPhase,
               financial_horizon_unit: 'Years',
-              formulae: phase?.values,
+              formulae: phase?.values?.map((value: string) => value?.toUpperCase()),
             },
           ];
           if (this.isEdit) {
@@ -1661,7 +1661,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       temporary_id: 'BLT',
       name: 'Baseline Value',
       uom: formData?.totalBaselineUom, // 3 is the id for currency (given from backend)
-      formulae: this.totalBaselineFormula,
+      formulae: this.totalBaselineFormula?.toUpperCase(),
       remarks: formData?.totalBaselineRemark,
       document_input_assumption: null,
       phasing: false,
@@ -1699,7 +1699,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       name: 'Annual Steady State Benefit',
       uom: formData?.benefitUom,
       value: formData?.benefitValue,
-      formulae: this.benefitFormula,
+      formulae: this.benefitFormula?.toUpperCase(),
       remarks: formData?.benefitRemark,
       document_input_assumption: null,
       // "dvdccs_id": "DVDCCS083",
@@ -1748,7 +1748,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
         {
           financial_horizon_value: this.selectedPhase,
           financial_horizon_unit: 'Years',
-          formulae: formData?.annualBenefits,
+          formulae: formData?.annualBenefits?.map((value: string) => value?.toUpperCase()),
         },
       ],
     };
@@ -1772,7 +1772,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
             {
               financial_horizon_value: this.selectedPhase,
               financial_horizon_unit: 'Years',
-              formulae: phase?.values,
+              formulae: phase?.values?.map((value: string) => value?.toUpperCase()),
             },
           ],
         };
@@ -2203,6 +2203,7 @@ export class AddEditCategoryComponentComponent implements OnInit {
       formula = this.annualBenefits.at(<number>index).value ?? '';
     }
 
+    formula = formula.toUpperCase();
     let segments: string[] = formula.split(/(\d+\.?\d*)|([()+\-*/=^])/g);
     segments[segments.length - 1] = option; // Replace last segment with full option
     let newFormula = segments.join(''); // Add space for new input

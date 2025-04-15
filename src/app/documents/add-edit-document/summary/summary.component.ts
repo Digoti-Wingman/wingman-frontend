@@ -1218,7 +1218,7 @@ export class SummaryComponent implements OnInit {
                     } else {
                       componentObj.baselines.push({
                         temporary_id: subcomponent.temporary_id,
-                        title: subcomponent.document_input_assumption.name || subcomponent.temporary_id,
+                        title: subcomponent.name || subcomponent.temporary_id,
                         value: subcomponent.value,
                         uom: subcomponent.uom?.name,
                         remarks: subcomponent.remarks,
@@ -1250,12 +1250,12 @@ export class SummaryComponent implements OnInit {
                   if (subcomponent.section_heading === 'phasing') {
                     if (subcomponent.temporary_id === 'PC') {
                       componentObj.phasing_configuration = {
-                        name: subcomponent.name,
+                        name: 'Benefit Phasing',
                         yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || []
                       };
                     } else if (subcomponent.temporary_id === 'PAB') {
                       componentObj.monetary_benefit = {
-                        name: subcomponent.name,
+                        name: 'Business Value',
                         yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || []
                       };
                     } else {

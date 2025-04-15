@@ -448,9 +448,11 @@
                   placeholder="Enter Formula"
                   class="font-14"
                   (input)="
-                    totalBaselineFormula = totalBaselineFormulaInput.value;
+                    totalBaselineFormulaInput.value = totalBaselineFormulaInput.value.toUpperCase();
+                    totalBaselineFormula = totalBaselineFormulaInput.value.toUpperCase();
+                    totalBaselineFormulaInput.value = totalBaselineFormula;
                     calculateAllEquations();
-                    onInputFormula(totalBaselineFormulaInput.value)
+                    onInputFormula(totalBaselineFormula)
                   "
                   [nzAutocomplete]="auto"
                 />
@@ -647,7 +649,8 @@
                 formControlName="benefitFormulae"
                 class="font-14"
                 (input)="
-                  benefitFormula = benefitFormulaInput.value;
+                  benefitFormulaInput.value = benefitFormulaInput.value.toUpperCase();
+                  benefitFormula = benefitFormulaInput.value.toUpperCase();
                   calculateAllEquations();
                   onInputFormula(benefitFormulaInput.value)
                 "
@@ -895,14 +898,21 @@
                 formControlName="uom"
                 nzShowArrow
               >
-                <nz-option
-                  [nzValue]="1"
-                  nzLabel="#"
-                ></nz-option>
-                <nz-option
-                  [nzValue]="2"
-                  nzLabel="%"
-                ></nz-option>
+              @if (isDocumentEdit || isDocumentAdd) {
+                @for (option of documentUoMs; track option) {
+                  <nz-option
+                    [nzValue]="+option.id"
+                    [nzLabel]="option.name | uppercase"
+                  ></nz-option>
+                }
+              } @else {
+                @for (option of gs.units; track option) {
+                  <nz-option
+                    [nzValue]="+option.id"
+                    [nzLabel]="option.name | uppercase"
+                  ></nz-option>
+                }
+              }
               </nz-select>
             </nz-form-control>
             <ng-template #baselineUomError let-control>
@@ -921,10 +931,12 @@
           >
             <nz-form-control [nzErrorTip]="phaseValueError">
               <input
+                #phaseFormula
                 nz-input
                 type="text"
                 placeholder="Formula"
                 [formControlName]="valueIndex"
+                (input)="phaseFormula.value = phaseFormula.value.toUpperCase()"
                 class="font-14"
               />
               <ng-template let-control #phaseValueError>
@@ -977,11 +989,13 @@
           >
             <nz-form-control [nzErrorTip]="annualBenefitValueError">
               <input
+                #annualValueFormula
                 nz-input
                 class="table-input w-100 font-14 font-400"
                 type="text"
                 placeholder="Formula"
                 [formControlName]="i"
+                (input)="annualValueFormula.value = annualValueFormula.value.toUpperCase()"
               />
               <ng-template let-control #annualBenefitValueError>
                 <ng-container *ngIf="control?.hasError('required')">
