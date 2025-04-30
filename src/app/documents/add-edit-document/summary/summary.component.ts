@@ -934,6 +934,15 @@ export class SummaryComponent implements OnInit {
                       value: component?.im_component_value,
                     },
                     annual_value: component?.annual_value,
+                    multi_year_value:
+                        component?.max_multi_year_value &&
+                        component?.min_multi_year_value
+                          ? {
+                              min: component?.min_multi_year_value,
+                              actual: component?.actual_multi_year_value,
+                              max: component?.max_multi_year_value,
+                            }
+                          : component?.actual_multi_year_value,
                     operational_impact:
                       component?.years?.length > 0
                         ? {
@@ -969,6 +978,15 @@ export class SummaryComponent implements OnInit {
                         value: component?.im_component_value,
                       },
                       annual_value: component?.annual_value,
+                      multi_year_value:
+                        component?.max_multi_year_value &&
+                        component?.min_multi_year_value
+                          ? {
+                              min: component?.min_multi_year_value,
+                              actual: component?.actual_multi_year_value,
+                              max: component?.max_multi_year_value,
+                            }
+                          : component?.actual_multi_year_value,
                       operational_impact:
                         component?.years?.length > 0
                           ? {
