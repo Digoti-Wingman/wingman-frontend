@@ -141,16 +141,26 @@ export class ValueDriversComponent implements OnInit {
       this.displayValueDrivers[productIndex]?.categories[categoryIndex]
         ?.client_value_driver_category_master?.components[componentIndex];
 
+    let productId: any;
+    let cvdcmId: any;
+
+    if (this.displayValueDrivers[productIndex]?.product_name === 'all_products') {
+      productId = component?.product_id;
+      cvdcmId = component?.cvdcm_id;
+    }
+
     const data: any = {
       is_selected: status,
     };
 
     if (component?.cvdcmc_id) {
       data.product_id =
+        productId ??
         this.displayValueDrivers[productIndex]?.categories[
           categoryIndex
         ]?.client_value_driver_category_master?.product?.product_id;
       data.cvdcm_id =
+        cvdcmId ??
         this.displayValueDrivers[productIndex]?.categories[
           categoryIndex
         ]?.client_value_driver_category_master?.cvdcm_id;

@@ -19,6 +19,8 @@ import { GlobalService } from '../../../shared/services/global.service';
 import { DeleteConfirmationComponent } from '../../../shared/components/delete-confirmation/delete-confirmation.component';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { HttpParams } from '@angular/common/http';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 Chart.register(CategoryScale, ChartDataLabels);
 
@@ -51,6 +53,8 @@ export class SummaryComponent implements OnInit {
   ];
 
   @ViewChildren(BaseChartDirective) charts!: QueryList<BaseChartDirective>;
+
+  private productSelectionSubject = new Subject<void>();
 
   ngOnInit() {
     console.log('isView', this.documentService.isView);
@@ -96,6 +100,13 @@ export class SummaryComponent implements OnInit {
         // this.getNonMonetizedSummary();
         // this.getNonMonetizedCategory();
       }
+    });
+
+    // Subscribe to product selection changes with debounce
+    this.productSelectionSubject.pipe(
+      debounceTime(750) // 750ms debounce time
+    ).subscribe(() => {
+      this.getMonetaryAndOperationalBenefits();
     });
   }
 
@@ -362,11 +373,14 @@ export class SummaryComponent implements OnInit {
     } else {
       this.selectedProducts.push(product);
     }
+    // Trigger debounced API call
+    this.productSelectionSubject.next();
   }
 
   removeSelectedProduct(index: number) {
     this.selectedProducts.splice(index, 1);
-    this.getMonetaryAndOperationalBenefits();
+    // Trigger debounced API call
+    this.productSelectionSubject.next();
   }
 
   updateAnalysisCharts() {
