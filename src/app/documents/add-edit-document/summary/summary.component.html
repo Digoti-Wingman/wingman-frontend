@@ -37,7 +37,7 @@
               <div class="overview-cards">
                 <p class="font-14 font-500 text-secondary">
                   NPV (Net Present Value) (In
-                  {{ documentService?.documentDetails?.currency ?? "-" }})
+                  {{ documentService.documentDetails?.currency ?? "-" }})
                 </p>
                 <p class="font-18 font-700 text-secondary">
                   @if (isBenefitRangeApplicable) {
@@ -235,56 +235,7 @@
                 </nz-tag>
               }
             </div>
-            <div
-              class="col-12 d-flex flex-wrap justify-content-end align-items-center col-gap-6"
-            >
-              <button
-                nz-button
-                class="form-primary-btn"
-                (click)="getMonetaryAndOperationalBenefits()"
-              >
-                Filter
-              </button>
-              <button
-                nz-button
-                class="form-secondary-btn"
-                (click)="
-                selectedProducts = []; getMonetaryAndOperationalBenefits()
-              "
-                [disabled]="selectedProducts.length === 0"
-              >
-                Clear
-              </button>
-            </div>
           </div>
-
-          <!--        <div class="green-tabs mb-4" id="value-driver-analysis">-->
-          <!--          @if (-->
-          <!--            !(-->
-          <!--              valueDriverAnalysisData.length === 1 &&-->
-          <!--              valueDriverAnalysisData[0] &&-->
-          <!--              valueDriverAnalysisData[0]?.categories?.length === 0-->
-          <!--            )-->
-          <!--          ) {-->
-          <!--            @for (data of valueDriverAnalysisData; track data; let i = $index) {-->
-          <!--              <button-->
-          <!--                nz-button-->
-          <!--                [class.active]="analysisTabIndex === i"-->
-          <!--                (click)="analysisTabIndex = i; updateAnalysisCharts()"-->
-          <!--              >-->
-          <!--                {{-->
-          <!--                  data?.product_name !== "all_products"-->
-          <!--                    ? data?.product_name-->
-          <!--                    : (data?.product_name?.split("_")?.join(" ") | titlecase)-->
-          <!--                }}-->
-          <!--              </button>-->
-          <!--            }-->
-          <!--          } @else {-->
-          <!--            <p class="font-16 font-500 text-secondary px-3">-->
-          <!--              No Data Found.-->
-          <!--            </p>-->
-          <!--          }-->
-          <!--        </div>-->
 
           <div class="tab-switch-container">
             <div class="tab-switch">
@@ -315,7 +266,6 @@
                   <div class="row">
                     <div
                       class="col-md-7 d-flex flex-column flex-wrap justify-content-between"
-                      style=""
                     >
                       <p class="font-18 font-600 text-secondary">
                         Monetary Benefit Analysis (Total Value - Multi-Year)
@@ -403,7 +353,7 @@
                         <th nzWidth="160px" class="text-center">
                           Annual Value (In
                           {{
-                            documentService?.documentDetails?.currency ?? "-"
+                            documentService.documentDetails?.currency ?? "-"
                           }})
                         </th>
                         <th nzWidth="200px" class="text-center">
@@ -411,7 +361,7 @@
                           <p>
                             (Multi-Year) (In
                             {{
-                              documentService?.documentDetails?.currency ?? "-"
+                              documentService.documentDetails?.currency ?? "-"
                             }})
                           </p>
                         </th>
