@@ -1,3 +1,3 @@
 export const environment = {
-  baseUrl: 'https://wingmanprodapi.cdzn.in/api/',
+  baseUrl: 'https://digoti.ai/api/',
 };
