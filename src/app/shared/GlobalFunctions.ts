@@ -1,12 +1,10 @@
-import { Location } from "@angular/common";
-
 export class GlobalFunctions {
 
     breadcrumbs: any = [
         // {
         //     title: 'Value Driver Category',
         //     routerLink: '/masters/value-driver-category',
-        // }, 
+        // },
         // {
         //     title: 'Create',
         //     routerLink: '/masters/value-driver-category/add',
@@ -19,18 +17,18 @@ export class GlobalFunctions {
         //     type: 'link',
         //     icon: 'upload',
         //     function: this.defaultFunction.bind(this)
-        // }, 
+        // },
         // {
         //     title: 'Button',
         //     routerLink: '/masters/value-driver-category',
         //     type: 'button',
         //     icon: null,
         //     function: this.defaultFunction.bind(this)
-        // }, 
+        // },
     ]
 
     defaultFunction() {
         console.log('Hi')
-    } 
+    }
 
 }

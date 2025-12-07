@@ -1324,12 +1324,12 @@ export class SummaryComponent implements OnInit {
           this.http.generatePPT(data).subscribe({
             next: (res: Blob) => {
               const blob = new Blob([res], { type: 'application/vnd.ms-powerpoint' });
-              const url = window.URL.createObjectURL(blob);
-              const a = document.createElement('a');
+              const url = globalThis.URL.createObjectURL(blob);
+              const a = globalThis.document.createElement('a');
               a.href = url;
               a.download = `${this.documentService.documentDetails?.document_name}.pptx`;
               a.click();
-              window.URL.revokeObjectURL(url);
+              globalThis.URL.revokeObjectURL(url);
               this.message.success('PPT generated successfully');
               this.isSummarySaving = false;
               this.isPPTGenerating = false;
