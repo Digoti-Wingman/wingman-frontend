@@ -18,6 +18,14 @@ export class HttpService {
     });
   }
 
+  getApiWithResponse(path: string, params: any = {}, responseType: any = 'json') {
+    return this.http.get(`${this.api.baseUrl}${path}`, {
+      params: params,
+      observe: 'response',
+      responseType: responseType,
+    });
+  }
+
   postApi(path: string, formData: any = {}, params: any = {}) {
     return this.http.post(`${this.api.baseUrl}${path}`, formData, {
       params: params,

@@ -895,464 +895,65 @@ export class SummaryComponent implements OnInit {
   isPPTGenerating: boolean = false;
   handleCreateOutput() {
     this.isPPTLoading = true;
+    this.isPPTPreparing = true;
     this.http
       .getApi(`${documentsApiPaths.documentCreatePPT}/${this.documentId}/`)
       .subscribe({
         next: (res: any) => {
-          this.isPPTPreparing = true;
-          const data: any = {};
-          data.account_name = res?.data?.document_details?.data?.account_name;
-          data.document_name = res?.data?.document_details?.data?.document_name;
-          data.client_name = res?.data?.document_details?.data?.client_name;
-          data.currency = res?.data?.document_details?.data?.currency;
-          data.planning_range = res?.data?.document_details?.data?.planning_range;
-          data.range_applicable = !!res?.data?.document_details?.data?.benefit_range;
-          data.disclaimer = res?.data?.content_description;
-          data.strategic_objectives =
-            res?.data?.opportunity_overview?.objectives;
-          data.challenges = res?.data?.opportunity_overview?.challenges;
-          data.solution_capabilities =
-            res?.data?.opportunity_overview?.solution_capabilities;
-
-          const all_products = JSON.parse(
-            JSON.stringify(
-              res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.find(
-                (item: any) => item?.product_name === 'all_products',
-              ),
-            ),
-          );
-          all_products.categories = all_products?.categories
-            ?.filter((category: any) => category?.components?.length > 0)
-            ?.map((category: any) => {
-              return {
-                name: category?.name,
-                value_drivers: category?.components?.map((component: any) => {
-                  return {
-                    name: component?.name,
-                    improvement: {
-                      name: component?.im_component_name,
-                      value: component?.im_component_value,
-                    },
-                    annual_value: component?.annual_value,
-                    multi_year_value:
-                        component?.max_multi_year_value &&
-                        component?.min_multi_year_value
-                          ? {
-                              min: component?.min_multi_year_value,
-                              actual: component?.actual_multi_year_value,
-                              max: component?.max_multi_year_value,
-                            }
-                          : component?.actual_multi_year_value,
-                    operational_impact:
-                      component?.years?.length > 0
-                        ? {
-                            value:
-                              component?.years[component?.years?.length - 1],
-                            uom: component?.uom,
-                          }
-                        : null,
-                  };
-                }),
-              };
-            });
-          data.all_categories = all_products?.categories;
-
-          const rest_products = JSON.parse(
-            JSON.stringify(
-              res?.data?.summary_value_driver_analysis?.data?.value_driver_analysis?.filter(
-                (item: any) => item?.product_name !== 'all_products',
-              ),
-            ),
-          );
-          rest_products?.forEach((product: any) => {
-            product.categories = product?.categories
-              ?.filter((category: any) => category?.components?.length > 0)
-              ?.map((category: any) => {
-                return {
-                  name: category?.name,
-                  value_drivers: category?.components?.map((component: any) => {
-                    return {
-                      name: component?.name,
-                      improvement: {
-                        name: component?.im_component_name,
-                        value: component?.im_component_value,
-                      },
-                      annual_value: component?.annual_value,
-                      multi_year_value:
-                        component?.max_multi_year_value &&
-                        component?.min_multi_year_value
-                          ? {
-                              min: component?.min_multi_year_value,
-                              actual: component?.actual_multi_year_value,
-                              max: component?.max_multi_year_value,
-                            }
-                          : component?.actual_multi_year_value,
-                      operational_impact:
-                        component?.years?.length > 0
-                          ? {
-                              value:
-                                component?.years[component?.years?.length - 1],
-                              uom: component?.uom,
-                            }
-                          : null,
-                    };
-                  }),
-                };
-              });
-          });
-          data.value_map = rest_products;
-
-          data.investments = {};
-          data.investments.categories = res?.data?.investment_overview
-            ?.filter(
-              (investment: any) =>
-                investment?.category?.toLowerCase() !== 'total',
-            )
-            ?.map((investment: any) => {
-              return {
-                name: investment?.category,
-                yearly_values: investment?.list_of_years,
-                total: investment?.total_year,
-              };
-            });
-          [data.investments.total] = res?.data?.investment_overview
-            ?.filter(
-              (investment: any) =>
-                investment?.category?.toLowerCase() === 'total',
-            )
-            ?.map((investment: any) => {
-              return {
-                yearly_values: investment?.list_of_years,
-                total: investment?.total_year,
-              };
-            });
-
-          data.financial_summary = {
-            table_data: res?.data?.summary_overview?.table_values,
-            roi: res?.data?.summary_overview?.roi,
-            npv: res?.data?.summary_overview?.npv,
-            payback_period: res?.data?.summary_overview?.payback_period,
-          };
-          const benefitData = res?.data?.summary_overview?.table_values?.find(
-            (category: any) => category?.name?.toLowerCase() === 'benefits',
-          );
-          if (benefitData?.values?.[0]?.min) {
-            data.financial_summary.cumulative_benefit = {};
-            data.financial_summary.cumulative_benefit.min =
-              benefitData?.values?.reduce(
-                (sum: number, value: any) => sum + value.min,
-                0,
-              );
-            data.financial_summary.cumulative_benefit.actual =
-              benefitData?.values?.reduce(
-                (sum: number, value: any) => sum + value.actual,
-                0,
-              );
-            data.financial_summary.cumulative_benefit.max =
-              benefitData?.values?.reduce(
-                (sum: number, value: any) => sum + value.max,
-                0,
-              );
+          const taskId = res?.data?.task_id || res?.task_id;
+          if (taskId) {
+            this.pollForPPT(taskId);
           } else {
-            data.financial_summary.cumulative_benefit =
-              benefitData?.values?.reduce(
-                (sum: number, value: any) => sum + value,
-                0,
-              );
+            // Fallback in case task_id is somehow missing
+            this.message.error('Generation started but task ID is missing');
+            this.isPPTLoading = false;
+            this.isPPTPreparing = false;
           }
-          const investmentData =
-            res?.data?.summary_overview?.table_values?.find(
-              (category: any) =>
-                category?.name?.toLowerCase() === 'investments',
-            );
-          data.financial_summary.cumulative_investments =
-            investmentData?.values?.reduce(
-              (sum: number, value: any) => sum + value,
-              0,
-            );
-
-          data.financial_summary_chart = JSON.parse(
-            JSON.stringify(res?.data?.summary_overview?.table_values),
-          ).map((category: any) => {
-            return {
-              name: category?.name,
-              values: category?.values?.map((value: any) =>
-                value?.min || value?.max ? value?.actual : value,
-              ),
-              chart_type:
-                category?.name?.toLowerCase() === 'investments' || 'benefits'
-                  ? 'bar'
-                  : 'line',
-              color:
-                category?.name?.toLowerCase() === 'investments'
-                  ? 'rgba(166, 216, 255, 0.7)'
-                  : category?.name?.toLowerCase() === 'benefits'
-                    ? 'rgba(112, 165, 143, 0.7)'
-                    : '#9492FF',
-            };
-          });
-
-          data.yearly_financial_summary = {};
-          if (
-            res?.data?.summary_value_driver_analysis?.data
-              ?.value_driver_analysis?.[0] &&
-            res?.data?.summary_value_driver_analysis?.data
-              ?.value_driver_analysis?.[0]?.product_name === 'all_products'
-          ) {
-            let all_categories =
-              res?.data?.summary_value_driver_analysis?.data
-                ?.value_driver_analysis?.[0]?.categories;
-
-            all_categories = JSON.parse(
-              JSON.stringify(
-                all_categories?.filter(
-                  (category: any) => category?.components?.length > 0,
-                ),
-              ),
-            );
-
-            if (all_categories?.length > 0) {
-              let monetary_benefits = JSON.parse(
-                JSON.stringify(all_categories),
-              )?.map((category: any) => {
-                return {
-                  name: category?.name,
-                  value_drivers: category?.components?.map((component: any) => {
-                    return {
-                      name: component?.name,
-                      annual_value: component?.annual_value,
-                      multi_year_value:
-                        component?.max_multi_year_value &&
-                        component?.min_multi_year_value
-                          ? {
-                              min: component?.min_multi_year_value,
-                              actual: component?.actual_multi_year_value,
-                              max: component?.max_multi_year_value,
-                            }
-                          : component?.actual_multi_year_value,
-                      total_benefits: component?.percentage_benefits,
-                    };
-                  }),
-                };
-              });
-
-              let operational_benefits = all_categories
-                ?.map((category: any) => {
-                  return {
-                    name: category?.name,
-                    value_drivers: category?.components
-                      ?.filter(
-                        (component: any) =>
-                          component?.years && component?.years?.length > 0,
-                      )
-                      ?.map((component: any) => {
-                        return {
-                          name: component?.name,
-                          improvement: {
-                            name: component?.im_component_name,
-                            value: component?.im_component_value,
-                          },
-                          uom: component?.uom,
-                          yearly_values: component?.years,
-                        };
-                      }),
-                  };
-                })
-                ?.filter((category: any) => category?.value_drivers?.length > 0);
-
-              data.yearly_financial_summary = {
-                monetary_benefits,
-                operational_benefits,
-              };
-
-              const {
-                top5Components: components,
-                sumOfRest: sum,
-                sumOfBenefits,
-              } = this.processOutputComponents(
-                JSON.parse(JSON.stringify(monetary_benefits)),
-              );
-
-              data.monetary_benefit_analysis_chart = {
-                names: components?.map((component: any) => component?.name),
-                values: components?.map((component: any) =>
-                  component?.multi_year_value?.actual
-                    ? component?.multi_year_value?.actual
-                    : component?.multi_year_value,
-                ),
-
-                color: '#0B70BF',
-              };
-              data.percentage_contribution_chart = {
-                names: components?.map((component: any) => component?.name),
-                values: components?.map(
-                  (component: any) => component?.total_benefits,
-                ),
-                colors: [
-                  '#9492FF',
-                  '#0B70BF',
-                  '#003A68',
-                  '#327E5F',
-                  '#FF6384',
-                  '#36A2EB',
-                  '#FFCE56',
-                ],
-              };
-
-              if (components.length === 5 && sum != 0) {
-                data.monetary_benefit_analysis_chart.names.push(
-                  'Other Value Drivers',
-                );
-                data.monetary_benefit_analysis_chart.values.push(sum);
-                data.percentage_contribution_chart.names.push(
-                  'Other Value Drivers',
-                );
-                data.percentage_contribution_chart.values.push(sumOfBenefits);
-              }
-            }
-          }
-
-          // Process value driver components data
-          if (res?.data?.value_driver_components) {
-            const valueDriverCategories = res?.data?.value_driver_components;
-            const formattedComponents = [];
-            const categoriesArray = [];
-
-            // Iterate through each category
-            for (const category of valueDriverCategories) {
-              const categoryComponents = [];
-
-              // Iterate through each component in the category
-              for (const component of category.components) {
-                const componentObj: any = {
-                  id: component.id,
-                  name: component.name,
-                  baselines: [],
-                  total_baseline: null,
-                  improvement: null,
-                  benefit: null,
-                  phasing_configuration: null,
-                  phases: [],
-                  monetary_benefit: null
-                };
-
-                // Process subcomponents
-                for (const subcomponent of component.subcomponents) {
-                  // Process baseline items
-                  if (subcomponent.section_heading === 'baseline') {
-                    if (subcomponent.temporary_id === 'BLT') {
-                      componentObj.total_baseline = {
-                        title: subcomponent.name,
-                        value: subcomponent.value,
-                        uom: subcomponent.uom?.name,
-                        remarks: subcomponent.remarks,
-                      };
-                    } else {
-                      componentObj.baselines.push({
-                        temporary_id: subcomponent.temporary_id,
-                        title: subcomponent?.document_input_assumption_obj?.name || subcomponent?.name || subcomponent.temporary_id,
-                        value: subcomponent.value,
-                        uom: subcomponent.uom?.name,
-                        remarks: subcomponent.remarks,
-                      });
-                    }
-                  }
-
-                  // Process improvement
-                  if (subcomponent.temporary_id === 'IM') {
-                    componentObj.improvement = {
-                      title: subcomponent.name,
-                      value: subcomponent.value,
-                      uom: subcomponent.uom?.name,
-                      remarks: subcomponent.remarks,
-                    };
-                  }
-
-                  // Process benefit
-                  if (subcomponent.temporary_id === 'AB') {
-                    componentObj.benefit = {
-                      title: subcomponent.name,
-                      value: subcomponent.value,
-                      uom: subcomponent.uom?.name,
-                      remarks: subcomponent.remarks,
-                    };
-                  }
-
-                  // Process phasing configuration
-                  if (subcomponent.section_heading === 'phasing') {
-                    if (subcomponent.temporary_id === 'PC') {
-                      componentObj.phasing_configuration = {
-                        name: 'Benefit Phasing',
-                        yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || []
-                      };
-                    } else if (subcomponent.temporary_id === 'PAB') {
-                      componentObj.monetary_benefit = {
-                        name: 'Business Value',
-                        yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || []
-                      };
-                    } else {
-                      // Other phases
-                      componentObj.phases.push({
-                        name: subcomponent.name,
-                        yearlyValues: subcomponent.phasing_details?.[0]?.phasing_config || [],
-                        uom: subcomponent.uom?.name
-                      });
-                    }
-                  }
-                }
-
-                componentObj.baselines.sort((a: any, b: any) => a.temporary_id.localeCompare(b.temporary_id));
-
-                formattedComponents.push(componentObj);
-                categoryComponents.push(componentObj);
-              }
-
-              // Add category with its components to the categories array
-              categoriesArray.push({
-                name: category.name,
-                components: categoryComponents
-              });
-            }
-
-            data.value_driver_components = formattedComponents;
-            data.value_driver_categories = categoriesArray;
-          }
-
-          // console.log(data);
-          this.isPPTPreparing = false;
-          this.isPPTGenerating = true;
-          this.http.generatePPT(data).subscribe({
-            next: (res: Blob) => {
-              const blob = new Blob([res], { type: 'application/vnd.ms-powerpoint' });
-              const url = globalThis.URL.createObjectURL(blob);
-              const a = globalThis.document.createElement('a');
-              a.href = url;
-              a.download = `${this.documentService.documentDetails?.document_name}.pptx`;
-              a.click();
-              globalThis.URL.revokeObjectURL(url);
-              this.message.success('PPT generated successfully');
-              this.isSummarySaving = false;
-              this.isPPTGenerating = false;
-              this.isPPTPreparing = false;
-              this.isPPTLoading = false;
-            },
-            error: (error: any) => {
-              console.log(error);
-              this.message.error(
-                error?.error?.message ?? 'Something went wrong while generating PPT.',
-              );
-              this.isPPTLoading = false;
-              this.isPPTGenerating = false;
-              this.isPPTPreparing = false;
-            },
-          });
         },
         error: (error: any) => {
           console.log(error);
           this.message.error(error?.error?.message ?? 'Something went wrong');
           this.isPPTLoading = false;
+          this.isPPTPreparing = false;
         },
       });
+  }
+
+  pollForPPT(taskId: string) {
+    this.isPPTPreparing = false;
+    this.isPPTGenerating = true;
+    
+    const interval = setInterval(() => {
+      this.http
+        .getApiWithResponse(`document-ppt-download/${taskId}/`, {}, 'blob')
+        .subscribe({
+          next: (response: any) => {
+            if (response.status === 200) {
+              clearInterval(interval);
+              // Trigger browser download
+              const blob = response.body!;
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${this.documentService.documentDetails?.document_name || 'document'}.pptx`;
+              a.click();
+              window.URL.revokeObjectURL(url);
+
+              this.message.success('PPT generated successfully');
+              this.isPPTLoading = false;
+              this.isPPTGenerating = false;
+            }
+            // 202 = still processing, keep polling
+          },
+          error: (err: any) => {
+            clearInterval(interval);
+            console.error('PPT failed', err);
+            this.message.error(err?.error?.message ?? 'Something went wrong while generating PPT.');
+            this.isPPTLoading = false;
+            this.isPPTGenerating = false;
+          },
+        });
+    }, 3000);
   }
 
   processOutputComponents(categories: any[]) {
